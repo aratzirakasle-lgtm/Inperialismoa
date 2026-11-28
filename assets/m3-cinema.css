@@ -734,3 +734,24 @@
  .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator{min-height:44px}
  .m3-cinema.cinema-premium3 .cinema-hardware .cinema-dial{width:64px}
 }
+
+/* Premium 4: keep the choice plates inside the actual desk aperture. */
+@media(min-width:1150px) and (min-height:700px){
+ .m3-cinema.cinema-premium3 .cinema-controls{grid-template-rows:minmax(0,1fr);min-height:0}
+ .m3-cinema.cinema-premium3 .cinema-control{min-height:0;box-sizing:border-box}
+ .m3-cinema.cinema-premium3 .cinema-mechanics,.m3-cinema.cinema-premium3 .cinema-hardware{min-height:0}
+ .m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct){grid-template-rows:repeat(3,minmax(0,1fr));min-height:0}
+ .m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button{min-height:0;padding:2px 4px;line-height:1.07;font-size:clamp(10px,.78vw,12px)}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-dial{width:min(100%,55px)}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator{min-height:28px;padding:2px;gap:2px;font-size:9px}
+ .m3-cinema.cinema-premium3 .cinema-lever i{height:18px}
+ .m3-cinema.cinema-premium3 .cinema-actuator:not(.cinema-lever) i{width:17px;height:17px}
+ .m3-cinema.cinema-premium3 .cinema-actions{position:relative;z-index:2}
+}
+@media(min-width:1150px) and (min-height:700px) and (max-height:780px){
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-dial{width:min(100%,44px)}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator{min-height:24px;font-size:8px;gap:1px}
+ .m3-cinema.cinema-premium3 .cinema-lever i{height:14px}
+ .m3-cinema.cinema-premium3 .cinema-actuator:not(.cinema-lever) i{width:14px;height:14px}
+ .m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button{font-size:10px;padding:1px 3px}
+}

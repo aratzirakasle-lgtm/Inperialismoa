@@ -56,7 +56,7 @@ function controlsMarkup(film) {
 }
 
 function markup() {
-  return `<section class="m3-cinema cinema-premium3" data-cinema-build="premium3" aria-labelledby="cinema-title">
+  return `<section class="m3-cinema cinema-premium3" data-cinema-build="premium4" aria-labelledby="cinema-title">
     <header class="cinema-heading">
       <div><h2 id="cinema-title">5. Inperialismoa mugimenduan</h2><p>Berreraiki historiaren hiru filmak</p></div>
       <button type="button" class="cinema-brass" data-cinema-notes>${icon('notes')} 22. diapositiba ikusi</button>

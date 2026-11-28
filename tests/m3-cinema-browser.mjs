@@ -40,7 +40,7 @@ try {
   const root = page.locator('.m3-cinema');
   const screen = root.locator('[data-cinema-screen]');
   await root.waitFor();
-  assert.equal(await root.getAttribute('data-cinema-build'),'premium3');
+  assert.equal(await root.getAttribute('data-cinema-build'),'premium4');
   const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));};
   await verifyLabels();
   const assets = {
@@ -181,6 +181,7 @@ try {
   await next.click();
 
   await verifyLabels();
+  await visibleChoices();
   await shot('04-estados-unidos');
   await choose('t_b_sender','us');
   await act('t_b_sender');
@@ -216,6 +217,7 @@ try {
   await next.click();
 
   await verifyLabels();
+  await visibleChoices();
   await shot('07-japon');
   await choose('t_c_sender','jp');
   await choose('t_c_annex','formosa-korea');
