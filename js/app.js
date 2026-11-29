@@ -2,14 +2,14 @@ import { renderTeacherLiveProgress,indexTeacherActivity } from "./teacher-live-p
 import { startClassAccess, stopClassAccess, renderClassAccessControls } from "./class-access.js?v=20261124-access2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_MODE } from "./config.js";
 import { renderVestibuloC } from "./vestibulo-c-auth.js?v=m3-museoa1";
-import { renderMission1ClassProgress } from "./classroom-progress.js?v=20261125-emblems2";
+import { renderMission1ClassProgress } from "./classroom-progress.js?v=m3-taldeak1";
 import { renderTeacherRoster } from "./teacher-roster.js?v=20261124-4b1";
 import { mountClassroomProgressPanel, unmountClassroomProgressPanel } from "./classroom-progress-overlay.js?v=20261125-emblems2";
 import { euskaratuMisioa } from "./euskara-ikasleak.js";
 import { mountGallery, ITEMS as GALLERY_ITEMS } from "./galeria-potencias.js?v=20261125-emblems2";
 import { createGallerySharedDraft } from "./galeria-borrador-compartido.js?v=20261123-talde1";
 import { renderMuseumPassport, confirmedStamp } from "./museum-passport.js?v=20261125-signatures29";
-import {readExpedition,renderExpedition,activateAtlasPhoto} from "./museum-expedition.js?v=m3-museoa1";
+import {readExpedition,renderExpedition,activateAtlasPhoto} from "./museum-expedition.js?v=m3-museoa2";
 import {walletContext,prepareWallet} from "./museum-wallet.js?v=20261124-atlas2";
 import { MISSION2_OPEN, MISSION2_LOCKED_TEXT } from './mission-release.js?v=20261124-lock1';
 const $ = s => document.querySelector(s);

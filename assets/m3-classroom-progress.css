@@ -29,3 +29,5 @@
  .m3-class-dialog .m3-class-progress .m1-class-grid,.m3-class-dialog .m3-class-grid-preview{grid-template-columns:minmax(64px,1fr) repeat(6,19px) 22px;gap:2px}
  .m3-class-dialog .m1-class-mark{width:18px;height:19px}
 }
+
+#m3-teacher-controls .m3-class-progress .m1-class-grid{grid-template-columns:minmax(100px,1fr) repeat(6,minmax(18px,30px)) minmax(20px,32px);gap:4px}#m3-teacher-controls .m3-class-progress{overflow-x:auto}

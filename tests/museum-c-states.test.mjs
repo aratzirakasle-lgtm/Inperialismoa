@@ -171,3 +171,10 @@ test('HASI únicamente en la próxima misión habilitada; cierre y sellos se con
   if(!mission2Open)assert.doesNotMatch(html,/data-mission="2"/);
  }
 });
+
+test('M3 is enabled only after M2 and server authorization; completed third stamp survives closure',()=>{
+ const open=renderVestibuloC({completedIds:[1,2],mission3Open:true});
+ assert.match(open,/c-museo-m3[^>]*data-mission="3"/);assert.match(open,/c-museo-book2[^>]*data-mission="3"/);
+ assert.doesNotMatch(renderVestibuloC({completedIds:[1],mission3Open:true}),/data-mission="3"/);
+ const closed=renderVestibuloC({completedIds:[1,2,3],mission3Open:false});assert.match(closed,/3 \/ 4 misio osatuta · 75 %/);assert.match(closed,/c-museo-m3[^>]*data-state="complete" disabled/);assert.match(closed,/c-museo-m4[^>]*disabled/);
+});

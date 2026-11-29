@@ -10,10 +10,10 @@ const read=file=>readFileSync(resolve(root,file),'utf8');
 test('El museo C es la vista principal del alumno autenticado; el profesor conserva su panel',()=>{
  const app=read('js/app.js');
  const page=read('index.html');
- assert.match(app,/import \{ renderVestibuloC \} from "\.\/vestibulo-c-auth\.js\?v=20261124-atlas2"/);
+ assert.match(app,/import \{ renderVestibuloC \} from "\.\/vestibulo-c-auth\.js\?v=m3-museoa1"/);
  assert.match(app,/new URLSearchParams\(location\.search\)\.get\("museo"\)!=="anterior"/);
  assert.match(app,/if\(conceptCHome && viewTeamId\(\)\)/);
- assert.match(app,/completedIds=\[1,2\]\.filter\(missionId=>completed\(id,missionId\)\)/);
+ assert.match(app,/completedIds=\[1,2,3\]\.filter\(missionId=>completed\(id,missionId\)\)/);
  assert.match(app,/classList\.toggle\("museo-c-enabled",!isTeacher\(\)&&currentMission===0&&conceptCHome/);
  assert.match(page,/assets\/vestibulo-c-auth\.css/);
  assert.match(app,/function renderTeacher\(\)/);
@@ -24,13 +24,13 @@ test('La réplica se alimenta de los datos existentes y nunca escribe ni solicit
  const module=read('js/vestibulo-c-auth.js');
  assert.match(module,/completedIds=\[\]/);
  assert.match(module,/teamName/);
- assert.match(module,/src="\.\/preview-vestibulo-concepto-c\.html"/);
- assert.match(module,/sandbox=""/);
+ assert.match(module,/src="\.\/assets\/museo-c-vestibulo-original\.png"/);
+ assert.match(module,/data-c-globe="1"/);
  assert.match(module,/data-mission="1"/);
  assert.match(module,/data-mission="2"/);
  assert.match(module,/3\. Misioa/);
  assert.doesNotMatch(module,/createClient\s*\(|\.rpc\s*\(|localStorage|fetch\s*\(/);
- assert.doesNotMatch(module,/data-mission="3"/);
+ assert.match(module,/canEnter3\?/);
  assert.doesNotMatch(module,/data-mission="4"/);
 });
 
