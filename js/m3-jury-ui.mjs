@@ -10,6 +10,22 @@ const mounts = new WeakMap();
 const num = i => String(i+1).padStart(2,'0');
 const pageArt = page => art+'iturriak/'+page+'.webp';
 const folderArt = index => art+'iturriak/karpeta-'+(index+1)+'.webp';
+// Higher-resolution visual introductions from the existing museum collection; document viewers stay unchanged.
+const claimArt = index => ({
+  0:'./assets/m3-berlin-original.webp',
+  1:'./assets/m3-fachoda-encuentro53.webp',
+  5:'./assets/m3-cinema/cuba.webp',
+}[index] || folderArt(index));
+const miniProgress = filled => '<span class="jury-mini-progress" aria-hidden="true">'+Array.from({length:3},(_,i)=>'<i'+(i<filled?' class="is-filled"':'')+'></i>').join('')+'</span>';
+const uiIcon = {
+  archive:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM2 3h20v4H2zM9 12h6"/></svg>',
+  notes:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15M12 5C8 2 5 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-3-1-6-2-10 1z"/></svg>',
+  help:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h10a6 6 0 0 1 0 12M4 9l5-5M4 9l5 5"/></svg>',
+  restart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 10V3m0 7h7"/></svg>',
+  review:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h6"/></svg>',
+};
+const withIcon = (id,label) => '<span class="jury-action-icon">'+uiIcon[id]+'</span><span>'+label+'</span>';
 const scale = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v33m-10 1h20M7 14h34M12 14 5 28h14l-7-14Zm24 0-7 14h14l-7-14ZM5 28q7 11 14 0m10 0q7 11 14 0"/><circle cx="24" cy="11" r="3"/></svg>';
 const glyph = {
   verdict:scale,
@@ -38,22 +54,24 @@ function instructions() {
 }
 
 function folder(item,index,draft,active,sealed) {
-  return '<button type="button" class="jury-folder'+(active?' is-active':'')+'" data-jury="case" data-index="'+index+'"'+(sealed?' disabled':'')+
-    '><img src="'+art+'carpeta.webp" alt="" class="jury-folder-art"><span class="jury-folder-face"><span aria-hidden="true" class="jury-folder-no">'+num(index)+
-    '</span><b>'+item.title+'</b><img class="jury-folder-print" src="'+folderArt(index)+'" width="400" height="224" alt=""><span class="jury-folder-count">'+caseProgress(draft,item)+'/3 beteta</span></span>'+
+  const filled=caseProgress(draft,item);
+  return '<button type="button" class="jury-folder'+(active?' is-active':'')+'" data-jury="case" data-index="'+index+'" data-filled="'+filled+'" aria-label="'+num(index)+' · '+item.title+' · '+filled+'/3 beteta"'+(sealed?' disabled':'')+
+    '><img src="'+art+'carpeta.webp" alt="" class="jury-folder-art"><span class="jury-folder-face"><span class="jury-folder-no" aria-hidden="true">'+num(index)+
+    '</span><b>'+item.title+'</b><img class="jury-folder-print" src="'+claimArt(index)+'" width="400" height="224" alt=""><span class="jury-folder-count">'+filled+'/3 beteta'+miniProgress(filled)+'</span><span class="jury-folder-open" aria-hidden="true">'+(filled===3?'Berrikusi':'Ireki')+' <span>→</span></span></span>'+
     (sealed?'<img class="jury-folder-seal" src="'+art+'sello-lacre.webp" alt="" style="--jury-delay:'+(index*95)+'ms">':'')+'</button>';
 }
-
 function activityBar(draft,actions) {
   const value = progress(draft);
   return '<div class="jury-activity"><div class="jury-meter"><b>Aurrerapena</b><progress aria-label="Ikerketaren aurrerapena" max="'+TOTAL+'" value="'+value+'"></progress><span>'+value+'/'+TOTAL+' beteta</span></div><div class="jury-actions">'+actions+'</div></div>';
 }
 
-function casePicker(active) {
-  return '<nav class="jury-case-nav" aria-label="Espedienteak">'+CASES.map((item,i) => button('case',num(i),'jury-case-tab','data-index="'+i+'" aria-label="'+num(i)+' · '+item.title+'"'+
-    (i===active?' aria-current="page"':''))).join('')+'</nav>';
+function casePicker(active,draft) {
+  return '<nav class="jury-case-nav" aria-label="Espedienteak">'+CASES.map((item,i) => {
+    const filled=caseProgress(draft,item);
+    return button('case','<span class="jury-tab-number">'+num(i)+'</span>'+miniProgress(filled),'jury-case-tab',
+      'data-index="'+i+'" data-filled="'+filled+'" aria-label="'+num(i)+' · '+item.title+' · '+filled+'/3 beteta"'+(i===active?' aria-current="page"':''));
+  }).join('')+'</nav>';
 }
-
 function choice(kind,id,label,selected,disabled = false) {
   return button('choose',label,'jury-option','data-kind="'+kind+'" data-id="'+id+'" aria-pressed="'+selected+'"'+(disabled?' disabled':''));
 }
@@ -83,8 +101,8 @@ function caseMarkup(v,state,tools) {
       '<button type="button" class="jury-source-select" data-jury="choose" data-kind="evidence" data-id="'+id+'" aria-pressed="'+on+'" aria-label="'+title+' · Aukeratu iturri gisa">'+
       '<span class="jury-source-heading"><span class="jury-source-number">'+String.fromCharCode(65+index)+'</span><span class="jury-source-label">ITURRIA '+(index+1)+'</span><span class="jury-source-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L19 7"/></svg></span></span>'+
       '<span class="jury-source-image"><img src="'+sourceArt(id)+'" alt="" decoding="async"></span>'+
-      '<span class="jury-source-caption"><span class="jury-source-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8"/></svg>'+page+'. diapositiba</span><b>'+title+'</b></span>'+
-      '</button><button type="button" class="jury-source-zoom" data-jury="proof" data-id="'+id+'" aria-label="'+title+' · Handitu" title="Dokumentua handitu">'+glyph.evidence+'</button></article>';
+      '<span class="jury-source-caption"><span class="jury-source-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8"/></svg>'+page+'. diapositiba</span><b>'+title+'</b><span class="jury-source-hint" aria-hidden="true">'+(on?'AUKERATUTA':'AUKERATU')+' <span>›</span></span></span>'+
+      '</button><button type="button" class="jury-source-zoom" data-jury="proof" data-id="'+id+'" aria-label="'+title+' · Handitu" title="Dokumentua handitu">'+glyph.evidence+'<span>Handitu</span></button></article>';
   }).join('');
   const groupTitle = (id,title) => {
     const complete=id==='evidence'?ids.length===1:Boolean(state.draft[fieldId(item,id)]);
@@ -92,8 +110,8 @@ function caseMarkup(v,state,tools) {
     return '<h3 class="jury-section-title"><span class="jury-emblem">'+glyph[id]+'</span><span class="jury-section-name"><small>'+step+' · ATALA</small><strong>'+title+'</strong></span><span class="jury-section-state"'+(complete?' data-complete="true"':'')+' aria-label="'+(complete?'Erantzunda':'Erantzun gabe')+'">'+(complete?'✓':'—')+'</span></h3>';
   };
   const nav = (offset,label) => button('case',label,'jury-secondary','data-index="'+(v.index+offset)+'"'+(!CASES[v.index+offset]?' disabled':''));
-  return '<div class="jury-work jury-case"><div class="jury-case-head">'+sceneTitle(item.title,'ESPEDIENTEA · '+num(v.index)+'/06')+casePicker(v.index)+'</div>'+
-    '<div class="jury-case-paper jury-paper jury-case-modern"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" width="400" height="224" alt="">'+
+  return '<div class="jury-work jury-case"><div class="jury-case-head">'+sceneTitle(item.title,'ESPEDIENTEA · '+num(v.index)+'/06')+casePicker(v.index,state.draft)+'</div>'+
+    '<div class="jury-case-paper jury-paper jury-case-modern"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+claimArt(v.index)+'" width="400" height="224" alt="">'+
     '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div><div class="jury-claim-counter" aria-label="Espedientearen aurrerapena"><b>'+caseProgress(state.draft,item)+'<small>/3</small></b><span>BETETA</span><span class="jury-claim-segments" aria-hidden="true">'+Array.from({length:3},(_,i)=>'<i'+(i<caseProgress(state.draft,item)?' class="is-filled"':'')+'></i>').join('')+'</span></div></div>'+
     '<div class="jury-case-grid">'+
     '<section class="jury-verdict">'+groupTitle('verdict','Epaia eman')+'<div class="jury-verdict-options" role="group" aria-label="Epaia">'+
@@ -101,7 +119,7 @@ function caseMarkup(v,state,tools) {
     '<section class="jury-evidence">'+groupTitle('evidence','Frogak')+'<div class="jury-evidence-instruction"><p>Zein dokumentuk lagundu dizu erantzun zuzena aukeratzen? Egin klik hiru iturrietako batean.</p><b aria-label="Aukeratutako iturria">'+ids.length+'/1</b></div>'+
     '<div class="jury-proof-grid" role="group" aria-label="Aukeratu informazio-iturria" data-proof-count="'+item.evidence.length+'">'+proof+'</div></section>'+
     '<section class="jury-argument">'+groupTitle('argument','Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label],index)=>illustratedChoice('argument',id,label,state.draft[fieldId(item,'argument')]===id,index)).join('')+'</div></section>'+
-    '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive','Espedienteak','jury-secondary')+nav(1,'Hurrengoa →')+button('review','Laburpena'))+tools+'</div>';
+    '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive',withIcon('archive','Espedienteak'),'jury-secondary')+nav(1,'Hurrengoa →')+button('review',withIcon('review','Laburpena'),'jury-review-action'))+tools+'</div>';
 }
 
 function review(v,state,tools) {
@@ -123,9 +141,9 @@ function review(v,state,tools) {
 function toolsMarkup(session) {
   const {save,conflict,checking} = session.state;
   const label = {preview:'Irakaslearen aurrebista · Aldaketak saio honetan bakarrik',pending:'Gordetzeko zain',confirmed:'Gordeta',error:SAVE_ERROR,conflict:SAVE_CONFLICT}[save];
-  return '<div class="jury-tools"><div class="jury-actions">'+button('notes','Apunteak ikusi','jury-secondary')+
-    button('help','Laguntza','jury-secondary')+button('undo','Desegin','jury-secondary',session.canUndo()?'':'disabled')+
-    button('restart','Berriz hasi','jury-secondary',checking?'disabled':'')+'</div><div class="jury-sync"><span role="status">'+label+'</span>'+
+  return '<div class="jury-tools"><div class="jury-actions">'+button('notes',withIcon('notes','Apunteak ikusi'),'jury-secondary')+
+    button('help',withIcon('help','Laguntza'),'jury-secondary')+button('undo',withIcon('undo','Desegin'),'jury-secondary',session.canUndo()?'':'disabled')+
+    button('restart',withIcon('restart','Berriz hasi'),'jury-secondary',checking?'disabled':'')+'</div><div class="jury-sync"><span role="status">'+label+'</span>'+
     (save==='error'?button('retry','Saiatu berriro','jury-secondary'):'')+
     (conflict?button('local','Nire bertsioa','jury-secondary')+button('remote','Taldearen bertsioa','jury-secondary'):'')+'</div></div>';
 }

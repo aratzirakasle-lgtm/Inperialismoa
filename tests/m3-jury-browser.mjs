@@ -31,8 +31,16 @@ try{
    assert.equal(await root.locator('.jury-argument-card[data-kind="argument"][aria-pressed="true"]').count(),1);
    assert.equal(await root.locator('.jury-source-select[aria-pressed="true"]').count(),1);
    assert.equal(await root.locator('.jury-section-state[data-complete]').count(),3);
+   assert.equal(await root.locator('.jury-case-tab[aria-current="page"][data-filled="3"]').count(),1);
+   assert.equal(await root.locator('.jury-source-card[data-selected="true"]').count(),1);
+   assert.match(await root.locator('.jury-source-card[data-selected="true"] .jury-source-hint').innerText(),/AUKERATUTA/);
+   await root.locator('.jury-source-zoom').nth(0).click();
+   await page.locator('.jury-modal[open]').waitFor();
+   await page.locator('.jury-modal [data-jury="close"]').click();
+   assert.equal(await root.locator('.jury-source-select[aria-pressed="true"]').getAttribute('data-id'),CASES[i].evidence[1]);
    await page.screenshot({path:'test-output/m3-jury-'+device+'-seleccion-'+(i+1)+'.png',fullPage:true});
    await click('archive');
+   assert.equal(await root.locator('.jury-folder[data-index="'+i+'"]').getAttribute('data-filled'),'3');
   }
   assert.deepEqual(errors,[]);await page.close();
  }
