@@ -222,7 +222,7 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
   const modal = root.lastElementChild;
   const abort = new AbortController();
   const {signal} = abort;
-  let modalState, opener, endTimer;
+  let modalState, opener, endTimer, verifying=false;
   const getKey = el => el?.dataset.jury ? JSON.stringify([el.dataset.jury,el.dataset.index,el.dataset.kind,el.dataset.id]) : '';
   function focusKey(key) {
     if (!key) return;
@@ -260,7 +260,7 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
     if (!modal.open) modal.showModal();
   }
   const unsubscribe = session.subscribe(() => {
-    if (session.state.receipt && !['seals','final'].includes(v.step) && !session.state.checking) {if(modal.open)modal.close();go('final');}
+    if (session.state.receipt && !['seals','final'].includes(v.step) && !session.state.checking && !verifying) {if(modal.open)modal.close();go('final');}
     else render();
   });
   modal.addEventListener('close',()=>focusKey(opener),{signal});
@@ -299,7 +299,8 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
       case 'local':
       case 'remote': session.resolve(action); break;
       case 'verify': {
-        const result = await session.submit();
+        verifying=true;
+        let result;try{result=await session.submit();}finally{verifying=false;}
         if (signal.aborted) return;
         if (result!=='approved') {
           v.result=result;

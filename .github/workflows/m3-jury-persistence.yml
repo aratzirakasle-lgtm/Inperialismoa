@@ -1,0 +1,27 @@
+name: Misión 3 · Tribunal y sello real
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'js/m3-jury*'
+      - 'js/m3-team-store.mjs'
+      - 'js/m3-itinerary.mjs'
+      - 'historiaren-epaimahaia.html'
+      - 'tests/m3-jury*'
+      - '.github/workflows/m3-jury-persistence.yml'
+  workflow_dispatch:
+jobs:
+  jury:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/m3-jury-team-session.test.mjs tests/m3-jury-session.test.mjs tests/m3-jury-source.test.mjs tests/m3-jury-argument-icons.test.mjs
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 && npx playwright install chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/jury-test.log 2>&1 &
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/historiaren-epaimahaia.html >/dev/null
+          node tests/m3-jury-persistence-browser.mjs
