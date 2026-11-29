@@ -40,8 +40,8 @@ try {
   const root = page.locator('.m3-cinema');
   const screen = root.locator('[data-cinema-screen]');
   await root.waitFor();
-  assert.equal(await root.getAttribute('data-cinema-build'),'urratsez1');
-  const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));await root.locator('[data-cinema-option]').evaluateAll(async els=>{for(const el of els){const imgs=[...el.querySelectorAll('.cinema-answer-image')];if(!imgs.length)throw Error('Missing illustrated answer: '+el.dataset.cinemaOption);if(el.querySelector('.cinema-choice-lamp'))throw Error('Unnecessary indicator on answer: '+el.dataset.cinemaOption);await Promise.all(imgs.map(img=>img.decode()));if(imgs.some(img=>!img.naturalWidth||img.alt!==''))throw Error('Invalid answer art');}});};
+  assert.equal(await root.getAttribute('data-cinema-build'),'urratsez2');
+  const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));await root.locator('[data-cinema-option]').evaluateAll(async els=>{for(const el of els){const imgs=[...el.querySelectorAll('.cinema-answer-image')];if(!imgs.length)throw Error('Missing illustrated answer: '+el.dataset.cinemaOption);if(el.querySelector('.cinema-choice-lamp'))throw Error('Unnecessary indicator on answer: '+el.dataset.cinemaOption);await Promise.all(imgs.map(async img=>{for(let attempt=0;attempt<2;attempt++){try{await img.decode();return;}catch(error){if(attempt===1)throw error;await new Promise(resolve=>setTimeout(resolve,200));}}}));if(imgs.some(img=>!img.naturalWidth||img.alt!==''))throw Error('Invalid answer art');}});};
   await verifyLabels();
   const assets = {
     room:[1672,941], train:[1432,876], 'train-wheel':[136,136], ship:[1414,1036],

@@ -140,3 +140,5 @@ test('all twelve decision headings are explicit questions and verified scenes di
 test('all 36 draft alternatives have illustrated scenes and no map fallback',()=>{for(const film of M.FILMS)for(const field of film.fields)for(const [id,label] of field.options){const frames=preview(field,id,label);assert.ok(frames.length);assert.ok(frames.every(f=>f.art&&f.mode!=='map'),field.id+': '+id);}});
 
  test('power choices are geographic photographs rather than flag symbols',()=>{for(const film of M.FILMS)for(const [id,label] of film.fields[0].options){const frame=preview(film.fields[0],id,label)[0];assert.equal(frame.art,id);assert.equal(frame.mode,'land');}});
+
+ test('rival choices project landscapes instead of flags',()=>{const field=M.FILMS[2].fields[3];for(const [id,label] of field.options)assert.ok(preview(field,id,label).every(frame=>frame.mode==='land'));});

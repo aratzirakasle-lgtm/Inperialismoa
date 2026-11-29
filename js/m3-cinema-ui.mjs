@@ -1,6 +1,6 @@
-import {PHOTO_SOURCES, photoLocal} from './m3-cinema-photos.mjs?v=urratsez1';
-import * as M from './m3-cinema.mjs?v=urratsez1';
-import { finalStory, intros, preview, screenMarkup, stage, stories, photoURL, preloadPhotos } from './m3-cinema-animation.mjs?v=urratsez1';
+import {PHOTO_SOURCES, photoLocal} from './m3-cinema-photos.mjs?v=urratsez2';
+import * as M from './m3-cinema.mjs?v=urratsez2';
+import { finalStory, intros, preview, screenMarkup, stage, stories, photoURL, preloadPhotos } from './m3-cinema-animation.mjs?v=urratsez2';
 
 const sourceFiles = new WeakMap();
 const mounted = new WeakMap();
@@ -125,7 +125,7 @@ const answerArt = {
   ]
 };
 function answerIllustration(id) {
-  const photoIds = {'libya-eritrea':['libya','eritrea'],'china-russia':['china','ru']};
+  const photoIds = {'libya-eritrea':['libya','eritrea'],'china-russia':['china','ru'],'spain-portugal':['spain','portugal'],'belgium-italy':['belgium','italy']};
   const sources = photoIds[id] || (PHOTO_SOURCES[id] ? [id] : answerArt[id]);
   if (!sources) throw new Error('Missing answer illustration: '+id);
   return '<span class="cinema-answer-art'+(sources.length>1?' cinema-answer-pair':'')+'" aria-hidden="true">'+sources.map(src=>{
@@ -161,7 +161,7 @@ function controlsMarkup(film) {
 }
 
 function markup() {
-  return `<section class="m3-cinema cinema-premium3" data-cinema-build="urratsez1" aria-labelledby="cinema-title">
+  return `<section class="m3-cinema cinema-premium3" data-cinema-build="urratsez2" aria-labelledby="cinema-title">
     <header class="cinema-heading">
       <div><h2 id="cinema-title">5. Inperialismoa mugimenduan</h2><p>Berreraiki historiaren hiru filmak</p></div>
       <button type="button" class="cinema-brass" data-cinema-notes>${icon('notes')} 22. diapositiba ikusi</button>
@@ -344,7 +344,7 @@ export function attachCinema(container, state, onChange) {
       const frame = montage.children[i];
       frame.dataset.result = result;
       frame.querySelector('i').textContent = mark;
-      frame.querySelector('span').textContent = locked ? 'Aurreko galdera egiaztatu' : description;
+      frame.querySelector('span').textContent = locked ? (!progress.identity_correct && i === 1 ? identityCopy.locked : 'Aurrekoa egiaztatu') : description;
       if (locked) node.setAttribute('aria-describedby','cinema-lock-'+field.id);
       else node.removeAttribute('aria-describedby');
       node.dataset.result = result;

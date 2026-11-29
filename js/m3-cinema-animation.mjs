@@ -1,4 +1,4 @@
-import {photoSource, photoLocal} from './m3-cinema-photos.mjs?v=urratsez1';
+import {photoSource, photoLocal} from './m3-cinema-photos.mjs?v=urratsez2';
 const asset = path => new URL('../assets/' + path, import.meta.url).href;
 const extraArt = {
   'cape-verde':'m3-enigma-hd89/capeverde.webp', sahara:'m3-enigma-hd89/sahara.webp',
@@ -19,7 +19,7 @@ export function photoURL(id) {
   return photoCache.get(id) || photo.url;
 }
 export function preloadPhotos() {
-  for (const id of ['ru','jp','us','sahara','libya','eritrea','cape-verde']) {
+  for (const id of ['ru','jp','us','sahara','libya','eritrea','cape-verde','spain','portugal','belgium','italy']) {
     if (photoCache.has(id)) continue;
     const image = new Image();
     image.onload = () => { photoCache.set(id,image.src); };
@@ -193,7 +193,7 @@ export function preview(field, value, label) {
     case 't_c_manchuria':
       return [scene(value,'land',value==='siberia'?'':'protect')];
     case 't_c_rivals':
-      return countries[value].map(([art,title])=>scene(art,['spain','portugal','belgium','italy'].includes(art)?'symbol':'land','',title));
+      return countries[value].map(([art,title])=>scene(art,'land','',title));
     default: throw Error('Unknown cinema field: '+field.id);
   }
 }

@@ -56,6 +56,38 @@ export const PHOTO_SOURCES = {
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
     "url": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Valley_at_Paul_on_Santo_Ant%C3%A3o%2C_Cape_Verde.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:The_Valley_at_Paul_on_Santo_Ant%C3%A3o%2C_Cape_Verde.jpg"
+  },
+  "spain": {
+    "file": "Madrid_-_Plaza_Mayor.jpg",
+    "author": "Zarateman",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Madrid_-_Plaza_Mayor.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Plaza_Mayor.jpg"
+  },
+  "portugal": {
+    "file": "Europa_-_Portugal_-_Lisboa_-_Belem_-_Torre_Belem_01.jpg",
+    "author": "Pedro S. Bello",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Europa_-_Portugal_-_Lisboa_-_Belem_-_Torre_Belem_01.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Europa_-_Portugal_-_Lisboa_-_Belem_-_Torre_Belem_01.jpg"
+  },
+  "belgium": {
+    "file": "Rozenhoedkaai_Brugge.jpg",
+    "author": "Hans Hillewaert",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rozenhoedkaai_Brugge.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Rozenhoedkaai_Brugge.jpg"
+  },
+  "italy": {
+    "file": "Roma_coliseo.JPG",
+    "author": "Gisela huerta",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Roma_coliseo.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Roma_coliseo.JPG"
   }
 };
 export const photoSource = id => PHOTO_SOURCES[id] || null;
