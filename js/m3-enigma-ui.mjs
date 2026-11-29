@@ -62,4 +62,4 @@ root.addEventListener('dragstart',e=>{const el=e.target.closest('[data-enigma-ca
 root.addEventListener('dragover',e=>{const box=e.target.closest('[data-enigma-drop]');if(M.canAssign(s)&&box&&e.dataTransfer?.types.includes('application/x-enigma-territory')){e.preventDefault();e.dataTransfer.dropEffect='move';box.classList.add('is-over');}},{signal});
 root.addEventListener('dragleave',e=>{const box=e.target.closest('[data-enigma-drop]');if(box&&!box.contains(e.relatedTarget))box.classList.remove('is-over');},{signal});
 root.addEventListener('drop',e=>{const box=e.target.closest('[data-enigma-drop]');if(!box||!e.dataTransfer)return;const id=e.dataTransfer.getData('application/x-enigma-territory');if(!id)return;e.preventDefault();qa('[data-enigma-drop]').forEach(x=>x.classList.remove('is-over'));setBox(id,box.dataset.enigmaDrop);},{signal});
-root.addEventListener('dragend',()=>qa('[data-enigma-drop]').forEach(x=>x.classList.remove('is-over')),{signal});sync();}
+root.addEventListener('dragend',()=>qa('[data-enigma-drop]').forEach(x=>x.classList.remove('is-over')),{signal});sync();return {sync};}
