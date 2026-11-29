@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createFachoda,FIELDS,finished} from '../js/m3-fachoda.mjs';
 import {fachodaDraft,restoreFachodaDraft} from '../js/m3-fachoda-draft.mjs';
+import {fragments,fakePhase} from './m3-fachoda-fixture.mjs';
 const ROOT='http://127.0.0.1:8765/berlingo-areto-sekretua.html';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 let draft={},revision=0,completedAt=null,online=true,berlinDone=true,writes=0,submits=0,forceReject=true;
@@ -16,13 +17,14 @@ async function context(id,role='student',width=1440,height=900){
   const {name,args}=r.request().postDataJSON();let data=null,error=null;
   if(!online)error={message:'offline'};
   else if(name==='mission3_access_status')data=true;
+  else if(name==='mission3_check_fachoda_phase')data=fakePhase(args.p_draft,args.p_phase);
   else if(args.p_exercise===1&&name==='mission3_load_draft')data={status:berlinDone?'completed':'loaded',draft:berlinDone?berlin:{},revision:0,completedAt:berlinDone?'2026-11-29T18:00:00Z':null,missionCompletedAt:null};
   else if(args.p_exercise===1&&name==='mission3_save_draft')data={status:'saved',draft:args.p_draft,revision:args.p_revision+1,completedAt:null,missionCompletedAt:null};
   else if(args.p_exercise===3&&completedAt&&name==='mission3_load_draft')data={status:'loaded',draft:{},revision:0,completedAt:null,missionCompletedAt:null};
   else if(!berlinDone||args.p_exercise!==2)error={message:'locked'};
   else if(name==='mission3_load_draft')data=snapshot('loaded');
   else if(name==='mission3_save_draft'){if(completedAt)data=snapshot('completed');else if(args.p_revision!==revision)data=snapshot('conflict');else{draft=structuredClone(args.p_draft);revision++;writes++;data=snapshot('saved');}}
-  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&finished(restoreFachodaDraft(createFachoda(),draft))){completedAt='2026-11-29T18:30:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
+  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&finished(restoreFachodaDraft(createFachoda(),draft))&&[0,1,2].every(p=>fakePhase(draft,p))){completedAt='2026-11-29T18:30:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
   else error={message:'Unexpected RPC: '+name};
   await r.fulfill({contentType:'application/json',body:JSON.stringify({data,error})});
  });
@@ -53,12 +55,12 @@ try{
  await p.locator('[data-fach-color="blue"]').click();assert.equal(await p.locator('[data-fach-point="S"]').getAttribute('aria-pressed'),'true');
  await p.locator('[data-fach-point="N"]').click();await p.locator('[data-fach-flag="uk"]').click();await p.locator('[data-fach-axis="blue"]').click();
  await p.locator('[data-fach-seal]').click();await p.locator('[data-fach-next]').click();await p.locator('.fach-scene[data-phase="1"]').waitFor();
- await p.locator('.fach-choices [data-fach-region="algeria"]').click();await p.locator('[data-fach-year="1898"]').click();
- await p.locator('[data-fach-seal]').click();assert.equal(await p.locator('[data-fach-next]').isDisabled(),true);
- await p.locator('.fach-choices [data-fach-region="sudan"]').click();await p.locator('[data-fach-seal]').click();
+ await p.locator('.fach-choices [data-fach-region="algeria"]').click();await p.locator('[data-fach-year="1914"]').click();
+ await p.locator('[data-fach-seal]').click();await p.locator('.fach-feedback').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(await p.locator('[data-fach-next]').isDisabled(),true);
+ await p.locator('.fach-choices [data-fach-region="cameroon"]').click();await p.locator('[data-fach-seal]').click();
  assert.equal(await p.locator('[data-fach-next]').isDisabled(),true);
  await p.locator('[data-fach-next]').click();await p.locator('.fach-scene[data-phase="2"]').waitFor();
- for(const f of FIELDS){await p.locator('[data-fach-slot="'+f.id+'"]').click();await p.locator('[data-fach-fragment="'+f.expected+'"][data-field="'+f.id+'"]').click();await p.locator('[data-fach-slot="'+f.id+'"]').click();}
+ for(const f of FIELDS){await p.locator('[data-fach-slot="'+f.id+'"]').click();await p.locator('[data-fach-fragment="'+fragments[f.id]+'"][data-field="'+f.id+'"]').click();await p.locator('[data-fach-slot="'+f.id+'"]').click();}
  await p.locator('[data-fach-seal]').click();await p.locator('[data-fach-submit]').waitFor();
  assert.equal(await p.locator('#m3-dialog-header [data-m3-room="2"]').evaluate(el=>el.classList.contains('is-complete')),false);
  await p.locator('[data-fach-submit]').click();await p.locator('[data-fach-server-message]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(completedAt,null);

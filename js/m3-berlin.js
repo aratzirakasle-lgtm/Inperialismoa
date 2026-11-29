@@ -13,9 +13,9 @@ import { createAtlas, finished as atlasFinished } from './m3-atlas.mjs?v=m3-fase
 import { attachAtlas, detachAtlas } from './m3-atlas-ui.mjs?v=m3-fase6-atlas1';
 import {atlasDraft,restoreAtlasDraft} from './m3-atlas-draft.mjs?v=m3-fase6-atlas1';
 const atlas=createAtlas();
-import { finished as fachodaFinished, createFachoda } from './m3-fachoda.mjs?v=20261127-irakaslea57';
-import { attachFachoda, detachFachoda } from './m3-fachoda-ui.mjs?v=fachoda-persist4';
-import {fachodaDraft,restoreFachodaDraft} from './m3-fachoda-draft.mjs?v=fachoda-persist2';
+import { finished as fachodaFinished, createFachoda } from './m3-fachoda.mjs?v=m3-fase6-fachoda1';
+import { attachFachoda, detachFachoda } from './m3-fachoda-ui.mjs?v=m3-fase6-fachoda1';
+import {fachodaDraft,restoreFachodaDraft} from './m3-fachoda-draft.mjs?v=m3-fase6-fachoda1';
 const fachoda=createFachoda();
 import { createCinema, finished as cinemaFinished } from './m3-cinema.mjs?v=urratsez2';
 import { attachCinema, detachCinema } from './m3-cinema-ui.mjs?v=cinema-persist3';
@@ -108,8 +108,9 @@ async function openStudentFachoda(){
  if(!await ensureFachodaStore()){$('#status').textContent='Ezin izan da 2. ariketa ireki. Saiatu berriro.';$('#status').className='status error';return;}
  if(!studentAuthorized)return;open('exercise2');
 }
+async function checkFachodaPhase(db,s,phase){const {data,error}=await db.rpc('mission3_check_fachoda_phase',{p_phase:phase,p_draft:fachodaDraft(s)});if(error||typeof data!=='boolean')throw Error('phase verification unavailable');return data;}
 function attachStudentFachoda(body){
- attachFachoda(body,fachoda,()=>{if(!fachodaRestoring){const d=fachodaDraft(fachoda),p=projection(d);if(p!==fachodaProjection){fachodaProjection=p;fachodaMessage='';fachodaStore.edit(d);}}syncItinerary();},{server:{state:()=>fachodaStore.state,message:()=>fachodaMessage,submit:async()=>{if(!fachodaFinished(fachoda))return;const r=await fachodaStore.submit();if(r==='completed')void ensureAtlasStore();fachodaMessage=r==='completed'?'✓ 2. ariketa zerbitzarian zigilatuta':r==='rejected'?'Ez da zuzena. Berrikusi erantzunak.':r==='conflict'?'Taldeko aldaketak ebatzi.':'Ezin izan da egiaztatu. Saiatu berriro.';if(currentExercise===2)body._fachSync?.();}}});paintSyncBars();
+ attachFachoda(body,fachoda,()=>{if(!fachodaRestoring){const d=fachodaDraft(fachoda),p=projection(d);if(p!==fachodaProjection){fachodaProjection=p;fachodaMessage='';fachodaStore.edit(d);}}syncItinerary();},{checkPhase:(s,phase)=>checkFachodaPhase(studentIdentity.db,s,phase),server:{state:()=>fachodaStore.state,message:()=>fachodaMessage,submit:async()=>{if(!fachodaFinished(fachoda))return;const r=await fachodaStore.submit();if(r==='completed')void ensureAtlasStore();fachodaMessage=r==='completed'?'✓ 2. ariketa zerbitzarian zigilatuta':r==='rejected'?'Ez da zuzena. Berrikusi erantzunak.':r==='conflict'?'Taldeko aldaketak ebatzi.':'Ezin izan da egiaztatu. Saiatu berriro.';if(currentExercise===2)body._fachSync?.();}}});paintSyncBars();
 }
 function renderAtlasSync(s){
  const p=projection(s.draft);
@@ -348,7 +349,7 @@ function closeRouteMenus(){}
 function open(name,teacherDirect=false,startPhase=undefined){if(berlinStore&&(name==='exercise6'||(name==='exercise2'&&!fachodaStore)||(name==='exercise3'&&!atlasStore)||(name==='exercise4'&&!enigmaStore)||(name==='exercise5'&&!cinemaStore)))return;closeRouteMenus();if(name==='exercise2'&&!teacherPreviewAuthenticated&&!firstExerciseComplete())return;if(name==='exercise2'&&teacherDirect&&teacherPreviewAuthenticated)teacherSecondPreview=true;if(name==='exercise3'&&!teacherPreviewAuthenticated&&!(firstExerciseComplete()&&secondExerciseComplete()))return;if(name==='exercise4'&&!teacherPreviewAuthenticated&&!thirdExerciseComplete())return;if(name==='exercise5'&&!teacherPreviewAuthenticated&&!fourthExerciseComplete())return;currentExercise=name==='exercise5'?5:name==='exercise4'?4:name==='exercise3'?3:name==='exercise2'?2:1;syncItinerary();detachFachoda($('#station-body'));detachAtlas($('#station-body'));detachEnigma($('#station-body'));detachCinema($('#station-body'));$('#station').classList.toggle('atlas-station',name==='exercise3');$('#station').classList.toggle('enigma-station',name==='exercise4');$('#station').classList.toggle('cinema-station',name==='exercise5');$('#station').classList.toggle('fach-station',name==='exercise2');data.cartoonReveal=false;const title=$('#station-title'),body=$('#station-body');$('#status').textContent='';$('#station').classList.toggle('act-station',name==='act');$('#station').classList.toggle('map-station',name==='map');$('#station').classList.toggle('karik-station',name==='cartoon');if(name==='act'){title.textContent='Akta · Berlingo Konferentzia';body.innerHTML=actMarkup();syncActCheck();}
 else if(name==='map'){title.textContent='Afrikaren mapa';body.innerHTML=mapMarkup();syncMap();}
 else if(name==='cartoon'){title.textContent='Karikatura';body.innerHTML=cartoonMarkup();syncCartoon();}
-else if(name==='exercise2'){title.textContent='3. misioa · Fachodako bidegurutzea';if(berlinStore)attachStudentFachoda(body);else attachFachoda(body,fachoda,syncItinerary,{teacherPreview:teacherPreviewAuthenticated,startPhase});}
+else if(name==='exercise2'){title.textContent='3. misioa · Fachodako bidegurutzea';if(berlinStore)attachStudentFachoda(body);else attachFachoda(body,fachoda,syncItinerary,{teacherPreview:teacherPreviewAuthenticated,startPhase,checkPhase:(s,phase)=>checkFachodaPhase(teacherPreviewDb,s,phase)});}
 else if(name==='exercise3'){title.textContent='3. misioa · Inperioen atlas ezkutua';if(berlinStore)attachStudentAtlas(body);else attachAtlas(body,atlas,syncItinerary,{previewVerify:async s=>{const {data,error}=await teacherPreviewDb.rpc('teacher_mission3_preview_atlas',{p_draft:atlasDraft(s)});if(error||typeof data!=='boolean')throw Error('preview unavailable');return data;}});}
 else if(name==='exercise4'){title.textContent='Lau inperioen enigma';if(berlinStore)attachStudentEnigma(body);else attachEnigma(body,enigma,syncItinerary);}
 else if(name==='exercise5'){title.textContent='Inperialismoa mugimenduan';if(berlinStore)attachStudentCinema(body);else attachCinema(body,cinema,syncItinerary);}

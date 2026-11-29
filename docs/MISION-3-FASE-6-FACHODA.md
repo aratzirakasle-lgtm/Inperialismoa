@@ -1,0 +1,2 @@
+# Fase 6 — Fachoda (propuesta de revisión)
+La corrección por fases se solicita al servidor, y el verificador oficial de la misión sigue siendo el único que puede emitir un sello. Los indicadores de fase guardados en borradores son estado de interfaz, no prueba de aprobación oficial. La propuesta SQL está sin desplegar: probar autorización y exactitud en un entorno aislado antes de instalarla. Los resultados y claves históricos ya divulgados en recursos públicos no se revocan eliminando un archivo actual. No se autoriza la misión por este cambio.

@@ -1,4 +1,4 @@
-import {createFachoda,COLORS,COUNTRIES,POINTS,REGIONS,FIELDS,phaseCorrect} from './m3-fachoda.mjs';
+import {createFachoda,COLORS,COUNTRIES,POINTS,REGIONS,FIELDS,phaseReady} from './m3-fachoda.mjs';
 const axis=a=>({points:[...a.points].sort(),country:a.country});
 export function fachodaDraft(s){
  const d={red_axis:axis(s.axes.red),blue_axis:axis(s.axes.blue),region:s.region,year:s.year,phase_0:!!s.sealed[0],phase_1:!!s.sealed[1],phase_2:!!s.sealed[2]};
@@ -13,7 +13,7 @@ export function restoreFachodaDraft(s,d={},resume=false){
  }
  next.region=Object.hasOwn(REGIONS,d.region)?d.region:null;next.year=['1885','1898','1914'].includes(d.year)?d.year:null;
  for(const field of FIELDS){const value=d['answer_'+field.id];if(field.options.some(([id])=>id===value))next.answers[field.id]=value;}
- for(let p=0;p<3;p++)next.sealed[p]=d['phase_'+p]===true&&phaseCorrect(next,p)&&(p===0||next.sealed[p-1]);
+ for(let p=0;p<3;p++)next.sealed[p]=d['phase_'+p]===true&&phaseReady(next,p)&&(p===0||next.sealed[p-1]);
  next.unlocked=next.sealed[0]?(next.sealed[1]?2:1):0;
  next.phase=resume?next.unlocked:Math.min(s.phase,next.unlocked);
  next.active=COLORS.includes(s.active)?s.active:'red';

@@ -3,11 +3,12 @@ import {chromium} from 'playwright';
 import {TERRITORIES} from '../js/m3-atlas.mjs';
 import {choices,strategies,fakeGrade} from './m3-atlas-fixture.mjs';
 import {createFachoda,FIELDS} from '../js/m3-fachoda.mjs';
+import {fragments} from './m3-fachoda-fixture.mjs';
 import {fachodaDraft} from '../js/m3-fachoda-draft.mjs';
 const ROOT='http://127.0.0.1:8765/berlingo-areto-sekretua.html';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 let draft={},revision=0,completedAt=null,online=true,fachodaDone=false,writes=0,submits=0,forceReject=true;
-const fachoda=createFachoda();Object.assign(fachoda,{axes:{red:{points:['N','S'],country:'uk'},blue:{points:['E','W'],country:'fr'}},region:'sudan',year:'1898',answers:Object.fromEntries(FIELDS.map(f=>[f.id,f.expected])),sealed:[true,true,true]});
+const fachoda=createFachoda();Object.assign(fachoda,{axes:{red:{points:['N','S'],country:'uk'},blue:{points:['E','W'],country:'fr'}},region:'sudan',year:'1898',answers:Object.fromEntries(FIELDS.map(f=>[f.id,fragments[f.id]])),sealed:[true,true,true]});
 const snapshot=status=>({status:completedAt?'completed':status,draft,revision,completedAt,missionCompletedAt:null});
 const errors=[];
 async function context(id,role='student',width=1440,height=900){
