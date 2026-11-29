@@ -24,6 +24,7 @@ const allowed=new Map([
  ['mission3_check_fachoda_phase',['p_phase','p_draft']],
  ['mission3_check_cinema_decision',['p_field','p_value']],
  ['mission3_check_enigma',['p_stage','p_box','p_draft']],
+ ['mission3_check_berlin',['p_stage','p_draft']],
  ['mission3_class_progress_members',[]],
  ['museum_own_mission_dates',[]],
  ['teacher_set_mission3_access',['p_class_id','p_open']]
@@ -63,7 +64,8 @@ async function setup(){
   'supabase/mission3_atlas_preview_proposal.sql',
   'supabase/mission3_fachoda_phase_proposal.sql',
   'supabase/mission3_cinema_decision_proposal.sql',
-  'supabase/mission3_enigma_proposal.sql'])await pool.query(await readFile(p,'utf8'));
+  'supabase/mission3_enigma_proposal.sql',
+  'supabase/mission3_berlin_proposal.sql'])await pool.query(await readFile(p,'utf8'));
  await pool.query('INSERT INTO public.profiles(id,display_name,role) VALUES($1,$2,$3),($4,$5,$3)',[teacher,'QA Teacher','teacher',other,'QA Other']);
  await pool.query('INSERT INTO public.classes(id,name,teacher_id) VALUES($1,$2,$3),($4,$5,$6)',[classId,'QA Aula',teacher,otherClass,'QA Other',other]);
  for(let t=0;t<11;t++)await pool.query('INSERT INTO public.teams VALUES($1,$2,$3)',[uuid(101+t),'QA Team '+(t+1),t===10?otherClass:classId]);
@@ -101,7 +103,15 @@ async function setup(){
  eq(eScore.approved,true);eq(eScore.boxes.A,{right:1,wrong:0,missing:0,total:1,overflow:0,identityCorrect:true});
  assert.equal((await rpc(roster[0].uid,'mission3_check_enigma',{p_stage:'clue',p_box:'A',p_draft:enigmaKey})).error.code,'42501');
  await pool.query('UPDATE private.mission3_answer_keys SET expected=$1 WHERE exercise=4',[JSON.stringify(key(4))]);
- const acl=(await pool.query("SELECT bool_and(NOT has_function_privilege('anon',oid,'execute')) AS closed FROM pg_proc WHERE proname IN ('teacher_mission3_preview_atlas','mission3_check_fachoda_phase','mission3_check_cinema_decision','mission3_check_enigma')")).rows[0];
+ const berlinKey={act_clauses:['x','y','z'],chain_0:'fixture0',chain_1:'fixture1',chain_2:'fixture2',map_scope:'fixture',map_legend:['x','y'],arrow_0:true,arrow_1:false,arrow_2:true,arrow_3:false,...Object.fromEntries([0,1,2].map(i=>['quiz_'+i,'fixture'+i])),...Object.fromEntries([0,1,2,3,4,5].map(i=>['cartoon_'+i,'fixture'+i]))};
+ await pool.query('UPDATE private.mission3_answer_keys SET expected=$1 WHERE exercise=1',[JSON.stringify(berlinKey)]);
+ for(const stage of ['act','map','quiz','cartoon']){
+  eq((await call(teacher,'mission3_check_berlin',{p_stage:stage,p_draft:berlinKey})).approved,true);
+  eq((await call(teacher,'mission3_check_berlin',{p_stage:stage,p_draft:{}})).approved,false);
+ }
+ assert.equal((await rpc(roster[0].uid,'mission3_check_berlin',{p_stage:'act',p_draft:berlinKey})).error.code,'42501');
+ await pool.query('UPDATE private.mission3_answer_keys SET expected=$1 WHERE exercise=1',[JSON.stringify(key(1))]);
+ const acl=(await pool.query("SELECT bool_and(NOT has_function_privilege('anon',oid,'execute')) AS closed FROM pg_proc WHERE proname IN ('teacher_mission3_preview_atlas','mission3_check_fachoda_phase','mission3_check_cinema_decision','mission3_check_enigma','mission3_check_berlin')")).rows[0];
  eq(acl.closed,true);
  await counts(0,0);
  eq((await pool.query('SELECT count(*)::int AS n FROM public.mission3_team_drafts')).rows[0].n,0);

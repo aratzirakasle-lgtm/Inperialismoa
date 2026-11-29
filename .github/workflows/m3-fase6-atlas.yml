@@ -6,6 +6,9 @@ on:
       - 'js/m3-fachoda*'
       - 'js/m3-cinema*'
       - 'js/m3-enigma*'
+      - 'js/m3-map-audit*'
+      - 'js/m3-cartoon*'
+      - 'tests/m3-berlin*'
       - 'tests/m3-enigma*'
       - 'tests/m3-cinema*'
       - 'tests/m3-fachoda*'
@@ -27,6 +30,7 @@ jobs:
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/m3-atlas.log 2>&1 &
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/berlingo-areto-sekretua.html >/dev/null
+          node tests/m3-berlin-persistence-browser.mjs
           node tests/m3-fachoda-persistence-browser.mjs
           node tests/m3-cinema-persistence-browser.mjs
           node tests/m3-enigma-persistence-browser.mjs

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {berlinDraft,restoreBerlinDraft} from '../js/m3-berlin-draft.mjs';
 import {createAudit,complete} from '../js/m3-map-audit.mjs';
-import {createCartoon,QUIZ,SLOTS,completeCartoon} from '../js/m3-cartoon.mjs';
+import {createCartoon,completeCartoon} from '../js/m3-cartoon.mjs';
+import {QUIZ,SLOTS,sealQuiz,sealCartoon,sealAudit,acts,chain} from './m3-berlin-fixture.mjs';
 import {itineraryState} from '../js/m3-itinerary.mjs';
 const fresh=()=>({act:new Set(),actChecked:false,chain:['','',''],audit:createAudit(),cartoon:createCartoon()});
 test('partial draft roundtrip, no transient control state',()=>{
@@ -15,7 +16,7 @@ test('invalid fields do not crash the room or mark it locally correct',()=>{
  assert.deepEqual([...d.act],['date']);assert.equal(d.chain[0],'');assert.equal(d.audit.scope,'small');assert.equal(complete(d.audit),false);assert.equal(completeCartoon(d.cartoon),false);
 });
 test('checked states and all existing answer fields survive restoration',()=>{
- const d=fresh();d.act=new Set(['agents','date','goal']);d.actChecked=true;d.chain=['expansion','tension','berlin'];d.audit={scope:'almost',directions:[true,true,true,true],legend:['control','authority'],checked:true};d.cartoon.quizAnswers=Object.fromEntries(QUIZ.map(q=>[q.id,q.expected]));d.cartoon.answers=Object.fromEntries(SLOTS.map(q=>[q.id,q.expected]));d.cartoon.quizChecked=d.cartoon.checked=true;
+ const d=fresh();d.act=new Set(acts);d.actChecked=true;d.chain=[...chain];d.audit={scope:'all',directions:[true,true,true,true],legend:['control','authority'],checked:true};sealAudit(d.audit);d.cartoon.quizAnswers=Object.fromEntries(QUIZ.map(q=>[q.id,q.expected]));d.cartoon.answers=Object.fromEntries(SLOTS.map(q=>[q.id,q.expected]));sealQuiz(d.cartoon);sealCartoon(d.cartoon);
  const loaded=restoreBerlinDraft(fresh(),berlinDraft(d));assert.equal(complete(loaded.audit),true);assert.equal(completeCartoon(loaded.cartoon),true);assert.deepEqual(berlinDraft(loaded),berlinDraft(d));
 });
 test('only integrated rooms can be entered by students even after a confirmed seal',()=>{
