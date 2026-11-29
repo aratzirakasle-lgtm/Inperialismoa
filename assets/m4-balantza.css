@@ -37,3 +37,12 @@
 .scale-item.settling{animation:resource-settle .36s cubic-bezier(.19,.85,.35,1) both}
 @keyframes resource-settle{0%{transform:translate(-50%,-30%) rotate(calc(var(--item-tilt) - 8deg));opacity:.65}70%{transform:translate(-50%,2%) rotate(calc(var(--item-tilt) + 2deg));opacity:1}100%{transform:translateX(-50%) rotate(var(--item-tilt))}}
 @media(prefers-reduced-motion:reduce){.scale-item.settling{animation:none}.scale-item,.pan-target{transition:none}}
+
+/* V4: the exhibit and interactive scale occupy separate layout cells.
+   No overlay can cover the museum's text or left-hand information box. */
+#balance-workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(8px,1.5vw,22px);align-items:center;padding:clamp(6px,1vw,14px);max-width:1600px;margin:0 auto}
+#balance-workspace #stage{width:100%;max-width:100%;min-width:0;margin:0;overflow:hidden}
+#balance-workspace #live-scale{position:relative;left:auto;top:auto;width:100%;height:auto;aspect-ratio:900/440;min-width:0;overflow:hidden}
+.hotspot.resource.on-scale,.hotspot.resource.is-dragging{background:transparent;box-shadow:none;border-color:#d8b36b80}
+.hotspot.resource.on-scale::after{content:"✓";position:absolute;top:1px;right:1px;display:grid;place-items:center;width:clamp(12px,1.5vw,20px);height:clamp(12px,1.5vw,20px);border-radius:50%;font-size:clamp(9px,1.1vw,14px);line-height:1;color:#f6e2b8;background:#3e5635;border:1px solid #d1b772;pointer-events:none}
+@media(max-width:850px){#balance-workspace{grid-template-columns:minmax(0,1fr);gap:10px;max-width:760px}#balance-workspace #live-scale{width:min(100%,660px);justify-self:center}}
