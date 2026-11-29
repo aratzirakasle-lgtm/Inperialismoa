@@ -57,16 +57,19 @@ INSERT INTO public.mission_completions(team_id,mission_id,completed_by,attempt_c
 \ir ../../supabase/proposals/mission3_backend_review.sql
 
 -- Synthetic catalogs, not historical answer keys.
-INSERT INTO mission3_internal.catalog(room,fields,expected,version)
-SELECT n,'{"a":{"choices":["x","y"]}}','{"a":"x"}','synthetic' FROM generate_series(1,5) n;
+INSERT INTO mission3_internal.catalog(room,fields,expected,version,stages)
+SELECT n,'{"a":{"choices":["x","y"]},"b":{"choices":["x","y"]}}','{"a":"x","b":"x"}','synthetic',
+ '[{"id":"first","fields":["a"],"requires":[]},{"id":"second","fields":["b"],"requires":["first"]}]'
+ FROM generate_series(1,5) n;
 WITH entries AS (
  SELECT 'j'||n||'_'||kind AS k,
  CASE kind WHEN 'evidence' THEN '{"choices":["a","b","c"],"count":2}'::jsonb ELSE '{"choices":["a","b"]}'::jsonb END AS spec,
  CASE kind WHEN 'evidence' THEN '["a","b"]'::jsonb ELSE '"a"'::jsonb END AS val
  FROM generate_series(1,6) n CROSS JOIN unnest(ARRAY['verdict','evidence','argument']) kind
 )
-INSERT INTO mission3_internal.catalog(room,fields,expected,version)
-SELECT 6,jsonb_object_agg(k,spec),jsonb_object_agg(k,val),'synthetic' FROM entries;
+INSERT INTO mission3_internal.catalog(room,fields,expected,version,stages)
+SELECT 6,jsonb_object_agg(k,spec),jsonb_object_agg(k,val),'synthetic',
+ jsonb_build_array(jsonb_build_object('id','jury','fields',jsonb_agg(k ORDER BY k),'requires','[]'::jsonb)) FROM entries;
 
 CREATE SCHEMA test_m3;
 CREATE FUNCTION test_m3.full_answer(p_reverse boolean DEFAULT false) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
@@ -99,23 +102,37 @@ DO $$ DECLARE r jsonb; BEGIN
  r:=public.mission3_room(1,'load');
  IF r->>'status' IS DISTINCT FROM 'loaded' OR r->>'revision' IS DISTINCT FROM '0' THEN RAISE EXCEPTION 'Load mismatch: %',r; END IF;
  BEGIN PERFORM public.mission3_room(1,'save',0,'{"unknown":"x"}'); RAISE EXCEPTION 'Unknown field accepted'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
- r:=public.mission3_room(1,'save',0,'{"a":"y"}');
+ r:=public.mission3_room(1,'save',0,'{"a":"y","b":"x"}');
  IF r->>'status' IS DISTINCT FROM 'saved' OR r->>'revision' IS DISTINCT FROM '1' THEN RAISE EXCEPTION 'Save mismatch: %',r; END IF;
- r:=public.mission3_room(1,'verify',1,'{"a":"y"}');
+ r:=public.mission3_room(1,'verify',1,'{"a":"y","b":"x"}');
  IF r IS DISTINCT FROM '{"status":"rejected"}'::jsonb THEN RAISE EXCEPTION 'Wrong answer leaked details: %',r; END IF;
 END $$;
 -- Second member sees the same revision; a stale write conflicts rather than overwrites.
 SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000002',false);
 DO $$ DECLARE r jsonb; BEGIN
  r:=public.mission3_room(1,'load');
- IF r->'draft' IS DISTINCT FROM '{"a":"y"}'::jsonb THEN RAISE EXCEPTION 'Shared draft missing'; END IF;
+ IF r->'draft' IS DISTINCT FROM '{"a":"y","b":"x"}'::jsonb THEN RAISE EXCEPTION 'Shared draft missing'; END IF;
  r:=public.mission3_room(1,'save',0,'{"a":"x"}');
- IF r->>'status' IS DISTINCT FROM 'conflict' OR r->'draft' IS DISTINCT FROM '{"a":"y"}'::jsonb THEN RAISE EXCEPTION 'Stale write lost draft'; END IF;
- r:=public.mission3_room(1,'save',1,'{"a":"x"}');
+ IF r->>'status' IS DISTINCT FROM 'conflict' OR r->'draft' IS DISTINCT FROM '{"a":"y","b":"x"}'::jsonb THEN RAISE EXCEPTION 'Stale write lost draft'; END IF;
+ r:=public.mission3_room(1,'save',1,'{"a":"x","b":"x"}');
  IF r->>'revision' IS DISTINCT FROM '2' THEN RAISE EXCEPTION 'Revision not incremented'; END IF;
- r:=public.mission3_room(1,'verify',1,'{"a":"x"}');
+ r:=public.mission3_room(1,'verify',1,'{"a":"x","b":"x"}');
  IF r->>'status' IS DISTINCT FROM 'conflict' THEN RAISE EXCEPTION 'Stale verify accepted'; END IF;
- r:=public.mission3_room(1,'verify',2,'{"a":"x"}');
+ BEGIN PERFORM public.mission3_stage(1,'second',2); RAISE EXCEPTION 'Stage dependency skipped'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ r:=public.mission3_room(1,'verify',2,'{"a":"x","b":"x"}');
+ IF r IS DISTINCT FROM '{"status":"rejected"}'::jsonb THEN RAISE EXCEPTION 'Unsealed room credited'; END IF;
+ r:=public.mission3_stage(1,'first',2);
+ IF r->>'status' IS DISTINCT FROM 'stage-approved' THEN RAISE EXCEPTION 'Stage not credited'; END IF;
+ r:=public.mission3_stage(1,'second',2);
+ IF r->'stages' IS DISTINCT FROM '["first","second"]'::jsonb THEN RAISE EXCEPTION 'Stage chain not sealed'; END IF;
+ r:=public.mission3_room(1,'save',2,'{"a":"y","b":"x"}');
+ IF r->'stages' IS DISTINCT FROM '[]'::jsonb THEN RAISE EXCEPTION 'Dependent seals not invalidated'; END IF;
+ r:=public.mission3_stage(1,'first',3);
+ IF r IS DISTINCT FROM '{"status":"stage-rejected"}'::jsonb THEN RAISE EXCEPTION 'Stage rejection leaked or accepted'; END IF;
+ PERFORM public.mission3_room(1,'save',3,'{"a":"x","b":"x"}');
+ PERFORM public.mission3_stage(1,'first',4);
+ PERFORM public.mission3_stage(1,'second',4);
+ r:=public.mission3_room(1,'verify',4,'{"a":"x","b":"x"}');
  IF r->>'status' IS DISTINCT FROM 'approved' OR r#>>'{receipt,scope}' IS DISTINCT FROM 'room' THEN RAISE EXCEPTION 'Room not credited'; END IF;
 END $$;
 -- Same class, different team without M2; other class is closed.
@@ -135,11 +152,14 @@ END $$;
 SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',false);
 DO $$ DECLARE r jsonb; n int; rec jsonb; BEGIN
  FOR n IN 2..5 LOOP
-   PERFORM public.mission3_room(n,'save',0,'{"a":"x"}');
-   r:=public.mission3_room(n,'verify',1,'{"a":"x"}');
+   PERFORM public.mission3_room(n,'save',0,'{"a":"x","b":"x"}');
+   PERFORM public.mission3_stage(n,'first',1);
+   PERFORM public.mission3_stage(n,'second',1);
+   r:=public.mission3_room(n,'verify',1,'{"a":"x","b":"x"}');
    IF r->>'status' IS DISTINCT FROM 'approved' THEN RAISE EXCEPTION 'Room % failed',n; END IF;
  END LOOP;
  BEGIN PERFORM public.mission3_room(6,'save',0,'{"j1_evidence":["a","a"]}'); RAISE EXCEPTION 'Duplicate set accepted'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+ BEGIN PERFORM public.mission3_stage(6,'jury',0); RAISE EXCEPTION 'Jury stage grading exposed'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
  r:=public.mission3_room(6,'save',0,test_m3.full_answer(true));
  IF r->'draft' IS DISTINCT FROM test_m3.full_answer(false) THEN RAISE EXCEPTION 'Set not canonicalized'; END IF;
  r:=public.mission3_room(6,'verify',1,test_m3.full_answer(true));
