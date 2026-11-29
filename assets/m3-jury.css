@@ -799,3 +799,128 @@
   .jury-scene .jury-folder,.jury-folder-print,.jury-folder-open > span,.jury-proof-photo img,.jury-proof { transition:none!important; }
   .jury-scene .jury-folder:not(:disabled):hover,.jury-folder:not(:disabled):hover .jury-folder-print,.jury-proof-open:hover .jury-proof-photo img { transform:none; }
 }
+
+/* Maqueta aprobada: mesa de historiador, tres columnas y cartelas de consulta.
+   Toda la interfaz es HTML interactivo, no una captura con botones superpuestos. */
+.jury-scene[data-jury-scene="case"] {
+  background:radial-gradient(ellipse at 48% 38%,#8c562320 10%,#160b07b0 100%),linear-gradient(180deg,#160b0755,#30150722),url('./m3-cinema/premium/walnut.webp') center top/740px 106px repeat;
+}
+.jury-immersive { max-width:1540px; width:100%; padding:clamp(12px,1.5vw,24px); display:grid; gap:23px; align-content:start; min-width:0; color:#fff0cc; }
+.jury-immersive-header { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,2.1fr) minmax(0,.95fr); align-items:center; gap:20px; }
+.jury-engraved { position:relative; isolation:isolate; border:3px double #edc477; border-radius:5px; background:radial-gradient(ellipse at 50% 5%,#294a36,#14261d 80%); color:#ffe5a5; box-shadow:0 0 0 2px #251607,0 0 0 3px #9d6e31,inset 0 0 0 3px #0e2117,inset 0 0 0 4px #a97e3b78,0 5px 9px #100803aa; text-shadow:0 2px 2px #110b08; }
+.jury-museum-title { display:flex; align-items:center; justify-content:center; gap:12px; min-width:0; padding:11px 16px; text-align:center; }
+.jury-museum-title h2 { color:#ffe7b0; font-size:clamp(1.35rem,2.25vw,2.45rem); text-transform:uppercase; letter-spacing:.02em; line-height:1.04; }
+.jury-museum-title p { color:#f4c986; font-size:clamp(.9rem,1.4vw,1.3rem); margin-top:5px; }
+.jury-museum-scale { flex:0 0 clamp(36px,4.7vw,70px); height:clamp(36px,4.7vw,70px); color:#edc16b; border:2px solid #bd8c45; border-radius:50%; padding:6px; }
+.jury-museum-scale svg,.jury-exhibit-lens svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.jury-immersive .jury-archive-back { justify-self:start; min-height:44px; border:3px double #edc477; background:#1d3425; font-size:clamp(.85rem,1.2vw,1.06rem); box-shadow:0 0 0 2px #301b0d,0 4px 8px #0d0706; }
+.jury-immersive-counter { display:grid; justify-items:center; gap:4px; min-width:0; padding:7px 8px; text-align:center; }
+.jury-immersive-counter b { font-size:clamp(.92rem,1.4vw,1.2rem); }
+.jury-immersive-counter .jury-case-nav { display:flex; flex-wrap:nowrap; gap:4px; width:auto; padding:2px; }
+.jury-immersive .jury-case-tab { width:clamp(25px,2.3vw,34px); min-width:0; min-height:0; height:clamp(25px,2.3vw,34px); border-radius:50%; padding:0; font-size:.8rem; color:#f9d58b; background:#17271b; border:1px solid #c89d4f; box-shadow:none; }
+.jury-immersive .jury-case-tab[aria-current] { background:radial-gradient(circle at 38% 25%,#fff3b3,#c38a31 78%); color:#301d0f; outline:none; }
+.jury-immersive-grid { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.25fr) minmax(0,1.3fr); gap:clamp(13px,1.5vw,23px); align-items:start; min-width:0; }
+.jury-dossier,.jury-immersive-main,.jury-exhibit-panel { min-width:0; }
+.jury-dossier { padding:21px 6px 8px; display:grid; gap:19px; }
+.jury-dossier-stack { position:relative; isolation:isolate; }
+.jury-dossier-stack::before,.jury-dossier-stack::after { content:''; position:absolute; inset:0; border:1px solid #987042; border-radius:6px; background:#caa368 url('./m3-jury/textura-papel.webp') center/cover; box-shadow:0 5px 10px #1a0b06b0; }
+.jury-dossier-stack::before { z-index:-2; transform:rotate(-5deg) translate(-3px,1px); background-color:#b3864c; }
+.jury-dossier-stack::after { z-index:-1; transform:rotate(3deg) translate(3px,-8px); }
+.jury-dossier-sheet { position:relative; min-width:0; padding:clamp(15px,2vw,28px) clamp(10px,1.35vw,20px) 48px; background:radial-gradient(ellipse at 45% 35%,#fff3cf55,#a4692b40),#e6c492 url('./m3-jury/textura-papel.webp') center/cover; color:#322013; border:1px solid #9f713f; border-radius:6px; box-shadow:inset 0 0 0 5px #c292504a,0 8px 17px #100703b8; text-align:center; transform:rotate(-1.5deg); }
+.jury-dossier-clip { position:absolute; left:15%; top:-15px; width:22px; height:76px; border:4px solid #ac833d; border-bottom-width:5px; border-radius:16px; box-shadow:2px 2px 2px #523916b0,inset 1px 1px 0 #eed6a0; transform:rotate(-6deg); }
+.jury-dossier-stamp { display:table; margin:0 0 25px auto; border:3px double #842b21; padding:7px 12px; font-size:clamp(.7rem,1vw,.96rem); font-weight:700; color:#842b21; line-height:1.12; transform:rotate(-4deg); }
+.jury-dossier-stamp strong { font-size:clamp(1.45rem,2.6vw,2.6rem); }
+.jury-dossier-sheet h3 { font-size:clamp(1.55rem,2.65vw,2.8rem); line-height:1.04; text-wrap:balance; overflow-wrap:anywhere; margin:0 0 8px; }
+.jury-dossier-date { font-size:clamp(1.1rem,1.8vw,1.6rem); font-weight:700; }
+.jury-dossier-image { margin:23px 0 12px; padding:8px; background:#fff0d2; box-shadow:2px 5px 8px #63421f8c; border:1px solid #ba9968; transform:rotate(-1.5deg); }
+.jury-dossier-image img { display:block; width:100%; height:auto; min-height:clamp(150px,17vw,270px); max-height:300px; object-fit:contain; background:#d6c09a; }
+.jury-dossier-wax { position:absolute; width:clamp(56px,7vw,108px); height:auto; right:0; bottom:2px; transform:rotate(8deg); filter:drop-shadow(1px 4px 3px #5b351c); pointer-events:none; }
+.jury-dossier-status { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #a77a40; background:#2b190fe6; color:#f9dfac; font-weight:700; font-size:.86rem; box-shadow:0 3px 7px #150a07; }
+.jury-dossier-status progress { min-width:0; flex:1; height:8px; accent-color:#cc9c49; }
+.jury-immersive-main { display:grid; gap:27px; padding-top:15px; }
+.jury-immersive-paper { position:relative; background:radial-gradient(ellipse at 46% 28%,#fff2cf5c,#a56e2e22),#efd6aa url('./m3-jury/textura-papel.webp') center/cover; color:#2e1c12; border:1px solid #ac8047; border-radius:6px; box-shadow:inset 0 0 0 4px #c89b584a,inset 0 0 0 5px #8e603955,0 7px 12px #170a05ad; padding:29px 18px 17px; }
+.jury-immersive-paper > .jury-engraved { display:flex; align-items:center; justify-content:center; gap:9px; width:max-content; max-width:calc(100% - 16px); padding:5px 12px; margin:-46px auto 13px; font-size:clamp(.93rem,1.32vw,1.25rem); text-transform:uppercase; line-height:1.15; text-align:center; }
+.jury-immersive-paper > .jury-engraved span { color:#d0a056; font-size:.8em; }
+.jury-burgundy { background:radial-gradient(ellipse at 45% 10%,#79392d,#492019 82%); }
+.jury-assertion { min-height:160px; }
+.jury-assertion > p { font-size:clamp(1.12rem,1.8vw,1.65rem); font-weight:700; font-style:italic; line-height:1.36; text-wrap:pretty; }
+.jury-immersive .jury-verdict-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.jury-immersive .jury-verdict-options .jury-option { display:flex; align-items:center; justify-content:center; gap:7px; min-height:64px; padding:10px 6px; text-transform:uppercase; font-size:clamp(1.05rem,1.55vw,1.36rem); border:4px double #547048; color:#284b2b; background:linear-gradient(#f8e9c7,#ead4a7); border-radius:6px; box-shadow:0 3px 5px #69451d55; }
+.jury-immersive .jury-verdict-options [data-id="gezurra"] { border-color:#8b3930; color:#782c27; }
+.jury-immersive .jury-verdict-options .jury-option::before { content:none; }
+.jury-verdict-symbol { display:inline-grid; place-items:center; flex:0 0 30px; height:30px; border-radius:50%; background:#385c37; color:#f8e9ca; font-size:1.15rem; line-height:1; }
+.jury-immersive [data-id="gezurra"] .jury-verdict-symbol { background:#8b3930; }
+.jury-immersive .jury-verdict-options .jury-option[aria-pressed="true"] { background:#f1cc88; box-shadow:0 0 0 3px #b18136,0 4px 6px #69451d55; }
+.jury-immersive .jury-arguments { gap:0; }
+.jury-immersive .jury-arguments .jury-option { min-height:61px; background:transparent; border:0; border-bottom:1px solid #96673378; box-shadow:none; border-radius:0; font-size:clamp(.94rem,1.18vw,1.06rem); font-weight:600; padding:12px 7px; line-height:1.35; }
+.jury-immersive .jury-arguments .jury-option:last-child { border-bottom:0; }
+.jury-immersive .jury-arguments .jury-option::before { flex-basis:19px; height:19px; margin-right:10px; box-shadow:inset 0 0 3px #865d2b6e; }
+.jury-immersive .jury-arguments .jury-option[aria-pressed="true"] { background:#ecc78199; outline:1px solid #b18440; box-shadow:none; }
+.jury-exhibit-panel { background:linear-gradient(#b9925b88,#a36e3b33),#e4c18e url('./m3-jury/textura-papel.webp') center/cover; padding:10px; border:1px solid #997142; border-radius:8px; color:#302013; box-shadow:0 7px 15px #160904c7,inset 0 0 0 4px #bb8c5355; }
+.jury-exhibit-title { display:flex; align-items:center; justify-content:center; gap:7px; padding:8px 7px; margin:0; background:#f6deb0; border:3px double #a87c42; border-radius:3px; color:#392316; text-transform:uppercase; font-size:clamp(.92rem,1.3vw,1.18rem); line-height:1.16; }
+.jury-exhibit-title .jury-emblem { width:29px; height:29px; color:#734619; }
+.jury-exhibit-intro { font-size:.86rem; margin:8px 2px 10px!important; color:#51351e; text-align:center; }
+.jury-exhibit-list { display:grid; gap:11px; }
+.jury-exhibit { min-width:0; background:#f6dfb3 url('./m3-jury/textura-papel.webp') center/cover; border:1px solid #ab8048; border-radius:5px; box-shadow:0 3px 6px #5c391b6e,inset 0 0 0 3px #cc9d574a; padding:6px; }
+.jury-exhibit-open { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:9px; width:100%; min-width:0; text-align:left; font-family:var(--jury-serif); color:#2c1d13; background:none; border:0; border-radius:3px; padding:0; cursor:zoom-in; align-items:stretch; }
+.jury-exhibit-photo { display:flex; align-items:center; min-width:0; min-height:114px; overflow:hidden; padding:3px; background:#d5bb91; border:1px solid #aa814a; box-shadow:inset 0 0 0 2px #fff0d4; }
+.jury-exhibit-photo img { display:block; width:100%; height:auto; max-height:190px; object-fit:contain; transition:transform .25s ease; }
+.jury-exhibit-open:hover .jury-exhibit-photo img { transform:scale(1.035); }
+.jury-exhibit-copy { min-width:0; display:flex; flex-direction:column; gap:4px; padding:4px 3px 4px 0; }
+.jury-exhibit-kicker { display:block; border-bottom:1px solid #9c713f; padding:0 25px 4px 0; color:#5f361d; font-weight:700; font-size:.92rem; }
+.jury-exhibit-copy b { display:block; font-size:clamp(.96rem,1.25vw,1.16rem); line-height:1.13; overflow-wrap:anywhere; }
+.jury-exhibit-summary { font-size:clamp(.8rem,1vw,.94rem); line-height:1.28; overflow-wrap:anywhere; }
+.jury-exhibit-copy small { color:#704b26; margin-top:auto; font:700 .68rem/1.2 Arial,sans-serif; }
+.jury-exhibit-lens { position:absolute; right:1px; top:1px; width:27px; height:27px; padding:3px; border:3px double #d1a55c; border-radius:4px; background:#583b20; color:#ffe4a5; box-shadow:0 2px 3px #6c4a30; }
+.jury-immersive-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:0 3px; }
+.jury-immersive .jury-submit-case { background:radial-gradient(ellipse at 50% 0,#365740,#162b1e); border:4px double #e6b965; color:#ffe4a8; font-size:clamp(1.05rem,1.7vw,1.6rem); padding:12px 22px; min-height:58px; gap:18px; box-shadow:0 0 0 2px #482a13,0 5px 10px #170a04,inset 0 0 0 2px #0e1c13; }
+.jury-immersive .jury-tools { margin:0; background:#21140dbd; }
+@media(max-width:1200px) {
+ .jury-immersive-grid { grid-template-columns:minmax(0,.75fr) minmax(0,1.27fr) minmax(0,1.2fr); gap:13px; }
+ .jury-immersive-paper { padding-inline:12px; }
+ .jury-exhibit-open { grid-template-columns:minmax(0,.85fr) minmax(0,1fr); gap:6px; }
+ .jury-exhibit-photo { min-height:92px; }
+ .jury-exhibit-kicker { font-size:.8rem; }
+}
+@media(max-width:980px) {
+ .jury-immersive-header { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+ .jury-museum-title { grid-column:1/-1; grid-row:1; }
+ .jury-immersive-counter { justify-self:end; }
+ .jury-immersive-grid { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:23px 18px; }
+ .jury-exhibit-panel { grid-column:1/-1; }
+ .jury-exhibit-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .jury-exhibit-open { grid-template-columns:minmax(0,1fr); }
+ .jury-exhibit-photo { min-height:100px; max-height:170px; }
+ .jury-exhibit-photo img { max-height:160px; }
+ .jury-exhibit-kicker { padding-right:0; }
+ .jury-dossier-image img { max-height:310px; }
+}
+@media(max-width:620px) {
+ .jury-immersive { padding:13px 9px 18px; gap:18px; }
+ .jury-immersive-header { grid-template-columns:minmax(0,1fr); }
+ .jury-immersive-counter { justify-self:stretch; }
+ .jury-immersive .jury-archive-back { grid-row:2; justify-self:start; }
+ .jury-immersive .jury-case-tab { width:38px;height:38px; }
+ .jury-immersive-grid { display:flex; flex-direction:column; gap:24px; }
+ .jury-dossier,.jury-immersive-main,.jury-exhibit-panel { width:100%; }
+ .jury-dossier { padding:12px 8px 0; }
+ .jury-dossier-sheet { transform:none; padding:15px 13px 25px; }
+ .jury-dossier-stamp { margin-bottom:8px; }
+ .jury-dossier-image { margin:12px 0 9px; }
+ .jury-dossier-image img { min-height:0; max-height:205px; }
+ .jury-dossier-sheet h3 { font-size:1.85rem; }
+ .jury-immersive-main { padding-top:8px; }
+ .jury-immersive-paper { padding:28px 12px 14px; }
+ .jury-immersive-paper > .jury-engraved { font-size:.97rem; }
+ .jury-assertion { min-height:0; }
+ .jury-immersive .jury-verdict-options .jury-option { font-size:1.04rem; min-height:55px; }
+ .jury-verdict-symbol { flex-basis:25px; height:25px; }
+ .jury-exhibit-list { grid-template-columns:minmax(0,1fr); }
+ .jury-exhibit-open { grid-template-columns:minmax(0,.85fr) minmax(0,1fr); }
+ .jury-exhibit-photo { max-height:none; }
+ .jury-exhibit-summary { font-size:.89rem; }
+ .jury-exhibit-kicker { padding-right:25px; }
+ .jury-immersive-footer { justify-content:center; }
+ .jury-immersive .jury-submit-case { width:100%; }
+}
+@media(prefers-reduced-motion:reduce) { .jury-exhibit-photo img { transition:none; } .jury-exhibit-open:hover .jury-exhibit-photo img { transform:none; } }
