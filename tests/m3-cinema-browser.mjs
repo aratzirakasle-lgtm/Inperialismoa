@@ -40,7 +40,7 @@ try {
   const root = page.locator('.m3-cinema');
   const screen = root.locator('[data-cinema-screen]');
   await root.waitFor();
-  assert.equal(await root.getAttribute('data-cinema-build'),'ikusi1');
+  assert.equal(await root.getAttribute('data-cinema-build'),'urratsez1');
   const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));await root.locator('[data-cinema-option]').evaluateAll(async els=>{for(const el of els){const imgs=[...el.querySelectorAll('.cinema-answer-image')];if(!imgs.length)throw Error('Missing illustrated answer: '+el.dataset.cinemaOption);if(el.querySelector('.cinema-choice-lamp'))throw Error('Unnecessary indicator on answer: '+el.dataset.cinemaOption);await Promise.all(imgs.map(img=>img.decode()));if(imgs.some(img=>!img.naturalWidth||img.alt!==''))throw Error('Invalid answer art');}});};
   await verifyLabels();
   const assets = {
@@ -194,11 +194,11 @@ try {
   await watch('t_a_sender');
   await identity.click();
   assert.equal(await control('t_a_sender').locator('[data-cinema-option="ru"]').getAttribute('data-verdict'),'right');
-  assert.equal(await feedback.textContent(),'Potentzia zuzen identifikatuta. Ikusi gainerako eszenak.');
+  assert.match(await feedback.textContent(),/1\/4 zuzen.*Zer hartu/);
   assert.equal(await root.locator('[data-cinema-film="a"] .cinema-film-label').textContent(),'Errusia');
   assert.match(await root.locator('[data-cinema-edit-title]').textContent(),/^Errusia/);
   assert.equal(await activeStep.getAttribute('data-flow-step'),'film');
-  assert.equal(await root.locator('.cinema-control[data-result="locked"]').count(),0);
+  assert.equal(await root.locator('.cinema-control[data-result="locked"]').count(),2);
   assert.equal(await control('t_a_sender').locator('[data-cinema-dial]').isDisabled(),true);
   assert.equal(await root.locator('[data-cinema-count]').textContent(),'0 / 3 film berreskuratuta');
   assert.equal(await identity.isVisible(),false);
@@ -214,6 +214,9 @@ try {
     assert.equal(await screen.locator('.cinema-caption strong').textContent(),label);
     await shot('02b-hartu-'+id);
     await watch('t_a_siberia');
+    await check.click();
+    assert.equal(await control('t_a_siberia').getAttribute('data-result'),'wrong');
+    assert.equal(await control('t_a_direction').locator('[data-cinema-option]').first().isDisabled(),true);
   }
   await choose('t_a_siberia','siberia');
   const lever = control('t_a_siberia').locator('[data-cinema-act]');
@@ -260,13 +263,17 @@ try {
   await page.locator('#m3-room-header [data-m3-room="5"]').click();
   assert.equal(await count.textContent(),'2 / 12 erabaki osatuta');
   assert.equal(await root.getAttribute('data-running'),'false');
+  assert.equal(await control('t_a_direction').locator('[data-cinema-option]').first().isDisabled(),true);
+  await check.click();
+  assert.equal(await control('t_a_siberia').getAttribute('data-result'),'right');
   await choose('t_a_direction','himalaya-india');
   await act('t_a_direction');
   await page.waitForSelector('.cinema-effect--direction');
   await watch('t_a_direction');
+  await check.click();
   await choose('t_a_china','cape-verde');
   await act('t_a_china');
-  assert.match(await screen.evaluate(el=>el.style.getPropertyValue('--shot')),/capeverde.webp/);
+  assert.match(await screen.evaluate(el=>el.style.getPropertyValue('--shot')),/cape-verde\.webp|The_Valley_at_Paul/);
   assert.equal(await screen.locator('.cinema-map').isVisible(),false);
   await page.waitForTimeout(540);
   await shot('03b-cabo-verde-paisaje');
@@ -314,16 +321,15 @@ try {
   await shot('05-barco');
   await pause.click();
   await watch('t_b_occupation');
+  await check.click();
   await choose('t_b_cuba','annex');
   assert.equal(await screen.locator('.cinema-effect--annex').count(),0);
   assert.equal(await screen.locator('.cinema-draft').isVisible(),true);
   await watch('t_b_cuba');
-  assert.equal(await check.isDisabled(),true);
-  await choose('t_b_war','war-1898');
-  await act('t_b_war');
-  await watch('t_b_war');
+  assert.equal(await check.isDisabled(),false);
   await check.click();
   assert.equal(await control('t_b_cuba').getAttribute('data-result'),'wrong');
+  assert.equal(await control('t_b_war').locator('[data-cinema-option]').first().isDisabled(),true);
   assert.equal(await root.locator('[data-cinema-film="c"]').isDisabled(),true);
   await choose('t_b_cuba','control');
   await page.waitForTimeout(650);
@@ -332,6 +338,10 @@ try {
   await shot('06-control-cuba');
   await pause.click();
   await watch('t_b_cuba');
+  await check.click();
+  await choose('t_b_war','war-1898');
+  await act('t_b_war');
+  await watch('t_b_war');
   await check.click();
   await screen.getByText('Filipinak',{exact:true}).waitFor();
   await screen.getByText('Puerto Rico',{exact:true}).waitFor();
@@ -356,6 +366,7 @@ try {
   await shot('08-anexion');
   await pause.click();
   await watch('t_c_annex');
+  await check.click();
   await choose('t_c_manchuria','manchuria');
   await act('t_c_manchuria');
   await page.waitForTimeout(650);
@@ -363,6 +374,7 @@ try {
   await shot('09-protectorado');
   await pause.click();
   await watch('t_c_manchuria');
+  await check.click();
   await choose('t_c_rivals','china-russia');
   await act('t_c_rivals');
   assert.equal(await screen.locator('.cinema-map').isVisible(),false);

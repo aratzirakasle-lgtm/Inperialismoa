@@ -46,23 +46,25 @@ test('the twelve decisions require verification and unlock their films in order'
     assert.equal(progress().film_complete,false);
     assert.equal(M.configure(cinema,identity.id,wrongIdentity),false);
 
-    for (const {id,options} of decisions) {
+    for (const [index,{id,options}] of decisions.entries()) {
+      const next = decisions[index+1];
       const wrong = options.find(([option])=>option!==key[id])[0];
+      assert.equal(M.currentField(cinema,film).id,id);
+      if (next) assert.equal(M.configure(cinema,next.id,key[next.id]),false);
       assert.equal(M.configure(cinema,id,wrong),true);
-      assert.equal(M.previewSeen(cinema,id),false);
       assert.equal(M.checkFilm(cinema,film.id),false);
       assert.equal(M.markPreviewSeen(cinema,id,wrong),true);
-    }
-    assert.equal(M.checkFilm(cinema,film.id),false);
-    for (const {id} of decisions) {
+      assert.equal(M.checkFilm(cinema,film.id),false);
       assert.equal(cinema.results[id],'wrong');
+      if (next) assert.equal(M.configure(cinema,next.id,key[next.id]),false);
       assert.equal(M.configure(cinema,id,key[id]),true);
       assert.equal(M.previewSeen(cinema,id),false);
       assert.equal(M.checkFilm(cinema,film.id),false);
       assert.equal(M.markPreviewSeen(cinema,id,key[id]),true);
+      assert.equal(M.checkFilm(cinema,film.id),true);
+      assert.equal(M.configure(cinema,id,wrong),false);
+      assert.equal(M.checkFilm(cinema,film.id),false);
     }
-    assert.equal(M.checkFilm(cinema,film.id),true);
-    assert.equal(M.checkFilm(cinema,film.id),false);
     assert.deepEqual(progress(),{
       configured:4,right:4,intro_seen:true,identity_answered:true,identity_correct:true,
       film_checked:true,film_complete:true,
@@ -136,3 +138,5 @@ test('all twelve decision headings are explicit questions and verified scenes di
  });
 
 test('all 36 draft alternatives have illustrated scenes and no map fallback',()=>{for(const film of M.FILMS)for(const field of film.fields)for(const [id,label] of field.options){const frames=preview(field,id,label);assert.ok(frames.length);assert.ok(frames.every(f=>f.art&&f.mode!=='map'),field.id+': '+id);}});
+
+ test('power choices are geographic photographs rather than flag symbols',()=>{for(const film of M.FILMS)for(const [id,label] of film.fields[0].options){const frame=preview(film.fields[0],id,label)[0];assert.equal(frame.art,id);assert.equal(frame.mode,'land');}});

@@ -1,3 +1,4 @@
+import {photoSource, photoLocal} from './m3-cinema-photos.mjs?v=urratsez1';
 const asset = path => new URL('../assets/' + path, import.meta.url).href;
 const extraArt = {
   'cape-verde':'m3-enigma-hd89/capeverde.webp', sahara:'m3-enigma-hd89/sahara.webp',
@@ -11,6 +12,21 @@ const extraArt = {
   'china-symbol':'m3-cinema/answers/china.svg',
 };
 const landscape = name => asset(extraArt[name] || 'm3-cinema/' + name + '.webp');
+const photoCache = new Map();
+export function photoURL(id) {
+  const photo = photoSource(id);
+  if (!photo) return null;
+  return photoCache.get(id) || photo.url;
+}
+export function preloadPhotos() {
+  for (const id of ['ru','jp','us','sahara','libya','eritrea','cape-verde']) {
+    if (photoCache.has(id)) continue;
+    const image = new Image();
+    image.onload = () => { photoCache.set(id,image.src); };
+    image.onerror = () => { photoCache.set(id,photoSource(id).url); const remote = new Image(); remote.src = photoSource(id).url; };
+    image.src = photoLocal(id);
+  }
+}
 
 const effectLight = `<defs>
   <radialGradient id="cinema-effect-glow">
@@ -155,10 +171,10 @@ export function preview(field, value, label) {
   const action = field.action || 'KUBAKO MEKANISMOA';
   const scene = (art, mode='land', effect='', title=label) => shot(art,mode,title,effect,action,2400);
   const pair = (items, mode='land', effect='') => items.map(([art,title])=>scene(art,mode,effect,title));
-  const countries = {'china-russia':[['china','Txina'],['siberia','Errusia']], 'spain-portugal':[['spain','Espainia'],['portugal','Portugal']], 'belgium-italy':[['belgium','Belgika'],['italy','Italia']]};
+  const countries = {'china-russia':[['china','Txina'],['ru','Errusia']], 'spain-portugal':[['spain','Espainia'],['portugal','Portugal']], 'belgium-italy':[['belgium','Belgika'],['italy','Italia']]};
   switch (field.id) {
     case 't_a_sender': case 't_b_sender': case 't_c_sender':
-      return [scene(value,'symbol')];
+      return [scene(value,'land')];
     case 't_a_siberia':
       return [scene(value,value==='siberia'?'train':'land')];
     case 't_a_direction':
@@ -212,7 +228,8 @@ export function stage(root, onPlayback) {
     clue.hidden = !frame.clue;
     if (frame.clue && clueText.textContent !== frame.clue) clueText.textContent = frame.clue;
     screen.dataset.intro = String(Boolean(frame.intro));
-    const source = frame.art ? landscape(frame.art) : asset('atlas-museum-world.svg');
+    const photo = photoSource(frame.art);
+    const source = frame.art ? (photoURL(frame.art) || landscape(frame.art)) : asset('atlas-museum-world.svg');
     screen.style.setProperty('--shot', `url("${source}")`);
     map.hidden = frame.mode !== 'map';
     const points = frame.points || [];
@@ -227,7 +244,7 @@ export function stage(root, onPlayback) {
     pins.innerHTML = lines + points.map(({key,x,y}) =>
       `<i data-place="${key}" style="left:${x / 7.2}%;top:${y / 3.6}%"></i>`).join('');
     imageLabel.hidden = false;
-    imageLabel.textContent = frame.mode === 'symbol' ? 'Ikur sinbolikoa' : frame.art === 'berlin' ? 'Karikaturaren irudikapena' : frame.art === 'fachoda' ? 'Gatazkaren irudikapena' : frame.mode === 'map' ? 'Mapa eskematikoa' : 'Paisaia birsortua';
+    imageLabel.textContent = photo ? 'Gaur egungo argazkia · '+photo.author : frame.mode === 'symbol' ? 'Ikur sinbolikoa' : frame.art === 'berlin' ? 'Karikaturaren irudikapena' : frame.art === 'fachoda' ? 'Gatazkaren irudikapena' : frame.mode === 'map' ? 'Mapa eskematikoa' : 'Paisaia birsortua';
     screen.dataset.mode = frame.mode;
     screen.dataset.draft = String(draft);
     screen.dataset.motion = 'false';

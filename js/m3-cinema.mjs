@@ -62,14 +62,16 @@ export function markIntroSeen(state, filmId) {
   if (filmId === state.active) state.introsSeen.add(filmId);
 }
 
+export function currentField(state, film = FILMS.find(item => item.id === state.active)) {
+  return film?.fields.find(({id}) => state.results[id] !== 'right') || null;
+}
+
 export function configure(state, fieldId, optionId) {
   const film = FILMS.find(item => item.id === state.active);
   const field = film?.fields.find(item => item.id === fieldId);
   if (!field?.options.some(([id]) => id === optionId) || state.answers[fieldId] === optionId ||
       !state.introsSeen.has(film.id) || state.completed.includes(film.id)) return false;
-  const identity = film.fields[0].id;
-  const identified = state.results[identity] === 'right';
-  if (fieldId === identity ? identified : !identified) return false;
+  if (currentField(state,film)?.id !== fieldId) return false;
 
   state.answers[fieldId] = optionId;
   delete state.results[fieldId];
@@ -87,31 +89,31 @@ export function markPreviewSeen(state, fieldId, optionId) {
   return true;
 }
 export function readyToCheck(state, film, identityOnly = false) {
-  return Boolean(film && (identityOnly ? film.fields.slice(0,1) : film.fields).every(({id}) => previewSeen(state,id)));
+  if (!film || film.id !== state.active || !state.introsSeen.has(film.id)) return false;
+  const field = currentField(state,film);
+  return Boolean(field && (field.id === film.fields[0].id) === identityOnly && previewSeen(state,field.id));
 }
 
 export function checkIdentity(state, filmId = state.active) {
   if (filmId !== state.active || !state.introsSeen.has(filmId)) return false;
   const identity = FILMS.find(film => film.id === filmId)?.fields[0].id;
-  if (!previewSeen(state,identity)) return false;
+  if (!identity || currentField(state)?.id !== identity || !previewSeen(state,identity)) return false;
   const correct = state.answers[identity] === previewKey[identity];
   state.results[identity] = correct ? 'right' : 'wrong';
   return correct;
 }
 
+// Verify only the current decision; a wrong answer never unlocks the next one.
 export function checkFilm(state, filmId = state.active) {
   if (filmId !== state.active || state.completed.includes(filmId)) return false;
   const film = FILMS.find(item => item.id === filmId);
-  if (!film || state.results[film.fields[0].id] !== 'right' || !readyToCheck(state,film)) return false;
-
+  if (!film || !readyToCheck(state,film)) return false;
+  const field = currentField(state,film);
+  const correct = state.answers[field.id] === previewKey[field.id];
+  state.results[field.id] = correct ? 'right' : 'wrong';
   state.filmsChecked.add(filmId);
-  const decisions = film.fields.slice(1);
-  for (const { id } of decisions) {
-    state.results[id] = !state.answers[id] ? 'pending' : state.answers[id] === previewKey[id] ? 'right' : 'wrong';
-  }
-  const complete = decisions.every(({ id }) => state.results[id] === 'right');
-  if (complete) state.completed.push(filmId);
-  return complete;
+  if (correct && !currentField(state,film)) state.completed.push(filmId);
+  return correct;
 }
 
 export function filmProgress(state, film) {
