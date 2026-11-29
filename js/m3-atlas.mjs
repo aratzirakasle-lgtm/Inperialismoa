@@ -12,5 +12,5 @@ export function strategy(s,p,v){if(!validPower(p)||v!==''&&!STRATEGIES.some(([id
 export function rivalry(s,p){if(!validPower(p))return false;if(s.rivalry.includes(p))s.rivalry=s.rivalry.filter(x=>x!==p);else if(s.rivalry.length<2)s.rivalry.push(p);else return false;s.checked=false;return true;}
 export function progress(s){return TERRITORIES.filter(t=>validPower(s.territories[t.id])).length+Object.keys(POWERS).filter(p=>STRATEGIES.some(([id])=>id===s.strategies[p])).length+Number(s.rivalry.length===2);}
 export function correct(s){return TERRITORIES.every(t=>s.territories[t.id]===t.answer)&&Object.keys(STRATEGY_ANSWERS).every(p=>s.strategies[p]===STRATEGY_ANSWERS[p])&&s.rivalry.length===2&&s.rivalry.includes('uk')&&s.rivalry.includes('fr');}
-export const finished=s=>s.checked&&correct(s);
-export function seal(s){if(progress(s)!==14)return false;s.checked=true;return finished(s);}
+export const finished=s=>s.classroom?!!s.serverReceipt:s.checked&&correct(s);
+export function seal(s){if(s.classroom)return false;if(progress(s)!==14)return false;s.checked=true;return finished(s);}
