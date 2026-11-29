@@ -27,7 +27,7 @@ function button(action,label,style = '',extra = '') {
 }
 
 function sceneTitle(title,eyebrow = '6. ARIKETA') {
-  return '<header class="jury-plaque jury-heading"><span class="jury-emblem">'+scale+'</span><div><p>'+eyebrow+'</p><h2 tabindex="-1">'+title+'</h2></div></header>';
+  return '<header class="jury-plaque jury-heading"><span class="jury-emblem">'+scale+'</span><div><p>'+eyebrow+'</p><h2 tabindex="-1">'+title+'</h2></div><span class="jury-heading-ornament" aria-hidden="true">◆</span></header>';
 }
 
 function instructions() {
@@ -70,10 +70,10 @@ function caseMarkup(v,state,tools) {
   }).join('');
   const groupTitle = (id,title) => '<h3><span class="jury-emblem">'+glyph[id]+'</span>'+title+'</h3>';
   const nav = (offset,label) => button('case',label,'jury-secondary','data-index="'+(v.index+offset)+'"'+(!CASES[v.index+offset]?' disabled':''));
-  return '<div class="jury-work jury-case"><div class="jury-case-head">'+sceneTitle(item.title,'ESPEDIENTEA · '+num(v.index)+'/06')+casePicker(v.index)+'</div>'+
-    '<div class="jury-case-paper jury-paper"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" width="400" height="224" alt="">'+
+  return '<div class="jury-work jury-case"><div class="jury-case-head">'+sceneTitle(item.title,'ESPEDIENTEA · '+num(v.index)+'/06')+'<span class="jury-case-tally">'+caseProgress(state.draft,item)+'/3 beteta</span>'+casePicker(v.index)+'</div>'+
+    '<div class="jury-case-paper jury-paper"><div class="jury-case-grid"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" width="400" height="224" alt="">'+
     '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div><i class="jury-pin" aria-hidden="true"></i></div>'+
-    '<svg class="jury-threads" aria-hidden="true"></svg><div class="jury-case-grid">'+
+    '<svg class="jury-threads" aria-hidden="true"></svg>'+
     '<section class="jury-verdict">'+groupTitle('verdict','1. Epaia eman')+'<div class="jury-verdict-options" role="group" aria-label="Epaia">'+
     ['Egia','Gezurra'].map(label=>choice('verdict',label.toLowerCase(),label,state.draft[fieldId(item,'verdict')]===label.toLowerCase())).join('')+'</div></section>'+
     '<section class="jury-evidence">'+groupTitle('evidence','2. Frogak')+'<div class="jury-evidence-instruction"><p>'+ (item.instruction || 'Aukeratu '+item.count+' froga.')+'</p><b aria-label="Lotutako frogak">'+ids.length+'/'+item.count+'</b></div>'+
@@ -89,8 +89,8 @@ function review(v,state,tools) {
     unavailable:'Egiaztapena ez dago erabilgarri. Saiatu berriro konexioa berreskuratzean.',
     incomplete:'Erantzun gabe dauden atalak bete.',
   }[v.result];
-  return '<div class="jury-work jury-review"><div class="jury-review-desk"><img class="jury-review-board" src="'+art+'tablero-decorativo.webp" alt="">'+
-    '<div class="jury-review-paper jury-paper"><h2 tabindex="-1">Ikerketaren laburpena</h2>'+
+  return '<div class="jury-work jury-review"><div class="jury-review-desk"><div class="jury-review-display"><img class="jury-review-board" src="'+art+'tablero-decorativo.webp" alt=""><div class="jury-review-medallions" aria-label="Espedienteak">'+CASES.map((item,i)=>button('case','<span>'+num(i)+'</span><small>'+caseProgress(state.draft,item)+'/3</small>','jury-dossier-medallion','data-index="'+i+'" aria-label="'+item.title+' · '+caseProgress(state.draft,item)+'/3 beteta"')).join('')+'</div></div>'+
+    '<div class="jury-review-paper jury-paper"><span class="jury-paper-kicker">6. ARIKETA · 06 ESPEDIENTE</span><h2 tabindex="-1">Ikerketaren laburpena</h2>'+
     '<ol class="jury-review-list">'+CASES.map((item,i) => '<li>'+button('case','<span aria-hidden="true">'+num(i)+'</span><b>'+item.title+'</b><small>'+
       caseProgress(state.draft,item)+'/3 beteta</small>','jury-review-row','data-index="'+i+'"')+'</li>').join('')+'</ol>'+
     (message?'<p class="jury-message" role="alert">'+message+'</p>':!ready?'<p>Erantzun gabe dauden atalak bete.</p>':'')+'</div></div>'+
@@ -132,8 +132,8 @@ function markup(v,session,museumUrl) {
         '<h2 tabindex="-1">Historiaren<br> epaimahaia</h2></div>'+button('enter','Sartu aretoan')+'</div></div>';
     case 'story':
       return '<div class="jury-intro"><article class="jury-paper jury-letter"><span class="jury-emblem">'+scale+'</span><h2 tabindex="-1">Historiaren epaimahaia</h2>'+
-        '<p>Bost aretoetako ikerketak amaitu dituzue. Baina zuen azken zeregina falta da: historiari buruzko baieztapenak egiaztatzea. Sei espediente dituzue aurrean. Aztertu dokumentuak, bereizi egia eta gezurra, bilatu frogak eta arrazoitu zuen erabakia.</p>'+
-        '<p>Historialari batek ez du baieztapen bat frogarik gabe sinesten. Prest al zaudete azken epaia emateko?</p>'+
+        '<p>Bost aretoetako ikerketak amaitu dituzue. Baina zuen azken zeregina falta da: historiari buruzko baieztapenak egiaztatzea.</p><p>Sei espediente dituzue aurrean. Aztertu dokumentuak, bereizi egia eta gezurra, bilatu frogak eta arrazoitu zuen erabakia.</p>'+
+        '<p>Historialari batek ez du baieztapen bat frogarik gabe sinesten.</p><p>Prest al zaudete azken epaia emateko?</p>'+
         button('instructions','Hasi ikerketa')+'<img class="jury-letter-seal" src="'+art+'sello-lacre.webp" alt=""></article></div>';
     case 'instructions':
       return '<div class="jury-intro"><article class="jury-paper jury-letter"><h2 tabindex="-1">Nola funtzionatzen du?</h2>'+instructions()+button('archive','Ulertuta, jarraitu')+'</article></div>';
@@ -141,7 +141,7 @@ function markup(v,session,museumUrl) {
     case 'seals': {
       const sealed = v.step==='seals';
       return '<div class="jury-work jury-archive">'+sceneTitle(sealed?'Espedienteak zigilatuta':'Historiaren epaimahaia')+
-        '<div class="jury-folders">'+CASES.map((item,i)=>folder(item,i,state.draft,v.index===i,sealed)).join('')+'</div>'+
+        '<div class="jury-archive-desk"><p class="jury-archive-caption">Sei espediente · Aukeratu aztertu nahi duzuena</p><div class="jury-folders">'+CASES.map((item,i)=>folder(item,i,state.draft,v.index===i,sealed)).join('')+'</div></div>'+
         (sealed?'<div class="jury-actions jury-ceremony">'+button('final','Jarraitu')+'</div>':
           activityBar(state.draft,button('review','Ikerketaren laburpena'))+tools)+'</div>';
     }
