@@ -18,6 +18,7 @@ async function context(id,role='student',width=1440,height=900){
   else if(name==='mission3_access_status')data=true;
   else if(args.p_exercise===1&&name==='mission3_load_draft')data={status:berlinDone?'completed':'loaded',draft:berlinDone?berlin:{},revision:0,completedAt:berlinDone?'2026-11-29T18:00:00Z':null,missionCompletedAt:null};
   else if(args.p_exercise===1&&name==='mission3_save_draft')data={status:'saved',draft:args.p_draft,revision:args.p_revision+1,completedAt:null,missionCompletedAt:null};
+  else if(args.p_exercise===3&&completedAt&&name==='mission3_load_draft')data={status:'loaded',draft:{},revision:0,completedAt:null,missionCompletedAt:null};
   else if(!berlinDone||args.p_exercise!==2)error={message:'locked'};
   else if(name==='mission3_load_draft')data=snapshot('loaded');
   else if(name==='mission3_save_draft'){if(completedAt)data=snapshot('completed');else if(args.p_revision!==revision)data=snapshot('conflict');else{draft=structuredClone(args.p_draft);revision++;writes++;data=snapshot('saved');}}
@@ -62,7 +63,7 @@ try{
  assert.equal(await p.locator('#m3-dialog-header [data-m3-room="2"]').evaluate(el=>el.classList.contains('is-complete')),false);
  await p.locator('[data-fach-submit]').click();await p.locator('[data-fach-server-message]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(completedAt,null);
  forceReject=false;await p.locator('[data-fach-submit]').click();await p.locator('#m3-dialog-header [data-m3-room="2"].is-complete').waitFor();
- assert.equal(submits,2);assert.equal(draft.red_axis.country,'fr');assert.equal(draft.blue_axis.country,'uk');assert.equal(await p.locator('#m3-dialog-header [data-m3-room="3"]').isDisabled(),true);
+ assert.equal(submits,2);assert.equal(draft.red_axis.country,'fr');assert.equal(draft.blue_axis.country,'uk');assert.equal(await p.locator('#m3-dialog-header [data-m3-room="3"]').isDisabled(),false);
  await p.reload();await p.locator('.fach-scene[data-phase="2"]').waitFor();assert.equal(await p.locator('[data-fach-submit]').isDisabled(),true);assert.equal(await p.locator('[data-fach-reset]').isDisabled(),true);
  await b.page.reload();await b.page.locator('.fach-scene[data-phase="2"]').waitFor();assert.equal(await b.page.locator('#m3-dialog-header [data-m3-room="2"].is-complete').count(),1);
  const before=writes;const teacher=await context('teacher','teacher');await teacher.page.goto(ROOT+'?preview=1&station=fachoda&phase=3');await teacher.page.locator('.fach-scene[data-phase="2"]').waitFor();assert.equal(await teacher.page.locator('[data-fach-submit]').count(),0);assert.equal(writes,before);await teacher.ctx.close();
