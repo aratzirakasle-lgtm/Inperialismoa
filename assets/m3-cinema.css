@@ -1047,3 +1047,10 @@
  .m3-cinema.cinema-premium3 .cinema-editbar{min-height:18px}
  .m3-cinema.cinema-premium3 .cinema-actions{gap:3px}
 }
+
+/* Rotating square artwork must fit inside the circular 42px keyboard target,
+   including at a 45 degree turn. */
+@media(min-width:1150px) and (min-height:700px) and (max-height:780px){
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-dial>span{width:68%;height:68%;box-sizing:border-box;min-width:0;min-height:0}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-dial>span svg{max-width:75%;max-height:75%}
+}

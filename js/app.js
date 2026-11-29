@@ -592,12 +592,12 @@ async function setSession({freshLogin=false}={}){const {data:{user:authUser}}=aw
  // El vestíbulo con el globo es siempre la entrada del alumnado.
  // Solo una sesión ya autenticada puede seguir un enlace interno válido.
  const studentLanding=p.role==="student"&&(freshLogin||!(hash==="#mission1gallery"||(hash==="#mission2"&&available(2))));
- if(p.role==="student")conceptCHome=true;
+ if(p.role==="student")conceptCHome=freshLogin||new URLSearchParams(location.search).get("museo")!=="anterior";
  if(studentLanding){
   teacherPreview=false;teacherPreviewTeamId=null;
   currentMission=0;galleryQuestionsOpen=false;responses={};checkFeedback=null;selectedCountry=null;
   if(!$("#modal").hidden)closeModal();
-  const url=new URL(location.href);url.searchParams.delete("museo");url.hash="";
+  const url=new URL(location.href);if(conceptCHome)url.searchParams.delete("museo");url.hash="";
   history.replaceState(null,"",url.pathname+url.search);
  }
  else if(accountIsTeacher()&&hash==="#teacherpreviewgallery"){const selected=teams.find(t=>t.name==="Exploradores")||teams[0];teacherPreviewTeamId=selected?.id||null;teacherPreview=true;currentMission=1;galleryQuestionsOpen=false}
