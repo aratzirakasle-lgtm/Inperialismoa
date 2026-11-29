@@ -143,7 +143,7 @@ const identityCopy = {
   wrong: 'Ez da zuzena. Irakurri pista berriro eta saiatu berriz.',
   right: 'Potentzia zuzen identifikatuta. Orain filma osa dezakezu.',
 };
-export function attachCinema(container, state, onChange) {
+export function attachCinema(container, state, onChange, options={}) {
   detachCinema(container);
   container.innerHTML = markup();
   const root = container.querySelector('.m3-cinema');
@@ -320,7 +320,7 @@ export function attachCinema(container, state, onChange) {
   }
 
   function setOption(field, value) {
-    if (!M.configure(state,field.id,value)) return;
+    if (options.busy?.()||state.serverReceipt||!M.configure(state,field.id,value)) return;
     lastPreview = null;
     paint();
     rest();
@@ -358,9 +358,9 @@ export function attachCinema(container, state, onChange) {
     view.endCard();
   }
 
-  root.addEventListener('click', event => {
+  root.addEventListener('click', async event => {
     const button = event.target.closest('button');
-    if (!button || button.disabled) return;
+    if (!button || button.disabled || options.busy?.()) return;
     const {dataset} = button;
     const control = button.closest('[data-cinema-field]');
     const field = film.fields.find(item => item.id === control?.dataset.cinemaField);
@@ -385,12 +385,16 @@ export function attachCinema(container, state, onChange) {
     } else if ('cinemaIntro' in dataset) {
       playIntro();
     } else if ('cinemaIdentity' in dataset) {
-      const correct = M.checkIdentity(state,film.id);
+      const correct = state.classroom?(await options.checkStage?.('identify_'+film.id))==='stage-approved':M.checkIdentity(state,film.id);
+      if(abort.signal.aborted)return;
+      if(state.classroom&&!correct&&state.answers[film.fields[0].id])state.results[film.fields[0].id]='wrong';
       paint();
       rest();
       if (correct) controls.children[1].querySelector('[data-cinema-option]').focus({preventScroll:true});
     } else if ('cinemaCheck' in dataset) {
-      const complete = M.checkFilm(state,film.id);
+      const complete = state.classroom?(await options.checkStage?.('film_'+film.id))==='stage-approved':M.checkFilm(state,film.id);
+      if(abort.signal.aborted)return;
+      if(state.classroom&&!complete)state.filmsChecked.add(film.id);
       paint();
       rest();
       if (complete) {
@@ -476,7 +480,7 @@ export function attachCinema(container, state, onChange) {
     event.preventDefault();
     const choice = event.submitter?.value;
     reset.close(choice);
-    if (choice !== 'confirm') return;
+    if (choice !== 'confirm'||options.busy?.()||state.serverReceipt) return;
     Object.assign(state,M.createCinema());
     openFilm(true);
     onChange();
@@ -497,6 +501,7 @@ export function attachCinema(container, state, onChange) {
     guideSeen.add(state);
     guide.showModal();
   });
+  return {sync:()=>{paint();}};
 }
 
 export function detachCinema(container) {
