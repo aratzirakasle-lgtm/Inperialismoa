@@ -35,14 +35,14 @@ async function context(id,role='student',width=1440,height=900){
   else error={message:'Unexpected RPC: '+name};
   await r.fulfill({contentType:'application/json',body:JSON.stringify({data,error})});
  });
- const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));return {ctx,page};
+ const page=await ctx.newPage();page.on('pageerror',e=>{errors.push(e.message);console.error('Cinema browser error:',e.message);});return {ctx,page};
 }
 const wait=async fn=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,100));}throw Error('Server state timeout');};
 const key={t_a_sender:'ru',t_a_siberia:'siberia',t_a_direction:'himalaya-india',t_a_china:'china',t_b_sender:'us',t_b_occupation:'philippines-puerto-rico',t_b_cuba:'control',t_b_war:'war-1898',t_c_sender:'jp',t_c_annex:'formosa-korea',t_c_manchuria:'manchuria',t_c_rivals:'china-russia'};
 try{
  const blocked=await context('blocked');await blocked.page.goto(ROOT+'?station=cinema');await blocked.page.locator('#berlin').waitFor();assert.equal(await blocked.page.locator('#m3-room-header [data-m3-room="5"]').isDisabled(),true);assert.equal(await blocked.page.locator('.m3-cinema').count(),0);await blocked.ctx.close();
  enigmaDone=true;const a=await context('a'),b=await context('b','student',1024,768),p=a.page;
- const enter=async page=>{await page.goto(ROOT+'?station=cinema');await page.locator('.m3-cinema').waitFor();await page.locator('.cinema-guide-dialog').waitFor();await page.locator('[data-cinema-help-close]').click();await page.locator('.cinema-guide-dialog').waitFor({state:'hidden'});};
+ const enter=async page=>{await page.goto(ROOT+'?station=cinema');await page.locator('.m3-cinema').waitFor({timeout:15000}).catch(async e=>{console.error('Cinema route failed',page.url(),await page.locator('#status').textContent().catch(()=>''));throw e;});await page.locator('.cinema-guide-dialog').waitFor();await page.locator('[data-cinema-help-close]').click();await page.locator('.cinema-guide-dialog').waitFor({state:'hidden'});};
  const field=(page,id)=>page.locator('[data-cinema-field="'+id+'"]');
  const choose=async(page,f,value)=>{const n=field(page,f.id);await n.locator('[data-cinema-option="'+value+'"]').click();if(f.device!=='buttons')await n.locator('[data-cinema-act]').click();await page.waitForFunction(id=>document.querySelector('[data-cinema-field="'+id+'"]').dataset.watched==='true',f.id,{timeout:20000});};
  const check=async(page,index)=>page.locator(index===0?'[data-cinema-identity]':'[data-cinema-check]').click();

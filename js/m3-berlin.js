@@ -18,7 +18,7 @@ import { attachFachoda, detachFachoda } from './m3-fachoda-ui.mjs?v=fachoda-pers
 import {fachodaDraft,restoreFachodaDraft} from './m3-fachoda-draft.mjs?v=fachoda-persist2';
 const fachoda=createFachoda();
 import { createCinema, finished as cinemaFinished } from './m3-cinema.mjs?v=urratsez2';
-import { attachCinema, detachCinema } from './m3-cinema-ui.mjs?v=cinema-persist1';
+import { attachCinema, detachCinema } from './m3-cinema-ui.mjs?v=cinema-persist3';
 import {cinemaDraft,restoreCinemaDraft} from './m3-cinema-draft.mjs?v=cinema-persist1';
 const cinema=createCinema();
 let currentExercise=1,teacherSecondPreview=false,teacherPreviewAuthenticated=false;
