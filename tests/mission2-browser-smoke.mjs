@@ -317,30 +317,30 @@ try{
     assert.deepEqual(crops,['0%','25%','50%','75%','100%'],
       'Las cinco fichas deben mostrar grabados distintos, en orden y sin duplicados');
     const noteColor=await page.locator('.m2-archive-warning').evaluate(el=>{
-      const s=getComputedStyle(el);return {background:s.backgroundImage,text:s.color}
+      const s=getComputedStyle(el);return {background:s.backgroundImage,text:s.color,filter:s.filter}
     });
-    assert.ok(noteColor.background.includes('gradient')&&!noteColor.background.includes('pergamino-papel-artesanal'),
-      'La nota crítica debe conservar contraste y un papel claro sin filtros fotográficos');
+    assert.ok(noteColor.background.includes('atlas-papel-referencia.svg')&&noteColor.filter==='none',
+      'La nota crítica debe conservar el papel de referencia sin filtros fotográficos');
     assert.ok(galleryMaterials.every(d=>d.pointer!=='none'),
       'El realismo gráfico nunca debe bloquear las respuestas');
     const backdrop=await page.locator('.m2-archive-room-props').evaluate(el=>({
-      background:getComputedStyle(el).backgroundImage,pointer:getComputedStyle(el).pointerEvents
+      lamp:getComputedStyle(el,'::before').backgroundImage,frames:getComputedStyle(el,'::after').backgroundImage,pointer:getComputedStyle(el).pointerEvents
     }));
-    assert.ok(backdrop.background.includes('m2-e4-mesa-archivo-museo.svg'),'Deben existir mesa, lámpara, globo y objetos del archivo');
+    assert.match(backdrop.lamp,/m2-e4-concept-a-lamp\.webp/);
+    assert.match(backdrop.frames,/m2-e4-concept-a-frame-ship\.webp/);
+    assert.match(backdrop.frames,/m2-e4-concept-a-frame-scene\.webp/);
     assert.equal(backdrop.pointer,'none','La escenografía no debe impedir responder');
-    const propResource=await page.evaluate(async()=>{
-      const r=await fetch('./assets/m2-e4-mesa-archivo-museo.svg');
-      return r.ok&&(await r.text()).includes('<svg');
-    });
-    assert.equal(propResource,true,'La escenografía museística debe descargarse correctamente');
+    const propResources=await page.evaluate(async()=>Promise.all(['lamp','frame-ship','frame-scene'].map(async id=>{
+      const img=new Image();img.src='./assets/m2-e4-concept-a-'+id+'.webp';await img.decode();return img.naturalWidth>0&&img.naturalHeight>0;
+    })));
+    assert.ok(propResources.every(Boolean),'Las tres piezas de escenografía deben descargarse correctamente');
     if(label==='escritorio'){
       const cards=await page.locator('.m2-archive-dossier').evaluateAll(els=>els.map(el=>{
         const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};
       }));
-      assert.ok(Math.abs(cards[0].y-cards[1].y)<8,'Dos expedientes arriba');
-      assert.ok(cards[2].y>cards[0].y+80&&Math.abs(cards[2].y-cards[3].y)<8&&Math.abs(cards[3].y-cards[4].y)<8,
-       'Tres expedientes abajo');
-      assert.ok(cards[0].width>cards[2].width,'Las dos fichas superiores deben ser más anchas');
+      assert.ok(Math.abs(cards[0].y-cards[1].y)<8&&Math.abs(cards[1].y-cards[2].y)<8,'Tres expedientes arriba');
+      assert.ok(cards[3].y>cards[0].y+80&&Math.abs(cards[3].y-cards[4].y)<8,'Dos expedientes abajo');
+      assert.ok(cards[3].width>cards[0].width,'Las dos fichas inferiores deben ser más anchas');
     }
     const documentLayout=await page.locator('.m2-source-file').evaluateAll(items=>items.map(el=>{
      const b=el.getBoundingClientRect();
@@ -355,8 +355,10 @@ try{
     assert.equal(await page.locator('.m2-archive-dossier[data-source="press"]').getAttribute('data-answered'),'true');
     assert.equal(await page.locator('[data-archive-progress]').innerText(),'1 / 5');
     assert.equal(await page.locator('input[data-archive="press"][value="a"]').isChecked(),true);
-    await page.locator('[data-source-zoom="press"]').click();
+    assert.equal(await page.locator('.m2-archive-illustration .m2-source-zoom:visible').count(),0);
+    await page.locator('.m2-archive-file-actions [data-source-zoom]').click();
     await page.locator('#m2-reading-dialog').waitFor({state:'visible'});
+    await page.locator('[data-file-next]').click();
     assert.match(await page.locator('#m2-reading-dialog').innerText(),/Prentsa eta prestigioa/);
     assert.equal(await page.locator('.m2-dialog-source-art').evaluate(el=>getComputedStyle(el).backgroundPosition),await page.locator('[data-source="press"] .m2-source-engraving').evaluate(el=>getComputedStyle(el).backgroundPosition));
     await page.locator('[data-source-scale="in"]').click();
@@ -454,9 +456,8 @@ try{
   const {page,context,errors}=await open('student');
   try{
    assert.equal(await page.locator('.m2-shared-route [data-open]:disabled').count(),4);
-   await page.locator('[data-museum-brief="2"]').click();
-   assert.match(await page.locator('#museum-brief-dialog').innerText(),/Lehen misioan/);
-   await page.locator('#museum-brief-dialog button').click();
+   assert.equal(await page.locator('[data-museum-brief="2"]').count(),0);
+   assert.equal(await page.locator('[data-museum-wallet]').isVisible(),true);
    await page.locator('[data-m2-dossier]').click();
    assert.equal(await page.locator('.m2-dossier li').count(),5);
    assert.equal(await page.locator('.m2-dossier .m1-sealed').count(),0);
