@@ -44,7 +44,7 @@ const previewKey = {
 };
 
 export function createCinema() {
-  return { active: 'a', answers: {}, results: {}, completed: [] };
+  return { active: 'a', answers: {}, results: {}, introsSeen: new Set(), filmsChecked: new Set(), completed: [] };
 }
 
 export function available(state, filmId) {
@@ -58,34 +58,59 @@ export function selectFilm(state, filmId) {
   return true;
 }
 
+export function markIntroSeen(state, filmId) {
+  if (filmId === state.active) state.introsSeen.add(filmId);
+}
+
 export function configure(state, fieldId, optionId) {
   const film = FILMS.find(item => item.id === state.active);
   const field = film?.fields.find(item => item.id === fieldId);
-  if (state.completed.includes(state.active) || !field?.options.some(([id]) => id === optionId) ||
-      state.answers[fieldId] === optionId) return false;
+  if (!field?.options.some(([id]) => id === optionId) || state.answers[fieldId] === optionId ||
+      !state.introsSeen.has(film.id) || state.completed.includes(film.id)) return false;
+  const identity = film.fields[0].id;
+  const identified = state.results[identity] === 'right';
+  if (fieldId === identity ? identified : !identified) return false;
+
   state.answers[fieldId] = optionId;
   delete state.results[fieldId];
   return true;
 }
 
-export function checkFilm(state) {
-  const film = FILMS.find(item => item.id === state.active);
-  if (state.completed.includes(film.id)) return false;
-  for (const { id } of film.fields) {
+export function checkIdentity(state, filmId = state.active) {
+  if (filmId !== state.active || !state.introsSeen.has(filmId)) return false;
+  const identity = FILMS.find(film => film.id === filmId)?.fields[0].id;
+  if (!state.answers[identity]) return false;
+  const correct = state.answers[identity] === previewKey[identity];
+  state.results[identity] = correct ? 'right' : 'wrong';
+  return correct;
+}
+
+export function checkFilm(state, filmId = state.active) {
+  if (filmId !== state.active || state.completed.includes(filmId)) return false;
+  const film = FILMS.find(item => item.id === filmId);
+  if (!film || state.results[film.fields[0].id] !== 'right') return false;
+
+  state.filmsChecked.add(filmId);
+  const decisions = film.fields.slice(1);
+  for (const { id } of decisions) {
     state.results[id] = !state.answers[id] ? 'pending' : state.answers[id] === previewKey[id] ? 'right' : 'wrong';
   }
-  const complete = film.fields.every(({ id }) => state.results[id] === 'right');
-  if (complete) state.completed.push(film.id);
+  const complete = decisions.every(({ id }) => state.results[id] === 'right');
+  if (complete) state.completed.push(filmId);
   return complete;
 }
 
 export function filmProgress(state, film) {
   const fields = film.fields.map(({ id }) => id);
+  const identity = fields[0];
   return {
     configured: fields.filter(id => state.answers[id]).length,
     right: fields.filter(id => state.results[id] === 'right').length,
-    checked: fields.some(id => state.results[id]),
-    complete: state.completed.includes(film.id),
+    intro_seen: state.introsSeen.has(film.id),
+    identity_answered: Object.hasOwn(state.answers,identity),
+    identity_correct: state.results[identity] === 'right',
+    film_checked: state.filmsChecked.has(film.id),
+    film_complete: state.completed.includes(film.id),
   };
 }
 

@@ -66,11 +66,30 @@ export function screenMarkup() {
     <div class="cinema-symbol" aria-hidden="true"></div><div class="cinema-vignette"></div><div class="cinema-transition"></div>
     <small class="cinema-image-label"></small><b class="cinema-draft">ZIRRIBORROA · Egiaztatu gabe</b>
     <div class="cinema-caption"><small></small><strong></strong><span></span></div>
+    <div class="cinema-intro-clue" role="status" hidden><small>PISTA</small><p></p></div>
     <div class="cinema-end" role="status" hidden><i aria-hidden="true">✓</i><strong>HIRU FILMAK BERRESKURATUTA</strong><span>Inperialismoaren hedapena berreraiki duzue.</span></div>
   </div></div>`;
 }
 
 const shot = (art, mode, title, effect = '', note = '', duration = 2500) => ({art, mode, title, effect, note, duration});
+const intro = (clue, scenes) => ({
+  clue,
+  frames: scenes.map(([art,mode,duration]) => ({
+    ...shot(art,mode,'','','',duration), clue, intro:true,
+  })),
+});
+export const intros = {
+  a: intro('Nire inperioa Asiako kontinentean barrena hedatu zen, batez ere lurrez.', [
+    ['siberia','train',6600],
+  ]),
+  b: intro('Nire hedapena Karibera eta Ozeano Barera iritsi zen.', [
+    ['cuba','ship',3300], ['philippines','ship',3300],
+  ]),
+  c: intro('Asiako ekialdeko uharteetatik abiatu zen nire hedapena.', [
+    ['japan','ship',3300], ['formosa','ship',3300],
+  ]),
+};
+
 const locations = {
   'cape-verde': [15.1,-23.6], sahara: [24.5,12], cuba: [23.1,-82.4], 'puerto-rico': [18.5,-66.1],
   libya: [27,18], eritrea: [15.3,39], siberia: [56,105], india: [23,78],
@@ -161,6 +180,8 @@ export function stage(root, onPlayback) {
   const screen = root.querySelector('[data-cinema-screen]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const caption = screen.querySelector('.cinema-caption');
+  const clue = screen.querySelector('.cinema-intro-clue');
+  const clueText = clue.querySelector('p');
   const map = screen.querySelector('.cinema-map');
   const pins = map.querySelector('.cinema-map-points');
   const imageLabel = screen.querySelector('.cinema-image-label');
@@ -181,7 +202,10 @@ export function stage(root, onPlayback) {
   }
   function render(frame, draft, running = false) {
     screen.querySelector('.cinema-end').hidden = true;
-    caption.hidden = false;
+    caption.hidden = Boolean(frame.clue);
+    clue.hidden = !frame.clue;
+    if (frame.clue && clueText.textContent !== frame.clue) clueText.textContent = frame.clue;
+    screen.dataset.intro = String(Boolean(frame.intro));
     const source = frame.art ? landscape(frame.art) : asset('atlas-museum-world.svg');
     screen.style.setProperty('--shot', `url("${source}")`);
     map.hidden = frame.mode !== 'map';
@@ -230,9 +254,12 @@ export function stage(root, onPlayback) {
     schedule();
   }
   return {
-    idle(film, complete, name) {
+    idle(film, complete, name, hint = '') {
       stop();
-      render(shot(film.poster,film.mode,complete ? film.name : name,'',complete ? film.summary : ''),!complete);
+      render({
+        ...shot(film.poster,film.mode,complete ? film.name : name,'',complete ? film.summary : ''),
+        clue: hint,
+      },!complete);
     },
     play(frames, kind, onEnd) {
       clearTimeout(timer);
@@ -259,6 +286,7 @@ export function stage(root, onPlayback) {
       stop();
       screen.querySelector('.cinema-end').hidden = false;
       caption.hidden = true;
+      clue.hidden = true;
       imageLabel.hidden = true;
       screen.dataset.draft = 'false';
     },

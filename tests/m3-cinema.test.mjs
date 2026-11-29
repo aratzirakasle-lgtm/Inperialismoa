@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../js/m3-cinema.mjs';
-import {finalStory, preview, stories} from '../js/m3-cinema-animation.mjs';
+import {finalStory, intros, preview, stories} from '../js/m3-cinema-animation.mjs';
 import {itineraryState} from '../js/m3-itinerary.mjs';
 
 const key = {
@@ -17,26 +17,67 @@ test('the twelve decisions require verification and unlock their films in order'
   assert.equal(M.selectFilm(cinema,'c'),false);
   assert.equal(M.configure(cinema,'t_b_cuba','control'),false);
   for (const film of M.FILMS) {
+    const [identity,...decisions] = film.fields;
+    const progress = () => M.filmProgress(cinema,film);
     assert.equal(M.selectFilm(cinema,film.id),true);
+    assert.equal(progress().intro_seen,false);
+    assert.equal(M.configure(cinema,identity.id,key[identity.id]),false);
+    M.markIntroSeen(cinema,film.id);
+    assert.equal(progress().intro_seen,true);
+    assert.equal(M.checkIdentity(cinema),false);
     assert.equal(M.checkFilm(cinema),false);
-    for (const {id,options} of film.fields) {
+    assert.equal(M.configure(cinema,decisions[0].id,key[decisions[0].id]),false);
+    const wrongIdentity = identity.options.find(([option]) => option !== key[identity.id])[0];
+    assert.equal(M.configure(cinema,identity.id,wrongIdentity),true);
+    assert.equal(progress().identity_answered,true);
+    assert.equal(M.checkIdentity(cinema,film.id),false);
+    assert.equal(progress().identity_correct,false);
+    assert.equal(M.configure(cinema,decisions[0].id,key[decisions[0].id]),false);
+    assert.equal(cinema.results[decisions[0].id],undefined);
+    assert.equal(M.configure(cinema,identity.id,key[identity.id]),true);
+    assert.equal(M.checkIdentity(cinema,film.id),true);
+    assert.equal(progress().identity_correct,true);
+    assert.equal(progress().film_checked,false);
+    assert.equal(progress().film_complete,false);
+    assert.equal(M.configure(cinema,identity.id,wrongIdentity),false);
+
+    for (const {id,options} of decisions) {
       for (const [wrong] of options.filter(([option]) => option !== key[id])) {
         assert.equal(M.configure(cinema,id,wrong),true);
         assert.equal(cinema.results[id],undefined);
-        assert.equal(M.checkFilm(cinema),false);
+        assert.equal(M.checkFilm(cinema,film.id),false);
         assert.equal(cinema.results[id],'wrong');
+        assert.equal(cinema.results[identity.id],'right');
       }
       assert.equal(M.configure(cinema,id,key[id]),true);
       assert.equal(cinema.results[id],undefined);
     }
-    assert.equal(M.checkFilm(cinema),true);
-    assert.equal(M.checkFilm(cinema),false);
-    assert.equal(M.configure(cinema,film.fields[0].id,'ru'),false);
-    assert.deepEqual(M.filmProgress(cinema,film),{configured:4,right:4,checked:true,complete:true});
+    assert.equal(M.checkFilm(cinema,film.id),true);
+    assert.equal(M.checkFilm(cinema,film.id),false);
+    assert.deepEqual(progress(),{
+      configured:4,right:4,intro_seen:true,identity_answered:true,identity_correct:true,
+      film_checked:true,film_complete:true,
+    });
   }
   assert.equal(M.finished(cinema),true);
   assert.equal(M.selectFilm(cinema,'a'),true);
   assert.equal(M.finished(cinema),true);
+});
+
+test('introductory clips are short, visual and give the prescribed clues without naming a film’s power', () => {
+  assert.deepEqual(Object.values(intros).map(({clue}) => clue),[
+    'Nire inperioa Asiako kontinentean barrena hedatu zen, batez ere lurrez.',
+    'Nire hedapena Karibera eta Ozeano Barera iritsi zen.',
+    'Asiako ekialdeko uharteetatik abiatu zen nire hedapena.',
+  ]);
+  assert.deepEqual(intros.a.frames.map(frame => frame.mode),['train']);
+  assert.deepEqual(intros.b.frames.map(frame => frame.art),['cuba','philippines']);
+  assert.deepEqual(intros.c.frames.map(frame => frame.art),['japan','formosa']);
+  for (const {clue,frames} of Object.values(intros)) {
+    const duration = frames.reduce((total,frame) => total + frame.duration,0);
+    assert.ok(duration >= 5000 && duration <= 8000);
+    assert.ok(frames.every(frame => frame.title === '' && frame.clue === clue));
+  }
 });
 
 test('verified historical scenes distinguish direction, occupation, control, annexation and protectorate', () => {

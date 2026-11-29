@@ -40,16 +40,9 @@ try {
   const root = page.locator('.m3-cinema');
   const screen = root.locator('[data-cinema-screen]');
   await root.waitFor();
-  assert.equal(await root.getAttribute('data-cinema-build'),'premium5');
+  assert.equal(await root.getAttribute('data-cinema-build'),'pedagogia1');
   const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));};
   await verifyLabels();
-  assert.equal(await root.locator('.cinema-guide-dialog').isVisible(),true);
-  assert.equal(await root.locator('.cinema-guide-dialog li').count(),4);
-  await page.screenshot({path:`${output}/m3-cinema-00-argibideak.png`});
-  await root.locator('[data-cinema-help-close]').click();
-  assert.equal(await root.locator('.cinema-guide-dialog').isVisible(),false);
-  await root.locator('[data-cinema-help]').click();
-  await root.locator('[data-cinema-help-close]').click();
   const assets = {
     room:[1672,941], train:[1432,876], 'train-wheel':[136,136], ship:[1414,1036],
     'reel-front':[230,230], 'reel-back':[217,217], projector:[825,1083],
@@ -70,7 +63,9 @@ try {
   const visibleChoices = async () => {
     const faults = await root.locator('.cinema-control').evaluateAll(controls => controls.flatMap(control => {
       const outer = control.getBoundingClientRect();
-      if (outer.bottom > control.closest('.cinema-desk').querySelector('.cinema-actions').getBoundingClientRect().top + 1) {
+      const actions = control.closest('.cinema-desk').querySelector('[data-cinema-reset]').getBoundingClientRect();
+      const lockedMobile = matchMedia('(max-width:480px)').matches && control.dataset.result === 'locked';
+      if (lockedMobile ? outer.top < actions.bottom - 1 : outer.bottom > actions.top + 1) {
         return ['Overlapping controls: ' + control.dataset.cinemaField];
       }
       return [...control.querySelectorAll('h3,output:not(.cinema-accessible-choice),button')].filter(el => {
@@ -103,19 +98,54 @@ try {
   const skip = root.locator('[data-cinema-skip]');
   const pause = root.locator('[data-cinema-pause]');
   const next = root.locator('[data-cinema-next]');
-  await shot('01-inicio');
+  const identity = root.getByRole('button',{name:'EGIAZTATU POTENTZIA',exact:true});
+  const replayIntro = root.getByRole('button',{name:'SARRERA BERRIRO IKUSI',exact:true});
+  const clue = screen.locator('.cinema-intro-clue p');
+  const activeStep = root.locator('.cinema-flow [aria-current="step"]');
+  const feedback = root.locator('.cinema-identity-feedback');
+  const verifyIntro = async (frame, text) => {
+    assert.equal(await screen.getAttribute('data-intro'),'true');
+    assert.equal(await root.getAttribute('data-running'),'true');
+    assert.equal(await activeStep.getAttribute('data-flow-step'),'intro');
+    assert.equal(await clue.textContent(),text);
+    assert.equal(await clue.isVisible(),true);
+    assert.ok((await screen.evaluate(el => el.style.getPropertyValue('--shot'))).includes(frame + '.webp'));
+    assert.equal(await root.locator('.cinema-control[data-result="locked"]').count(),3);
+    assert.equal(await root.locator('.cinema-control[data-result="locked"] button:not(:disabled)').count(),0);
+    assert.equal(await root.getByText('Lehenik potentzia asmatu behar duzu.',{exact:true}).isVisible(),true);
+    assert.equal(await identity.isDisabled(),true);
+    assert.equal(await check.isVisible(),false);
+  };
+  const guide = root.locator('.cinema-guide-dialog');
+  await guide.waitFor({state:'visible'});
+  assert.equal(await guide.locator('li').count(),4);
+  await page.screenshot({path:`${output}/m3-cinema-00-argibideak.png`});
+  await root.locator('[data-cinema-help-close]').click();
+  await page.waitForFunction(() => document.querySelector('[data-cinema-screen]').dataset.intro === 'true');
+  await verifyIntro('siberia','Nire inperioa Asiako kontinentean barrena hedatu zen, batez ere lurrez.');
+  await page.waitForTimeout(500);
+  await shot('01-intro-a');
   assert.equal(await root.locator('.cinema-film-label').allTextContents().then(a => a.join(',')),'A FILMA,B FILMA,C FILMA');
   assert.equal(await root.locator('[data-cinema-film="b"]').isDisabled(),true);
   assert.equal(await page.locator('#m3-dialog-header [data-m3-room="6"]').isDisabled(),true);
   assert.equal(await root.locator('[data-cinema-final]').isDisabled(),true);
-  await check.click();
-  assert.equal(await root.locator('[data-result="pending"].cinema-montage-frame').count(),4);
+  await page.waitForFunction(() => document.querySelector('[data-cinema-screen]').dataset.intro === 'false');
+  assert.equal(await activeStep.getAttribute('data-flow-step'),'identity');
+  assert.equal(await clue.isVisible(),true);
   await choose('t_a_sender','jp');
-  assert.equal(await root.locator('[data-cinema-field="t_a_sender"] [data-cinema-option="jp"]').getAttribute('data-verdict'),'neutral');
-  await check.click();
-  assert.equal(await root.locator('[data-cinema-field="t_a_sender"] [data-cinema-option="jp"]').getAttribute('data-verdict'),'wrong');
+  const wrongChoice = control('t_a_sender').locator('[data-cinema-option="jp"]');
+  assert.equal(await wrongChoice.getAttribute('data-verdict'),'neutral');
+  await identity.click();
+  assert.equal(await wrongChoice.getAttribute('data-verdict'),'wrong');
+  assert.equal(await feedback.textContent(),'Ez da zuzena. Irakurri pista berriro eta saiatu berriz.');
   assert.equal(await root.locator('[data-result="wrong"].cinema-montage-frame').count(),1);
-  await shot('10-montaje-incorrecto');
+  assert.equal(await root.locator('.cinema-control[data-result="locked"] button:not(:disabled)').count(),0);
+  assert.equal(await check.isVisible(),false);
+  await shot('10-potencia-incorrecta');
+  await replayIntro.click();
+  await verifyIntro('siberia','Nire inperioa Asiako kontinentean barrena hedatu zen, batez ere lurrez.');
+  await skip.click();
+  assert.equal(await feedback.getAttribute('data-status'),'wrong');
 
   const dial = control('t_a_sender').locator('[data-cinema-dial]');
   await dial.focus();
@@ -125,11 +155,20 @@ try {
   await dial.press('ArrowRight');
   assert.equal(await control('t_a_sender').locator('output').textContent(),'Errusia');
   assert.equal(await control('t_a_sender').getAttribute('data-result'),'selected');
-  assert.equal(await control('t_a_sender').locator('[data-cinema-option="ru"]').getAttribute('data-verdict'),'neutral');
-  await check.click();
-  assert.equal(await root.locator('[data-cinema-film="a"] .cinema-film-label').textContent(),'Errusia');
+  await identity.click();
   assert.equal(await control('t_a_sender').locator('[data-cinema-option="ru"]').getAttribute('data-verdict'),'right');
-  await shot('02-rusia-reposo');
+  assert.equal(await feedback.textContent(),'Potentzia zuzen identifikatuta. Orain filma osa dezakezu.');
+  assert.equal(await root.locator('[data-cinema-film="a"] .cinema-film-label').textContent(),'Errusia');
+  assert.match(await root.locator('[data-cinema-edit-title]').textContent(),/^Errusia/);
+  assert.equal(await activeStep.getAttribute('data-flow-step'),'film');
+  assert.equal(await root.locator('.cinema-control[data-result="locked"]').count(),0);
+  assert.equal(await control('t_a_sender').locator('[data-cinema-dial]').isDisabled(),true);
+  assert.equal(await root.locator('[data-cinema-count]').textContent(),'0 / 3 film berreskuratuta');
+  assert.equal(await identity.isVisible(),false);
+  assert.equal(await check.isVisible(),true);
+  await shot('02-potencia-identificada');
+  await check.click();
+  assert.equal(await root.locator('[data-result="pending"].cinema-montage-frame').count(),3);
   await choose('t_a_siberia','siberia');
   const lever = control('t_a_siberia').locator('[data-cinema-act]');
   const box = await lever.boundingBox();
@@ -193,9 +232,21 @@ try {
 
   await verifyLabels();
   await visibleChoices();
-  await shot('04-estados-unidos');
+  await verifyIntro('cuba','Nire hedapena Karibera eta Ozeano Barera iritsi zen.');
+  await shot('04-intro-b-caribe');
+  await page.waitForFunction(() => document.querySelector('[data-cinema-screen]').style.getPropertyValue('--shot').includes('philippines.webp'));
+  await verifyIntro('philippines','Nire hedapena Karibera eta Ozeano Barera iritsi zen.');
+  await page.waitForTimeout(550);
+  await shot('04b-intro-b-pacifico');
+  await skip.click();
   await choose('t_b_sender','us');
-  await act('t_b_sender');
+  await root.locator('[data-cinema-film="a"]').click();
+  assert.equal(await screen.getAttribute('data-intro'),'false');
+  await root.locator('[data-cinema-film="b"]').click();
+  assert.equal(await screen.getAttribute('data-intro'),'false');
+  assert.equal(await control('t_b_sender').locator('[data-cinema-option="us"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await root.locator('.cinema-control[data-result="locked"]').count(),3);
+  await identity.click();
   await choose('t_b_occupation','philippines-puerto-rico');
   await act('t_b_occupation');
   const ship = screen.locator('.cinema-ship');
@@ -229,8 +280,12 @@ try {
 
   await verifyLabels();
   await visibleChoices();
-  await shot('07-japon');
+  await verifyIntro('japan','Asiako ekialdeko uharteetatik abiatu zen nire hedapena.');
+  await page.waitForTimeout(500);
+  await shot('07-intro-c');
+  await skip.click();
   await choose('t_c_sender','jp');
+  await identity.click();
   await choose('t_c_annex','formosa-korea');
   await act('t_c_annex');
   await page.waitForTimeout(650);
@@ -266,7 +321,10 @@ try {
   await skip.click();
   await screen.getByText('HIRU FILMAK BERRESKURATUTA').waitFor();
   await shot('13b-placa-final');
+  // Exercise the ending on the second pass without recording another full screening.
+  if (page.video()) await page.clock.install();
   await root.locator('[data-cinema-final]').click();
+  if (page.video()) await page.clock.runFor(27000);
   await screen.getByText('HIRU FILMAK BERRESKURATUTA').waitFor({timeout:32000});
   assert.equal(await root.locator('.cinema-seal:visible').count(),3);
 
@@ -300,8 +358,11 @@ try {
       await shot('15-movil');
       await control('t_a_sender').locator('[data-cinema-dial]').click();
       assert.equal(await count.textContent(),'1 / 12 erabaki osatuta');
-      await root.locator('.cinema-actions').scrollIntoViewIfNeeded();
+      await identity.scrollIntoViewIfNeeded();
       await shot('15b-movil-consola');
+      await choose('t_a_sender','ru');
+      await identity.click();
+      assert.equal(await activeStep.getAttribute('data-flow-step'),'film');
     }
   }
   await page.emulateMedia({reducedMotion:'reduce'});

@@ -782,3 +782,144 @@
  .m3-cinema .cinema-instruction{flex-wrap:nowrap;gap:6px}
  .m3-cinema [data-cinema-help]{font-size:clamp(9px,.75vw,11px);padding:2px 6px}
 }
+
+/* Story clue, identification and reconstruction share the existing projection desk. */
+.cinema-intro-clue {
+  position:absolute;
+  z-index:4;
+  inset:clamp(38px,4vw,54px) clamp(12px,2vw,28px) auto auto;
+  width:min(59%,490px);
+  padding:clamp(9px,1.15vw,17px) clamp(12px,1.5vw,23px);
+  background:linear-gradient(112deg,#18110cf5,#2e1e12eb);
+  border:1px solid #d0a363;
+  border-left:3px solid #f1c67f;
+  border-radius:4px;
+  box-shadow:0 5px 18px #08060188,inset 0 0 0 2px #392618;
+  color:#fff0cf;
+}
+.cinema-intro-clue small {
+  display:block;
+  margin-bottom:4px;
+  color:#efc37e;
+  font:800 clamp(10px,.88vw,13px)/1.2 system-ui,sans-serif;
+  letter-spacing:.19em;
+}
+.cinema-intro-clue p {
+  margin:0;
+  font:700 clamp(16px,1.75vw,27px)/1.25 Georgia,serif;
+  text-wrap:pretty;
+}
+.cinema-screen[data-intro="true"][data-motion="true"] .cinema-train {
+  animation-duration:6.6s;
+}
+.cinema-flow {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:3px;
+  padding:0;
+  margin:0;
+  list-style:none;
+  min-width:0;
+  color:#dbc29d;
+  font:700 clamp(9px,.83vw,13px)/1.14 system-ui,sans-serif;
+}
+.cinema-flow li {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 4px;
+  border:1px solid transparent;
+  border-radius:3px;
+}
+.cinema-flow li + li::before {
+  content:'→';
+  color:#cca66e;
+}
+.cinema-flow [aria-current="step"] {
+  color:#ffedd0;
+  background:linear-gradient(#573820,#342014);
+  border-color:#bb9055;
+  box-shadow:inset 0 1px #edcd9540;
+}
+.cinema-control[data-result="locked"] {
+  opacity:.53;
+}
+.cinema-montage-frame[data-result="locked"] {
+  color:#e0c6a0;
+  border-color:#826744;
+}
+.cinema-identity-feedback {
+  flex:1 1 12em;
+  margin:0;
+  color:#ead4ad;
+  font:650 clamp(10px,.85vw,13px)/1.2 system-ui,sans-serif;
+}
+.cinema-identity-feedback[data-status="wrong"] {
+  color:#ffd0b4;
+}
+.cinema-identity-feedback[data-status="right"] {
+  color:#d4edc5;
+}
+.cinema-identity-feedback[data-status="right"]::before {
+  content:'✓';
+  display:inline-block;
+  margin-right:.4em;
+  color:#c9edac;
+}
+.m3-cinema .cinema-actions > div {
+  flex:none;
+}
+.m3-cinema [data-cinema-intro] {
+  color:#ffdfac;
+}
+@media(max-width:1149px),(max-height:699px) {
+  .m3-cinema .cinema-editbar { flex-wrap:wrap; }
+  .cinema-flow { order:2; flex-basis:100%; }
+  .m3-cinema .cinema-actions {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+  }
+  .cinema-identity-feedback { grid-column:1 / -1; grid-row:1; }
+  .m3-cinema .cinema-actions > div { justify-content:flex-end; }
+}
+@media(max-width:570px) {
+  .cinema-intro-clue { width:calc(100% - 24px); }
+  .cinema-flow { font-size:10px; }
+  .m3-cinema .cinema-actions [data-cinema-identity],
+  .m3-cinema .cinema-actions [data-cinema-intro] { min-height:38px; }
+}
+
+@media(max-width:480px) {
+  .m3-cinema.cinema-premium3 .cinema-desk {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    gap:7px;
+  }
+  .m3-cinema .cinema-desk > :is(.cinema-editbar,.cinema-montage,.cinema-controls) {
+    grid-column:1 / -1;
+  }
+  .m3-cinema .cinema-actions { display:contents; }
+  .cinema-identity-feedback {
+    grid-row:3;
+    padding:6px 8px;
+    border-left:2px solid #b6854d;
+    background:#21150e;
+  }
+  .m3-cinema .cinema-actions [data-cinema-reset] { align-self:start; }
+  .m3-cinema.cinema-premium3 .cinema-controls:has([data-result="locked"]) { display:contents; }
+  .cinema-controls:has([data-result="locked"]) .cinema-control { grid-column:1 / -1; }
+  .cinema-control[data-result="locked"] { order:2; }
+  .cinema-desk:has([data-result="locked"]) .cinema-actions > :not(.cinema-identity-feedback) {
+    order:1;
+  }
+}
+
+.m3-cinema .cinema-hardware .cinema-actuator { position:relative; }
+.cinema-preview-glyph { position:absolute; inset:3px 3px auto auto; }
+.m3-cinema .cinema-preview-glyph svg { width:1em; height:1em; }
+.m3-cinema .cinema-hardware .cinema-actuator b {
+  font-size:.92em;
+  letter-spacing:-.02em;
+  white-space:nowrap;
+}

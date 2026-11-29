@@ -1,5 +1,5 @@
-import * as M from './m3-cinema.mjs?v=premium5';
-import { finalStory, preview, screenMarkup, stage, stories } from './m3-cinema-animation.mjs?v=premium5';
+import * as M from './m3-cinema.mjs?v=pedagogia1';
+import { finalStory, intros, preview, screenMarkup, stage, stories } from './m3-cinema-animation.mjs?v=pedagogia1';
 
 const sourceFiles = new WeakMap();
 const mounted = new WeakMap();
@@ -12,6 +12,7 @@ const icons = {
   skip: '<path d="m5 5 10 7-10 7zm13 0v14"/>',
   reset: '<path d="M4 5v6h6m-6 0a8 8 0 1 1 2 7"/>',
   shield: '<path d="M12 3q4 3 8 3v5q0 6-8 10-8-4-8-10V6q4 0 8-3Z"/>',
+  replayIntro: '<path d="M4 5v6h6m-6 0a8 8 0 1 1 2 7m5-10 5 3-5 3z"/>',
   beam: '<path d="m2 4 9 6-3 3zm20 0-9 6 3 3zM12 14v8M8 17h8"/>',
 };
 const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${icons[name]}</svg>`;
@@ -42,7 +43,7 @@ function controlsMarkup(film) {
         <div class="cinema-hardware">
           <button class="cinema-dial" data-cinema-dial type="button" aria-label="${field.title} · Hurrengo aukera"><span>${deviceIcon}</span></button>
           <button type="button" class="cinema-actuator ${mechanical ? 'cinema-lever' : ''}" data-cinema-act title="Ikusi hautatutako eszena: ${field.action}" aria-label="Ikusi hautatutako eszena: ${field.action}">
-            <i aria-hidden="true"></i><b>▶ ${field.action}</b>
+            <i aria-hidden="true"></i><b><span class="cinema-preview-glyph" aria-hidden="true">${icon('play')}</span>${field.action}</b>
           </button>
         </div>
         <div class="cinema-device-right"><output class="cinema-choice cinema-accessible-choice" aria-live="polite">Hautatu…</output>
@@ -57,7 +58,7 @@ function controlsMarkup(film) {
 }
 
 function markup() {
-  return `<section class="m3-cinema cinema-premium3" data-cinema-build="premium5" aria-labelledby="cinema-title">
+  return `<section class="m3-cinema cinema-premium3" data-cinema-build="pedagogia1" aria-labelledby="cinema-title">
     <header class="cinema-heading">
       <div><h2 id="cinema-title">5. Inperialismoa mugimenduan</h2><p>Berreraiki historiaren hiru filmak</p></div>
       <button type="button" class="cinema-brass" data-cinema-notes>${icon('notes')} 22. diapositiba ikusi</button>
@@ -75,7 +76,13 @@ function markup() {
       <div class="cinema-work">
         ${screenMarkup()}
         <div class="cinema-desk">
-          <div class="cinema-editbar"><h3 data-cinema-edit-title></h3><span data-cinema-feedback role="status"></span>
+          <div class="cinema-editbar"><h3 data-cinema-edit-title></h3>
+            <ol class="cinema-flow" aria-label="Filmaren urratsak">
+              <li data-flow-step="intro">1. Ikusi sarrera</li>
+              <li data-flow-step="identity">2. Asmatu potentzia</li>
+              <li data-flow-step="film">3. Berreraiki filma</li>
+            </ol>
+            <span data-cinema-feedback role="status"></span>
             <div class="cinema-transport" aria-label="Proiekzioaren kontrolak">
               <button type="button" data-cinema-replay aria-label="Errepikatu" title="Errepikatu">${icon('play')}</button>
               <button type="button" data-cinema-pause aria-label="Pausatu" title="Pausatu">${icon('pause')}</button>
@@ -86,8 +93,11 @@ function markup() {
           <div class="cinema-controls"></div>
           <div class="cinema-actions">
             <button type="button" class="cinema-secondary" data-cinema-reset>${icon('reset')} Berriz hasi</button>
+            <p class="cinema-identity-feedback" role="status"></p>
             <div>
-              <button type="button" class="cinema-brass" data-cinema-check>Egiaztatu filma</button>
+              <button type="button" class="cinema-secondary" data-cinema-intro>${icon('replayIntro')} SARRERA BERRIRO IKUSI</button>
+              <button type="button" class="cinema-brass" data-cinema-identity>EGIAZTATU POTENTZIA</button>
+              <button type="button" class="cinema-brass" data-cinema-check hidden>EGIAZTATU FILMA</button>
               <button type="button" class="cinema-brass" data-cinema-next hidden>Hurrengo filma →</button>
               <button type="button" class="cinema-brass" data-cinema-final disabled>Azken proiekzioa</button>
             </div>
@@ -97,11 +107,13 @@ function markup() {
     </div>
     <dialog class="cinema-guide-dialog" aria-labelledby="cinema-guide-title">
       <header><span>FILMATEGIA · 3 FILM / 12 ERABAKI</span><h3 id="cinema-guide-title">Zure lana: historia berreraiki</h3><p>Hiru film osatu behar dituzu, lau erabaki film bakoitzean.</p></header>
-      <ol><li><b>Irakurri apunteak.</b><span>Erabili 22. diapositiba. Filmak garai historikoak azaltzeko irudikapenak dira, ez benetako grabazioak.</span></li>
-      <li><b>Aukeratu erantzunak.</b><span>Irakurri lau galderak. Galdera bakoitzean, sakatu hiru plaketako bat edo biratu gurpila. Plaka urreztatuak zure aukera adierazten du.</span></li>
-      <li><b>Ikusi zure eszena.</b><span>Sakatu ▶ duen palanka edo botoia. Kubako plakek zuzenean abiarazten dute eszena. Zirriborroa da, ez erantzun zuzena. Animazioa ikustea ez da derrigorrezkoa.</span></li>
-      <li><b>Egiaztatu filma.</b><span>✓ Zuzen · × Oker · – Falta. Zuzendu okerrak, eta lortu 4/4. Orduan filma proiektatuko da eta hurrengoa irekiko da.</span></li></ol>
-      <p class="cinema-guide-last">Hiru filmak osatutakoan, azken proiekzioa ikus dezakezu.</p>
+      <ol>
+      <li><b>Ikusi sarrera.</b><span>Irakurri pantailako pista. Sarrera berriz ikus dezakezu, eta 22. diapositiba kontsulta dezakezu.</span></li>
+      <li><b>Asmatu potentzia.</b><span>Aukeratu plaka bat edo biratu gurpila. Sakatu EGIAZTATU POTENTZIA gainerako hiru erabakiak irekitzeko.</span></li>
+      <li><b>Berreraiki filma.</b><span>Hautatu hurrengo hiru plakak. ▶ duen palankak edo botoiak eszenaren zirriborroa erakutsiko du. Kubako plakek zuzenean abiarazten dute eszena.</span></li>
+      <li><b>Egiaztatu filma.</b><span>✓ Zuzen · × Oker · – Falta. Zuzendu okerrak eta lortu 4/4. Orduan filma proiektatuko da eta hurrengoa irekiko da.</span></li>
+      </ol>
+      <p class="cinema-guide-last">Filmak irudikapen historikoak dira. Hiru filmak osatutakoan, azken proiekzioa ikus dezakezu.</p>
       <footer><button type="button" class="cinema-secondary" data-cinema-help-notes>22. diapositiba ikusi</button><button type="button" class="cinema-brass" data-cinema-help-close autofocus>HASI / JARRAITU</button></footer>
     </dialog>
     <dialog class="cinema-notes-dialog" aria-labelledby="cinema-notes-title">
@@ -123,6 +135,13 @@ function markup() {
 const statuses = {
   neutral: ['–','Hautatu gabe'], selected:['●','Egiaztatu gabe'],
   pending: ['–','Erabakia falta da'], right: ['✓','Zuzen'], wrong: ['×','Oker'],
+  locked: ['–','Blokeatuta'],
+};
+const identityCopy = {
+  prompt: 'Lehenik sarrera ikusi eta potentzia identifikatu behar duzu.',
+  locked: 'Lehenik potentzia asmatu behar duzu.',
+  wrong: 'Ez da zuzena. Irakurri pista berriro eta saiatu berriz.',
+  right: 'Potentzia zuzen identifikatuta. Orain filma osa dezakezu.',
 };
 export function attachCinema(container, state, onChange) {
   detachCinema(container);
@@ -175,7 +194,9 @@ export function attachCinema(container, state, onChange) {
   }
 
   const view = stage(root, ({playing, paused, kind}) => {
+    const introChanged = (playbackKind === 'intro') !== (kind === 'intro');
     playbackKind = kind;
+    if (introChanged) paint();
     replay.disabled = playing || (!lastPreview && !state.completed.includes(state.active));
     pause.disabled = skip.disabled = !playing;
     pause.setAttribute('aria-label',paused ? 'Jarraitu' : 'Pausatu');
@@ -186,28 +207,39 @@ export function attachCinema(container, state, onChange) {
 
   function paint() {
     const progress = M.filmProgress(state,film);
+    const introPlaying = playbackKind === 'intro';
+    const step = !progress.intro_seen || introPlaying ? 'intro' : progress.identity_correct ? 'film' : 'identity';
+    for (const item of all('[data-flow-step]')) {
+      if (item.dataset.flowStep === step) item.setAttribute('aria-current','step');
+      else item.removeAttribute('aria-current');
+    }
+    $('[data-cinema-edit-title]').textContent =
+      (progress.identity_correct ? film.name : filmLabel(film)) + ' · ' + (progress.film_complete ? 'OSATUTA' : 'MUNTAKETA');
     const total = M.FILMS.reduce((sum, item) => sum + M.filmProgress(state,item).configured, 0);
     for (const item of M.FILMS) {
       const card = $(`[data-cinema-film="${item.id}"]`);
       const stats = M.filmProgress(state,item);
-      const identified = state.results[item.fields[0].id] === 'right';
       card.disabled = !M.available(state,item.id);
       card.setAttribute('aria-pressed',String(item.id === state.active));
-      card.querySelector('.cinema-film-label').textContent = identified ? item.name : filmLabel(item);
+      card.querySelector('.cinema-film-label').textContent = stats.identity_correct ? item.name : filmLabel(item);
       card.querySelector('.cinema-film-status').textContent = card.disabled ? 'Blokeatuta' :
-        stats.complete ? 'Berreskuratuta' : stats.checked ? stats.right + ' / 4 zuzen' : stats.configured + ' / 4 erabaki';
-      card.querySelector('.cinema-seal').hidden = !stats.complete;
+        stats.film_complete ? 'Berreskuratuta' : stats.film_checked ? stats.right + ' / 4 zuzen' : stats.configured + ' / 4 erabaki';
+      card.querySelector('.cinema-seal').hidden = !stats.film_complete;
     }
     for (const [i, field] of film.fields.entries()) {
       const node = controls.children[i];
       const selected = state.answers[field.id];
       const index = field.options.findIndex(([id]) => id === selected);
-      const result = state.results[field.id] || (selected ? 'selected' : 'neutral');
+      const locked = i > 0 && !progress.identity_correct;
+      const disabled = introPlaying || progress.film_complete || (i === 0 ? progress.identity_correct : locked);
+      const result = locked ? 'locked' : state.results[field.id] || (selected ? 'selected' : 'neutral');
       const [mark, description] = statuses[result];
       const frame = montage.children[i];
       frame.dataset.result = result;
       frame.querySelector('i').textContent = mark;
-      frame.querySelector('span').textContent = description;
+      frame.querySelector('span').textContent = locked && i === 1 ? identityCopy.locked : description;
+      if (locked) node.setAttribute('aria-describedby','cinema-identity-lock');
+      else node.removeAttribute('aria-describedby');
       node.dataset.result = result;
       node.style.setProperty('--turn', (index < 0 ? -45 : index * 68 - 68) + 'deg');
       const display = node.querySelector('output');
@@ -216,45 +248,64 @@ export function attachCinema(container, state, onChange) {
         const chosen = option.dataset.cinemaOption === selected;
         option.setAttribute('aria-pressed', String(chosen));
         option.dataset.verdict = chosen && ['right','wrong'].includes(result) ? result : 'neutral';
-        option.disabled = progress.complete;
+        option.disabled = disabled;
       }
       const dial = node.querySelector('[data-cinema-dial]');
-      if (dial) dial.disabled = progress.complete;
+      if (dial) dial.disabled = disabled;
       const lever = node.querySelector('[data-cinema-act]');
-      if (lever) lever.disabled = !selected || progress.complete;
+      if (lever) lever.disabled = !selected || disabled;
     }
     $('[data-cinema-decisions]').textContent = total + ' / 12 erabaki osatuta';
     $('.cinema-progress progress').value = total;
     $('[data-cinema-count]').textContent = state.completed.length + ' / 3 film berreskuratuta';
-    $('[data-cinema-feedback]').textContent = progress.complete ? '4/4 zuzen · Filma osatuta' : progress.checked ? progress.right + '/4 zuzen · Berrikusi' : progress.configured + '/4 aukeratuta';
-    $('[data-cinema-edit-title]').textContent = filmLabel(film) + ' · ' + (progress.complete ? 'OSATUTA' : 'MUNTAKETA');
-    $('[data-cinema-check]').hidden = progress.complete;
-    $('[data-cinema-next]').hidden = !progress.complete || state.active === 'c';
+    $('[data-cinema-feedback]').textContent = progress.film_complete ? '4/4 zuzen · Filma osatuta' :
+      progress.film_checked ? progress.right + '/4 zuzen · Berrikusi' : progress.configured + '/4 aukeratuta';
+    const status = $('.cinema-identity-feedback');
+    const statusKey = progress.identity_correct ? 'right' :
+      state.results[film.fields[0].id] === 'wrong' ? 'wrong' : 'prompt';
+    status.dataset.status = statusKey;
+    if (status.textContent !== identityCopy[statusKey]) status.textContent = identityCopy[statusKey];
+
+    const identityCheck = $('[data-cinema-identity]');
+    identityCheck.hidden = progress.identity_correct;
+    identityCheck.disabled = introPlaying || !progress.identity_answered;
+    const filmCheck = $('[data-cinema-check]');
+    filmCheck.hidden = !progress.identity_correct || progress.film_complete;
+    filmCheck.disabled = introPlaying;
+    $('[data-cinema-next]').hidden = !progress.film_complete || state.active === 'c';
     $('[data-cinema-final]').disabled = !M.finished(state);
-    $('.cinema-desk').dataset.complete = progress.complete;
+    $('.cinema-desk').dataset.complete = progress.film_complete;
   }
 
   function rest() {
-    const identified = state.results[film.fields[0].id] === 'right';
-    view.idle(film,state.completed.includes(film.id),identified ? film.name : filmLabel(film));
+    const {intro_seen, identity_correct, film_complete} = M.filmProgress(state,film);
+    const clue = intro_seen && !identity_correct ? intros[film.id].clue : '';
+    view.idle(film,film_complete,identity_correct ? film.name : filmLabel(film),clue);
   }
 
-  function openFilm(focus = false) {
+  function playIntro() {
+    root.dataset.finale = 'false';
+    M.markIntroSeen(state,film.id);
+    view.play(intros[film.id].frames,'intro',rest);
+  }
+
+  function openFilm(focus = false, waitForGuide = false) {
     film = M.FILMS.find(item => item.id === state.active);
     lastPreview = null;
     root.dataset.finale = 'false';
     controls.innerHTML = controlsMarkup(film);
-    montage.innerHTML = film.fields.map(({title}) => `<div class="cinema-montage-frame"><i aria-hidden="true"></i><b>${title}</b><span></span></div>`).join('');
-    $('[data-cinema-edit-title]').textContent = filmLabel(film) + ' · MUNTAKETA';
+    montage.innerHTML = film.fields.map(({title}, index) =>
+      `<div class="cinema-montage-frame"><i aria-hidden="true"></i><b>${title}</b><span${index === 1 ? ' id="cinema-identity-lock"' : ''}></span></div>`).join('');
     paint();
-    rest();
+    if (waitForGuide || M.filmProgress(state,film).intro_seen) rest();
+    else playIntro();
     if (focus) $(`[data-cinema-film="${film.id}"]`).focus();
   }
 
   function seeDraft(field) {
     const id = state.answers[field.id];
     const selected = field.options.find(([option]) => option === id);
-    if (!selected || state.completed.includes(state.active)) return;
+    if (!selected || playbackKind === 'intro' || state.completed.includes(state.active)) return;
     lastPreview = preview(field,...selected);
     const mechanism = $(`[data-cinema-field="${field.id}"]`);
     const knob = mechanism.querySelector('[data-cinema-act] i');
@@ -309,18 +360,20 @@ export function attachCinema(container, state, onChange) {
 
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button || button.disabled) return;
     const {dataset} = button;
     const control = button.closest('[data-cinema-field]');
     const field = film.fields.find(item => item.id === control?.dataset.cinemaField);
     if ('cinemaHelp' in dataset) {
-      view.pause();guide.showModal();
+      view.pause();
+      guide.showModal();
     } else if ('cinemaHelpClose' in dataset) {
       guide.close();
     } else if ('cinemaHelpNotes' in dataset) {
-      guide.close();showNotes();
+      guide.close();
+      showNotes();
     } else if (dataset.cinemaFilm) {
-      if (M.selectFilm(state,dataset.cinemaFilm)) openFilm();
+      if (dataset.cinemaFilm !== state.active && M.selectFilm(state,dataset.cinemaFilm)) openFilm();
     } else if (dataset.cinemaOption) {
       setOption(field,dataset.cinemaOption);
       if (field.device === 'buttons') seeDraft(field);
@@ -329,8 +382,15 @@ export function attachCinema(container, state, onChange) {
       setOption(field,field.options[(previous + 1) % field.options.length][0]);
     } else if ('cinemaAct' in dataset) {
       if (event.detail === 0 || performance.now() - dragHandledAt > 450) seeDraft(field);
+    } else if ('cinemaIntro' in dataset) {
+      playIntro();
+    } else if ('cinemaIdentity' in dataset) {
+      const correct = M.checkIdentity(state,film.id);
+      paint();
+      rest();
+      if (correct) controls.children[1].querySelector('[data-cinema-option]').focus({preventScroll:true});
     } else if ('cinemaCheck' in dataset) {
-      const complete = M.checkFilm(state);
+      const complete = M.checkFilm(state,film.id);
       paint();
       rest();
       if (complete) {
@@ -371,7 +431,7 @@ export function attachCinema(container, state, onChange) {
 
   controls.addEventListener('keydown', event => {
     const dial = event.target.closest('[data-cinema-dial]');
-    if (!dial || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
+    if (!dial || dial.disabled || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
     event.preventDefault();
     const field = film.fields.find(item => item.id === dial.closest('[data-cinema-field]').dataset.cinemaField);
     const index = field.options.findIndex(([id]) => id === state.answers[field.id]);
@@ -398,6 +458,12 @@ export function attachCinema(container, state, onChange) {
   }, {signal:abort.signal});
   controls.addEventListener('lostpointercapture', () => { drag = null; }, {signal:abort.signal});
 
+  function startIntroAfterGuide() {
+    if (!guide.open && !notes.open && !M.filmProgress(state,film).intro_seen) playIntro();
+  }
+  guide.addEventListener('close',startIntroAfterGuide,{signal:abort.signal});
+  notes.addEventListener('close',startIntroAfterGuide,{signal:abort.signal});
+
   $('[data-notes-file]').addEventListener('change', event => {
     const file = event.target.files[0];
     if (!file) return;
@@ -423,8 +489,14 @@ export function attachCinema(container, state, onChange) {
     if (savedSourceUrl) URL.revokeObjectURL(savedSourceUrl);
     root.remove();
   });
-  openFilm();
-  if (!guideSeen.has(state)) { guideSeen.add(state); guide.showModal(); }
+  const firstVisit = !guideSeen.has(state);
+  openFilm(false,firstVisit);
+  if (firstVisit) queueMicrotask(() => {
+    // The museum opens the parent dialog after mounting the console.
+    if (abort.signal.aborted) return;
+    guideSeen.add(state);
+    guide.showModal();
+  });
 }
 
 export function detachCinema(container) {

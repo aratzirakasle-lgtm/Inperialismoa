@@ -35,6 +35,14 @@ La ocupación se muestra con una ruta marítima y un ancla. El control usa un vi
 
 Las escenas siguen siendo recreaciones. La comprobación curricular con la diapositiva 22 y una sesión docente real quedan pendientes. La prueba simulada de la vista previa cubre el recorrido completo y vuelve a comprobar los mandos, el encaje de la proyección y el tamaño de la rueda a 1280 × 720. El trabajo sigue en revisión en la PR #7.
 
+### Introducción e identificación de la potencia
+
+Cada película abre automáticamente con una pista narrativa en euskera y una animación de **6,6 segundos**. En el primer acceso, la proyección comienza al cerrar la guía inicial. El botón **SARRERA BERRIRO IKUSI** permite repetirla. La pista queda en pantalla mientras la potencia esté pendiente.
+
+**EGIAZTATU POTENTZIA** comprueba la primera decisión. Si falla, la consola muestra cómo reintentar y mantiene los otros tres mandos bloqueados. Si acierta, el nombre aparece en la cabecera y en el filmario, se registra ese acierto y se activan las demás decisiones. **EGIAZTATU FILMA** comprueba únicamente esas tres decisiones. El cómputo final conserva cuatro aciertos por película y doce en total.
+
+La introducción vista, la identificación y los resultados de cada película se conservan al volver a ella durante el ensayo. Un reinicio confirmado inicia el flujo desde la primera introducción. Las pruebas de Chromium incluyen las tres pistas, el cambio de mar a mar en la película B, el reintento de la potencia, la persistencia y la vista a 1280 × 720 y en móvil.
+
 ## Archivos
 
 | Archivos | Función |
