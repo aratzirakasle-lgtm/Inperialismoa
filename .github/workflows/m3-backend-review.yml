@@ -9,7 +9,15 @@ on:
       - 'js/m3-jury-session.mjs'
       - 'tests/m3-classroom-transport.test.mjs'
       - 'tests/m3-jury-classroom-sync.test.mjs'
+      - 'tests/m3-classroom-contract.test.mjs'
+      - 'js/m3-classroom-*.mjs'
+      - 'js/m3-*.mjs'
+      - 'js/m3-berlin.js'
+      - 'js/app.js'
       - '.github/workflows/m3-backend-review.yml'
+  pull_request:
+    branches: [integracion-mision3]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -17,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: local-test-only
@@ -35,7 +43,7 @@ jobs:
         with:
           node-version: '22'
       - name: Run transport and jury session tests
-        run: node --test tests/m3-classroom-transport.test.mjs tests/m3-jury-classroom-sync.test.mjs tests/m3-jury.test.mjs
+        run: node --test tests/m3-classroom-transport.test.mjs tests/m3-jury-classroom-sync.test.mjs tests/m3-jury.test.mjs tests/m3-classroom-contract.test.mjs tests/m3-itinerary.test.mjs
       - name: Run SQL in disposable PostgreSQL database
         env:
           PGHOST: 127.0.0.1
