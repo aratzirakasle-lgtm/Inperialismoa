@@ -1008,3 +1008,10 @@
  .m3-cinema.cinema-premium3 .cinema-control[data-cinema-field="t_b_war"] .cinema-answer-label{font:700 10px/1.04 Arial,sans-serif;overflow-wrap:anywhere}
  .m3-cinema.cinema-premium3 .cinema-control[data-cinema-field="t_b_war"] .cinema-answer-art{flex-basis:25px;width:25px}
 }
+
+/* Audit 2026-11-29: long Basque protectorate labels need the same safe compact type
+   as the war field. Keep the illustration >=23px and do not crop the label. */
+@media(min-width:1150px) and (min-height:781px){
+ .m3-cinema.cinema-premium3 .cinema-control[data-cinema-field="t_c_manchuria"] .cinema-answer-label{font:700 10px/1.04 Arial,sans-serif;overflow-wrap:anywhere}
+ .m3-cinema.cinema-premium3 .cinema-control[data-cinema-field="t_c_manchuria"] .cinema-answer-art{flex-basis:25px;width:25px}
+}

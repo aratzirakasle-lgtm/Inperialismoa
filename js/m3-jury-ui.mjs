@@ -123,7 +123,7 @@ function caseMarkup(v,state,tools) {
     '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive',withIcon('archive','Espedienteak'),'jury-secondary')+nav(1,'Hurrengoa →')+button('review',withIcon('review','Laburpena'),'jury-secondary'))+tools+'</div>';
 }
 
-function review(v,state,tools) {
+function review(v,state,tools,canVerify=true) {
   const ready = progress(state.draft) === TOTAL;
   const message = {
     rejected:ERROR_GLOBAL,
@@ -134,9 +134,9 @@ function review(v,state,tools) {
     '<div class="jury-review-paper jury-paper"><h2 tabindex="-1">Ikerketaren laburpena</h2>'+
     '<ol class="jury-review-list">'+CASES.map((item,i) => '<li>'+button('case','<span aria-hidden="true">'+num(i)+'</span><b>'+item.title+'</b><small>'+
       caseProgress(state.draft,item)+'/3 beteta</small>','jury-review-row','data-index="'+i+'"')+'</li>').join('')+'</ol>'+
-    (message?'<p class="jury-message" role="alert">'+message+'</p>':!ready?'<p>Erantzun gabe dauden atalak bete.</p>':'')+'</div></div>'+
+    (message?'<p class="jury-message" role="alert">'+message+'</p>':!ready?'<p>Erantzun gabe dauden atalak bete.</p>':'')+(!canVerify?'<p class="jury-message">Irakaslearen aurrebista · Zerbitzariko egiaztapena ez dago oraindik erabilgarri.</p>':'')+'</div></div>'+
     activityBar(state.draft,button('archive',v.result==='rejected'?'Espedienteetara itzuli':'Espedienteak','jury-secondary')+
-      button('verify',state.checking?'Egiaztatzen…':'Egiaztatu','','aria-busy="'+state.checking+'"'+(!ready||state.checking||state.conflict?' disabled':'')))+tools+'</div>';
+      button('verify',state.checking?'Egiaztatzen…':'Egiaztatu','','aria-busy="'+state.checking+'"'+(!ready||state.checking||state.conflict||!canVerify?' disabled':'')))+tools+'</div>';
 }
 
 function toolsMarkup(session) {
@@ -198,7 +198,7 @@ function markup(v,session,museumUrl) {
           activityBar(state.draft,button('review','Ikerketaren laburpena'))+tools)+'</div>';
     }
     case 'case': return caseMarkup(v,state,tools);
-    case 'review': return review(v,state,tools);
+    case 'review': return review(v,state,tools,session.canVerify());
     case 'final': return finale(state.receipt,museumUrl);
   }
 }

@@ -1,6 +1,6 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
-import {createJurySession} from './m3-jury-session.mjs?v=iturri-bakarra1';
-import {attachJury,detachJury,renderJuryCeremonyPreview} from './m3-jury-ui.mjs?v=hirugarren-zigilua1';
+import {createJurySession} from './m3-jury-session.mjs?v=auditoria1';
+import {attachJury,detachJury,renderJuryCeremonyPreview} from './m3-jury-ui.mjs?v=auditoria1';
 import {itineraryHeaderMarkup} from './m3-itinerary.mjs?v=jury-nav6';
 import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-taldeak1';
 async function init(){

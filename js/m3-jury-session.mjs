@@ -133,6 +133,7 @@ export function createJurySession({transport, preview = false, pending} = {}) {
 
   return {
     state, load, flush,
+    canVerify: () => typeof transport?.verify==='function',
     subscribe(notify) { listeners.add(notify); return () => listeners.delete(notify); },
     edit: change,
     canUndo: () => history.length > 0 && !state.receipt && !state.checking,

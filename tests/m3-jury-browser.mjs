@@ -58,8 +58,15 @@ try{
    await click('archive');
    assert.equal(await root.locator('.jury-folder[data-index="'+i+'"]').getAttribute('data-filled'),'3');
   }
+  await click('review');
+  assert.equal(await root.locator('[data-jury="verify"]').isDisabled(),true);
+  assert.match(await root.innerText(),/Zerbitzariko egiaztapena ez dago oraindik erabilgarri/);
   if(device==='desktop'){
    await Promise.all([page.waitForURL(/berlingo-areto-sekretua\.html\?preview=1&station=cinema/),header.locator('[data-m3-room="5"]').click()]);
+   const guide=page.locator('.cinema-guide-dialog');
+   await guide.waitFor({state:'visible'});
+   await guide.locator('[data-cinema-help-close]').click();
+   await guide.waitFor({state:'hidden'});
    const cinema=page.locator('#m3-dialog-header [data-m3-room="6"]');
    await cinema.waitFor({state:'visible'});
    assert.equal(await cinema.isDisabled(),false);
@@ -74,7 +81,7 @@ try{
   assert.equal(await ceremony.locator('.mp-slot.mp-earned').count(),3);
   assert.equal(await ceremony.locator('.mp-medals .mp-medal').count(),3);
   assert.equal(await ceremony.locator('.mp-slot.mp-earned.mp-imprint').count(),1);
-  assert.equal(await ceremony.locator('.mp-slot.mp-earned.mp-imprint').innerText().then(s=>s.includes('3. MISIOA')),true);
+  assert.match(await ceremony.locator('.mp-slot.mp-earned.mp-imprint svg[role="img"]').getAttribute('aria-label'),/3\. MISIOA/);
   assert.equal(await ceremony.locator('.mp-preview').count(),1);
   await page.screenshot({path:'test-output/m3-jury-'+device+'-ceremonia.png',fullPage:true});
   assert.deepEqual(errors,[]);await page.close();
