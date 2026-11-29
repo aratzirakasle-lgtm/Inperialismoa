@@ -230,9 +230,14 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
         button('confirm-reset','Berriz hasi')+'</div>')+'</div>';
     if (!modal.open) modal.showModal();
   }
+  let localVerification=false;
   const unsubscribe = session.subscribe(() => {
-    if (session.state.receipt && v.step==='entry') go('final');
-    else render();
+    const receipt=session.state.receipt;
+    if (receipt && v.step==='entry') go('final');
+    else if (receipt?.scope==='mission' && !localVerification && !['seals','final'].includes(v.step)) {
+      if (modal.open) modal.close();
+      go('final');
+    } else render();
   });
   modal.addEventListener('close',()=>focusKey(opener),{signal});
   root.addEventListener('click',async event=>{
@@ -270,7 +275,8 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
       case 'local':
       case 'remote': session.resolve(action); break;
       case 'verify': {
-        const result = await session.submit();
+        localVerification=true;
+        const result = await session.submit().finally(()=>{localVerification=false;});
         if (signal.aborted) return;
         if (result!=='approved') {
           v.result=result;
