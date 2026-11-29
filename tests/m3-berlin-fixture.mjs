@@ -10,7 +10,7 @@ export const auditScore=s=>({scope:Number(s.scope==='all'),arrows:s.directions.f
 export const sealQuiz=s=>C.sealQuiz(s,quizVerdict(s));
 export const sealCartoon=s=>C.sealCartoon(s,cartoonScore(s));
 export const sealAudit=s=>A.seal(s,auditScore(s));
-export const acts=['date','wrongDate','wrongGoal'],chain=['expansion','peace','fashoda'];
+export const acts=['c4','c1','c3'],chain=['expansion','peace','fashoda'];
 export function fakeBerlin(stage,d){
  if(stage==='act'){const clauses=(d.act_clauses||[]).filter(v=>acts.includes(v)).length,n=chain.filter((v,i)=>v===d['chain_'+i]).length;return {approved:clauses===3&&n===3,clauses,chain:n};}
  if(stage==='map'){const score=auditScore({scope:d.map_scope,directions:Array.from({length:4},(_,i)=>d['arrow_'+i]),legend:d.map_legend});return {approved:score.scope+score.arrows+score.legend===6,score};}

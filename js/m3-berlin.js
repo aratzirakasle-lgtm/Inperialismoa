@@ -1,9 +1,9 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { ARROWS, createAudit, changeScope, reverseArrow, swapLegend, score, seal, complete, snapshotAudit, restoreAudit } from './m3-map-audit.mjs?v=m3-fase6-berlin1';
-import { CLUES, CARDS, SLOTS, CARTOON_PAGES, QUIZ, quizScore, quizReady, quizComplete, chooseQuiz, sealQuiz, createCartoon, observe, selectCard, place, activateSlot, remove as removeCartoonAnswer, resetPage, ready as cartoonReady, score as cartoonScore, sealCartoon, completeCartoon } from './m3-cartoon.mjs?v=m3-fase6-berlin1';
+import { ARROWS, createAudit, changeScope, reverseArrow, swapLegend, score, seal, complete, snapshotAudit, restoreAudit } from './m3-map-audit.mjs?v=m3-fase6-neutral1';
+import { CLUES, CARDS, SLOTS, CARTOON_PAGES, QUIZ, quizScore, quizReady, quizComplete, chooseQuiz, sealQuiz, createCartoon, observe, selectCard, place, activateSlot, remove as removeCartoonAnswer, resetPage, ready as cartoonReady, score as cartoonScore, sealCartoon, completeCartoon } from './m3-cartoon.mjs?v=m3-fase6-neutral1';
 import { itineraryHeaderMarkup } from './m3-itinerary.mjs?v=jury-persist1';
 import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=m3-audit-sync1';
-import {berlinDraft,restoreBerlinDraft} from './m3-berlin-draft.mjs?v=m3-fase6-berlin1';
+import {berlinDraft,restoreBerlinDraft} from './m3-berlin-draft.mjs?v=m3-fase6-neutral1';
 import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-museoa1';
 import {createEnigma,finished as enigmaFinished} from './m3-enigma.mjs?v=m3-fase6-enigma1';
 import {attachEnigma,detachEnigma} from './m3-enigma-ui.mjs?v=m3-fase6-enigma1';
@@ -35,7 +35,7 @@ const projection=d=>JSON.stringify(Object.entries(d).sort(([a],[b])=>a.localeCom
 function syncItinerary(){const first=firstExerciseComplete(),second=secondExerciseComplete();for(const [id,step] of [['#m3-room-header',1],['#m3-dialog-header',currentExercise]]){const el=$(id),markup=itineraryHeaderMarkup(step,first,second,teacherSecondPreview,{atlasAvailable:true,atlasDone:berlinStore?!!atlasStore?.state.completedAt:atlasFinished(atlas),enigmaPreview:teacherPreviewAuthenticated,enigmaAvailable:!!berlinStore&&thirdExerciseComplete(),enigmaDone:berlinStore?!!enigmaStore?.state.completedAt:enigmaFinished(enigma),cinemaPreview:teacherPreviewAuthenticated,cinemaAvailable:!!berlinStore&&fourthExerciseComplete(),cinemaDone:berlinStore?!!cinemaStore?.state.completedAt:cinemaFinished(cinema),juryPreview:teacherPreviewAuthenticated,juryAvailable:!!berlinStore&&!!cinemaStore?.state.completedAt,juryDone:!!cinemaStore?.state.missionCompletedAt,integratedThrough:6});if(el&&el._markup!==markup){el.innerHTML=markup;el._markup=markup;}}}
 const $=s=>document.querySelector(s);
 const data={act:new Set(),actChecked:false,chain:['','',''],audit:createAudit(),cartoon:createCartoon(),cartoonPage:-1,cartoonReveal:false};
-const clauses=[['date','1884–1885ean egin zen konferentzia.'],['agents','Potentzia nagusiek Afrika kontinente ia osoa beren artean banatu zuten.'],['goal','Hedapen kolonialak sortutako gatazkak eta tirabirak konpontzea zen helburua.'],['wrongDate','1898an egin zen Berlingo Konferentzia.'],['wrongScope','Potentziek Asia kontinente osoa banatu zuten.'],['wrongGoal','Helburua hedapen koloniala amaitzea zen.']];
+const clauses=[['c1','1898an egin zen Berlingo Konferentzia.'],['c2','Potentzia nagusiek Afrika kontinente ia osoa beren artean banatu zuten.'],['c3','Helburua hedapen koloniala amaitzea zen.'],['c4','1884–1885ean egin zen konferentzia.'],['c5','Potentziek Asia kontinente osoa banatu zuten.'],['c6','Hedapen kolonialak sortutako gatazkak eta tirabirak konpontzea zen helburua.']];
 const chainOptions=[[['expansion','Hedapen koloniala'],['end','Hedapenaren amaiera'],['religion','Misio erlijiosoak']],[['tension','Gatazkak eta tirabirak'],['peace','Gatazka guztien amaiera'],['independence','Independentzia']],[['berlin','Berlingo Konferentzia'],['fashoda','Fachodako gatazka'],['war','1898ko gerra']]];
 let berlinChecking=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -198,7 +198,7 @@ function blockStudentEdits(e){
 }
 
 // Akta is completed only after explicit confirmation of the clauses and event chain.
-const actOrder=['wrongDate','agents','wrongScope','date','wrongGoal','goal'];
+const actOrder=['c1','c2','c5','c4','c3','c6'];
 const clauseText=id=>clauses.find(c=>c[0]===id)?.[1]||'';
 const actIcons={act:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 11h7M9 14h7M9 17h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',map:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l7-1 3 3 4 1-1 4-3 2-2 7-3-4-1-4-5-2z" fill="currentColor"/><path d="M19 15l-1 4" stroke="currentColor" stroke-width="1.4"/></svg>',cartoon:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="9" r="2" fill="currentColor"/><path d="M5 17l5-5 3 3 3-5 4 7z" fill="currentColor"/></svg>'};
 function actSlots(){

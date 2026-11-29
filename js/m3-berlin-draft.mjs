@@ -1,7 +1,7 @@
 // Stable answer fields for Berlin; navigation, drag selection, undo history and animations are local.
 import {createAudit,SCOPES,complete} from './m3-map-audit.mjs';
 import {createCartoon,QUIZ,CARTOON_PAGES,CLUES,SLOTS,quizReady,quizComplete,ready,completeCartoon} from './m3-cartoon.mjs';
-const clauses=['date','agents','goal','wrongDate','wrongScope','wrongGoal'];
+const clauses=['c4','c2','c6','c1','c5','c3'];
 const chains=[['expansion','end','religion'],['tension','peace','independence'],['berlin','fashoda','war']];
 const unique=(x,allowed)=>Array.isArray(x)?[...new Set(x.filter(v=>allowed.includes(v)))]:[];
 const choice=(x,allowed,fallback='')=>allowed.includes(x)?x:fallback;

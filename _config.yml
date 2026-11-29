@@ -1,0 +1,9 @@
+# GitHub Pages builds the classroom site, not the development repository.
+exclude:
+  - tests
+  - supabase
+  - scripts
+  - docs
+  - README.md
+  - js/m3-map-decision.mjs
+  - js/m3-map-sketch.mjs

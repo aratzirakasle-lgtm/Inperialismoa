@@ -6,7 +6,7 @@ import {fragments,fakePhase} from './m3-fachoda-fixture.mjs';
 const ROOT='http://127.0.0.1:8765/berlingo-areto-sekretua.html';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 let draft={},revision=0,completedAt=null,online=true,berlinDone=true,writes=0,submits=0,forceReject=true;
-const berlin={act_clauses:['agents','date','goal'],act_checked:true,chain_0:'expansion',chain_1:'tension',chain_2:'berlin',map_scope:'almost',map_legend:['control','authority'],map_checked:true,arrow_0:true,arrow_1:true,arrow_2:true,arrow_3:true,quiz_checked:true,cartoon_checked:true};
+const berlin={act_clauses:['c2','c4','c6'],act_checked:true,chain_0:'expansion',chain_1:'tension',chain_2:'berlin',map_scope:'almost',map_legend:['control','authority'],map_checked:true,arrow_0:true,arrow_1:true,arrow_2:true,arrow_3:true,quiz_checked:true,cartoon_checked:true};
 const snapshot=status=>({status:completedAt?'completed':status,draft,revision,completedAt,missionCompletedAt:null});
 const errors=[];
 async function context(id,role='student',width=1440,height=900){

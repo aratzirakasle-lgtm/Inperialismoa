@@ -1,3 +1,17 @@
+-- Rename every old clause identifier, not just accepted choices. Preserve the private canonical key.
+DO $migration$
+DECLARE k jsonb; renamed jsonb; mapping jsonb:='{"date":"c4","agents":"c2","goal":"c6","wrongDate":"c1","wrongScope":"c5","wrongGoal":"c3"}';
+BEGIN
+ IF EXISTS(SELECT 1 FROM private.mission3_release_config WHERE ready) OR EXISTS(SELECT 1 FROM public.mission3_team_drafts) OR EXISTS(SELECT 1 FROM public.mission3_exercise_completions) THEN RAISE EXCEPTION 'M3 must be closed and have no progress for identifier migration'; END IF;
+ SELECT expected INTO k FROM private.mission3_answer_keys WHERE exercise=1 FOR UPDATE;
+ IF k IS NOT NULL THEN
+  IF jsonb_typeof(k->'act_clauses') IS DISTINCT FROM 'array' OR jsonb_array_length(k->'act_clauses')<>3 THEN RAISE EXCEPTION 'Unexpected Berlin key schema'; END IF;
+  IF EXISTS(SELECT 1 FROM jsonb_array_elements_text(k->'act_clauses') x(v) WHERE NOT(mapping ? v)) THEN RAISE EXCEPTION 'Unexpected clause identifier'; END IF;
+  SELECT jsonb_agg(mapping->>v ORDER BY mapping->>v) INTO renamed FROM jsonb_array_elements_text(k->'act_clauses') x(v);
+  UPDATE private.mission3_answer_keys SET expected=jsonb_set(expected,'{act_clauses}',renamed) WHERE exercise=1;
+ END IF;
+END;
+$migration$;
 -- Review proposal: calculate feedback only from private canonical keys.
 CREATE FUNCTION classroom_progress_internal.mission3_check_berlin(p_stage text,p_draft jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $fn$
