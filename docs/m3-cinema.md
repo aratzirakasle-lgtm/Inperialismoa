@@ -93,3 +93,7 @@ Las 36 alternativas de las tres películas llevan miniaturas decorativas de los 
 ## Ajuste de las vistas previas HARTU
 
 Formosa, Puerto Rico y Siberia muestran su paisaje recreado sin iconos de documento, marcas territoriales ni símbolos de acierto superpuestos. Conservan el texto de la opción, HARTU y ZIRRIBORROA. Siberia conserva la locomotora. El efecto territorial de la proyección ya verificada se mantiene. Se añaden pruebas unitarias de igualdad de tratamiento y capturas de las dos alternativas incorrectas sin superposición.
+
+## Cartelas de mayor tamaño visual
+
+Se elimina el piloto de cada alternativa y se amplían las ilustraciones hasta el espacio disponible: 24 px de ancho en escritorio compacto, 34 px en escritorio normal y 38 px en móvil. Los recursos vectoriales de banderas aprovechan mejor su caja gráfica y se usa el paisaje HD del Himalaya en vez de la miniatura pequeña de India. Se comprueba que los textos y las ilustraciones permanezcan dentro de las cartelas. No se amplía artificialmente la resolución de origen y no se altera la evaluación.

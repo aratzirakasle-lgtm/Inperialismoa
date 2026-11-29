@@ -72,7 +72,7 @@ const answerArt = {
   ],
   "siberia-india": [
     "m3-cinema/siberia.webp",
-    "m3-atlas-territories70/india.webp"
+    "m3-cinema/himalaya.webp"
   ],
   "philippines-puerto-rico": [
     "m3-cinema/philippines.webp",
@@ -126,7 +126,7 @@ const answerArt = {
 function answerIllustration(id) {
   const sources = answerArt[id];
   if (!sources) throw new Error('Missing answer illustration: '+id);
-  return '<span class="cinema-answer-art'+(sources.length>1?' cinema-answer-pair':'')+'" aria-hidden="true">'+sources.map(src=>'<img class="cinema-answer-image'+(src.endsWith('.webp')?' cinema-answer-photo':'')+'" src="./assets/'+src+'" alt="" decoding="async" draggable="false">').join('')+'<i class="cinema-choice-lamp" aria-hidden="true"></i></span>';
+  return '<span class="cinema-answer-art'+(sources.length>1?' cinema-answer-pair':'')+'" aria-hidden="true">'+sources.map(src=>'<img class="cinema-answer-image'+(src.endsWith('.webp')?' cinema-answer-photo':'')+'" src="./assets/'+src+'" alt="" decoding="async" draggable="false">').join('')+'</span>';
 }
 function controlsMarkup(film) {
   return film.fields.map((field, index) => {
@@ -155,7 +155,7 @@ function controlsMarkup(film) {
 }
 
 function markup() {
-  return `<section class="m3-cinema cinema-premium3" data-cinema-build="hartu2" aria-labelledby="cinema-title">
+  return `<section class="m3-cinema cinema-premium3" data-cinema-build="cartelas2" aria-labelledby="cinema-title">
     <header class="cinema-heading">
       <div><h2 id="cinema-title">5. Inperialismoa mugimenduan</h2><p>Berreraiki historiaren hiru filmak</p></div>
       <button type="button" class="cinema-brass" data-cinema-notes>${icon('notes')} 22. diapositiba ikusi</button>

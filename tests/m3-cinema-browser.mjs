@@ -40,8 +40,8 @@ try {
   const root = page.locator('.m3-cinema');
   const screen = root.locator('[data-cinema-screen]');
   await root.waitFor();
-  assert.equal(await root.getAttribute('data-cinema-build'),'hartu2');
-  const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));await root.locator('[data-cinema-option]').evaluateAll(async els=>{for(const el of els){const imgs=[...el.querySelectorAll('.cinema-answer-image')];if(!imgs.length)throw Error('Missing illustrated answer: '+el.dataset.cinemaOption);await Promise.all(imgs.map(img=>img.decode()));if(imgs.some(img=>!img.naturalWidth||img.alt!==''))throw Error('Invalid answer art');}});};
+  assert.equal(await root.getAttribute('data-cinema-build'),'cartelas2');
+  const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));await root.locator('[data-cinema-option]').evaluateAll(async els=>{for(const el of els){const imgs=[...el.querySelectorAll('.cinema-answer-image')];if(!imgs.length)throw Error('Missing illustrated answer: '+el.dataset.cinemaOption);if(el.querySelector('.cinema-choice-lamp'))throw Error('Unnecessary indicator on answer: '+el.dataset.cinemaOption);await Promise.all(imgs.map(img=>img.decode()));if(imgs.some(img=>!img.naturalWidth||img.alt!==''))throw Error('Invalid answer art');}});};
   await verifyLabels();
   const assets = {
     room:[1672,941], train:[1432,876], 'train-wheel':[136,136], ship:[1414,1036],
@@ -76,6 +76,15 @@ try {
       }).map(el => el.textContent?.trim() || el.getAttribute('aria-label'));
     }));
     assert.deepEqual(faults,[]);
+    const issues = await root.locator('[data-cinema-option]').evaluateAll(buttons => buttons.flatMap(button => {
+      const art=button.querySelector('.cinema-answer-art'), label=button.querySelector('.cinema-answer-label');
+      const b=button.getBoundingClientRect(), a=art.getBoundingClientRect(), l=label.getBoundingClientRect();
+      const tolerance=2;
+      return a.width < 23 || a.height < 12 || a.right > l.left+tolerance || l.right>b.right+tolerance ||
+        l.top<b.top-tolerance || l.bottom>b.bottom+tolerance || l.scrollWidth>l.clientWidth+tolerance
+        ? [{id:button.dataset.cinemaOption,button:[b.width,b.height],art:[a.width,a.height],label:[l.width,l.height],overflow:[l.top-b.top,l.bottom-b.bottom]}] : [];
+    }));
+    assert.deepEqual(issues,[]);
   };
 
   const image = () => screen.evaluate(async el => {
