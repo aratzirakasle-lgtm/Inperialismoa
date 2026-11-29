@@ -55,6 +55,7 @@ try{
  await p.locator('.fach-choices [data-fach-region="algeria"]').click();await p.locator('[data-fach-year="1898"]').click();
  await p.locator('[data-fach-seal]').click();assert.equal(await p.locator('[data-fach-next]').isDisabled(),true);
  await p.locator('.fach-choices [data-fach-region="sudan"]').click();await p.locator('[data-fach-seal]').click();
+ assert.equal(await p.locator('[data-fach-next]').isDisabled(),true);
  await p.locator('[data-fach-next]').click();await p.locator('.fach-scene[data-phase="2"]').waitFor();
  for(const f of FIELDS){await p.locator('[data-fach-slot="'+f.id+'"]').click();await p.locator('[data-fach-fragment="'+f.expected+'"][data-field="'+f.id+'"]').click();await p.locator('[data-fach-slot="'+f.id+'"]').click();}
  await p.locator('[data-fach-seal]').click();await p.locator('[data-fach-submit]').waitFor();
