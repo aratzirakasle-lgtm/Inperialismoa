@@ -139,7 +139,7 @@ BEGIN
  SELECT coalesce(jsonb_agg(mission_id ORDER BY mission_id),'[]'::jsonb),
         coalesce(jsonb_object_agg(mission_id::text,completed_at),'{}'::jsonb)
  INTO prev_ids,prev_dates FROM public.mission_completions WHERE team_id=p_team AND mission_id IN (1,2);
- SELECT coalesce(to_jsonb(t)->>'name',to_jsonb(t)->>'team_name','') INTO team_name FROM public.teams t WHERE t.id=p_team;
+ SELECT t.name INTO team_name FROM public.teams t WHERE t.id=p_team;
  RETURN jsonb_build_object('scope','mission','rooms',jsonb_build_array(1,2,3,4,5,6),'completedAt',stamp,'teamName',team_name,
  'previousMissionIds',prev_ids,'previousCompletedAt',prev_dates);
 END;$fn$;
@@ -197,10 +197,12 @@ END;$fn$;
 
 -- The old generic quiz must not award M3 or M4. Abort on unexpected live definition.
 DO $guard$
-DECLARE definition text; marker text:='IF p_mission_id IN (1,2) THEN';
+DECLARE definition text; marker text;
 BEGIN
  definition:=pg_get_functiondef('public.submit_mission(integer,jsonb)'::regprocedure);
- IF position(marker IN definition)=0 THEN RAISE EXCEPTION 'Review current legacy submit_mission before applying'; END IF;
+ -- The live routine uses lower case while the repository snapshot uses upper case.
+ marker:=substring(definition from '(?i)IF[[:space:]]+p_mission_id[[:space:]]+IN[[:space:]]*[(][[:space:]]*1[[:space:]]*,[[:space:]]*2[[:space:]]*[)][[:space:]]+THEN');
+ IF marker IS NULL THEN RAISE EXCEPTION 'Review current legacy submit_mission before applying'; END IF;
  EXECUTE replace(definition,marker,'IF p_mission_id IN (3,4) THEN RAISE EXCEPTION ''Misioa ez dago eskuragarri'' USING ERRCODE=''42501''; END IF; '||marker);
 END;$guard$;
 
