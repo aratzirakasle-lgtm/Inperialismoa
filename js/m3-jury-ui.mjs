@@ -2,7 +2,8 @@ import {CASES,EVIDENCE,ERROR_GLOBAL,TOTAL,caseProgress,editDraft,fieldId,progres
 import {SAVE_CONFLICT,SAVE_ERROR} from './m3-jury-session.mjs';
 import {sourceArt,TRANSCRIPT} from './m3-jury-sources.mjs?v=iturri-bakarra1';
 import {argumentIcon} from './m3-jury-argument-icons.mjs?v=argudioa3';
-import {renderMuseumPassport} from './museum-passport.js';
+import {renderMuseumPassport} from './museum-passport.js?v=hirugarren-zigilua1';
+import {ROOMS} from './m3-itinerary.mjs?v=jury-nav6';
 
 const art = './assets/m3-jury/';
 const views = new WeakMap();
@@ -148,19 +149,30 @@ function toolsMarkup(session) {
     (conflict?button('local','Nire bertsioa','jury-secondary')+button('remote','Taldearen bertsioa','jury-secondary'):'')+'</div></div>';
 }
 
-function finale(receipt,museumUrl) {
-  const preview = receipt.scope==='preview';
-  const passport = renderMuseumPassport({
-    teamName:preview?'Irakaslearen aurrebista':receipt.teamName,
-    completedIds:preview?[]:[...(Array.isArray(receipt.previousMissionIds)?receipt.previousMissionIds:[]).filter(id=>id===1||id===2),3],
-    completedAt:preview?{}:{...receipt.previousCompletedAt,3:receipt.completedAt},
-    preview, variant:'ceremony',
+// A demonstration is presentation only: it never sets session.state.receipt or calls onComplete.
+function finale(receipt,museumUrl,{demonstration=false}={}) {
+  const preview=demonstration||receipt?.scope==='preview';
+  const team=preview?'Probako taldea':receipt.teamName;
+  const completedIds=preview?[1,2,3]:[...new Set([...(Array.isArray(receipt.previousMissionIds)?receipt.previousMissionIds:[]).filter(id=>id===1||id===2),3])];
+  const passport=renderMuseumPassport({
+    teamName:team,completedIds,completedAt:preview?{}:{...receipt.previousCompletedAt,3:receipt.completedAt},
+    preview,animate:true,animateMission:3,variant:'ceremony',
   });
-  return '<div class="jury-work jury-finale"><div class="jury-plaque jury-award"><img class="jury-medal" src="'+art+'medallon-iii.webp" alt=""><div class="jury-award-copy">'+
-    (preview?'<p class="jury-preview">Irakaslearen aurrebista · Proba</p>':'')+'<h2 tabindex="-1">3. misioa osatuta</h2><p class="jury-mission-name">Inperioen banaketa</p>'+
-    '<div class="jury-won"><strong>'+receipt.rooms.length+' / 6</strong><ol aria-label="Misioko aretoak">'+receipt.rooms.map(id=>'<li><span class="jury-sr">Aretoa </span>'+id+'<span class="jury-sr"> osatuta</span></li>').join('')+'</ol></div>'+
-    '<p>Historiaren epaimahaia gainditu duzue!</p><a class="jury-btn" href="'+museumUrl+'">Museora itzuli</a></div></div><div class="jury-final-passport">'+passport+
-    '<p>4. misioa · Irakaslearen baimenaren zain</p></div></div>';
+  const rooms=demonstration?ROOMS.map((_,i)=>i+1):receipt.rooms;
+  const files=rooms.map(id=>'<li><span class="jury-certificate-seal" aria-hidden="true">✓</span><span><small>ARETOA '+String(id).padStart(2,'0')+'</small><strong>'+ROOMS[id-1].title+'</strong></span><small class="jury-certificate-mark">'+(preview?'SIMULAZIOA':'ZIGILATUA')+'</small></li>').join('');
+  return '<div class="jury-work jury-mission-ceremony" data-ceremony-preview="'+preview+'"><div class="jury-ceremony-frame">'+
+    '<header class="jury-ceremony-header"><span class="jury-ceremony-overline">MUSEOKO ARTXIBOA · III. MISIOA</span><span class="jury-ceremony-label">'+(preview?'IRAKASLEAREN AURREBISTA · EZ DA GORDE':'3. MISIOA GAINDITUTA')+'</span>'+
+    '<h2 tabindex="-1">'+(preview?'Hirugarren misioaren amaiera':'Zorionak, ikertzaileak!')+'</h2><p>Inperioen banaketa · Historiaren epaimahaia</p></header>'+
+    '<div class="jury-ceremony-layout"><article class="jury-certificate jury-paper"><header><span>IKERKETA HISTORIKOAREN EGIAZTAGIRIA</span><h3>Sei areto, ikerketa bat</h3><div class="jury-victory-ribbon">✦ &nbsp; SEI ARIKETAK OSATUTA &nbsp; ✦</div></header>'+
+    '<ol class="jury-certificate-files" aria-label="Sei ikerketa-aretoak">'+files+'</ol><p class="jury-certificate-reflection">Inperioen hedapena, gatazkak eta lurraldeen banaketa ikertu dituzue. Iturri historikoak aztertu eta zuen erabakiak arrazoitu dituzue.</p></article>'+
+    '<section class="jury-ceremony-reward"><div class="jury-ceremony-award-title">HIRUGARREN MISIOAREN DOMINA ETA ZIGILUA</div><div class="jury-ceremony-medal"><img src="'+art+'medallon-iii.webp" alt="III. misioaren domina"><span>III. MISIOA</span></div>'+passport+'</section></div>'+
+    '<footer class="jury-ceremony-footer"><p>'+(preview?'<strong>Irakaslearen aurrebista.</strong> Zigiluak eta dominak simulatuak dira. Ez da aurrerapenik gordetzen.':'<strong>Hirugarren misioa osatuta.</strong> Taldearen zigilua egiaztatuta dago.')+'<br>4. misioa · Irakaslearen baimenaren zain</p><div class="jury-actions">'+
+    (demonstration?'<a class="jury-btn jury-secondary" href="./historiaren-epaimahaia.html?preview=1">6. ariketara itzuli</a>':'')+'<a class="jury-btn" href="'+museumUrl+'">Museora itzuli →</a></div></footer></div></div>';
+}
+
+export function renderJuryCeremonyPreview(root,{museumUrl='./index.html?teacherpanel=1'}={}) {
+  detachJury(root);
+  root.innerHTML='<section class="jury-scene" data-jury-scene="final" aria-label="Hirugarren misioaren amaieraren aurrebista">'+finale(null,museumUrl,{demonstration:true})+'</section>';
 }
 
 function markup(v,session,museumUrl) {

@@ -593,3 +593,40 @@
  .jury-folder-open { display:none; }
  .jury-folder-count { font-size:.68rem; padding:2px 4px; }
 }
+
+/* III. misioa: ceremonial certificate and the same engraved passport as the first two missions. */
+#jury-preview-header .jury-finale-preview-link { padding:.45rem .8rem; border:1px solid #d1ad6b; border-radius:5px; color:#ffe6ac; background:#244b42; text-decoration:none; font-size:.88rem; }
+.jury-mission-ceremony { min-height:inherit; display:grid; align-items:center; padding:clamp(14px,3vw,40px); }
+.jury-ceremony-frame { border:3px double #d0aa63; padding:clamp(13px,2.5vw,30px); border-radius:12px; background:radial-gradient(ellipse at 65% 25%,#456346e8,#142d22f5 65%,#0c221b); box-shadow:0 15px 45px #0d130caa,inset 0 0 0 3px #94754340; color:#fae6b9; display:grid; gap:clamp(15px,2.2vw,25px); }
+.jury-ceremony-header { display:grid; justify-items:center; text-align:center; gap:7px; padding:8px 0 14px; border-bottom:1px solid #c6a26790; }
+.jury-ceremony-overline,.jury-ceremony-award-title,.jury-certificate header>span { font:700 .78rem/1.3 Arial,sans-serif; letter-spacing:.12em; color:#e6c281; }
+.jury-ceremony-label { display:inline-block; font:700 .68rem/1.3 Arial,sans-serif; letter-spacing:.08em; padding:4px 9px; border:1px solid #d0ac6d80; border-radius:4px; color:#ffedc6; }
+.jury-ceremony-header h2 { color:#ffebbb; font-size:clamp(1.95rem,4vw,3.4rem); text-shadow:0 3px 8px #091b13; }
+.jury-ceremony-header p { font-size:clamp(.95rem,1.7vw,1.3rem); color:#ecd5a7; }
+.jury-ceremony-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:clamp(12px,2vw,25px); align-items:stretch; }
+.jury-certificate { min-width:0; display:grid; align-content:start; gap:13px; padding:clamp(12px,2vw,23px); background:linear-gradient(120deg,#fff1d3c9,#e9cb94b0),#ead2a8 url('./m3-jury/textura-papel.webp') center/cover; }
+.jury-certificate header { display:grid; gap:7px; text-align:center; }
+.jury-certificate header>span { color:#785127; font-size:.67rem; }
+.jury-certificate h3 { font-size:clamp(1.15rem,2vw,1.55rem); }
+.jury-victory-ribbon { background:#244e41; color:#ffe8ac; border:1px solid #9d7c42; border-radius:4px; padding:7px; font:700 .75rem/1.3 Arial,sans-serif; letter-spacing:.06em; }
+.jury-certificate-files { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.jury-certificate-files li { display:grid; grid-template-columns:34px minmax(0,1fr) auto; align-items:center; gap:9px; padding:7px 8px; border:1px solid #b79a6d; border-radius:5px; background:#fff1d3bd; }
+.jury-certificate-seal { display:grid; place-items:center; width:29px; height:29px; background:radial-gradient(circle at 35% 25%,#ab5041,#743125); color:#ffe7ad; border:2px double #d5a55c; border-radius:50%; font-weight:bold; }
+.jury-certificate-files li>span:nth-child(2) { display:grid; gap:2px; min-width:0; }
+.jury-certificate-files strong { font-size:clamp(.9rem,1.22vw,1.1rem); line-height:1.15; overflow-wrap:anywhere; }
+.jury-certificate-files small { color:#805529; font:700 .62rem/1.2 Arial,sans-serif; letter-spacing:.055em; }
+.jury-certificate-mark { color:#73402b!important; }
+.jury-certificate-reflection { font-size:.94rem; color:#624527; border-top:1px solid #b79b6b; padding-top:10px; }
+.jury-ceremony-reward { display:grid; min-width:0; align-content:center; justify-items:center; gap:7px; text-align:center; }
+.jury-ceremony-award-title { font-size:.76rem; letter-spacing:.09em; }
+.jury-ceremony-medal { position:relative; display:grid; justify-items:center; gap:3px; }
+.jury-ceremony-medal img { width:clamp(78px,10vw,138px); height:auto; filter:drop-shadow(0 0 14px #f6c96eaa) drop-shadow(0 6px 5px #071710aa); animation:jury-award-arrival .55s ease-out both; }
+.jury-ceremony-medal span { font:700 .72rem/1.2 Arial,sans-serif; letter-spacing:.13em; color:#f7d99b; }
+@keyframes jury-award-arrival { from{opacity:0;transform:translateY(9px) scale(.94)}to{opacity:1;transform:none} }
+.jury-ceremony-reward .mp-passport { width:100%; margin:0; max-width:620px; }
+.jury-ceremony-footer { display:flex; gap:14px; align-items:center; justify-content:space-between; border-top:1px solid #c6a26790; padding-top:14px; flex-wrap:wrap; }
+.jury-ceremony-footer p { font-size:.88rem; color:#f5e2be; }
+.jury-ceremony-footer .jury-btn { background:#315846; }
+@media(max-width:800px) { .jury-ceremony-layout { grid-template-columns:minmax(0,1fr); } .jury-ceremony-reward .mp-passport { max-width:560px; } }
+@media(max-width:420px) { .jury-certificate-files li { grid-template-columns:27px minmax(0,1fr); gap:6px; } .jury-certificate-mark { grid-column:2; } .jury-certificate-seal { width:25px;height:25px;grid-row:1/3; } }
+@media(prefers-reduced-motion:reduce){.jury-ceremony-medal img{animation:none}}

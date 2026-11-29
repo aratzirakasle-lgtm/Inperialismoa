@@ -1,6 +1,6 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {createJurySession} from './m3-jury-session.mjs?v=iturri-bakarra1';
-import {attachJury,detachJury} from './m3-jury-ui.mjs?v=botoiak7';
+import {attachJury,detachJury,renderJuryCeremonyPreview} from './m3-jury-ui.mjs?v=hirugarren-zigilua1';
 import {itineraryHeaderMarkup} from './m3-itinerary.mjs?v=jury-nav6';
 async function init(){
  const gate=document.querySelector('#jury-gate'),station=document.querySelector('#station'),root=document.querySelector('#station-body');
@@ -28,7 +28,11 @@ async function init(){
     location.assign('./berlingo-areto-sekretua.html?preview=1'+(stations[room]?'&station='+stations[room]:''));
   });
   const session=createJurySession({preview:true});
-  attachJury(root,session,{museumUrl:'./index.html?teacherpanel=1'});
+  if(new URLSearchParams(location.search).get('finale')==='1'){
+    renderJuryCeremonyPreview(root);
+  }else{
+    attachJury(root,session,{museumUrl:'./index.html?teacherpanel=1'});
+  }
   station.hidden=false;gate.hidden=true;
   db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){detachJury(root);station.hidden=true;location.replace('./index.html?teacherpanel=1');}});
  }catch{gate.textContent='Irakaslearen saioa behar da. ';const link=document.createElement('a');link.href='./index.html?teacherpanel=1';link.textContent='Museora itzuli';gate.append(link);}

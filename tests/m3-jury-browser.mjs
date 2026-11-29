@@ -58,6 +58,17 @@ try{
    await Promise.all([page.waitForURL(/historiaren-epaimahaia\.html\?preview=1/),cinema.click()]);
    await page.locator('#m3-jury-header [aria-current="step"][data-m3-room="6"]').waitFor({state:'visible'});
   }
+  await page.goto(url+'&finale=1');
+  const ceremony=page.locator('.jury-mission-ceremony');
+  await ceremony.waitFor({state:'visible'});
+  assert.equal(await ceremony.getAttribute('data-ceremony-preview'),'true');
+  assert.equal(await ceremony.locator('.jury-certificate-files li').count(),6);
+  assert.equal(await ceremony.locator('.mp-slot.mp-earned').count(),3);
+  assert.equal(await ceremony.locator('.mp-medals .mp-medal').count(),3);
+  assert.equal(await ceremony.locator('.mp-slot.mp-earned.mp-imprint').count(),1);
+  assert.equal(await ceremony.locator('.mp-slot.mp-earned.mp-imprint').innerText().then(s=>s.includes('3. MISIOA')),true);
+  assert.equal(await ceremony.locator('.mp-preview').count(),1);
+  await page.screenshot({path:'test-output/m3-jury-'+device+'-ceremonia.png',fullPage:true});
   assert.deepEqual(errors,[]);await page.close();
  }
 }finally{await browser.close();}

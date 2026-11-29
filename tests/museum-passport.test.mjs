@@ -18,3 +18,5 @@ test('pasaporte: vista previa explícita y nombre seguro',()=>{
 });
 
  test('Segunda misión: dos medallas y dos sellos',()=>{const html=renderMuseumPassport({completedIds:[1,2],animate:true,animateMission:2});assert.equal((html.match(/class="mp-medal"/g)||[]).length,2);assert.match(html,/II\. MISIOAREN DOMINA/);});
+
+test('Tercera misión: la ceremonia imprime el tercer sello y muestra las tres medallas',()=>{const html=renderMuseumPassport({completedIds:[1,2,3],animate:true,animateMission:3,variant:'ceremony',preview:true});assert.equal((html.match(/class="mp-slot mp-earned/g)||[]).length,3);assert.equal((html.match(/\. MISIOAREN DOMINA/g)||[]).length,3);assert.match(html,/III\. MISIOAREN DOMINA/);assert.match(html,/mp-imprint/);assert.match(html,/SIMULAZIOA/);assert.match(html,/3 \/ 4 misio osatuta/);});
