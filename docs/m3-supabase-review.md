@@ -35,3 +35,28 @@ There is no identified isolated development branch in the actual museum's Supaba
 6. Prepare a migration and rollback plan, private provisioning procedure and versioned release checklist. Keep runtime ready=false and class flags closed. Request explicit authorization before applying any changes to production, merging, or opening student access.
 
 No user-facing design assets were replaced.
+
+
+## Segunda iteración — seis salas enlazadas (no desplegar)
+
+La rama incorpora ahora un primer recorrido de aula, todavía cerrado en el servidor y no enlazado desde el vestíbulo publicado:
+
+- `js/m3-classroom-contract.mjs`: opciones y dependencias públicas de las seis salas, sin claves. Codifica y restaura las selecciones de las interfaces aprobadas. Berlín: 19 campos; Fachoda: 9 (incluye trazos y banderas separados para preservar un dibujo incompleto); atlas: 14; enigma: 23; cine: 12; jurado: 18. Son campos del contrato de persistencia, no una nueva puntuación pedagógica.
+- La propuesta SQL exige catálogos privados con etapas disjuntas, dependencias y variantes canónicas. Conserva los sellos por equipo y versión, invalida el sello y sus dependientes si se editan las respuestas. Las salas 1–5 verifican etapas en servidor; la sala 6 solo admite corrección global. La comprobación final registra la sala en una operación idempotente y la sexta registra la misión. Las alternativas permiten admitir, por ejemplo, ambos intercambios de colores de los ejes de Fachoda sin perder trazos provisionales.
+- `js/m3-classroom-room-session.mjs` y `js/m3-classroom-room-ui.mjs`: sincronización por revisión, conflictos entre campos, guardado automático, restauración y traducción de sellos del servidor a los estados visuales. Las interfaces existentes tienen una vía opcional de comprobación de etapas; el modo de vista previa local se conserva.
+- `berlingo-areto-sekretua.html?classroom=1`: ruta de ensayo para alumno autenticado. Exige un equipo/clase reales y una respuesta autorizada de `mission3_room(1,'load')` antes de mostrar la sala. El itinerario usa el progreso confirmado del equipo; la sala 6 usa el adaptador del jurado. No hay enlace de acceso desde el vestíbulo publicado. No existe ningún permiso concedido en producción.
+- `js/app.js`: panel docente con estado de preparación y apertura por clase, consulta de seis columnas de progreso confirmado y controles deshabilitados si el RPC no está disponible o el servidor no está listo. El nuevo RPC comprueba el rol docente y limita los datos a sus clases.
+- Las pruebas SQL sintéticas incluyen dependencia de etapas, invalidación, rechazo sin pistas, conflictos y prohibición de corregir casos individuales del jurado. El flujo CI usa PostgreSQL 17 desechable, sin credenciales del museo.
+- No se han reemplazado fondos, imágenes, textos históricos o diseños aprobados.
+
+### Verificación ejecutada en esta iteración
+
+Se analizaron sintácticamente 19 módulos JavaScript (sin ejecutar DOM); se ejecutaron 24 aserciones directas sobre cobertura de campos, restauración ida/vuelta, disponibilidad de etapas y ausencia de sellado local en las funciones de aula de Berlín, Fachoda, atlas, enigma y cine. Además, se ejecutaron cinco aserciones directas con transporte simulado sobre carga, sello de etapa, comprobante de sala, conflicto y elección remota. Los tests Node y SQL se han incorporado al repositorio. Las pruebas del navegador y la ejecución real de PostgreSQL deben verificarse en CI/entorno aislado; los resultados anteriores no acreditan que esas pruebas hayan pasado.
+
+### Límites que siguen bloqueando una publicación
+
+- Las claves de vista previa de las salas 1–5 siguen presentes en los módulos históricos y en el historial público. Aunque las rutas de aula ya solicitan comprobación al servidor, no se debe abrir la misión sin decidir cómo retirar esas claves del conjunto público y gestionar la exposición histórica. Una solución exige migrar también la comprobación docente a un servicio privado o utilizar un entorno de vista previa no publicado; no basta con renombrar variables. No se ha creado una clave real nueva.
+- Falta cotejar el catálogo privado de respuestas y variantes con el PDF de aula original y las seis actividades definitivas, provisionarlo en un entorno aislado, aplicar y comprobar allí el SQL y revisar el código con los asesores de Supabase.
+- Falta validar con Chromium el recorrido de aula completo y la sincronización de dos equipos y dos integrantes del mismo equipo, incluyendo reintentos, pérdida de conexión, recarga, navegación y cerrojos de etapas. El rechazo en aula por etapa es global; los contadores parciales de la vista previa no se deben presentar como resultados de aula sin un contrato explícito.
+- El pasaporte final del jurado recibe el comprobante real del servidor; el vestíbulo público, marcador de alumnos, persistencia del pasaporte al regresar y enlace de entrada aún requieren validación/conexión. Los controles docentes se han añadido pero no se han probado con sesión real.
+- Mantener `runtime.ready=false` y todas las clases cerradas hasta una revisión de seguridad y autorización explícita. No fusionar ni desplegar. No se ejecutó ninguna migración ni escritura en Supabase en esta iteración.
