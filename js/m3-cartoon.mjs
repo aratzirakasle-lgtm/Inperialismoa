@@ -4,11 +4,11 @@ export const QUIZ=[
 {id:'beneficiaries',x:17,y:36,question:'Nortzuk izan ziren banaketan onuradun nagusiak?',options:[['italyspain','Italia eta Espainia'],['germanyportugal','Alemania eta Portugal'],['britainfrance','Britainia Handia eta Frantzia']],expected:'britainfrance'},
 {id:'continent',x:48,y:61,question:'Zein kontinenteri egiten dio erreferentzia tartak?',options:[['africa','Afrika'],['asia','Asia'],['america','Amerika']],expected:'africa'}
 ];
-export function quizScore(s){return QUIZ.filter(q=>s.quizAnswers[q.id]===q.expected).length;}
+export function quizScore(s){if(s.classroom)return s.quizChecked?QUIZ.length:0;return QUIZ.filter(q=>s.quizAnswers[q.id]===q.expected).length;}
 export function quizReady(s){return QUIZ.every(q=>q.options.some(([id])=>id===s.quizAnswers[q.id]));}
 export function quizComplete(s){return s.quizChecked&&quizReady(s)&&quizScore(s)===QUIZ.length;}
 export function chooseQuiz(s,qid,value){const q=QUIZ.find(q=>q.id===qid);if(!q?.options.some(([id])=>id===value)||quizComplete(s))return false;s.quizAnswers[qid]=value;s.quizChecked=false;s.checked=false;return true;}
-export function sealQuiz(s){s.quizChecked=quizReady(s);return quizComplete(s);}
+export function sealQuiz(s){if(s.classroom)return false;s.quizChecked=quizReady(s);return quizComplete(s);}
 export const CLUES=[
 {id:'people',x:17,y:36,title:'Pertsonak',description:'Mahai baten inguruan hainbat gizon daude.',position:'10% 32%'},
 {id:'knife',x:45,y:45,title:'Objektua',description:'Erdiko gizonak labana bat du eskuan.',position:'43% 44%'},
@@ -36,6 +36,6 @@ export function activateSlot(s,slot){if(!SLOTS.some(x=>x.id===slot))return false
 // Reset only the current interpretation round; keep the quiz, observations and other round.
 export function resetPage(s,pageIndex){const page=CARTOON_PAGES[pageIndex];if(!page)return false;const changed=page.slots.some(id=>Object.hasOwn(s.answers,id));for(const id of page.slots)delete s.answers[id];s.selected=null;if(changed)s.checked=false;return changed;}
 export function ready(s){return quizComplete(s)&&SLOTS.every(x=>CARDS.some(c=>c.id===s.answers[x.id]));}
-export function score(s){return SLOTS.filter(x=>s.answers[x.id]===x.expected).length;}
-export function sealCartoon(s){s.checked=ready(s);return completeCartoon(s);}
+export function score(s){if(s.classroom)return s.checked?SLOTS.length:0;return SLOTS.filter(x=>s.answers[x.id]===x.expected).length;}
+export function sealCartoon(s){if(s.classroom)return false;s.checked=ready(s);return completeCartoon(s);}
 export function completeCartoon(s){return s.checked&&ready(s)&&score(s)===SLOTS.length;}
