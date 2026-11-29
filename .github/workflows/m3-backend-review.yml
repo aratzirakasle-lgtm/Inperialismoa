@@ -1,0 +1,46 @@
+name: Mission 3 isolated backend review
+on:
+  push:
+    branches: [supabase-mision3]
+    paths:
+      - 'supabase/proposals/mission3_backend_review.sql'
+      - 'tests/sql/mission3_backend_fixture.sql'
+      - 'js/m3-classroom-transport.mjs'
+      - 'js/m3-jury-session.mjs'
+      - 'tests/m3-classroom-transport.test.mjs'
+      - 'tests/m3-jury-classroom-sync.test.mjs'
+      - '.github/workflows/m3-backend-review.yml'
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: mission3_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mission3_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run transport and jury session tests
+        run: node --test tests/m3-classroom-transport.test.mjs tests/m3-jury-classroom-sync.test.mjs tests/m3-jury.test.mjs
+      - name: Run SQL in disposable PostgreSQL database
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: local-test-only
+          PGDATABASE: mission3_ci
+        run: psql -v ON_ERROR_STOP=1 -f tests/sql/mission3_backend_fixture.sql
