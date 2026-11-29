@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inperioaren balantza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-balantza.css?v=1"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-balantza.mjs?v=1"></script></head>
+<body><p id="gate" role="status">Irakaslearen saioa egiaztatzen…</p><main id="room" hidden inert>
+<div id="missing" hidden class="notice"><h1>Inperioaren balantza</h1><p>Museoko jatorrizko irudia falta da. Aukeratu onartutako PNG irudia, aldaketarik gabe erakusteko.</p><label>Jatorrizko irudia <input type="file" id="local-art" accept="image/png,image/webp"></label></div>
+<section id="stage" aria-label="Inperioaren balantza · museoko erakusketa" hidden>
+<img id="art" src="./assets/m4-balantza-original.png" width="1448" height="1086" alt="Museoko erakusketa: brontzezko balantza, metropolia eta kolonia, zazpi objektu eta hiru faseak." draggable="false">
+<div id="hotspots"></div></section>
+<nav class="toolbar" aria-label="Ariketaren kontrolak"><a href="./index.html?teacherpanel=1">← Museora itzuli</a><span>4. MISIOA · 2. ARIKETA</span><button id="start">Erronka ireki →</button><span id="progress" aria-live="polite">0 / 9</span><button id="reset">Berrabiarazi</button></nav>
+<p class="notice">Irakaslearen aurrebista · Ez da taldearen aurrerapena gordeko. · Irudiak apaingarri didaktikoak dira; erantzunak 24. eta 26. diapositibetan oinarritzen dira.</p>
+<dialog id="challenge" aria-labelledby="task-title"><div class="paper"><header><span id="phase-name"></span><button id="close" aria-label="Itxi">×</button></header><h1 id="task-title"></h1><p id="instruction"></p><div id="prompt"></div><div id="choices"></div><div id="selection" aria-live="polite"></div><div class="actions"><button id="clear">Garbitu</button><button id="check" disabled>EGIAZTATU</button><button id="next" hidden>Jarraitu →</button></div><p id="feedback" role="status"></p></div></dialog>
+</main></body></html>
