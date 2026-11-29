@@ -321,7 +321,10 @@ try {
   await skip.click();
   await screen.getByText('HIRU FILMAK BERRESKURATUTA').waitFor();
   await shot('13b-placa-final');
+  // Exercise the ending on the second pass without recording another full screening.
+  if (page.video()) await page.clock.install();
   await root.locator('[data-cinema-final]').click();
+  if (page.video()) await page.clock.runFor(27000);
   await screen.getByText('HIRU FILMAK BERRESKURATUTA').waitFor({timeout:32000});
   assert.equal(await root.locator('.cinema-seal:visible').count(),3);
 

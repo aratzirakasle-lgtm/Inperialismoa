@@ -43,7 +43,7 @@ function controlsMarkup(film) {
         <div class="cinema-hardware">
           <button class="cinema-dial" data-cinema-dial type="button" aria-label="${field.title} · Hurrengo aukera"><span>${deviceIcon}</span></button>
           <button type="button" class="cinema-actuator ${mechanical ? 'cinema-lever' : ''}" data-cinema-act title="Ikusi hautatutako eszena: ${field.action}" aria-label="Ikusi hautatutako eszena: ${field.action}">
-            <i aria-hidden="true"></i><b><span class="cinema-preview-glyph" aria-hidden="true">▶</span>${field.action}</b>
+            <i aria-hidden="true"></i><b><span class="cinema-preview-glyph" aria-hidden="true">${icon('play')}</span>${field.action}</b>
           </button>
         </div>
         <div class="cinema-device-right"><output class="cinema-choice cinema-accessible-choice" aria-live="polite">Hautatu…</output>
