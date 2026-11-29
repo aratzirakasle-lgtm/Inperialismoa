@@ -321,6 +321,7 @@ export function attachCinema(container, state, onChange, options={}) {
 
   function setOption(field, value) {
     if (options.busy?.()||state.serverReceipt||!M.configure(state,field.id,value)) return;
+    if(state.classroom)onChange();
     lastPreview = null;
     paint();
     rest();
