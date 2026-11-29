@@ -76,3 +76,5 @@ test('preview scenery follows selected destinations and uses mapped alternatives
   assert.equal(take('t_c_manchuria','siberia')[0].effect,'take');
   assert.deepEqual(take('t_c_rivals','spain-portugal')[0].points.map(point => point.key),['spain','portugal']);
 });
+
+test('all twelve decision headings are explicit questions and verified scenes distinguish expansion from conquest',()=>{assert.ok(M.FILMS.every(f=>f.fields.every(q=>q.title.endsWith('?'))));assert.match(JSON.stringify(stories.a),/ez Indiaren konkista/);assert.match(JSON.stringify(stories.b),/ez anexioa/);assert.match(JSON.stringify(stories.c),/Ez da anexio zuzena/);});

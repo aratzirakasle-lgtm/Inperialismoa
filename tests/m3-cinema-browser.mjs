@@ -40,9 +40,16 @@ try {
   const root = page.locator('.m3-cinema');
   const screen = root.locator('[data-cinema-screen]');
   await root.waitFor();
-  assert.equal(await root.getAttribute('data-cinema-build'),'premium4');
+  assert.equal(await root.getAttribute('data-cinema-build'),'premium5');
   const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));};
   await verifyLabels();
+  assert.equal(await root.locator('.cinema-guide-dialog').isVisible(),true);
+  assert.equal(await root.locator('.cinema-guide-dialog li').count(),4);
+  await page.screenshot({path:`${output}/m3-cinema-00-argibideak.png`});
+  await root.locator('[data-cinema-help-close]').click();
+  assert.equal(await root.locator('.cinema-guide-dialog').isVisible(),false);
+  await root.locator('[data-cinema-help]').click();
+  await root.locator('[data-cinema-help-close]').click();
   const assets = {
     room:[1672,941], train:[1432,876], 'train-wheel':[136,136], ship:[1414,1036],
     'reel-front':[230,230], 'reel-back':[217,217], projector:[825,1083],
@@ -104,7 +111,9 @@ try {
   await check.click();
   assert.equal(await root.locator('[data-result="pending"].cinema-montage-frame').count(),4);
   await choose('t_a_sender','jp');
+  assert.equal(await root.locator('[data-cinema-field="t_a_sender"] [data-cinema-option="jp"]').getAttribute('data-verdict'),'neutral');
   await check.click();
+  assert.equal(await root.locator('[data-cinema-field="t_a_sender"] [data-cinema-option="jp"]').getAttribute('data-verdict'),'wrong');
   assert.equal(await root.locator('[data-result="wrong"].cinema-montage-frame').count(),1);
   await shot('10-montaje-incorrecto');
 
@@ -116,8 +125,10 @@ try {
   await dial.press('ArrowRight');
   assert.equal(await control('t_a_sender').locator('output').textContent(),'Errusia');
   assert.equal(await control('t_a_sender').getAttribute('data-result'),'selected');
+  assert.equal(await control('t_a_sender').locator('[data-cinema-option="ru"]').getAttribute('data-verdict'),'neutral');
   await check.click();
   assert.equal(await root.locator('[data-cinema-film="a"] .cinema-film-label').textContent(),'Errusia');
+  assert.equal(await control('t_a_sender').locator('[data-cinema-option="ru"]').getAttribute('data-verdict'),'right');
   await shot('02-rusia-reposo');
   await choose('t_a_siberia','siberia');
   const lever = control('t_a_siberia').locator('[data-cinema-act]');

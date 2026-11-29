@@ -90,14 +90,14 @@ const mapShot = (keys, title, note = '', duration = 2400, connect = false) => ({
 export const stories = {
   a: [
     shot('siberia','train','Siberia','take','HARTU · Lurraldea bereganatu',3000),
-    shot('himalaya','land','Himalaiara eta Indiara','direction','ZABALDU · Hedapenaren norabidea',3000),
+    shot('himalaya','land','Himalaiara eta Indiara','direction','ZABALDU · Hedapena, ez Indiaren konkista',3000),
     shot('china','land','Txinako lurraldeetara','arrive','HELDU · Helmugara iritsi',2800),
   ],
   b: [
     shot('ocean','ship','Itsasorantz','','',1900),
     shot('philippines','ship','Filipinak','occupy','OKUPATU · Portuko presentzia',2100),
     shot('puerto-rico','ship','Puerto Rico','occupy','OKUPATU · Beste itsas eszenatoki bat',2100),
-    shot('cuba','ship','Kuba','control','KONTROLATU · Eragin-eremua',2300),
+    shot('cuba','ship','Kuba','control','KONTROLATU · Eragina, ez anexioa',2300),
     shot('ocean','land','1898an Espainiaren aurkako gerra','context','Testuingurua',1900),
   ],
   c: [
@@ -105,7 +105,7 @@ export const stories = {
     mapShot(['china','ru','jp'],'Txina eta Errusia','AURKARIAK · Nazioarteko lehia',2000,true),
     shot('formosa','ship','Formosa','annex','ANEXIONATU · Lurraldearen estatusa aldatu',2100),
     shot('korea','ship','Korea','annex','ANEXIONATU · Beste lurralde bat',2100),
-    shot('manchuria','land','Mantxuria','protect','PROTEKTORATUA · Babes-eremuaren irudikapena',2400),
+    shot('manchuria','land','Mantxuria','protect','PROTEKTORATUA · Ez da anexio zuzena',2400),
   ],
 };
 for (const [id, title] of [['a','Errusia'],['b','Estatu Batuak'],['c','Japonia']]) {

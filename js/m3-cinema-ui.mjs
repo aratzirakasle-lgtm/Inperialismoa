@@ -1,8 +1,9 @@
-import * as M from './m3-cinema.mjs';
-import { finalStory, preview, screenMarkup, stage, stories } from './m3-cinema-animation.mjs?v=premium2';
+import * as M from './m3-cinema.mjs?v=premium5';
+import { finalStory, preview, screenMarkup, stage, stories } from './m3-cinema-animation.mjs?v=premium5';
 
 const sourceFiles = new WeakMap();
 const mounted = new WeakMap();
+const guideSeen = new WeakSet();
 const icons = {
   film: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 5v14m10-14v14M3 10h4m-4 4h4m10-4h4m-4 4h4"/>',
   notes: '<path d="M12 5Q7 1 3 4v15q5-3 9 0 4-3 9 0V4q-4-3-9 1Zm0 0v14"/>',
@@ -40,8 +41,8 @@ function controlsMarkup(film) {
       `<div class="cinema-mechanics">
         <div class="cinema-hardware">
           <button class="cinema-dial" data-cinema-dial type="button" aria-label="${field.title} · Hurrengo aukera"><span>${deviceIcon}</span></button>
-          <button type="button" class="cinema-actuator ${mechanical ? 'cinema-lever' : ''}" data-cinema-act title="${field.action}">
-            <i aria-hidden="true"></i><b>${field.action}</b>
+          <button type="button" class="cinema-actuator ${mechanical ? 'cinema-lever' : ''}" data-cinema-act title="Ikusi hautatutako eszena: ${field.action}" aria-label="Ikusi hautatutako eszena: ${field.action}">
+            <i aria-hidden="true"></i><b>▶ ${field.action}</b>
           </button>
         </div>
         <div class="cinema-device-right"><output class="cinema-choice cinema-accessible-choice" aria-live="polite">Hautatu…</output>
@@ -56,12 +57,12 @@ function controlsMarkup(film) {
 }
 
 function markup() {
-  return `<section class="m3-cinema cinema-premium3" data-cinema-build="premium4" aria-labelledby="cinema-title">
+  return `<section class="m3-cinema cinema-premium3" data-cinema-build="premium5" aria-labelledby="cinema-title">
     <header class="cinema-heading">
       <div><h2 id="cinema-title">5. Inperialismoa mugimenduan</h2><p>Berreraiki historiaren hiru filmak</p></div>
       <button type="button" class="cinema-brass" data-cinema-notes>${icon('notes')} 22. diapositiba ikusi</button>
     </header>
-    <p class="cinema-instruction">Aztertu 22. diapositiba eta berreraiki Errusiaren, Estatu Batuen eta Japoniaren hedapen inperialistari buruzko filmak.</p>
+    <p class="cinema-instruction"><span>Irakurri 22. diapositiba · Aukeratu · Ikusi eszena · Egiaztatu</span><button type="button" data-cinema-help>Nola jokatu?</button></p>
     <div class="cinema-room">
       <aside class="cinema-shelf" aria-label="Filmategia">
         <h3>${icon('film')} <span>Filmategia</span></h3>
@@ -94,11 +95,20 @@ function markup() {
         </div>
       </div>
     </div>
+    <dialog class="cinema-guide-dialog" aria-labelledby="cinema-guide-title">
+      <header><span>FILMATEGIA · 3 FILM / 12 ERABAKI</span><h3 id="cinema-guide-title">Zure lana: historia berreraiki</h3><p>Hiru film osatu behar dituzu, lau erabaki film bakoitzean.</p></header>
+      <ol><li><b>Irakurri apunteak.</b><span>Erabili 22. diapositiba. Filmak garai historikoak azaltzeko irudikapenak dira, ez benetako grabazioak.</span></li>
+      <li><b>Aukeratu erantzunak.</b><span>Irakurri lau galderak. Galdera bakoitzean, sakatu hiru plaketako bat edo biratu gurpila. Plaka urreztatuak zure aukera adierazten du.</span></li>
+      <li><b>Ikusi zure eszena.</b><span>Sakatu ▶ duen palanka edo botoia. Kubako plakek zuzenean abiarazten dute eszena. Zirriborroa da, ez erantzun zuzena. Animazioa ikustea ez da derrigorrezkoa.</span></li>
+      <li><b>Egiaztatu filma.</b><span>✓ Zuzen · × Oker · – Falta. Zuzendu okerrak, eta lortu 4/4. Orduan filma proiektatuko da eta hurrengoa irekiko da.</span></li></ol>
+      <p class="cinema-guide-last">Hiru filmak osatutakoan, azken proiekzioa ikus dezakezu.</p>
+      <footer><button type="button" class="cinema-secondary" data-cinema-help-notes>22. diapositiba ikusi</button><button type="button" class="cinema-brass" data-cinema-help-close autofocus>HASI / JARRAITU</button></footer>
+    </dialog>
     <dialog class="cinema-notes-dialog" aria-labelledby="cinema-notes-title">
       <header><h3 id="cinema-notes-title">22. diapositiba · Jatorrizko apunteak</h3><button type="button" aria-label="Itxi" data-notes-close>×</button></header>
       <div class="cinema-notes-tools" hidden><button type="button" data-notes-zoom aria-pressed="false">Handitu</button></div>
       <div class="cinema-source" hidden><img alt="22. diapositiba · Errusia, Estatu Batuak eta Japonia"></div>
-      <div class="cinema-source-fallback" hidden><p>Hautatu ikasgelako jatorrizko PDFa 22. diapositiba irekitzeko.</p>
+      <div class="cinema-source-fallback" hidden><p>22. diapositiba ez dago jokoan txertatuta. Erabili irakasleak emandako apunteak. PDFa gailuan baduzu, hautatu hemen 22. orrialdea irekitzeko.</p>
         <label>Apunteen PDFa <input type="file" accept="application/pdf,.pdf" data-notes-file></label>
         <a data-notes-link target="_blank" rel="noopener" hidden>Ireki 22. diapositiba ↗</a>
       </div>
@@ -123,6 +133,7 @@ export function attachCinema(container, state, onChange) {
   const controls = $('.cinema-controls');
   const montage = $('.cinema-montage');
   const notes = $('.cinema-notes-dialog');
+  const guide = $('.cinema-guide-dialog');
   const reset = $('.cinema-reset-dialog');
   const replay = $('[data-cinema-replay]');
   const pause = $('[data-cinema-pause]');
@@ -202,7 +213,9 @@ export function attachCinema(container, state, onChange) {
       const display = node.querySelector('output');
       if (display) display.textContent = field.options[index]?.[1] || 'Hautatu…';
       for (const option of node.querySelectorAll('[data-cinema-option]')) {
-        option.setAttribute('aria-pressed', String(option.dataset.cinemaOption === selected));
+        const chosen = option.dataset.cinemaOption === selected;
+        option.setAttribute('aria-pressed', String(chosen));
+        option.dataset.verdict = chosen && ['right','wrong'].includes(result) ? result : 'neutral';
         option.disabled = progress.complete;
       }
       const dial = node.querySelector('[data-cinema-dial]');
@@ -213,7 +226,8 @@ export function attachCinema(container, state, onChange) {
     $('[data-cinema-decisions]').textContent = total + ' / 12 erabaki osatuta';
     $('.cinema-progress progress').value = total;
     $('[data-cinema-count]').textContent = state.completed.length + ' / 3 film berreskuratuta';
-    $('[data-cinema-feedback]').textContent = progress.checked ? progress.right + ' / 4 zuzen' : '';
+    $('[data-cinema-feedback]').textContent = progress.complete ? '4/4 zuzen · Filma osatuta' : progress.checked ? progress.right + '/4 zuzen · Berrikusi' : progress.configured + '/4 aukeratuta';
+    $('[data-cinema-edit-title]').textContent = filmLabel(film) + ' · ' + (progress.complete ? 'OSATUTA' : 'MUNTAKETA');
     $('[data-cinema-check]').hidden = progress.complete;
     $('[data-cinema-next]').hidden = !progress.complete || state.active === 'c';
     $('[data-cinema-final]').disabled = !M.finished(state);
@@ -299,7 +313,13 @@ export function attachCinema(container, state, onChange) {
     const {dataset} = button;
     const control = button.closest('[data-cinema-field]');
     const field = film.fields.find(item => item.id === control?.dataset.cinemaField);
-    if (dataset.cinemaFilm) {
+    if ('cinemaHelp' in dataset) {
+      view.pause();guide.showModal();
+    } else if ('cinemaHelpClose' in dataset) {
+      guide.close();
+    } else if ('cinemaHelpNotes' in dataset) {
+      guide.close();showNotes();
+    } else if (dataset.cinemaFilm) {
       if (M.selectFilm(state,dataset.cinemaFilm)) openFilm();
     } else if (dataset.cinemaOption) {
       setOption(field,dataset.cinemaOption);
@@ -404,6 +424,7 @@ export function attachCinema(container, state, onChange) {
     root.remove();
   });
   openFilm();
+  if (!guideSeen.has(state)) { guideSeen.add(state); guide.showModal(); }
 }
 
 export function detachCinema(container) {

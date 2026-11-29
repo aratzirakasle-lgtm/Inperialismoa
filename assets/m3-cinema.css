@@ -755,3 +755,30 @@
  .m3-cinema.cinema-premium3 .cinema-actuator:not(.cinema-lever) i{width:14px;height:14px}
  .m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button{font-size:10px;padding:1px 3px}
 }
+
+/* Premium 5 — first-run instructions and unambiguous answer/preview feedback. */
+.m3-cinema .cinema-instruction{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+.m3-cinema [data-cinema-help]{font:700 11px/1.1 system-ui,sans-serif;padding:3px 8px;background:#39281b;color:#f7dba7;border:1px solid #b88d51;border-radius:4px;white-space:nowrap;cursor:pointer}
+.m3-cinema .cinema-guide-dialog{width:min(600px,94vw);max-height:90dvh;overflow:auto;padding:0;color:#f8e7c3;border:3px double #bf995f;border-radius:8px;background:linear-gradient(125deg,#352217,#1e1510);box-shadow:0 10px 50px #0009;font:500 14px/1.45 system-ui,sans-serif;color-scheme:dark}
+.m3-cinema .cinema-guide-dialog::backdrop{background:#090603bd}
+.m3-cinema .cinema-guide-dialog header{padding:17px 22px 12px;border-bottom:1px solid #a47b48;background:#4b3220}
+.m3-cinema .cinema-guide-dialog header span{font:bold 10px system-ui,sans-serif;letter-spacing:.14em;color:#e3bf80}
+.m3-cinema .cinema-guide-dialog h3{margin:4px 0;font:700 clamp(20px,3vw,28px)/1.1 Georgia,serif;color:#ffe0a1}
+.m3-cinema .cinema-guide-dialog p{margin:5px 0}
+.m3-cinema .cinema-guide-dialog ol{display:grid;gap:11px;list-style:none;counter-reset:step;padding:15px 22px;margin:0}
+.m3-cinema .cinema-guide-dialog li{counter-increment:step;position:relative;display:grid;gap:2px;padding-left:38px}
+.m3-cinema .cinema-guide-dialog li::before{content:counter(step);position:absolute;left:0;top:1px;width:27px;height:27px;display:grid;place-items:center;color:#382213;background:linear-gradient(#efce92,#b18144);border:1px solid #f1cf94;border-radius:50%;font:bold 16px Georgia,serif}
+.m3-cinema .cinema-guide-dialog li b{color:#f8d797}
+.m3-cinema .cinema-guide-dialog li span{color:#f0e2cb}
+.m3-cinema .cinema-guide-last{padding:0 22px 12px;font-style:italic}
+.m3-cinema .cinema-guide-dialog footer{display:flex;justify-content:flex-end;gap:10px;padding:12px 22px;border-top:1px solid #916c40;flex-wrap:wrap}
+.m3-cinema .cinema-guide-dialog footer button{min-height:38px}
+.m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button[data-verdict="right"]{background:linear-gradient(#648454,#344c2b);color:#f1f7d5;border-color:#abd18d;text-shadow:none}
+.m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button[data-verdict="wrong"]{background:linear-gradient(#9d5945,#5e2c24);color:#ffe3cc;border-color:#ebaa87;text-shadow:none}
+.m3-cinema.cinema-premium3 button[data-verdict="right"] .cinema-choice-lamp{background:#b0e598;border-color:#e1ffca;box-shadow:0 0 4px #9ed481}
+.m3-cinema.cinema-premium3 button[data-verdict="wrong"] .cinema-choice-lamp{background:#ed9b82;border-color:#ffceac;box-shadow:0 0 4px #e47a5f}
+.m3-cinema .cinema-editbar [data-cinema-feedback]{font-size:clamp(9px,.85vw,12px);line-height:1.1}
+@media(min-width:1150px) and (min-height:700px){
+ .m3-cinema .cinema-instruction{flex-wrap:nowrap;gap:6px}
+ .m3-cinema [data-cinema-help]{font-size:clamp(9px,.75vw,11px);padding:2px 6px}
+}
