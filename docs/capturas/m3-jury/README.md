@@ -2,6 +2,8 @@
 
 ![Vista general de las pantallas del sexto ejercicio](vista-general.jpg)
 
+[Ver las capturas comparativas del refinamiento](comparativa.md)
+
 ## Escritorio · 1440 × 900
 
 | Pantalla | Captura |
