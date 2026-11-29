@@ -227,8 +227,19 @@ try{
     assert.equal(await page.locator('.m2-e2-slot').count(),3);
     assert.equal(await page.locator('.m2-e2-ledger-page').count(),2);
     assert.equal(await page.locator('.m2-e2-option input[type="radio"]').count(),6);
-    const bg=await page.locator('.m2-e2-picture').first().evaluate(el=>getComputedStyle(el).backgroundImage);
-    assert.match(bg,/m2-e2-(suez|hijaz|panama)-plate\.svg/,'Las láminas independientes de transporte deben cargar');
+    // The restored design uses a single HD sprite with three distinct crops.
+    const plates=await page.locator('.m2-e2-picture').evaluateAll(els=>els.map(el=>{
+     const style=getComputedStyle(el),id=['suez','hijaz','panama'].find(id=>el.classList.contains('m2-e2-art-'+id));
+     return {id,image:style.backgroundImage,position:style.backgroundPosition,size:style.backgroundSize};
+    }));
+    assert.equal(plates.length,3);
+    assert.deepEqual(plates.map(p=>p.id).sort(),['hijaz','panama','suez']);
+    const expectedPosition={suez:'0% 50%',hijaz:'50% 50%',panama:'100% 50%'};
+    for(const p of plates){
+     assert.match(p.image,/m2-e2-cartelas-hd\.webp/,'La lámina restaurada de transporte debe cargar');
+     assert.equal(p.position,expectedPosition[p.id],'Cada obra debe mostrar su propio recorte');
+     assert.equal(p.size,'300% 100%','El recorte debe conservar un tercio de la lámina');
+    }
     assert.deepEqual(await page.locator('[data-event]').evaluateAll(es=>es.map(e=>e.dataset.event)),['panama','suez','hijaz']);
     await page.locator('.m2-e2-globe img').evaluate(img=>img.decode());
     const decoded=await page.locator('.m2-e2-picture').evaluateAll(els=>Promise.all(els.map(async el=>{const src=getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];const img=new Image();img.src=src;await img.decode();return img.naturalWidth>0;})));
