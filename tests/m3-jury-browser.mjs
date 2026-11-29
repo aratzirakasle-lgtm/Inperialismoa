@@ -32,7 +32,7 @@ try {
       await root.waitFor();
       await root.locator('img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));});
       const bounds=await root.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
-      assert.ok(bounds.scroll<=bounds.width+2,JSON.stringify({label,...bounds}));
+      if(bounds.scroll>bounds.width+2){const offenders=await root.evaluate(el=>[...el.querySelectorAll('*')].filter(n=>n.getBoundingClientRect().right>el.getBoundingClientRect().right+2).map(n=>({tag:n.tagName,cls:typeof n.className==='string'?n.className:'',right:n.getBoundingClientRect().right})).slice(0,12));assert.fail(JSON.stringify({label,...bounds,offenders}));}
       await page.screenshot({path:output+'/m3-jury-'+name+'-'+label+'.png',fullPage:true});
     };
     await shot('01-entrada');
@@ -44,7 +44,7 @@ try {
     assert.equal(covers.length,6);
     assert.ok(covers.every(img=>img.width>=800&&img.height>=400),JSON.stringify(covers));
     assert.equal(await root.locator('.jury-folder-open').count(),6);
-    assert.equal(await root.locator('.jury-folder-dots i').count(),12);
+    assert.equal(await root.locator('.jury-folder-dots i').count(),18);
     const overflow=await root.locator('.jury-folder').evaluateAll(cards=>cards.flatMap(card=>{
       const outer=card.getBoundingClientRect();
       return [...card.querySelectorAll('.jury-folder-top,.jury-folder-photo,.jury-folder-face > b,.jury-folder-count,.jury-folder-open')].filter(el=>{
@@ -60,9 +60,12 @@ try {
       await shot('05-expediente-'+(i+1));
       assert.equal(await root.locator('.jury-exhibit').count(),3);
       assert.equal(await root.locator('.jury-dossier').count(),1);
-      assert.equal(await root.locator('.jury-threads,[data-linked],[data-kind="evidence"]').count(),0);
+      assert.equal(await root.locator('[data-kind="evidence"]').count(),3);
+      assert.equal(await root.locator('[data-kind="evidence"][aria-pressed="true"]').count(),0);
+      assert.ok(await root.locator('.jury-exhibit-photo img,.jury-dossier-image img').evaluateAll(imgs=>imgs.every(img=>getComputedStyle(img).objectFit==='cover'&&img.naturalWidth>0)));
+      assert.equal(await root.locator('.jury-threads,[data-linked]').count(),0);
       assert.equal(await root.locator('[data-jury="finish-case"]').isEnabled(),false);
-      assert.match(await root.locator('.jury-dossier-status').innerText(),/0\/2/);
+      assert.match(await root.locator('.jury-dossier-status').innerText(),/0\/3/);
       const geometry=await root.locator('.jury-immersive-grid').evaluate(el=>[...el.children].map(x=>({left:x.getBoundingClientRect().left,right:x.getBoundingClientRect().right,width:x.getBoundingClientRect().width})));
       assert.equal(geometry.length,3);
       if(width>980)assert.ok(geometry[0].right<=geometry[1].left+1&&geometry[1].right<=geometry[2].left+1,JSON.stringify(geometry));
@@ -76,16 +79,24 @@ try {
         await page.screenshot({path:output+'/m3-jury-'+name+'-visor.png'});
       }
       await modal.locator('[data-jury="close"]').click();
-      assert.match(await root.locator('.jury-dossier-status').innerText(),/1\/2/);
+      assert.match(await root.locator('.jury-dossier-status').innerText(),/1\/3/);
       assert.equal(await root.locator('[data-jury="finish-case"]').isEnabled(),false);
       await click('choose','[data-kind="argument"][data-id="'+item.arguments[0][0]+'"]');
+      assert.equal(await root.locator('[data-jury="finish-case"]').isEnabled(),false);
+      assert.match(await root.locator('.jury-dossier-status').innerText(),/2\/3/);
+      await click('choose','[data-kind="evidence"][data-id="'+item.evidence[0]+'"]');
+      assert.equal(await root.locator('[data-kind="evidence"][aria-pressed="true"]').count(),1);
+      await click('choose','[data-kind="evidence"][data-id="'+item.evidence[1]+'"]');
+      assert.equal(await root.locator('[data-kind="evidence"][aria-pressed="true"]').count(),1);
+      assert.equal(await root.locator('[data-kind="evidence"][data-id="'+item.evidence[1]+'"]').getAttribute('aria-pressed'),'true');
+      assert.match(await root.locator('.jury-dossier-status').innerText(),/3\/3/);
       await shot('06-respondido-'+(i+1));
       assert.equal(await root.locator('[data-jury="finish-case"]').isEnabled(),true);
       await click('archive');
-      assert.match(await root.locator('.jury-folder-count').nth(i).innerText(),/2\/2/);
+      assert.match(await root.locator('.jury-folder-count').nth(i).innerText(),/3\/3/);
     }
     await click('review'); await shot('07-revision');
-    assert.match(await root.locator('.jury-meter').innerText(),/12\/12/);
+    assert.match(await root.locator('.jury-meter').innerText(),/18\/18/);
     await click('verify');
     await root.locator('.jury-message').waitFor();
     assert.match(await root.locator('.jury-message').innerText(),/ez dago erabilgarri/i);
