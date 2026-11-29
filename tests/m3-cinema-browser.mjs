@@ -157,7 +157,7 @@ try {
   await shot('01-intro-a');
   assert.equal(await root.locator('.cinema-film-label').allTextContents().then(a => a.join(',')),'A FILMA,B FILMA,C FILMA');
   assert.equal(await root.locator('[data-cinema-film="b"]').isDisabled(),true);
-  assert.equal(await page.locator('#m3-dialog-header [data-m3-room="6"]').isDisabled(),true);
+  assert.equal(await page.locator('#m3-dialog-header [data-m3-room="6"]').isDisabled(),false);
   assert.equal(await root.locator('[data-cinema-final]').isDisabled(),true);
   await page.waitForFunction(() => document.querySelector('[data-cinema-screen]').dataset.intro === 'false');
   assert.equal(await activeStep.getAttribute('data-flow-step'),'identity');
@@ -393,7 +393,7 @@ try {
   await skip.click();
   assert.equal(await root.locator('[data-cinema-count]').textContent(),'3 / 3 film berreskuratuta');
   assert.equal(await count.textContent(),'12 / 12 erabaki osatuta');
-  assert.equal(await page.locator('#m3-dialog-header [data-m3-room="6"]').isDisabled(),true);
+  assert.equal(await page.locator('#m3-dialog-header [data-m3-room="6"]').isDisabled(),false);
   await shot('12-tres-sellos');
   await root.locator('[data-cinema-final]').click();
   await page.waitForTimeout(500);

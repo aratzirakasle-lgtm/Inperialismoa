@@ -12,6 +12,14 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
   await page.goto(url);
+  const header=page.locator('#m3-jury-header');
+  await header.locator('[data-m3-room="6"]').waitFor({state:'visible'});
+  assert.equal(await header.locator('[data-m3-room]').count(),6);
+  assert.equal(await header.locator('[data-m3-room="6"]').getAttribute('aria-current'),'step');
+  assert.equal(await header.locator('[data-m3-room]:disabled').count(),0);
+  assert.equal(await header.locator('.is-complete').count(),0);
+  const bounds=await header.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
+  assert.ok(bounds.scroll<=bounds.client+2,JSON.stringify({device,...bounds}));
   const root=page.locator('.jury-scene');
   const click=(action,extra='')=>root.locator('[data-jury="'+action+'"]'+extra).click();
   await click('enter');await click('instructions');await click('archive');
@@ -41,6 +49,14 @@ try{
    await page.screenshot({path:'test-output/m3-jury-'+device+'-seleccion-'+(i+1)+'.png',fullPage:true});
    await click('archive');
    assert.equal(await root.locator('.jury-folder[data-index="'+i+'"]').getAttribute('data-filled'),'3');
+  }
+  if(device==='desktop'){
+   await Promise.all([page.waitForURL(/berlingo-areto-sekretua\.html\?preview=1&station=cinema/),header.locator('[data-m3-room="5"]').click()]);
+   const cinema=page.locator('#m3-dialog-header [data-m3-room="6"]');
+   await cinema.waitFor({state:'visible'});
+   assert.equal(await cinema.isDisabled(),false);
+   await Promise.all([page.waitForURL(/historiaren-epaimahaia\.html\?preview=1/),cinema.click()]);
+   await page.locator('#m3-jury-header [aria-current="step"][data-m3-room="6"]').waitFor({state:'visible'});
   }
   assert.deepEqual(errors,[]);await page.close();
  }
