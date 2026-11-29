@@ -923,3 +923,33 @@
   letter-spacing:-.02em;
   white-space:nowrap;
 }
+
+/* Illustrated first-run guide. Each artwork is a transparent WebP; the text stays accessible. */
+.m3-cinema .cinema-guide-dialog{width:min(710px,94vw);max-height:92dvh}
+.m3-cinema .cinema-guide-dialog ol{gap:0;padding:8px 22px}
+.m3-cinema .cinema-guide-dialog li{grid-template-columns:80px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:14px;row-gap:3px;padding:9px 0 9px 25px;min-height:76px;border-bottom:1px solid #b28a4c2b}
+.m3-cinema .cinema-guide-dialog li:last-child{border-bottom:0}
+.m3-cinema .cinema-guide-dialog li::before{left:0;top:12px;width:22px;height:22px;font-size:13px;z-index:1}
+.m3-cinema .cinema-guide-dialog .cinema-guide-art{grid-column:1;grid-row:1 / 3;display:block;width:80px;height:72px;align-self:center;object-fit:contain;filter:drop-shadow(0 3px 4px #1008009c);pointer-events:none}
+.m3-cinema .cinema-guide-dialog li>b{grid-column:2;align-self:end;font-size:15px;line-height:1.2}
+.m3-cinema .cinema-guide-dialog li>span{grid-column:2;align-self:start;font-size:13px;line-height:1.38}
+@media(max-height:750px) and (min-width:481px){
+ .m3-cinema .cinema-guide-dialog header{padding:12px 20px 10px}
+ .m3-cinema .cinema-guide-dialog ol{padding:5px 20px}
+ .m3-cinema .cinema-guide-dialog li{grid-template-columns:66px minmax(0,1fr);min-height:65px;padding-block:6px}
+ .m3-cinema .cinema-guide-dialog .cinema-guide-art{width:66px;height:62px}
+ .m3-cinema .cinema-guide-dialog footer{padding:9px 20px}
+}
+@media(max-width:480px){
+ .m3-cinema .cinema-guide-dialog{width:94vw;max-height:94dvh}
+ .m3-cinema .cinema-guide-dialog header{padding:12px 14px 10px}
+ .m3-cinema .cinema-guide-dialog ol{padding:5px 12px}
+ .m3-cinema .cinema-guide-dialog li{grid-template-columns:52px minmax(0,1fr);column-gap:9px;min-height:64px;padding:8px 0 8px 19px}
+ .m3-cinema .cinema-guide-dialog li::before{width:18px;height:18px;font-size:11px;top:9px}
+ .m3-cinema .cinema-guide-dialog .cinema-guide-art{width:52px;height:52px}
+ .m3-cinema .cinema-guide-dialog li>b{font-size:14px}
+ .m3-cinema .cinema-guide-dialog li>span{font-size:12px;line-height:1.35}
+ .m3-cinema .cinema-guide-last{padding:0 14px 8px;font-size:12px}
+ .m3-cinema .cinema-guide-dialog footer{padding:9px 12px;gap:6px}
+ .m3-cinema .cinema-guide-dialog footer button{flex:1;min-width:0;font-size:12px;white-space:normal}
+}

@@ -108,10 +108,10 @@ function markup() {
     <dialog class="cinema-guide-dialog" aria-labelledby="cinema-guide-title">
       <header><span>FILMATEGIA · 3 FILM / 12 ERABAKI</span><h3 id="cinema-guide-title">Zure lana: historia berreraiki</h3><p>Hiru film osatu behar dituzu, lau erabaki film bakoitzean.</p></header>
       <ol>
-      <li><b>Ikusi sarrera.</b><span>Irakurri pantailako pista. Sarrera berriz ikus dezakezu, eta 22. diapositiba kontsulta dezakezu.</span></li>
-      <li><b>Asmatu potentzia.</b><span>Aukeratu plaka bat edo biratu gurpila. Sakatu EGIAZTATU POTENTZIA gainerako hiru erabakiak irekitzeko.</span></li>
-      <li><b>Berreraiki filma.</b><span>Hautatu hurrengo hiru plakak. ▶ duen palankak edo botoiak eszenaren zirriborroa erakutsiko du. Kubako plakek zuzenean abiarazten dute eszena.</span></li>
-      <li><b>Egiaztatu filma.</b><span>✓ Zuzen · × Oker · – Falta. Zuzendu okerrak eta lortu 4/4. Orduan filma proiektatuko da eta hurrengoa irekiko da.</span></li>
+      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/intro.webp" alt="" width="96" height="96" decoding="async"><b>Ikusi sarrera.</b><span>Irakurri pantailako pista. Sarrera berriz ikus dezakezu, eta 22. diapositiba kontsulta dezakezu.</span></li>
+      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/identify.webp" alt="" width="96" height="96" decoding="async"><b>Asmatu potentzia.</b><span>Aukeratu plaka bat edo biratu gurpila. Sakatu EGIAZTATU POTENTZIA gainerako hiru erabakiak irekitzeko.</span></li>
+      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/build.webp" alt="" width="96" height="96" decoding="async"><b>Berreraiki filma.</b><span>Hautatu hurrengo hiru plakak. ▶ duen palankak edo botoiak eszenaren zirriborroa erakutsiko du. Kubako plakek zuzenean abiarazten dute eszena.</span></li>
+      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/verify.webp" alt="" width="96" height="96" decoding="async"><b>Egiaztatu filma.</b><span>✓ Zuzen · × Oker · – Falta. Zuzendu okerrak eta lortu 4/4. Orduan filma proiektatuko da eta hurrengoa irekiko da.</span></li>
       </ol>
       <p class="cinema-guide-last">Filmak irudikapen historikoak dira. Hiru filmak osatutakoan, azken proiekzioa ikus dezakezu.</p>
       <footer><button type="button" class="cinema-secondary" data-cinema-help-notes>22. diapositiba ikusi</button><button type="button" class="cinema-brass" data-cinema-help-close autofocus>HASI / JARRAITU</button></footer>

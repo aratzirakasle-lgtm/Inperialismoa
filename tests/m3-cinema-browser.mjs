@@ -119,6 +119,26 @@ try {
   const guide = root.locator('.cinema-guide-dialog');
   await guide.waitFor({state:'visible'});
   assert.equal(await guide.locator('li').count(),4);
+  const guideArt = guide.locator('.cinema-guide-art');
+  assert.equal(await guideArt.count(),4);
+  await guideArt.evaluateAll(async imgs => {
+    await Promise.all(imgs.map(async img => {
+      await img.decode();
+      if (!img.naturalWidth || !img.naturalHeight) throw Error('Guide image unavailable: ' + img.src);
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const ctx = c.getContext('2d'); ctx.drawImage(img,0,0);
+      if (!ctx.getImageData(0,0,c.width,c.height).data.some((a,i)=>i%4===3&&a<255)) throw Error('Missing transparency: '+img.src);
+    }));
+  });
+  for (const [width,height] of [[1280,720],[390,844],[1440,960]]) {
+    await page.setViewportSize({width,height});
+    const layout = await guide.evaluate(el => ({
+      width:el.scrollWidth<=el.clientWidth+1,
+      art:[...el.querySelectorAll('.cinema-guide-art')].every(img=>{const a=img.getBoundingClientRect(),b=img.nextElementSibling.getBoundingClientRect();return a.width>=48&&a.right<=b.left+1;})
+    }));
+    assert.deepEqual(layout,{width:true,art:true});
+    await page.screenshot({path:`${output}/m3-cinema-00-guia-ilustrada-${width}.png`});
+  }
   await page.screenshot({path:`${output}/m3-cinema-00-argibideak.png`});
   await root.locator('[data-cinema-help-close]').click();
   await page.waitForFunction(() => document.querySelector('[data-cinema-screen]').dataset.intro === 'true');

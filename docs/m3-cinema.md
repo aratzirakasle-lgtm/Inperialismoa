@@ -81,3 +81,7 @@ Las doce alternativas de cada película se muestran en placas de texto completas
 ## Revisión didáctica — Premium 5
 
 Se han comparado los doce IDs y alternativas con la página 7 del prompt maestro de la misión 3. Las preguntas tienen títulos interrogativos y la primera entrada presenta cuatro instrucciones en euskera, consultables en todo momento. Se distingue selección dorada, previsualización sin verificar y comprobación verde/roja. Accionar la palanca es opcional: la respuesta se registra al elegir la placa. Las películas verificadas explicitan que la expansión hacia India no equivale a su conquista, el control de Cuba no es una anexión y el protectorado no es una anexión directa. No se modifica el solucionario ni el acceso docente. La diapositiva original 22 no está en el repositorio: el botón de apuntes informa de ello y permite elegir el PDF local. Queda pendiente incorporar el original y contrastar la comprensión con alumnado real.
+
+## Guía inicial ilustrada
+
+Los cuatro pasos de la guía de entrada llevan ilustraciones WebP transparentes optimizadas a partir de los recursos originales: proyector, globo y lupa, consola, sello de verificación. Se conserva la numeración, el texto en euskera y los botones originales. Se comprueba la decodificación, el canal alfa y el ajuste a 1280 × 720, 390 × 844 y 1440 × 960. No se altera la evaluación ni el acceso docente.
