@@ -44,7 +44,7 @@ try {
     assert.equal(covers.length,6);
     assert.ok(covers.every(img=>img.width>=800&&img.height>=400),JSON.stringify(covers));
     assert.equal(await root.locator('.jury-folder-open').count(),6);
-    assert.equal(await root.locator('.jury-folder-dots i').count(),18);
+    assert.equal(await root.locator('.jury-folder-dots i').count(),12);
     const overflow=await root.locator('.jury-folder').evaluateAll(cards=>cards.flatMap(card=>{
       const outer=card.getBoundingClientRect();
       return [...card.querySelectorAll('.jury-folder-top,.jury-folder-photo,.jury-folder-face > b,.jury-folder-count,.jury-folder-open')].filter(el=>{
@@ -58,6 +58,14 @@ try {
       const item=CASES[i];
       await click('case','[data-index="'+i+'"]');
       await shot('05-expediente-'+(i+1));
+      assert.equal(await root.locator('.jury-exhibit').count(),3);
+      assert.equal(await root.locator('.jury-dossier').count(),1);
+      assert.equal(await root.locator('.jury-threads,[data-linked],[data-kind="evidence"]').count(),0);
+      assert.equal(await root.locator('[data-jury="finish-case"]').isEnabled(),false);
+      assert.match(await root.locator('.jury-dossier-status').innerText(),/0\/2/);
+      const geometry=await root.locator('.jury-immersive-grid').evaluate(el=>[...el.children].map(x=>({left:x.getBoundingClientRect().left,right:x.getBoundingClientRect().right,width:x.getBoundingClientRect().width})));
+      assert.equal(geometry.length,3);
+      if(width>980)assert.ok(geometry[0].right<=geometry[1].left+1&&geometry[1].right<=geometry[2].left+1,JSON.stringify(geometry));
       await click('choose','[data-kind="verdict"][data-id="egia"]');
       await click('proof','[data-id="'+item.evidence[0]+'"]');
       const modal=page.locator('.jury-modal');
@@ -68,15 +76,16 @@ try {
         await page.screenshot({path:output+'/m3-jury-'+name+'-visor.png'});
       }
       await modal.locator('[data-jury="close"]').click();
-      for(const id of item.evidence.slice(0,item.count))await click('choose','[data-kind="evidence"][data-id="'+id+'"]');
-      assert.equal(await root.locator('[data-linked]').count(),item.count);
+      assert.match(await root.locator('.jury-dossier-status').innerText(),/1\/2/);
+      assert.equal(await root.locator('[data-jury="finish-case"]').isEnabled(),false);
       await click('choose','[data-kind="argument"][data-id="'+item.arguments[0][0]+'"]');
       await shot('06-respondido-'+(i+1));
+      assert.equal(await root.locator('[data-jury="finish-case"]').isEnabled(),true);
       await click('archive');
-      assert.match(await root.locator('.jury-folder-count').nth(i).innerText(),/3\/3/);
+      assert.match(await root.locator('.jury-folder-count').nth(i).innerText(),/2\/2/);
     }
     await click('review'); await shot('07-revision');
-    assert.match(await root.locator('.jury-meter').innerText(),/18\/18/);
+    assert.match(await root.locator('.jury-meter').innerText(),/12\/12/);
     await click('verify');
     await root.locator('.jury-message').waitFor();
     assert.match(await root.locator('.jury-message').innerText(),/ez dago erabilgarri/i);
