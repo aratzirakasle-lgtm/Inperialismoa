@@ -20,6 +20,9 @@ const allowed=new Map([
  ['mission3_save_draft',['p_exercise','p_revision','p_draft']],
  ['mission3_submit_exercise',['p_exercise','p_revision']],
  ['mission3_access_status',[]],
+ ['teacher_mission3_preview_atlas',['p_draft']],
+ ['mission3_check_fachoda_phase',['p_phase','p_draft']],
+ ['mission3_check_cinema_decision',['p_field','p_value']],
  ['mission3_class_progress_members',[]],
  ['museum_own_mission_dates',[]],
  ['teacher_set_mission3_access',['p_class_id','p_open']]
@@ -55,7 +58,10 @@ async function setup(){
   'supabase/migrations/20261124130254_mission2_class_progress_members.sql',
   'supabase/migrations/20261129185452_mission3_foundation_closed.sql',
   'supabase/migrations/20261129192451_mission3_fachoda_color_equivalence.sql',
-  'supabase/migrations/20261129210029_mission3_museum_readonly.sql'])await pool.query(await readFile(p,'utf8'));
+  'supabase/migrations/20261129210029_mission3_museum_readonly.sql',
+  'supabase/mission3_atlas_preview_proposal.sql',
+  'supabase/mission3_fachoda_phase_proposal.sql',
+  'supabase/mission3_cinema_decision_proposal.sql'])await pool.query(await readFile(p,'utf8'));
  await pool.query('INSERT INTO public.profiles(id,display_name,role) VALUES($1,$2,$3),($4,$5,$3)',[teacher,'QA Teacher','teacher',other,'QA Other']);
  await pool.query('INSERT INTO public.classes(id,name,teacher_id) VALUES($1,$2,$3),($4,$5,$6)',[classId,'QA Aula',teacher,otherClass,'QA Other',other]);
  for(let t=0;t<11;t++)await pool.query('INSERT INTO public.teams VALUES($1,$2,$3)',[uuid(101+t),'QA Team '+(t+1),t===10?otherClass:classId]);
@@ -67,6 +73,29 @@ async function setup(){
  }
  for(let e=1;e<=6;e++)await pool.query('INSERT INTO private.mission3_answer_keys VALUES($1,$2)',[e,JSON.stringify(key(e))]);
  eq(await call(roster[0].uid,'mission3_access_status'),false);
+ // Use synthetic values in the disposable database; never retrieve production keys.
+ const fachodaKey={red_axis:{points:['N','S'],country:'fixture-a'},blue_axis:{points:['E','W'],country:'fixture-b'},region:'fixture',year:'fixture',answer_a:'x',answer_b:'y',answer_c:'z'};
+ const cineKey={answer_t_a_sender:'fixture'};
+ await pool.query('UPDATE private.mission3_answer_keys SET expected=$1 WHERE exercise=2',[JSON.stringify(fachodaKey)]);
+ await pool.query('UPDATE private.mission3_answer_keys SET expected=$1 WHERE exercise=5',[JSON.stringify(cineKey)]);
+ eq(await call(teacher,'teacher_mission3_preview_atlas',{p_draft:key(3)}),true);
+ eq(await call(teacher,'teacher_mission3_preview_atlas',{p_draft:{wrong:true}}),false);
+ assert.equal((await rpc(roster[0].uid,'teacher_mission3_preview_atlas',{p_draft:key(3)})).error.code,'42501');
+ for(const phase of [0,1,2]){
+  eq(await call(teacher,'mission3_check_fachoda_phase',{p_phase:phase,p_draft:fachodaKey}),true);
+  eq(await call(teacher,'mission3_check_fachoda_phase',{p_phase:phase,p_draft:{wrong:true}}),false);
+ }
+ eq(await call(teacher,'mission3_check_fachoda_phase',{p_phase:0,p_draft:{red_axis:fachodaKey.blue_axis,blue_axis:fachodaKey.red_axis}}),true);
+ assert.equal((await rpc(roster[0].uid,'mission3_check_fachoda_phase',{p_phase:0,p_draft:fachodaKey})).error.code,'42501');
+ eq(await call(teacher,'mission3_check_cinema_decision',{p_field:'t_a_sender',p_value:'fixture'}),true);
+ eq(await call(teacher,'mission3_check_cinema_decision',{p_field:'t_a_sender',p_value:'wrong'}),false);
+ assert.equal((await rpc(roster[0].uid,'mission3_check_cinema_decision',{p_field:'t_a_sender',p_value:'fixture'})).error.code,'42501');
+ const acl=(await pool.query("SELECT bool_and(NOT has_function_privilege('anon',oid,'execute')) AS closed FROM pg_proc WHERE proname IN ('teacher_mission3_preview_atlas','mission3_check_fachoda_phase','mission3_check_cinema_decision')")).rows[0];
+ eq(acl.closed,true);
+ await counts(0,0);
+ eq((await pool.query('SELECT count(*)::int AS n FROM public.mission3_team_drafts')).rows[0].n,0);
+ for(const e of [2,5])await pool.query('UPDATE private.mission3_answer_keys SET expected=$1 WHERE exercise=$2',[JSON.stringify(key(e)),e]);
+ console.log('Proposed read-only graders: teacher verdicts, student rejection while closed, anonymous ACL and no writes verified.');
  assert.equal((await rpc(teacher,'teacher_set_mission3_access',{p_class_id:classId,p_open:true})).error.code,'42501');
  await pool.query('UPDATE private.mission3_release_config SET ready=true');
  eq(await call(teacher,'teacher_set_mission3_access',{p_class_id:classId,p_open:true}),true);
