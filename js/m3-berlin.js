@@ -1,7 +1,9 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { ARROWS, createAudit, changeScope, reverseArrow, swapLegend, score, seal, complete, snapshotAudit, restoreAudit } from './m3-map-audit.mjs?v=20261127-kartografoa63';
 import { CLUES, CARDS, SLOTS, CARTOON_PAGES, QUIZ, quizScore, quizReady, quizComplete, chooseQuiz, sealQuiz, createCartoon, observe, selectCard, place, activateSlot, remove as removeCartoonAnswer, resetPage, ready as cartoonReady, score as cartoonScore, sealCartoon, completeCartoon } from './m3-cartoon.mjs?v=20261126-kendu36';
-import { itineraryHeaderMarkup } from './m3-itinerary.mjs?v=jury-nav6';
+import { itineraryHeaderMarkup } from './m3-itinerary.mjs?v=berlin-persist1';
+import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=berlin-persist1';
+import {berlinDraft,restoreBerlinDraft} from './m3-berlin-draft.mjs?v=berlin-persist1';
 import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-taldeak1';
 import {createEnigma,finished as enigmaFinished} from './m3-enigma.mjs?v=93';
 import {attachEnigma,detachEnigma} from './m3-enigma-ui.mjs?v=95';
@@ -16,7 +18,9 @@ import { createCinema, finished as cinemaFinished } from './m3-cinema.mjs?v=urra
 import { attachCinema, detachCinema } from './m3-cinema-ui.mjs?v=urratsez2';
 const cinema=createCinema();
 let currentExercise=1,teacherSecondPreview=false,teacherPreviewAuthenticated=false;
-function syncItinerary(){const first=firstExerciseComplete(),second=fachodaFinished(fachoda);for(const [id,step] of [['#m3-room-header',1],['#m3-dialog-header',currentExercise]]){const el=$(id),markup=itineraryHeaderMarkup(step,first,second,teacherSecondPreview,{atlasAvailable:true,atlasDone:atlasFinished(atlas),enigmaPreview:teacherPreviewAuthenticated,enigmaDone:enigmaFinished(enigma),cinemaPreview:teacherPreviewAuthenticated,cinemaDone:cinemaFinished(cinema),juryPreview:teacherPreviewAuthenticated});if(el&&el._markup!==markup){el.innerHTML=markup;el._markup=markup;}}}
+let berlinStore=null,lastProjection='',restoring=false,studentPoll,studentAuthorized=false;
+const projection=d=>JSON.stringify(Object.entries(d).sort(([a],[b])=>a.localeCompare(b)));
+function syncItinerary(){const first=firstExerciseComplete(),second=fachodaFinished(fachoda);for(const [id,step] of [['#m3-room-header',1],['#m3-dialog-header',currentExercise]]){const el=$(id),markup=itineraryHeaderMarkup(step,first,second,teacherSecondPreview,{atlasAvailable:true,atlasDone:atlasFinished(atlas),enigmaPreview:teacherPreviewAuthenticated,enigmaDone:enigmaFinished(enigma),cinemaPreview:teacherPreviewAuthenticated,cinemaDone:cinemaFinished(cinema),juryPreview:teacherPreviewAuthenticated,integratedThrough:berlinStore?1:6});if(el&&el._markup!==markup){el.innerHTML=markup;el._markup=markup;}}}
 const $=s=>document.querySelector(s);
 const data={act:new Set(),actChecked:false,chain:['','',''],audit:createAudit(),cartoon:createCartoon(),cartoonPage:-1,cartoonReveal:false};
 const clauses=[['date','1884–1885ean egin zen konferentzia.'],['agents','Potentzia nagusiek Afrika kontinente ia osoa beren artean banatu zuten.'],['goal','Hedapen kolonialak sortutako gatazkak eta tirabirak konpontzea zen helburua.'],['wrongDate','1898an egin zen Berlingo Konferentzia.'],['wrongScope','Potentziek Asia kontinente osoa banatu zuten.'],['wrongGoal','Helburua hedapen koloniala amaitzea zen.']];
@@ -31,8 +35,57 @@ const actFilled=()=>data.actChecked&&actCorrect();
 function sealAct(){data.actChecked=actReady();return actFilled();}
 const mapFilled=()=>complete(data.audit);
 const cartoonFilled=()=>completeCartoon(data.cartoon);
-const firstExerciseComplete=()=>actFilled()&&mapFilled()&&cartoonFilled();
-function paint(){const n=[actFilled(),mapFilled(),cartoonFilled()].filter(Boolean).length;const done=firstExerciseComplete();$('#count').textContent=n+' / 3 atalak';$('#verify').disabled=!done;$('#next-exercise').hidden=!(done||teacherPreviewAuthenticated);$('#next-exercise').disabled=!(done||teacherPreviewAuthenticated);syncItinerary();if(!done&&$('#status').classList.contains('success')){$('#status').textContent='';$('#status').className='status';}}
+const localExerciseComplete=()=>actFilled()&&mapFilled()&&cartoonFilled();
+const firstExerciseComplete=()=>berlinStore?!!berlinStore.state.completedAt:localExerciseComplete();
+function paint(){
+ if(berlinStore&&!restoring){
+  const d=berlinDraft(data),p=projection(d);
+  if(p!==lastProjection){lastProjection=p;berlinStore.edit(d);}
+ }
+ const n=[actFilled(),mapFilled(),cartoonFilled()].filter(Boolean).length;const done=firstExerciseComplete();
+ $('#count').textContent=n+' / 3 atalak';$('#verify').disabled=berlinStore?(!studentAuthorized||done||!localExerciseComplete()||berlinStore.state.checking||berlinStore.state.conflicts.length>0):!done;
+ $('#verify').textContent=berlinStore&&done?'✓ Zigilatuta':'Egiaztatu';
+ $('#next-exercise').hidden=!!berlinStore||!(done||teacherPreviewAuthenticated);$('#next-exercise').disabled=!!berlinStore||!(done||teacherPreviewAuthenticated);
+ syncItinerary();if(!done&&$('#status').classList.contains('success')){$('#status').textContent='';$('#status').className='status';}
+}
+function renderStudentSync(s){
+ const summary=s.completedAt?'✓ Ariketa zerbitzarian zigilatuta':s.checking?'Egiaztatzen…':s.conflicts.length?'Taldekideak erantzun bera aldatu du.':s.status==='error'?'Konexioa eten da · Saiatu berriro':s.status==='confirmed'?'✓ Taldeko erantzunak gordeta':'Erantzunak gordetzen…';
+ for(const bar of document.querySelectorAll('.m3-berlin-sync')){
+  bar.hidden=false;bar.querySelector('[data-sync-label]').textContent=summary+(s.storageError?' · Gailuko kopia ezin da gorde.':'');
+  bar.querySelector('[data-sync-retry]').hidden=s.status!=='error';
+  for(const el of bar.querySelectorAll('[data-sync-choice]'))el.hidden=!s.conflicts.length;
+ }
+ const p=projection(s.draft);
+ if(p!==projection(berlinDraft(data))){
+  restoring=true;
+  restoreBerlinDraft(data,s.draft);auditHistory.length=0;lastProjection=projection(berlinDraft(data));
+  if($('.act-scene')){syncAct();document.querySelectorAll('[data-chain]').forEach(el=>{el.value=data.chain[Number(el.dataset.chain)]});}
+  if($('.audit-scene'))syncMap();
+  if($('.karik-scene')||$('[data-quiz-seal]')){if(data.cartoonPage!==-1&&!quizComplete(data.cartoon)){data.cartoonPage=-1;$('#station-body').innerHTML=cartoonMarkup();}syncCartoon();}
+  restoring=false;
+ }
+ paint();
+}
+function mountStudentSync(){
+ for(const target of [$('#berlin .notice'),$('#station .dialog-foot')]){
+  const bar=document.createElement('div');bar.className='m3-berlin-sync';bar.innerHTML='<span data-sync-label role="status" aria-live="polite"></span><button type="button" data-sync-retry hidden>Berriz saiatu</button><button type="button" data-sync-choice="local" hidden>Nire aldaketa</button><button type="button" data-sync-choice="remote" hidden>Taldearen aldaketa</button>';
+  target.append(bar);bar.addEventListener('click',e=>{const choice=e.target.closest('[data-sync-choice]');if(choice){berlinStore.resolve(choice.dataset.syncChoice);void berlinStore.flush();}else if(e.target.closest('[data-sync-retry]'))void refreshStudent();});
+ }
+}
+let studentRefresh;
+async function refreshStudent(){
+ if(!berlinStore||studentRefresh||berlinStore.state.checking||document.hidden)return;
+ studentRefresh=true;try{if(await berlinStore.load())await berlinStore.flush();}finally{studentRefresh=false;}
+}
+function blockStudentEdits(e){
+ if(!berlinStore||(!berlinStore.state.completedAt&&!berlinStore.state.checking&&!berlinStore.state.conflicts.length))return;
+ const mutation=e.target.closest('[data-clause],[data-chain],[data-remove-clause],[data-audit-arrow],[data-audit-scope],[data-audit-swap],[data-audit-legend-card],[data-audit-undo],[data-audit-reset],[data-quiz-answer],[data-karik-card],[data-karik-slot],[data-karik-remove],[data-karik-reset],[data-drag-clause],[data-drop-slot]');
+ const sealAction=e.target.closest('[data-act-seal],[data-audit-seal],[data-quiz-seal],[data-karik-seal]');
+ if(!mutation&&!(sealAction&&(berlinStore.state.checking||berlinStore.state.conflicts.length)))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.type==='change'){if($('.act-scene')){syncAct();document.querySelectorAll('[data-chain]').forEach(el=>{el.value=data.chain[Number(el.dataset.chain)]});}}
+}
+
 // Akta is completed only after explicit confirmation of the clauses and event chain.
 const actOrder=['wrongDate','agents','wrongScope','date','wrongGoal','goal'];
 const clauseText=id=>clauses.find(c=>c[0]===id)?.[1]||'';
@@ -185,7 +238,7 @@ function syncCartoon(){
 }
 function showCartoonPage(page){if(page!==-1&&(!CARTOON_PAGES[page]||!quizComplete(data.cartoon)))return;data.cartoonReveal=data.cartoonPage===-1&&page===0;data.cartoonPage=page;data.cartoon.selected=null;data.cartoon.active=null;$('#station-body').innerHTML=cartoonMarkup();syncCartoon();data.cartoonReveal=false;}
 function closeRouteMenus(){}
-function open(name,teacherDirect=false,startPhase=undefined){closeRouteMenus();if(name==='exercise2'&&!teacherPreviewAuthenticated&&!firstExerciseComplete())return;if(name==='exercise2'&&teacherDirect&&teacherPreviewAuthenticated)teacherSecondPreview=true;if(name==='exercise3'&&!teacherPreviewAuthenticated&&!(firstExerciseComplete()&&fachodaFinished(fachoda)))return;if((name==='exercise4'||name==='exercise5')&&!teacherPreviewAuthenticated)return;currentExercise=name==='exercise5'?5:name==='exercise4'?4:name==='exercise3'?3:name==='exercise2'?2:1;syncItinerary();detachFachoda($('#station-body'));detachAtlas($('#station-body'));detachEnigma($('#station-body'));detachCinema($('#station-body'));$('#station').classList.toggle('atlas-station',name==='exercise3');$('#station').classList.toggle('enigma-station',name==='exercise4');$('#station').classList.toggle('cinema-station',name==='exercise5');$('#station').classList.toggle('fach-station',name==='exercise2');data.cartoonReveal=false;const title=$('#station-title'),body=$('#station-body');$('#status').textContent='';$('#station').classList.toggle('act-station',name==='act');$('#station').classList.toggle('map-station',name==='map');$('#station').classList.toggle('karik-station',name==='cartoon');if(name==='act'){title.textContent='Akta · Berlingo Konferentzia';body.innerHTML=actMarkup();syncActCheck();}
+function open(name,teacherDirect=false,startPhase=undefined){if(berlinStore&&/^exercise[2-6]$/.test(name))return;closeRouteMenus();if(name==='exercise2'&&!teacherPreviewAuthenticated&&!firstExerciseComplete())return;if(name==='exercise2'&&teacherDirect&&teacherPreviewAuthenticated)teacherSecondPreview=true;if(name==='exercise3'&&!teacherPreviewAuthenticated&&!(firstExerciseComplete()&&fachodaFinished(fachoda)))return;if((name==='exercise4'||name==='exercise5')&&!teacherPreviewAuthenticated)return;currentExercise=name==='exercise5'?5:name==='exercise4'?4:name==='exercise3'?3:name==='exercise2'?2:1;syncItinerary();detachFachoda($('#station-body'));detachAtlas($('#station-body'));detachEnigma($('#station-body'));detachCinema($('#station-body'));$('#station').classList.toggle('atlas-station',name==='exercise3');$('#station').classList.toggle('enigma-station',name==='exercise4');$('#station').classList.toggle('cinema-station',name==='exercise5');$('#station').classList.toggle('fach-station',name==='exercise2');data.cartoonReveal=false;const title=$('#station-title'),body=$('#station-body');$('#status').textContent='';$('#station').classList.toggle('act-station',name==='act');$('#station').classList.toggle('map-station',name==='map');$('#station').classList.toggle('karik-station',name==='cartoon');if(name==='act'){title.textContent='Akta · Berlingo Konferentzia';body.innerHTML=actMarkup();syncActCheck();}
 else if(name==='map'){title.textContent='Afrikaren mapa';body.innerHTML=mapMarkup();syncMap();}
 else if(name==='cartoon'){title.textContent='Karikatura';body.innerHTML=cartoonMarkup();syncCartoon();}
 else if(name==='exercise2'){title.textContent='3. misioa · Fachodako bidegurutzea';attachFachoda(body,fachoda,syncItinerary,{teacherPreview:teacherPreviewAuthenticated,startPhase});}
@@ -194,6 +247,7 @@ else if(name==='exercise4'){title.textContent='Lau inperioen enigma';attachEnigm
 else if(name==='exercise5'){title.textContent='Inperialismoa mugimenduan';attachCinema(body,cinema,syncItinerary);}
 else{title.textContent='Iturria · 18. diapositiba';body.innerHTML='<img class="source-image" src="./assets/m3-berlin-slide18.webp" alt="3.1 Berlingo Konferentzia (1884–85)" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p hidden>Kontsultatu ikasgelako PDFko 18. diapositiba.</p>';}
 if(!$('#station').open)$('#station').showModal();}
+for(const type of ['click','change','keydown','dragstart','drop'])$('#station-body').addEventListener(type,blockStudentEdits,true);
 $('#station-body').addEventListener('change',e=>{const t=e.target;if(t.dataset.clause){setActClause(t.dataset.clause,t.checked);}else if(t.dataset.chain!==undefined){const i=Number(t.dataset.chain);if(data.chain[i]!==t.value){data.chain[i]=t.value;data.actChecked=false;}syncActCheck();}paint();});
 $('#station-body').addEventListener('click',e=>{if(e.target.closest('[data-act-seal]')){if(actFilled()){open('map');}else{sealAct();syncActCheck();paint();}return;}const quizClue=e.target.closest('[data-quiz-clue]');if(quizClue){data.cartoon.quizActive=quizClue.dataset.quizClue;syncQuiz();return;}const quizAnswer=e.target.closest('[data-quiz-answer]');if(quizAnswer){const choiceId=quizAnswer.dataset.quizAnswer;chooseQuiz(data.cartoon,data.cartoon.quizActive,choiceId);syncQuiz();paint();document.querySelector('[data-quiz-answer="'+choiceId+'"]')?.focus({preventScroll:true});return;}if(e.target.closest('[data-quiz-seal]')){if(quizComplete(data.cartoon)){showCartoonPage(0);}else{sealQuiz(data.cartoon);syncQuiz();paint();}return;}const page=e.target.closest('[data-karik-page]');if(page){showCartoonPage(Number(page.dataset.karikPage));return;}const clue=e.target.closest('[data-karik-clue]');if(clue){observe(data.cartoon,clue.dataset.karikClue);syncCartoon();paint();return;}const card=e.target.closest('[data-karik-card]');if(card){selectCard(data.cartoon,card.dataset.karikCard);syncCartoon();return;}const del=e.target.closest('[data-karik-remove]');if(del){const slotId=del.dataset.karikRemove;removeCartoonAnswer(data.cartoon,slotId);syncCartoon();paint();document.querySelector('[data-karik-slot="'+slotId+'"]')?.focus({preventScroll:true});return;}if(e.target.closest('[data-karik-reset]')){resetPage(data.cartoon,data.cartoonPage);syncCartoon();paint();return;}const slot=e.target.closest('[data-karik-slot]');if(slot){if(activateSlot(data.cartoon,slot.dataset.karikSlot)){syncCartoon();paint();}return;}if(e.target.closest('[data-karik-seal]')){if(completeCartoon(data.cartoon))$('#station').close();else if(data.cartoonPage===0){showCartoonPage(1);}else{sealCartoon(data.cartoon);syncCartoon();paint();}return;}const scope=e.target.closest('[data-audit-scope]');if(scope){if(data.audit.scope!==scope.dataset.auditScope)editAudit(s=>changeScope(s,scope.dataset.auditScope));return;}const arrow=e.target.closest('[data-audit-arrow]');if(arrow){editAudit(s=>reverseArrow(s,Number(arrow.dataset.auditArrow)));return;}if(e.target.closest('[data-audit-swap],[data-audit-legend-card]')){editAudit(s=>swapLegend(s));return;}if(e.target.closest('[data-audit-source]')){const sheet=$('.audit-source-sheet');sheet.hidden=!sheet.hidden;$('.audit-source-toggle').setAttribute('aria-expanded',String(!sheet.hidden));return;}if(e.target.closest('[data-audit-undo]')){if(auditHistory.length){restoreAudit(data.audit,auditHistory.pop());syncMap();paint();}return;}if(e.target.closest('[data-audit-reset]')){restoreAudit(data.audit,createAudit());auditHistory.length=0;syncMap();paint();return;}const zoom=e.target.closest('[data-audit-zoom]');if(zoom){const scene=zoom.closest('.audit-scene'),active=scene.classList.toggle('audit-zoomed');zoom.setAttribute('aria-pressed',String(active));zoom.textContent=active?'⊖ Txikitu':'⊕ Handitu';return;}if(e.target.closest('[data-audit-seal]')){if(complete(data.audit))open('cartoon');else{seal(data.audit);syncMap();paint();}return;}const removeClauseButton=e.target.closest('[data-remove-clause]');if(removeClauseButton){const id=removeClauseButton.dataset.removeClause;setActClause(id,false);document.querySelector('.act-clause[data-drag-clause="'+id+'"] input')?.focus();return;}const station=e.target.closest('[data-station]');if(station)open(station.dataset.station);});
 $('#station-body').addEventListener('keydown',e=>{const arrow=e.target.closest('[data-audit-arrow]');if(arrow&&arrow.classList.contains('audit-arrow-group')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)editAudit(s=>reverseArrow(s,Number(arrow.dataset.auditArrow)));}});
@@ -206,7 +260,40 @@ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',(
 $('#next-exercise').addEventListener('click',()=>{if(teacherPreviewAuthenticated||firstExerciseComplete())open('exercise2',teacherPreviewAuthenticated);});
 for(const id of ['#m3-room-header','#m3-dialog-header'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-m3-room]');if(!b||b.disabled)return;closeRouteMenus();const n=Number(b.dataset.m3Room);if(n===1){if(currentExercise!==1)$('#station').close();currentExercise=1;syncItinerary();}else if(n===2&&(firstExerciseComplete()||teacherSecondPreview)){if(currentExercise!==2||!$('#station').open)open('exercise2');}else if(n===3&&(teacherPreviewAuthenticated||(firstExerciseComplete()&&fachodaFinished(fachoda)))){if(currentExercise!==3||!$('#station').open)open('exercise3');}else if(n===4&&teacherPreviewAuthenticated){if(currentExercise!==4||!$('#station').open)open('exercise4');}else if(n===5&&teacherPreviewAuthenticated){if(currentExercise!==5||!$('#station').open)open('exercise5');}else if(n===6&&teacherPreviewAuthenticated){location.assign('./historiaren-epaimahaia.html?preview=1');}});
 $('#station').addEventListener('close',()=>{detachFachoda($('#station-body'));detachAtlas($('#station-body'));detachEnigma($('#station-body'));detachCinema($('#station-body'));currentExercise=1;syncItinerary();});
-$('#verify').addEventListener('click',()=>{if(!actFilled()||!mapFilled()||!cartoonFilled())return;const correct=actFilled()&&complete(data.audit)&&completeCartoon(data.cartoon);$('#status').textContent=correct?'Berlingo akta zigilatuta · Irakaslearen aurrebista':'Ez da zuzena. Berrikusi erantzun guztiak eta saiatu berriro.';$('#status').className='status '+(correct?'success':'error');});
+$('#verify').addEventListener('click',async()=>{
+ if(!localExerciseComplete())return;
+ if(!berlinStore){$('#status').textContent='Berlingo akta zigilatuta · Irakaslearen aurrebista';$('#status').className='status success';return;}
+ const result=await berlinStore.submit();
+ $('#status').textContent=result==='completed'?'Berlingo aretoa gaindituta · Zerbitzarian gordeta':result==='rejected'?'Ez da zuzena. Berrikusi erantzun guztiak.':result==='conflict'?'Taldeko aldaketak ebatzi.':'Ezin izan da egiaztatu. Saiatu berriro.';
+ $('#status').className='status '+(result==='completed'?'success':'error');paint();
+});
 const art=$('#room-art');const assetError=$('#asset-error');let localUrl=null;function failed(){assetError.hidden=false;}art.addEventListener('error',failed);art.addEventListener('load',()=>{assetError.hidden=true});if(art.complete&&!art.naturalWidth)failed();$('#local-image').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(file);art.src=localUrl;});
-async function init(){try{if(new URLSearchParams(location.search).get('preview')!=='1')throw Error('preview');if(!window.supabase)throw Error('client');const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('user');const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('role');teacherPreviewAuthenticated=true;teacherSecondPreview=true;mountMission3ClassProgress($('#berlin .toolbar'));mountMission3ClassProgress($('#station .dialog-foot'));$('#gate').hidden=true;$('#berlin').hidden=false;paint();const params=new URLSearchParams(location.search);if(params.get('station')==='act'){open('act');}else if(params.get('station')==='map'){open('map');}else if(params.get('station')==='cartoon'){data.cartoonPage=-1;open('cartoon');}else if(params.get('station')==='atlas'){open('exercise3');}else if(params.get('station')==='enigma'){open('exercise4');}else if(params.get('station')==='cinema'){open('exercise5');}else if(params.get('station')==='fachoda'){const phase=params.get('phase');open('exercise2',true,['1','2','3'].includes(phase)?Number(phase)-1:undefined);}}catch{location.replace('./index.html');}}
+async function init(){try{
+ if(!window.supabase)throw Error('client');
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('user');
+ const {data:profile,error:pe}=await db.from('profiles').select('role,team_id').eq('id',user.id).single();if(pe||!profile)throw Error('role');
+ const preview=new URLSearchParams(location.search).get('preview')==='1';
+ if(preview&&profile.role==='teacher'){
+  teacherPreviewAuthenticated=true;teacherSecondPreview=true;mountMission3ClassProgress($('#berlin .toolbar'));mountMission3ClassProgress($('#station .dialog-foot'));$('#gate').hidden=true;$('#berlin').hidden=false;paint();
+  const params=new URLSearchParams(location.search);if(params.get('station')==='act'){open('act');}else if(params.get('station')==='map'){open('map');}else if(params.get('station')==='cartoon'){data.cartoonPage=-1;open('cartoon');}else if(params.get('station')==='atlas'){open('exercise3');}else if(params.get('station')==='enigma'){open('exercise4');}else if(params.get('station')==='cinema'){open('exercise5');}else if(params.get('station')==='fachoda'){const phase=params.get('phase');open('exercise2',true,['1','2','3'].includes(phase)?Number(phase)-1:undefined);}
+ }else if(!preview&&profile.role==='student'&&profile.team_id){
+  const access=await db.rpc('mission3_access_status');if(access.error||access.data!==true)throw Error('closed');
+  studentAuthorized=true;
+  let storage;try{storage=window.localStorage;}catch{}
+  berlinStore=createMission3RoomStore({transport:createMission3Rpc(db,1),teamId:profile.team_id,userId:user.id,exercise:1,storage,notify:renderStudentSync});
+  lastProjection=projection(berlinDraft(data));
+  if(!await berlinStore.load()){berlinStore.dispose();berlinStore=null;throw Error('load');}
+  restoring=true;restoreBerlinDraft(data,berlinStore.state.draft);lastProjection=projection(berlinDraft(data));restoring=false;
+  $('#berlin .notice').textContent='1. ariketa · Taldeko ikerketa';
+  $('#berlin .toolbar > a').href='./index.html';
+  mountStudentSync();renderStudentSync(berlinStore.state);
+  $('#gate').hidden=true;$('#berlin').hidden=false;
+  window.addEventListener('online',refreshStudent);window.addEventListener('focus',refreshStudent);document.addEventListener('visibilitychange',refreshStudent);
+  studentPoll=setInterval(refreshStudent,10000);
+  window.addEventListener('pagehide',()=>{clearInterval(studentPoll);berlinStore?.dispose();},{once:true});
+  db.auth.onAuthStateChange?.(event=>{if(event==='SIGNED_OUT'){clearInterval(studentPoll);berlinStore?.dispose();location.replace('./index.html');}});
+  const station=new URLSearchParams(location.search).get('station');if(['act','map','cartoon','notes'].includes(station))open(station);
+ }else throw Error('role');
+ }catch{location.replace('./index.html');}}
 window.addEventListener('load',init,{once:true});
