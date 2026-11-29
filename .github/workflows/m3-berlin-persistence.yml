@@ -42,3 +42,4 @@ jobs:
           node tests/m3-enigma-persistence-browser.mjs
           node tests/m3-enigma-browser.mjs
           node tests/m3-cinema-persistence-browser.mjs
+          node tests/m3-jury-persistence-browser.mjs
