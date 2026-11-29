@@ -44,7 +44,34 @@ function makeSprite(art,r){
  if(right<left||bottom<top)return null;ctx.putImageData(image,0,0);
  const out=document.createElement('canvas');out.width=right-left+5;out.height=bottom-top+5;out.getContext('2d').drawImage(canvas,left,top,right-left+1,bottom-top+1,2,2,right-left+1,bottom-top+1);return out.toDataURL('image/png')
 }
-function prepareSprites(){const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=spriteSlots.map(r=>{try{return makeSprite(art,r)}catch{return null}});spriteSource=key}
+// Kakaoa: hand-traced silhouette of the two original cacao pods.
+ // The red/brown husks resemble the tray background, so automatic colour removal
+ // incorrectly makes them translucent. Clip geometry only; keep every interior pixel opaque.
+function makeCacaoSprite(art){
+ const canvas=document.createElement('canvas'),x=289,y=391,w=82,h=56;
+ const sx=art.naturalWidth/820,sy=art.naturalHeight/615;
+ canvas.width=Math.ceil(w*sx);canvas.height=Math.ceil(h*sy);
+ const ctx=canvas.getContext('2d');if(!ctx)return null;
+ ctx.scale(canvas.width/w,canvas.height/h);ctx.translate(-x,-y);
+ ctx.beginPath();
+ // Whole pod, diagonal behind the opened pod.
+ ctx.moveTo(292,435);
+ ctx.bezierCurveTo(295,422,304,414,314,406);
+ ctx.bezierCurveTo(325,396,338,392,346,395);
+ ctx.bezierCurveTo(350,396,352,398,349,402);
+ ctx.bezierCurveTo(345,410,336,418,326,425);
+ ctx.bezierCurveTo(314,432,302,435,292,435);ctx.closePath();
+ // Open pod, including its rim, dark interior and all cacao beans.
+ ctx.moveTo(319,434);
+ ctx.bezierCurveTo(325,423,340,415,350,412);
+ ctx.bezierCurveTo(359,410,365,411,367,416);
+ ctx.bezierCurveTo(371,426,360,438,346,443);
+ ctx.bezierCurveTo(333,448,322,445,319,440);
+ ctx.bezierCurveTo(318,438,318,436,319,434);ctx.closePath();
+ ctx.clip();ctx.drawImage(art,0,0,820,615);
+ return canvas.toDataURL('image/png');
+}
+function prepareSprites(){const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=spriteSlots.map((r,i)=>{try{return names[i]==='Kakaoa'?makeCacaoSprite(art):makeSprite(art,r)}catch{return null}});spriteSource=key}
 function crop(el,i){const r=spriteSlots[i];if(sprites[i]){el.style.backgroundImage='url('+JSON.stringify(sprites[i])+')';el.classList.add('cutout')}else{el.style.backgroundImage='url('+JSON.stringify($('art').currentSrc||$('art').src)+')';el.style.backgroundSize=(10000/r.w)+'% '+(10000/r.h)+'%';el.style.backgroundPosition=(r.x/(100-r.w)*100)+'% '+(r.y/(100-r.h)*100)+'%';el.classList.add('soft-crop')}}
 function itemLayout(n,i){const rear=n>3?n-3:0,back=i<rear,count=back?rear:n-rear,k=back?i:i-rear,step=count===1?0:count===2?36:count===3?28:22,width=count===1?50:count===2?43:count===3?34:27;return{x:50+(k-(count-1)/2)*step,bottom:back?29+(k%2)*3:2+(k%2)*2,width,height:back?56:n>3?61:78,z:(back?2:8)+k}}
 function selectResource(i){picked=i;syncSelection()}
