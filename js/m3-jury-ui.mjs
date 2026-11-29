@@ -18,7 +18,7 @@ const glyph = {
 
 const directions = [
   ['verdict','Epaia','Erabaki baieztapena egia ala gezurra den.'],
-  ['evidence','Frogak','Aukeratu erantzuna emateko erabili duzun dokumentua.'],
+  ['evidence','Frogak','Egin klik erantzuna emateko erabili duzun dokumentuan. Luparekin handitu dezakezu.'],
   ['argument','Argudioa','Hautatu azalpen egokia.'],
 ];
 
@@ -60,13 +60,15 @@ function choice(kind,id,label,selected,disabled = false) {
 function caseMarkup(v,state,tools) {
   const item = CASES[v.index];
   const ids = state.draft[fieldId(item,'evidence')] || [];
-  const proof = item.evidence.map(id => {
+  const proof = item.evidence.map((id,index) => {
     const {page,title} = EVIDENCE[id];
     const on = ids.includes(id);
-    return '<article class="jury-proof" data-proof="'+id+'"'+(on?' data-selected="true"':'')+'>'+
-      '<button type="button" class="jury-proof-open" data-jury="proof" data-id="'+id+'" aria-label="'+title+' · Handitu">'+
-      '<img src="'+sourceArt(id)+'" alt=""><span aria-hidden="true" class="jury-lens">'+glyph.evidence+'</span><small>'+page+'. diapositiba</small><b>'+title+'</b></button>'+
-      choice('evidence',id,on?'Iturria aukeratuta':'Iturri hau aukeratu',on)+'</article>';
+    return '<article class="jury-proof jury-source-card" data-proof="'+id+'"'+(on?' data-selected="true"':'')+'>'+
+      '<button type="button" class="jury-source-select" data-jury="choose" data-kind="evidence" data-id="'+id+'" aria-pressed="'+on+'" aria-label="'+title+' · Aukeratu iturri gisa">'+
+      '<span class="jury-source-heading"><span class="jury-source-number">'+String.fromCharCode(65+index)+'</span><span class="jury-source-label">ITURRIA '+(index+1)+'</span><span class="jury-source-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L19 7"/></svg></span></span>'+
+      '<span class="jury-source-image"><img src="'+sourceArt(id)+'" alt="" decoding="async"></span>'+
+      '<span class="jury-source-caption"><span class="jury-source-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8"/></svg>'+page+'. diapositiba</span><b>'+title+'</b></span>'+
+      '</button><button type="button" class="jury-source-zoom" data-jury="proof" data-id="'+id+'" aria-label="'+title+' · Handitu" title="Dokumentua handitu">'+glyph.evidence+'</button></article>';
   }).join('');
   const groupTitle = (id,title) => '<h3><span class="jury-emblem">'+glyph[id]+'</span>'+title+'</h3>';
   const nav = (offset,label) => button('case',label,'jury-secondary','data-index="'+(v.index+offset)+'"'+(!CASES[v.index+offset]?' disabled':''));
@@ -76,7 +78,7 @@ function caseMarkup(v,state,tools) {
     '<div class="jury-case-grid">'+
     '<section class="jury-verdict">'+groupTitle('verdict','Epaia eman')+'<div class="jury-verdict-options" role="group" aria-label="Epaia">'+
     ['Egia','Gezurra'].map(label=>choice('verdict',label.toLowerCase(),label,state.draft[fieldId(item,'verdict')]===label.toLowerCase())).join('')+'</div></section>'+
-    '<section class="jury-evidence">'+groupTitle('evidence','Frogak')+'<div class="jury-evidence-instruction"><p>Zein dokumentuk lagundu dizu erantzun zuzena aukeratzen? Aukeratu hiruretatik bat.</p><b aria-label="Aukeratutako iturria">'+ids.length+'/1</b></div>'+
+    '<section class="jury-evidence">'+groupTitle('evidence','Frogak')+'<div class="jury-evidence-instruction"><p>Zein dokumentuk lagundu dizu erantzun zuzena aukeratzen? Egin klik hiru iturrietako batean.</p><b aria-label="Aukeratutako iturria">'+ids.length+'/1</b></div>'+
     '<div class="jury-proof-grid" role="group" aria-label="Aukeratu informazio-iturria" data-proof-count="'+item.evidence.length+'">'+proof+'</div></section>'+
     '<section class="jury-argument">'+groupTitle('argument','Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label])=>choice('argument',id,label,state.draft[fieldId(item,'argument')]===id)).join('')+'</div></section>'+
     '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive','Espedienteak','jury-secondary')+nav(1,'Hurrengoa →')+button('review','Laburpena'))+tools+'</div>';
