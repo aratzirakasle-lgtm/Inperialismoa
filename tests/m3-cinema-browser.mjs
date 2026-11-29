@@ -117,7 +117,7 @@ try {
     assert.equal(await check.isVisible(),false);
   };
   const guide = root.locator('.cinema-guide-dialog');
-  assert.equal(await guide.isVisible(),true);
+  await guide.waitFor({state:'visible'});
   assert.equal(await guide.locator('li').count(),4);
   await page.screenshot({path:`${output}/m3-cinema-00-argibideak.png`});
   await root.locator('[data-cinema-help-close]').click();
