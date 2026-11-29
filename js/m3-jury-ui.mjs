@@ -8,6 +8,7 @@ const views = new WeakMap();
 const mounts = new WeakMap();
 const num = i => String(i+1).padStart(2,'0');
 const pageArt = page => art+'iturriak/'+page+'.webp';
+const folderArt = index => art+'iturriak/karpeta-'+(index+1)+'.webp';
 const scale = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v33m-10 1h20M7 14h34M12 14 5 28h14l-7-14Zm24 0-7 14h14l-7-14ZM5 28q7 11 14 0m10 0q7 11 14 0"/><circle cx="24" cy="11" r="3"/></svg>';
 const glyph = {
   verdict:scale,
@@ -38,7 +39,7 @@ function instructions() {
 function folder(item,index,draft,active,sealed) {
   return '<button type="button" class="jury-folder'+(active?' is-active':'')+'" data-jury="case" data-index="'+index+'"'+(sealed?' disabled':'')+
     '><img src="'+art+'carpeta.webp" alt="" class="jury-folder-art"><span class="jury-folder-face"><span aria-hidden="true" class="jury-folder-no">'+num(index)+
-    '</span><b>'+item.title+'</b><img class="jury-folder-print" src="'+art+'iturriak/karpeta-'+(index+1)+'.webp" width="400" height="224" alt=""><span class="jury-folder-count">'+caseProgress(draft,item)+'/3 beteta</span></span>'+
+    '</span><b>'+item.title+'</b><img class="jury-folder-print" src="'+folderArt(index)+'" width="400" height="224" alt=""><span class="jury-folder-count">'+caseProgress(draft,item)+'/3 beteta</span></span>'+
     (sealed?'<img class="jury-folder-seal" src="'+art+'sello-lacre.webp" alt="" style="--jury-delay:'+(index*95)+'ms">':'')+'</button>';
 }
 
@@ -70,7 +71,8 @@ function caseMarkup(v,state,tools) {
   const groupTitle = (id,title) => '<h3><span class="jury-emblem">'+glyph[id]+'</span>'+title+'</h3>';
   const nav = (offset,label) => button('case',label,'jury-secondary','data-index="'+(v.index+offset)+'"'+(!CASES[v.index+offset]?' disabled':''));
   return '<div class="jury-work jury-case"><div class="jury-case-head">'+sceneTitle(item.title,'ESPEDIENTEA · '+num(v.index)+'/06')+casePicker(v.index)+'</div>'+
-    '<div class="jury-case-paper jury-paper"><div class="jury-claim" data-claim><span>Baieztapena</span><p>'+item.claim+'</p><i class="jury-pin" aria-hidden="true"></i></div>'+
+    '<div class="jury-case-paper jury-paper"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" width="400" height="224" alt="">'+
+    '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div><i class="jury-pin" aria-hidden="true"></i></div>'+
     '<svg class="jury-threads" aria-hidden="true"></svg><div class="jury-case-grid">'+
     '<section class="jury-verdict">'+groupTitle('verdict','Epaia eman')+'<div class="jury-verdict-options" role="group" aria-label="Epaia">'+
     ['Egia','Gezurra'].map(label=>choice('verdict',label.toLowerCase(),label,state.draft[fieldId(item,'verdict')]===label.toLowerCase())).join('')+'</div></section>'+
@@ -87,10 +89,11 @@ function review(v,state,tools) {
     unavailable:'Egiaztapena ez dago erabilgarri. Saiatu berriro konexioa berreskuratzean.',
     incomplete:'Erantzun gabe dauden atalak bete.',
   }[v.result];
-  return '<div class="jury-work jury-review"><div class="jury-review-paper jury-paper"><h2 tabindex="-1">Ikerketaren laburpena</h2>'+
+  return '<div class="jury-work jury-review"><div class="jury-review-desk"><img class="jury-review-board" src="'+art+'tablero-decorativo.webp" alt="">'+
+    '<div class="jury-review-paper jury-paper"><h2 tabindex="-1">Ikerketaren laburpena</h2>'+
     '<ol class="jury-review-list">'+CASES.map((item,i) => '<li>'+button('case','<span aria-hidden="true">'+num(i)+'</span><b>'+item.title+'</b><small>'+
       caseProgress(state.draft,item)+'/3 beteta</small>','jury-review-row','data-index="'+i+'"')+'</li>').join('')+'</ol>'+
-    (message?'<p class="jury-message" role="alert">'+message+'</p>':!ready?'<p>Erantzun gabe dauden atalak bete.</p>':'')+'</div>'+
+    (message?'<p class="jury-message" role="alert">'+message+'</p>':!ready?'<p>Erantzun gabe dauden atalak bete.</p>':'')+'</div></div>'+
     activityBar(state.draft,button('archive',v.result==='rejected'?'Espedienteetara itzuli':'Espedienteak','jury-secondary')+
       button('verify',state.checking?'Egiaztatzen…':'Egiaztatu','','aria-busy="'+state.checking+'"'+(!ready||state.checking||state.conflict?' disabled':'')))+tools+'</div>';
 }
@@ -125,12 +128,13 @@ function markup(v,session,museumUrl) {
   const tools = toolsMarkup(session);
   switch (v.step) {
     case 'entry':
-      return '<div class="jury-entry"><div class="jury-plaque jury-entry-sign"><p>6. ARIKETA</p><span class="jury-emblem">'+scale+'</span>'+
-        '<h2 tabindex="-1">Historiaren<br> epaimahaia</h2>'+button('enter','Sartu aretoan')+'</div></div>';
+      return '<div class="jury-entry"><div class="jury-entry-post"><div class="jury-plaque jury-entry-sign"><p>6. ARIKETA</p><span class="jury-emblem">'+scale+'</span>'+
+        '<h2 tabindex="-1">Historiaren<br> epaimahaia</h2></div>'+button('enter','Sartu aretoan')+'</div></div>';
     case 'story':
       return '<div class="jury-intro"><article class="jury-paper jury-letter"><span class="jury-emblem">'+scale+'</span><h2 tabindex="-1">Historiaren epaimahaia</h2>'+
         '<p>Bost aretoetako ikerketak amaitu dituzue. Baina zuen azken zeregina falta da: historiari buruzko baieztapenak egiaztatzea. Sei espediente dituzue aurrean. Aztertu dokumentuak, bereizi egia eta gezurra, bilatu frogak eta arrazoitu zuen erabakia.</p>'+
-        '<p>Historialari batek ez du baieztapen bat frogarik gabe sinesten. Prest al zaudete azken epaia emateko?</p>'+button('instructions','Hasi ikerketa')+'</article></div>';
+        '<p>Historialari batek ez du baieztapen bat frogarik gabe sinesten. Prest al zaudete azken epaia emateko?</p>'+
+        button('instructions','Hasi ikerketa')+'<img class="jury-letter-seal" src="'+art+'sello-lacre.webp" alt=""></article></div>';
     case 'instructions':
       return '<div class="jury-intro"><article class="jury-paper jury-letter"><h2 tabindex="-1">Nola jokatu</h2>'+instructions()+button('archive','Ulertuta, jarraitu')+'</article></div>';
     case 'archive':
