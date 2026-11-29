@@ -1,5 +1,16 @@
 const asset = path => new URL('../assets/' + path, import.meta.url).href;
-const landscape = name => asset('m3-cinema/' + name + '.webp');
+const extraArt = {
+  'cape-verde':'m3-enigma-hd89/capeverde.webp', sahara:'m3-enigma-hd89/sahara.webp',
+  libya:'m3-enigma-hd89/libya.webp', eritrea:'m3-enigma-hd89/eritrea.webp',
+  angola:'m3-enigma-hd89/angola.webp', mozambique:'m3-enigma-hd89/mozambique.webp',
+  berlin:'m3-berlin-karikatura-koloretan.webp', fachoda:'m3-fachoda-encuentro53.webp',
+  india:'m3-cinema/himalaya.webp',
+  spain:'m3-cinema/answers/es.svg', portugal:'m3-cinema/answers/pt.svg',
+  belgium:'m3-cinema/answers/be.svg', italy:'m3-cinema/answers/it.svg',
+  ru:'m3-cinema/answers/ru.svg', jp:'m3-cinema/answers/jp.svg', us:'m3-cinema/answers/us.svg',
+  'china-symbol':'m3-cinema/answers/china.svg',
+};
+const landscape = name => asset(extraArt[name] || 'm3-cinema/' + name + '.webp');
 
 const effectLight = `<defs>
   <radialGradient id="cinema-effect-glow">
@@ -121,7 +132,8 @@ export const stories = {
   ],
   c: [
     shot('japan','ship','Japonia','','',1700),
-    mapShot(['china','ru','jp'],'Txina eta Errusia','AURKARIAK · Nazioarteko lehia',2000,true),
+    shot('china','land','Txina','', 'AURKARIAK · Nazioarteko lehia',1000),
+    shot('siberia','land','Errusia','', 'AURKARIAK · Nazioarteko lehia',1000),
     shot('formosa','ship','Formosa','annex','ANEXIONATU · Lurraldearen estatusa aldatu',2100),
     shot('korea','ship','Korea','annex','ANEXIONATU · Beste lurralde bat',2100),
     shot('manchuria','land','Mantxuria','protect','PROTEKTORATUA · Ez da anexio zuzena',2400),
@@ -141,39 +153,32 @@ const coastalShots = {
 
 export function preview(field, value, label) {
   const action = field.action || 'KUBAKO MEKANISMOA';
-  const scene = (art, mode, effect) => [shot(art,mode,label,effect,action,2400)];
-  const map = (...keys) => [mapShot(keys,label,action)];
+  const scene = (art, mode='land', effect='', title=label) => shot(art,mode,title,effect,action,2400);
+  const pair = (items, mode='land', effect='') => items.map(([art,title])=>scene(art,mode,effect,title));
+  const countries = {'china-russia':[['china','Txina'],['siberia','Errusia']], 'spain-portugal':[['spain','Espainia'],['portugal','Portugal']], 'belgium-italy':[['belgium','Belgika'],['italy','Italia']]};
   switch (field.id) {
+    case 't_a_sender': case 't_b_sender': case 't_c_sender':
+      return [scene(value,'symbol')];
     case 't_a_siberia':
-      // All three unverified choices use clean landscapes, with identical neutral treatment.
-      // The territorial emblem belongs only to the verified historical film.
-      return scene(value,value === 'siberia' ? 'train' : 'land','');
+      return [scene(value,value==='siberia'?'train':'land')];
     case 't_a_direction':
-      if (value === 'himalaya-india') return scene('himalaya','land','direction');
-      return value === 'cuba-puerto-rico' ? map('cuba','puerto-rico') : map('libya','eritrea');
+      if(value==='himalaya-india') return [scene('himalaya','land','direction')];
+      return value==='cuba-puerto-rico' ? pair([['cuba','Kuba'],['puerto-rico','Puerto Rico']]) : pair([['libya','Libia'],['eritrea','Eritrea']]);
     case 't_a_china':
-      return value === 'china' ? scene('china','land','arrive') : map(value);
-    case 't_b_occupation':
-    case 't_c_annex': {
-      const pair = coastalShots[value];
-      if (!pair) return value === 'siberia-india' ? map('siberia','india') : map('angola','mozambique');
-      const effect = field.id === 't_b_occupation' ? 'occupy' : 'annex';
-      return pair.map(([art, place]) => shot(art,'ship',place,effect,action,2400));
-    }
+      return [scene(value,'land',value==='china'?'arrive':'')];
+    case 't_b_occupation': case 't_c_annex':
+      if(coastalShots[value]) return pair(coastalShots[value],'ship',field.id==='t_b_occupation'?'occupy':'annex');
+      return value==='siberia-india' ? pair([['siberia','Siberia'],['india','India · Himalaiako paisaia']]) : pair([['angola','Angola'],['mozambique','Mozambike']]);
     case 't_b_cuba':
-      return scene('cuba','ship',value === 'control' ? 'control' : 'context');
+      return [scene('cuba','ship',value==='control'?'control':'')];
     case 't_b_war':
-      if (value === 'war-1898') return map('cuba','puerto-rico','philippines');
-      return map(value === 'berlin-1884' ? 'berlin' : 'fachoda');
+      if(value==='war-1898') return pair([['cuba','Kuba'],['puerto-rico','Puerto Rico'],['philippines','Filipinak']],'ship');
+      return [scene(value==='berlin-1884'?'berlin':'fachoda')];
     case 't_c_manchuria':
-      if (value === 'manchuria') return scene('manchuria','land','protect');
-      return value === 'cuba' ? scene('cuba','land','protect') : scene('siberia','train','take');
-    case 't_c_rivals': {
-      const pairs = {'china-russia':['china','ru'], 'spain-portugal':['spain','portugal'], 'belgium-italy':['belgium','italy']};
-      return [mapShot(pairs[value],label,action,2400,true)];
-    }
-    default:
-      return map(value);
+      return [scene(value,'land',value==='siberia'?'':'protect')];
+    case 't_c_rivals':
+      return countries[value].map(([art,title])=>scene(art,['spain','portugal','belgium','italy'].includes(art)?'symbol':'land','',title));
+    default: throw Error('Unknown cinema field: '+field.id);
   }
 }
 
@@ -222,7 +227,7 @@ export function stage(root, onPlayback) {
     pins.innerHTML = lines + points.map(({key,x,y}) =>
       `<i data-place="${key}" style="left:${x / 7.2}%;top:${y / 3.6}%"></i>`).join('');
     imageLabel.hidden = false;
-    imageLabel.textContent = frame.mode === 'map' ? 'Mapa eskematikoa' : 'Paisaia birsortua';
+    imageLabel.textContent = frame.mode === 'symbol' ? 'Ikur sinbolikoa' : frame.art === 'berlin' ? 'Karikaturaren irudikapena' : frame.art === 'fachoda' ? 'Gatazkaren irudikapena' : frame.mode === 'map' ? 'Mapa eskematikoa' : 'Paisaia birsortua';
     screen.dataset.mode = frame.mode;
     screen.dataset.draft = String(draft);
     screen.dataset.motion = 'false';

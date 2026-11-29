@@ -31,10 +31,15 @@ test('the twelve decisions require verification and unlock their films in order'
     assert.equal(M.configure(cinema,identity.id,wrongIdentity),true);
     assert.equal(progress().identity_answered,true);
     assert.equal(M.checkIdentity(cinema,film.id),false);
+    assert.equal(cinema.results[identity.id],undefined);
+    M.markPreviewSeen(cinema,identity.id,wrongIdentity);
+    assert.equal(M.checkIdentity(cinema,film.id),false);
     assert.equal(progress().identity_correct,false);
     assert.equal(M.configure(cinema,decisions[0].id,key[decisions[0].id]),false);
     assert.equal(cinema.results[decisions[0].id],undefined);
     assert.equal(M.configure(cinema,identity.id,key[identity.id]),true);
+    assert.equal(M.checkIdentity(cinema,film.id),false);
+    M.markPreviewSeen(cinema,identity.id,key[identity.id]);
     assert.equal(M.checkIdentity(cinema,film.id),true);
     assert.equal(progress().identity_correct,true);
     assert.equal(progress().film_checked,false);
@@ -42,15 +47,19 @@ test('the twelve decisions require verification and unlock their films in order'
     assert.equal(M.configure(cinema,identity.id,wrongIdentity),false);
 
     for (const {id,options} of decisions) {
-      for (const [wrong] of options.filter(([option]) => option !== key[id])) {
-        assert.equal(M.configure(cinema,id,wrong),true);
-        assert.equal(cinema.results[id],undefined);
-        assert.equal(M.checkFilm(cinema,film.id),false);
-        assert.equal(cinema.results[id],'wrong');
-        assert.equal(cinema.results[identity.id],'right');
-      }
+      const wrong = options.find(([option])=>option!==key[id])[0];
+      assert.equal(M.configure(cinema,id,wrong),true);
+      assert.equal(M.previewSeen(cinema,id),false);
+      assert.equal(M.checkFilm(cinema,film.id),false);
+      assert.equal(M.markPreviewSeen(cinema,id,wrong),true);
+    }
+    assert.equal(M.checkFilm(cinema,film.id),false);
+    for (const {id} of decisions) {
+      assert.equal(cinema.results[id],'wrong');
       assert.equal(M.configure(cinema,id,key[id]),true);
-      assert.equal(cinema.results[id],undefined);
+      assert.equal(M.previewSeen(cinema,id),false);
+      assert.equal(M.checkFilm(cinema,film.id),false);
+      assert.equal(M.markPreviewSeen(cinema,id,key[id]),true);
     }
     assert.equal(M.checkFilm(cinema,film.id),true);
     assert.equal(M.checkFilm(cinema,film.id),false);
@@ -87,7 +96,7 @@ test('verified historical scenes distinguish direction, occupation, control, ann
   assert.deepEqual(stories.c.filter(({effect}) => effect === 'annex').map(({art}) => art),['formosa','korea']);
   assert.equal(stories.c.find(({art}) => art === 'manchuria').effect,'protect');
   const cuba = M.FILMS[1].fields[2];
-  assert.equal(preview(cuba,'annex','ANEXIONATU')[0].effect,'context');
+  assert.equal(preview(cuba,'annex','ANEXIONATU')[0].effect,'');
   assert.equal(preview(cuba,'control','KONTROLATU')[0].effect,'control');
   const length = finalStory.reduce((sum,{duration}) => sum + duration,0);
   assert.ok(length >= 20000 && length <= 30000);
@@ -109,13 +118,13 @@ test('preview scenery follows selected destinations and uses mapped alternatives
   const fields = new Map(M.FILMS.flatMap(film => film.fields.map(field => [field.id,field])));
   const take = (id,option) => preview(fields.get(id),option,'Aukera');
   assert.deepEqual(take('t_a_siberia','formosa').map(frame => frame.art),['formosa']);
-  assert.deepEqual(take('t_a_china','cape-verde')[0].points.map(point => point.key),['cape-verde']);
+  assert.deepEqual(take('t_a_china','cape-verde').map(frame=>frame.art),['cape-verde']);
   assert.deepEqual(take('t_b_occupation','philippines-puerto-rico').map(frame => frame.art),['philippines','puerto-rico']);
-  assert.deepEqual(take('t_b_occupation','siberia-india')[0].points.map(point => point.key),['siberia','india']);
+  assert.deepEqual(take('t_b_occupation','siberia-india').map(frame=>frame.art),['siberia','india']);
   assert.deepEqual(take('t_c_annex','formosa-korea').map(frame => frame.art),['formosa','korea']);
   assert.equal(take('t_c_manchuria','cuba')[0].art,'cuba');
-  assert.equal(take('t_c_manchuria','siberia')[0].effect,'take');
-  assert.deepEqual(take('t_c_rivals','spain-portugal')[0].points.map(point => point.key),['spain','portugal']);
+  assert.equal(take('t_c_manchuria','siberia')[0].effect,'');
+  assert.deepEqual(take('t_c_rivals','spain-portugal').map(frame=>frame.art),['spain','portugal']);
 });
 
 test('all twelve decision headings are explicit questions and verified scenes distinguish expansion from conquest',()=>{assert.ok(M.FILMS.every(f=>f.fields.every(q=>q.title.endsWith('?'))));assert.match(JSON.stringify(stories.a),/ez Indiaren konkista/);assert.match(JSON.stringify(stories.b),/ez anexioa/);assert.match(JSON.stringify(stories.c),/Ez da anexio zuzena/);});
@@ -125,3 +134,5 @@ test('all twelve decision headings are explicit questions and verified scenes di
  for(const [id,label] of field.options){const [frame]=preview(field,id,label);assert.equal(frame.art,id);assert.equal(frame.title,label);assert.equal(frame.note,'HARTU');assert.equal(frame.effect,'');}
  assert.equal(stories.a[0].effect,'take');
  });
+
+test('all 36 draft alternatives have illustrated scenes and no map fallback',()=>{for(const film of M.FILMS)for(const field of film.fields)for(const [id,label] of field.options){const frames=preview(field,id,label);assert.ok(frames.length);assert.ok(frames.every(f=>f.art&&f.mode!=='map'),field.id+': '+id);}});

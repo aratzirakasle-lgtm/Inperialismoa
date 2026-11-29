@@ -44,7 +44,7 @@ const previewKey = {
 };
 
 export function createCinema() {
-  return { active: 'a', answers: {}, results: {}, introsSeen: new Set(), filmsChecked: new Set(), completed: [] };
+  return { active: 'a', answers: {}, results: {}, previewed: {}, introsSeen: new Set(), filmsChecked: new Set(), completed: [] };
 }
 
 export function available(state, filmId) {
@@ -73,13 +73,27 @@ export function configure(state, fieldId, optionId) {
 
   state.answers[fieldId] = optionId;
   delete state.results[fieldId];
+  if (state.previewed) delete state.previewed[fieldId];
   return true;
+}
+
+export function previewSeen(state, fieldId) {
+  return Boolean(state.answers[fieldId] && state.previewed?.[fieldId] === state.answers[fieldId]);
+}
+export function markPreviewSeen(state, fieldId, optionId) {
+  const film = FILMS.find(item => item.id === state.active);
+  if (!film?.fields.some(field => field.id === fieldId) || state.answers[fieldId] !== optionId || !state.introsSeen.has(film.id)) return false;
+  (state.previewed ||= {})[fieldId] = optionId;
+  return true;
+}
+export function readyToCheck(state, film, identityOnly = false) {
+  return Boolean(film && (identityOnly ? film.fields.slice(0,1) : film.fields).every(({id}) => previewSeen(state,id)));
 }
 
 export function checkIdentity(state, filmId = state.active) {
   if (filmId !== state.active || !state.introsSeen.has(filmId)) return false;
   const identity = FILMS.find(film => film.id === filmId)?.fields[0].id;
-  if (!state.answers[identity]) return false;
+  if (!previewSeen(state,identity)) return false;
   const correct = state.answers[identity] === previewKey[identity];
   state.results[identity] = correct ? 'right' : 'wrong';
   return correct;
@@ -88,7 +102,7 @@ export function checkIdentity(state, filmId = state.active) {
 export function checkFilm(state, filmId = state.active) {
   if (filmId !== state.active || state.completed.includes(filmId)) return false;
   const film = FILMS.find(item => item.id === filmId);
-  if (!film || state.results[film.fields[0].id] !== 'right') return false;
+  if (!film || state.results[film.fields[0].id] !== 'right' || !readyToCheck(state,film)) return false;
 
   state.filmsChecked.add(filmId);
   const decisions = film.fields.slice(1);

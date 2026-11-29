@@ -97,3 +97,7 @@ Formosa, Puerto Rico y Siberia muestran su paisaje recreado sin iconos de docume
 ## Cartelas de mayor tamaño visual
 
 Se elimina el piloto de cada alternativa y se amplían las ilustraciones hasta el espacio disponible: 24 px de ancho en escritorio compacto, 34 px en escritorio normal y 38 px en móvil. Los recursos vectoriales de banderas aprovechan mejor su caja gráfica y se usa el paisaje HD del Himalaya en vez de la miniatura pequeña de India. Se comprueba que los textos y las ilustraciones permanezcan dentro de las cartelas. No se amplía artificialmente la resolución de origen y no se altera la evaluación.
+
+## Visualización obligatoria de escenas
+
+El modelo exige que termine la reproducción de la alternativa actual antes de verificar la potencia o el film. Cambiar una respuesta invalida su visualización; el botón de saltar está deshabilitado durante borradores, no durante la intro ni las películas verificadas. Las 36 alternativas tienen escenas sin mapas: se reutilizan paisajes del museo (Cabo Verde, Sahara, Libia, Eritrea, Angola y Mozambique), imágenes del contexto de Berlín y Fachoda y montajes costeros. Los países europeos sin paisajes propios se muestran mediante banderas vectoriales identificadas como iconos simbólicos; no son nuevas ilustraciones fotográficas HD. Se corrige el desbordamiento de las tres respuestas largas de contexto histórico y se amplían las pruebas del recorrido obligatorio.

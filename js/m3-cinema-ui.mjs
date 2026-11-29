@@ -1,5 +1,5 @@
-import * as M from './m3-cinema.mjs?v=pedagogia1';
-import { finalStory, intros, preview, screenMarkup, stage, stories } from './m3-cinema-animation.mjs?v=hartu2';
+import * as M from './m3-cinema.mjs?v=ikusi1';
+import { finalStory, intros, preview, screenMarkup, stage, stories } from './m3-cinema-animation.mjs?v=ikusi1';
 
 const sourceFiles = new WeakMap();
 const mounted = new WeakMap();
@@ -155,7 +155,7 @@ function controlsMarkup(film) {
 }
 
 function markup() {
-  return `<section class="m3-cinema cinema-premium3" data-cinema-build="cartelas2" aria-labelledby="cinema-title">
+  return `<section class="m3-cinema cinema-premium3" data-cinema-build="ikusi1" aria-labelledby="cinema-title">
     <header class="cinema-heading">
       <div><h2 id="cinema-title">5. Inperialismoa mugimenduan</h2><p>Berreraiki historiaren hiru filmak</p></div>
       <button type="button" class="cinema-brass" data-cinema-notes>${icon('notes')} 22. diapositiba ikusi</button>
@@ -206,9 +206,9 @@ function markup() {
       <header><span>FILMATEGIA · 3 FILM / 12 ERABAKI</span><h3 id="cinema-guide-title">Zure lana: historia berreraiki</h3><p>Hiru film osatu behar dituzu, lau erabaki film bakoitzean.</p></header>
       <ol>
       <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/intro.webp" alt="" width="96" height="96" decoding="async"><b>Ikusi sarrera.</b><span>Irakurri pantailako pista. Sarrera berriz ikus dezakezu, eta 22. diapositiba kontsulta dezakezu.</span></li>
-      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/identify.webp" alt="" width="96" height="96" decoding="async"><b>Asmatu potentzia.</b><span>Aukeratu plaka bat edo biratu gurpila. Sakatu EGIAZTATU POTENTZIA gainerako hiru erabakiak irekitzeko.</span></li>
-      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/build.webp" alt="" width="96" height="96" decoding="async"><b>Berreraiki filma.</b><span>Hautatu hurrengo hiru plakak. ▶ duen palankak edo botoiak eszenaren zirriborroa erakutsiko du. Kubako plakek zuzenean abiarazten dute eszena.</span></li>
-      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/verify.webp" alt="" width="96" height="96" decoding="async"><b>Egiaztatu filma.</b><span>✓ Zuzen · × Oker · – Falta. Zuzendu okerrak eta lortu 4/4. Orduan filma proiektatuko da eta hurrengoa irekiko da.</span></li>
+      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/identify.webp" alt="" width="96" height="96" decoding="async"><b>Asmatu potentzia.</b><span>Aukeratu potentzia, sakatu MUNTATU eta ikusi eszena osorik. Gero, EGIAZTATU POTENTZIA.</span></li>
+      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/build.webp" alt="" width="96" height="96" decoding="async"><b>Berreraiki filma.</b><span>Hautatu eta sakatu ▶ duen palanka edo botoia. Ikusi hiru eszenak osorik. Kubako plakek zuzenean abiarazten dute eszena.</span></li>
+      <li><img class="cinema-guide-art" src="./assets/m3-cinema/guide/verify.webp" alt="" width="96" height="96" decoding="async"><b>Egiaztatu filma.</b><span>Eszena guztiak ikusi ondoren, egiaztatu filma. Aukera aldatuz gero, ikusi eszena berria. ✓ Zuzen · × Oker. Lortu 4/4. Orduan filma proiektatuko da eta hurrengoa irekiko da.</span></li>
       </ol>
       <p class="cinema-guide-last">Filmak irudikapen historikoak dira. Hiru filmak osatutakoan, azken proiekzioa ikus dezakezu.</p>
       <footer><button type="button" class="cinema-secondary" data-cinema-help-notes>22. diapositiba ikusi</button><button type="button" class="cinema-brass" data-cinema-help-close autofocus>HASI / JARRAITU</button></footer>
@@ -238,7 +238,7 @@ const identityCopy = {
   prompt: 'Lehenik sarrera ikusi eta potentzia identifikatu behar duzu.',
   locked: 'Lehenik potentzia asmatu behar duzu.',
   wrong: 'Ez da zuzena. Irakurri pista berriro eta saiatu berriz.',
-  right: 'Potentzia zuzen identifikatuta. Orain filma osa dezakezu.',
+  right: 'Potentzia zuzen identifikatuta. Ikusi gainerako eszenak.',
 };
 export function attachCinema(container, state, onChange) {
   detachCinema(container);
@@ -291,11 +291,11 @@ export function attachCinema(container, state, onChange) {
   }
 
   const view = stage(root, ({playing, paused, kind}) => {
-    const introChanged = (playbackKind === 'intro') !== (kind === 'intro');
     playbackKind = kind;
-    if (introChanged) paint();
+    if (film) paint();
     replay.disabled = playing || (!lastPreview && !state.completed.includes(state.active));
-    pause.disabled = skip.disabled = !playing;
+    pause.disabled = !playing;
+    skip.disabled = !playing || kind === 'draft';
     pause.setAttribute('aria-label',paused ? 'Jarraitu' : 'Pausatu');
     pause.title = paused ? 'Jarraitu' : 'Pausatu';
     pause.innerHTML = icon(paused ? 'play' : 'pause');
@@ -330,7 +330,8 @@ export function attachCinema(container, state, onChange) {
       const locked = i > 0 && !progress.identity_correct;
       const disabled = introPlaying || progress.film_complete || (i === 0 ? progress.identity_correct : locked);
       const result = locked ? 'locked' : state.results[field.id] || (selected ? 'selected' : 'neutral');
-      const [mark, description] = statuses[result];
+      const watched = M.previewSeen(state,field.id);
+      const [mark, description] = result === 'selected' ? (watched ? ['▶','Eszena ikusita'] : ['▷','Ikusi eszena']) : statuses[result];
       const frame = montage.children[i];
       frame.dataset.result = result;
       frame.querySelector('i').textContent = mark;
@@ -338,6 +339,8 @@ export function attachCinema(container, state, onChange) {
       if (locked) node.setAttribute('aria-describedby','cinema-identity-lock');
       else node.removeAttribute('aria-describedby');
       node.dataset.result = result;
+      node.dataset.watched = String(watched);
+      node.dataset.needsPreview = String(Boolean(selected && !watched && !disabled));
       node.style.setProperty('--turn', (index < 0 ? -45 : index * 68 - 68) + 'deg');
       const display = node.querySelector('output');
       if (display) display.textContent = field.options[index]?.[1] || 'Hautatu…';
@@ -350,7 +353,7 @@ export function attachCinema(container, state, onChange) {
       const dial = node.querySelector('[data-cinema-dial]');
       if (dial) dial.disabled = disabled;
       const lever = node.querySelector('[data-cinema-act]');
-      if (lever) lever.disabled = !selected || disabled;
+      if (lever) { lever.disabled = !selected || disabled; lever.setAttribute('aria-describedby',i===0?'cinema-watch-help':'cinema-watch-help'); }
     }
     $('[data-cinema-decisions]').textContent = total + ' / 12 erabaki osatuta';
     $('.cinema-progress progress').value = total;
@@ -365,10 +368,19 @@ export function attachCinema(container, state, onChange) {
 
     const identityCheck = $('[data-cinema-identity]');
     identityCheck.hidden = progress.identity_correct;
-    identityCheck.disabled = introPlaying || !progress.identity_answered;
+    identityCheck.disabled = introPlaying || playbackKind === 'draft' || !M.readyToCheck(state,film,true);
     const filmCheck = $('[data-cinema-check]');
     filmCheck.hidden = !progress.identity_correct || progress.film_complete;
-    filmCheck.disabled = introPlaying;
+    filmCheck.disabled = introPlaying || playbackKind === 'draft' || !M.readyToCheck(state,film);
+    const watchHelp = $('[data-cinema-feedback]');
+    watchHelp.id = 'cinema-watch-help';
+    if (!progress.film_complete) {
+      const needed = progress.identity_correct ? film.fields.slice(1) : film.fields.slice(0,1);
+      const watched = needed.filter(({id})=>M.previewSeen(state,id)).length;
+      watchHelp.textContent = watched + '/' + needed.length + ' eszena ikusita';
+      watchHelp.title = 'Aukeratu eta ikusi eszena osorik egiaztatu aurretik.';
+      identityCheck.title = filmCheck.title = 'Lehenik aukeratutako eszenak osorik ikusi.';
+    }
     $('[data-cinema-next]').hidden = !progress.film_complete || state.active === 'c';
     $('[data-cinema-final]').disabled = !M.finished(state);
     $('.cinema-desk').dataset.complete = progress.film_complete;
@@ -403,7 +415,7 @@ export function attachCinema(container, state, onChange) {
     const id = state.answers[field.id];
     const selected = field.options.find(([option]) => option === id);
     if (!selected || playbackKind === 'intro' || state.completed.includes(state.active)) return;
-    lastPreview = preview(field,...selected);
+    lastPreview = {field, option:id, frames:preview(field,...selected)};
     const mechanism = $(`[data-cinema-field="${field.id}"]`);
     const knob = mechanism.querySelector('[data-cinema-act] i');
     if (knob && !reducedMotion.matches) {
@@ -413,7 +425,7 @@ export function attachCinema(container, state, onChange) {
         {duration:380,easing:'ease-in-out'},
       );
     }
-    view.play(lastPreview, 'draft', rest);
+    view.play(lastPreview.frames, 'draft', () => { M.markPreviewSeen(state,field.id,id); rest(); paint(); });
   }
 
   function setOption(field, value) {
@@ -504,7 +516,7 @@ export function attachCinema(container, state, onChange) {
     } else if ('cinemaReplay' in dataset) {
       root.dataset.finale = 'false';
       if (state.completed.includes(state.active)) view.play(stories[film.id],'film',rest);
-      else if (lastPreview) view.play(lastPreview,'draft',rest);
+      else if (lastPreview) seeDraft(lastPreview.field);
     } else if ('cinemaPause' in dataset) {
       if (root.dataset.paused === 'true') view.resume();
       else view.pause();
