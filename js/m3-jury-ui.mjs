@@ -58,15 +58,21 @@ function choice(kind,id,label,selected,disabled = false) {
   return button('choose',label,'jury-option','data-kind="'+kind+'" data-id="'+id+'" aria-pressed="'+selected+'"'+(disabled?' disabled':''));
 }
 
-function argumentChoice(id,label,selected,index) {
+// The two verdicts have equally weighted illustrations. A gold seal means selected, not correct.
+const verdictIcons = {
+  egia:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 5h30l10 10v42H12z" fill="#f3dfb2" stroke="#594231" stroke-width="2" stroke-linejoin="round"/><path d="M42 5v10h10" fill="#ce9c53" stroke="#594231" stroke-width="2"/><path d="M19 20h18m-18 7h15m-15 7h12" stroke="#846c4b" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="42" r="15" fill="#488a77" stroke="#285649" stroke-width="2"/><path d="m35 42 5 5 10-12" fill="none" stroke="#fff0d2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  gezurra:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 5h30l10 10v42H12z" fill="#f3dfb2" stroke="#594231" stroke-width="2" stroke-linejoin="round"/><path d="M42 5v10h10" fill="#ce9c53" stroke="#594231" stroke-width="2"/><path d="M19 20h18m-18 7h15m-15 7h12" stroke="#846c4b" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="42" r="15" fill="#bb6759" stroke="#823d35" stroke-width="2"/><path d="m37 36 12 12m0-12-12 12" fill="none" stroke="#fff0d2" stroke-width="3.5" stroke-linecap="round"/></svg>',
+};
+function illustratedChoice(kind,id,label,selected,index) {
   const letter=String.fromCharCode(65+index);
-  return button('choose','<span class="jury-argument-icon" aria-hidden="true">'+argumentIcon(id)+'</span>'+
+  const icon=kind==='verdict'?verdictIcons[id]:argumentIcon(id);
+  return button('choose','<span class="jury-argument-icon" aria-hidden="true">'+icon+'</span>'+
     '<span class="jury-argument-text">'+label+'</span><span class="jury-argument-token" aria-hidden="true">'+
     '<svg viewBox="0 0 32 38"><path class="jury-token-shape" d="M4 2h24v32l-12-7-12 7z"/><path class="jury-token-check" d="m9 16 5 5 10-11"/></svg>'+
     '<span class="jury-token-letter">'+letter+'</span></span>',
-    'jury-option jury-argument-card','data-kind="argument" data-id="'+id+'" aria-pressed="'+selected+'" aria-label="'+letter+' · '+label+'"');
+    'jury-option jury-argument-card'+(kind==='verdict'?' jury-verdict-card':''),
+    'data-kind="'+kind+'" data-id="'+id+'" aria-pressed="'+selected+'" aria-label="'+letter+' · '+label+'"');
 }
-
 function caseMarkup(v,state,tools) {
   const item = CASES[v.index];
   const ids = state.draft[fieldId(item,'evidence')] || [];
@@ -80,17 +86,21 @@ function caseMarkup(v,state,tools) {
       '<span class="jury-source-caption"><span class="jury-source-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8"/></svg>'+page+'. diapositiba</span><b>'+title+'</b></span>'+
       '</button><button type="button" class="jury-source-zoom" data-jury="proof" data-id="'+id+'" aria-label="'+title+' · Handitu" title="Dokumentua handitu">'+glyph.evidence+'</button></article>';
   }).join('');
-  const groupTitle = (id,title) => '<h3><span class="jury-emblem">'+glyph[id]+'</span>'+title+'</h3>';
+  const groupTitle = (id,title) => {
+    const complete=id==='evidence'?ids.length===1:Boolean(state.draft[fieldId(item,id)]);
+    const step={verdict:'01',evidence:'02',argument:'03'}[id];
+    return '<h3 class="jury-section-title"><span class="jury-emblem">'+glyph[id]+'</span><span class="jury-section-name"><small>'+step+' · ATALA</small><strong>'+title+'</strong></span><span class="jury-section-state"'+(complete?' data-complete="true"':'')+' aria-label="'+(complete?'Erantzunda':'Erantzun gabe')+'">'+(complete?'✓':'—')+'</span></h3>';
+  };
   const nav = (offset,label) => button('case',label,'jury-secondary','data-index="'+(v.index+offset)+'"'+(!CASES[v.index+offset]?' disabled':''));
   return '<div class="jury-work jury-case"><div class="jury-case-head">'+sceneTitle(item.title,'ESPEDIENTEA · '+num(v.index)+'/06')+casePicker(v.index)+'</div>'+
-    '<div class="jury-case-paper jury-paper"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" width="400" height="224" alt="">'+
-    '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div></div>'+
+    '<div class="jury-case-paper jury-paper jury-case-modern"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" width="400" height="224" alt="">'+
+    '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div><div class="jury-claim-counter" aria-label="Espedientearen aurrerapena"><b>'+caseProgress(state.draft,item)+'<small>/3</small></b><span>BETETA</span><span class="jury-claim-segments" aria-hidden="true">'+Array.from({length:3},(_,i)=>'<i'+(i<caseProgress(state.draft,item)?' class="is-filled"':'')+'></i>').join('')+'</span></div></div>'+
     '<div class="jury-case-grid">'+
     '<section class="jury-verdict">'+groupTitle('verdict','Epaia eman')+'<div class="jury-verdict-options" role="group" aria-label="Epaia">'+
-    ['Egia','Gezurra'].map(label=>choice('verdict',label.toLowerCase(),label,state.draft[fieldId(item,'verdict')]===label.toLowerCase())).join('')+'</div></section>'+
+    ['Egia','Gezurra'].map((label,index)=>illustratedChoice('verdict',label.toLowerCase(),label,state.draft[fieldId(item,'verdict')]===label.toLowerCase(),index)).join('')+'</div></section>'+
     '<section class="jury-evidence">'+groupTitle('evidence','Frogak')+'<div class="jury-evidence-instruction"><p>Zein dokumentuk lagundu dizu erantzun zuzena aukeratzen? Egin klik hiru iturrietako batean.</p><b aria-label="Aukeratutako iturria">'+ids.length+'/1</b></div>'+
     '<div class="jury-proof-grid" role="group" aria-label="Aukeratu informazio-iturria" data-proof-count="'+item.evidence.length+'">'+proof+'</div></section>'+
-    '<section class="jury-argument">'+groupTitle('argument','Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label],index)=>argumentChoice(id,label,state.draft[fieldId(item,'argument')]===id,index)).join('')+'</div></section>'+
+    '<section class="jury-argument">'+groupTitle('argument','Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label],index)=>illustratedChoice('argument',id,label,state.draft[fieldId(item,'argument')]===id,index)).join('')+'</div></section>'+
     '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive','Espedienteak','jury-secondary')+nav(1,'Hurrengoa →')+button('review','Laburpena'))+tools+'</div>';
 }
 

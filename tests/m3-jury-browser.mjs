@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+import { CASES } from '../js/m3-jury.mjs';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const url='http://127.0.0.1:8765/historiaren-epaimahaia.html?preview=1';
+const mock=`window.supabase={createClient:()=>({auth:{getUser:async()=>({data:{user:{id:'jury-test'}},error:null}),onAuthStateChange:()=>({})},from:()=>({select:()=>({eq:()=>({single:async()=>({data:{role:'teacher'},error:null})})})})})};`;
+try{
+ await mkdir('test-output',{recursive:true});
+ for(const [device,width,height] of [['desktop',1440,900],['tablet',1024,768],['mobile',390,844]]){
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(url);
+  const root=page.locator('.jury-scene');
+  const click=(action,extra='')=>root.locator('[data-jury="'+action+'"]'+extra).click();
+  await click('enter');await click('instructions');await click('archive');
+  for(let i=0;i<CASES.length;i++){
+   await click('case','[data-index="'+i+'"]');
+   const v=root.locator('.jury-verdict-card'),a=root.locator('.jury-argument-card[data-kind="argument"]'),s=root.locator('.jury-source-select');
+   assert.equal(await v.count(),2);assert.equal(await a.count(),3);assert.equal(await s.count(),3);
+   assert.equal(await v.locator('.jury-argument-icon svg').count(),2);assert.equal(await a.locator('.jury-argument-icon svg').count(),3);
+   await root.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+   const overflow=await root.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth}));
+   await page.screenshot({path:'test-output/m3-jury-'+device+'-expediente-'+(i+1)+'.png',fullPage:true});
+   assert.ok(overflow.scroll<=overflow.width+2,JSON.stringify({device,i,...overflow}));
+   await v.nth(0).click();await v.nth(1).click();
+   await a.nth(0).click();await a.nth(2).click();
+   await s.nth(0).click();await s.nth(1).click();
+   assert.equal(await root.locator('.jury-verdict-card[aria-pressed="true"]').count(),1);
+   assert.equal(await root.locator('.jury-argument-card[data-kind="argument"][aria-pressed="true"]').count(),1);
+   assert.equal(await root.locator('.jury-source-select[aria-pressed="true"]').count(),1);
+   assert.equal(await root.locator('.jury-section-state[data-complete]').count(),3);
+   await page.screenshot({path:'test-output/m3-jury-'+device+'-seleccion-'+(i+1)+'.png',fullPage:true});
+   await click('archive');
+  }
+  assert.deepEqual(errors,[]);await page.close();
+ }
+}finally{await browser.close();}

@@ -452,3 +452,44 @@
 @media(hover:hover) { .jury-scene .jury-argument-card:not(:disabled):hover { border-color:#bb822e; box-shadow:0 0 0 2px #f7d47d,0 0 12px #dc9a39a6; } .jury-argument-card:hover .jury-token-shape { fill:#f0cc7a;stroke:#ad7730; } }
 @media(max-width:710px) { .jury-scene .jury-argument-card { grid-template-columns:42px minmax(0,1fr) 27px; gap:8px; padding:8px; min-height:68px; } .jury-argument-token { width:27px;height:33px; } }
 @media(prefers-reduced-motion:reduce) { .jury-token-check,.jury-token-shape { animation:none!important; transition:none!important; } }
+
+/* Museo editorial contemporáneo: mantener el tablero de dos columnas, reforzar contraste y jerarquía. */
+.jury-case-modern { --jury-petrol:#244f5a; --jury-brass:#bd8737; padding:clamp(12px,1.9vw,24px); }
+.jury-case-modern .jury-claim { grid-template-columns:minmax(105px,154px) minmax(0,1fr) 82px; gap:16px; background:linear-gradient(110deg,#fff1d7,#efdbb2); border-radius:10px; padding:13px; box-shadow:0 3px 10px #5f3d2229,inset 4px 0 #9e6437; }
+.jury-case-modern .jury-claim-print { transform:none; border-radius:4px; }
+.jury-case-modern .jury-claim-copy { text-align:left; }
+.jury-case-modern .jury-claim-copy > span { color:#2e6570; display:block; margin-bottom:5px; }
+.jury-case-modern .jury-claim-copy > p { text-wrap:pretty; }
+.jury-claim-counter { display:grid; gap:3px; align-content:center; justify-items:center; text-align:center; color:#2b5962; border-left:1px solid #bba076; padding:6px 0 6px 10px; }
+.jury-claim-counter > b { font:700 1.9rem/1 Georgia,serif; }
+.jury-claim-counter > b small { font-size:.95rem; color:#8a6a43; }
+.jury-claim-counter > span:not(.jury-claim-segments) { font:700 .65rem/1.1 Arial,sans-serif; letter-spacing:.07em; }
+.jury-claim-segments { display:grid; grid-template-columns:repeat(3,1fr); width:100%; gap:3px; margin-top:5px; }
+.jury-claim-segments i { height:5px; border-radius:4px; background:#ceb68a; }
+.jury-claim-segments i.is-filled { background:#ad7929; }
+.jury-case-modern .jury-case-grid { gap:16px 20px; margin-top:17px; }
+.jury-case-modern .jury-case-grid > section { min-width:0; padding:12px; border:1px solid #b18b545e; border-radius:10px; background:#fff5db65; box-shadow:0 3px 10px #65442315; }
+.jury-case-modern .jury-section-title { min-width:0; gap:10px; padding:8px 10px; border-radius:6px; background:linear-gradient(105deg,#284f50,#203b39); color:#fff0d2; margin:0 0 12px; box-shadow:0 2px 5px #44301d36; border-bottom:2px solid #c49b55; }
+.jury-case-modern .jury-section-title .jury-emblem { color:#f1c574; background:none; border:none; box-shadow:none; width:34px; height:34px; padding:2px; }
+.jury-section-name { flex:1; min-width:0; display:grid; gap:1px; }
+.jury-section-name small { color:#e4c484; font:700 .64rem/1.1 Arial,sans-serif; letter-spacing:.12em; }
+.jury-section-name strong { font:700 1.09rem/1.2 var(--jury-serif); }
+.jury-section-state { display:grid; place-items:center; flex:none; width:25px; height:25px; border:1px solid #b8c4ad77; border-radius:6px; color:#bfc7b3; font:700 .93rem/1 Arial,sans-serif; }
+.jury-section-state[data-complete] { background:#edc66f; border-color:#edc66f; color:#3f341e; }
+.jury-case-modern .jury-verdict-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.jury-scene .jury-argument-card { grid-template-columns:clamp(38px,3.7vw,56px) minmax(0,1fr) 29px; padding:11px 9px; gap:10px; border-radius:9px; background:linear-gradient(125deg,#fff4de,#f0ddba); box-shadow:0 3px 6px #63452228; min-width:0; }
+.jury-scene .jury-verdict-card { min-height:83px; padding:9px 7px; gap:6px; grid-template-columns:clamp(32px,3.2vw,48px) minmax(0,1fr) 25px; }
+.jury-verdict-card .jury-argument-text { font-size:clamp(1.02rem,1.4vw,1.32rem); font-weight:700; text-align:center; }
+.jury-verdict-card .jury-argument-token { width:25px; height:32px; }
+.jury-token-shape { fill:#285563; stroke:#163a47; }
+.jury-token-letter { color:#fff2d1; font:700 .89rem/1.3 Arial,sans-serif; }
+.jury-argument-card[aria-pressed="true"] .jury-token-shape { fill:#e7b957; stroke:#9c6422; }
+@media(hover:hover) { .jury-argument-card:not([aria-pressed="true"]):hover .jury-token-shape { fill:#387589; stroke:#1e4c5b; } .jury-scene .jury-argument-card:not(:disabled):hover { filter:none; } }
+.jury-case-modern .jury-source-number { background:#2c6876; color:#fff3d5; border-color:#95c0bb; box-shadow:inset 0 0 0 2px #204a5366; border-radius:5px; }
+.jury-case-modern .jury-source-card[data-selected="true"] .jury-source-number { background:#dcb35d; color:#3c2b16; border-color:#ffe1a0; }
+.jury-case-modern .jury-source-heading { background:linear-gradient(105deg,#31585b,#203e42); }
+.jury-case-modern .jury-source-card { border-radius:9px; }
+.jury-case-modern .jury-source-caption b { line-height:1.22; }
+.jury-case-modern .jury-evidence-instruction { font-size:.95rem; line-height:1.35; }
+@media(max-width:1100px) { .jury-case-modern .jury-case-grid { gap:14px; } .jury-case-modern .jury-case-grid > section { padding:9px; } .jury-scene .jury-verdict-card { grid-template-columns:32px minmax(0,1fr); gap:6px; } .jury-verdict-card .jury-argument-token { position:absolute; right:4px; top:4px; width:17px; height:23px; } .jury-verdict-card .jury-token-letter { font-size:.65rem; top:4px; } .jury-verdict-card .jury-argument-text { padding-right:9px; } }
+@media(max-width:710px) { .jury-case-modern .jury-claim { display:grid; grid-template-columns:minmax(0,1fr) 54px; gap:8px; padding:9px; } .jury-case-modern .jury-claim-copy { padding:0; } .jury-claim-counter { padding-left:5px; } .jury-claim-counter > b { font-size:1.45rem; } .jury-case-modern .jury-case-grid > section { padding:9px; } .jury-case-modern .jury-case-grid { gap:13px; } .jury-scene .jury-verdict-card { grid-template-columns:35px minmax(0,1fr); } .jury-scene .jury-argument-card:not(.jury-verdict-card) { grid-template-columns:43px minmax(0,1fr) 27px; } }
