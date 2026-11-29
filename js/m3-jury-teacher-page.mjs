@@ -1,5 +1,5 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
-import {createJuryTeamSession} from './m3-jury-team-session.mjs?v=jury-persist1';
+import {createJuryTeamSession} from './m3-jury-team-session.mjs?v=m3-audit-sync1';
 import {createJurySession} from './m3-jury-session.mjs?v=auditoria1';
 import {attachJury,detachJury,renderJuryCeremonyPreview} from './m3-jury-ui.mjs?v=jury-persist2';
 import {itineraryHeaderMarkup} from './m3-itinerary.mjs?v=jury-persist1';

@@ -2,7 +2,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { ARROWS, createAudit, changeScope, reverseArrow, swapLegend, score, seal, complete, snapshotAudit, restoreAudit } from './m3-map-audit.mjs?v=20261127-kartografoa63';
 import { CLUES, CARDS, SLOTS, CARTOON_PAGES, QUIZ, quizScore, quizReady, quizComplete, chooseQuiz, sealQuiz, createCartoon, observe, selectCard, place, activateSlot, remove as removeCartoonAnswer, resetPage, ready as cartoonReady, score as cartoonScore, sealCartoon, completeCartoon } from './m3-cartoon.mjs?v=20261126-kendu36';
 import { itineraryHeaderMarkup } from './m3-itinerary.mjs?v=jury-persist1';
-import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=berlin-persist1';
+import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=m3-audit-sync1';
 import {berlinDraft,restoreBerlinDraft} from './m3-berlin-draft.mjs?v=berlin-persist1';
 import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-museoa1';
 import {createEnigma,finished as enigmaFinished} from './m3-enigma.mjs?v=93';

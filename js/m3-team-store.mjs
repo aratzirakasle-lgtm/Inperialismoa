@@ -92,6 +92,9 @@ export function createMission3RoomStore({transport,teamId,userId,exercise,storag
   if(writing)return writing;
   if(loading)await loading;
   if(!loaded&&!await load())return false;
+  // Another flush may have started while we waited for a shared load.
+  if(disposed||state.conflicts.length)return false;
+  if(writing)return writing;
   if(state.completedAt)return true;
   writing=(async()=>{
    let retries=0;

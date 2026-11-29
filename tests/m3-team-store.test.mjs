@@ -49,3 +49,13 @@ test('RPC never sends team ID, client score, or completion timestamp; invalid se
  await rpc.save(0,{field:'choice'});await assert.rejects(rpc.submit(1),/Invalid server snapshot/);
  assert.deepEqual(calls,[['mission3_save_draft',{p_exercise:6,p_revision:0,p_draft:{field:'choice'}}],['mission3_submit_exercise',{p_exercise:6,p_revision:1}]]);
 });
+
+test('simultaneous flush calls after a shared in-flight load send a single write',async()=>{
+ const db=mock(),cache=storage();let releaseLoad,releaseSave,loadStarted,saveStarted,writes=0;
+ const loadGate=new Promise(r=>releaseLoad=r),saveGate=new Promise(r=>releaseSave=r),readyLoad=new Promise(r=>loadStarted=r),readySave=new Promise(r=>saveStarted=r);
+ let block=false;
+ const transport={...db,load:async()=>{if(block){loadStarted();await loadGate;}return db.load();},save:async(rev,d)=>{writes++;saveStarted();await saveGate;return db.save(rev,d);}};
+ const a=room(transport,cache);
+ try{await a.load();a.edit({x:1});block=true;const l=a.load();await readyLoad;const one=a.flush(),two=a.flush();releaseLoad();await readySave;await l;await Promise.resolve();assert.equal(writes,1);releaseSave();assert.deepEqual(await Promise.all([one,two]),[true,true]);assert.equal(writes,1);assert.deepEqual((await db.load()).draft,{x:1});}
+ finally{releaseLoad();releaseSave();a.dispose();}
+});
