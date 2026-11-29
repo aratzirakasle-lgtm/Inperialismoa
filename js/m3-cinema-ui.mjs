@@ -35,6 +35,7 @@ function controlsMarkup(film) {
   return film.fields.map((field, index) => {
     const mechanical = field.device === 'lever' || field.device === 'switch';
     const direct = field.device === 'buttons';
+    const instrument = ({t_a_sender:'globe',t_b_sender:'globe',t_c_sender:'globe',t_a_siberia:'lever',t_a_direction:'compass',t_a_china:'telegraph',t_b_occupation:'wheel',t_b_cuba:'beams',t_b_war:'film',t_c_annex:'seal',t_c_manchuria:'shield',t_c_rivals:'beams'})[field.id];
     const options = field.options.map(([id, label]) => `<button type="button" data-cinema-option="${id}"
       title="${label}" aria-label="${label}" aria-pressed="false"><i class="cinema-choice-lamp" aria-hidden="true"></i><span>${label}</span></button>`).join('');
     const deviceIcon = field.device === 'shield' ? icon('shield') : field.device === 'beams' ? icon('beam') : '';
@@ -50,7 +51,7 @@ function controlsMarkup(film) {
           <div class="cinema-options" role="group" aria-label="${field.title} · Aukerak">${options}</div>
         </div>
       </div>`;
-    return `<section class="cinema-control" data-cinema-field="${field.id}" data-device="${field.device}">
+    return `<section class="cinema-control" data-cinema-field="${field.id}" data-device="${field.device}" data-instrument="${instrument}">
       <div class="cinema-control-title"><span aria-hidden="true">${String(index + 1).padStart(2,'0')}</span><h3>${field.title}</h3></div>
       ${mechanism}
     </section>`;
@@ -58,7 +59,7 @@ function controlsMarkup(film) {
 }
 
 function markup() {
-  return `<section class="m3-cinema cinema-premium3" data-cinema-build="pedagogia1" aria-labelledby="cinema-title">
+  return `<section class="m3-cinema cinema-premium3" data-cinema-build="latona1" aria-labelledby="cinema-title">
     <header class="cinema-heading">
       <div><h2 id="cinema-title">5. Inperialismoa mugimenduan</h2><p>Berreraiki historiaren hiru filmak</p></div>
       <button type="button" class="cinema-brass" data-cinema-notes>${icon('notes')} 22. diapositiba ikusi</button>

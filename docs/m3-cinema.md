@@ -85,3 +85,7 @@ Se han comparado los doce IDs y alternativas con la página 7 del prompt maestro
 ## Guía inicial ilustrada
 
 Los cuatro pasos de la guía de entrada llevan ilustraciones WebP transparentes optimizadas a partir de los recursos originales: proyector, globo y lupa, consola, sello de verificación. Se conserva la numeración, el texto en euskera y los botones originales. Se comprueba la decodificación, el canal alfa y el ajuste a 1280 × 720, 390 × 844 y 1440 × 960. No se altera la evaluación ni el acceso docente.
+
+## Consola compacta de latón
+
+Se mantiene la apertura de la proyección y la posición y altura de la consola existente. Se han añadido placas de latón contrastadas, remaches y ocho instrumentos SVG transparentes específicos, más el globo de la guía. Los controles HTML originales conservan sus eventos, sus estados de bloqueo y su feedback de comprobación. Se mantiene el acceso docente y no se altera la lógica curricular.

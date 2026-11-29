@@ -953,3 +953,46 @@
  .m3-cinema .cinema-guide-dialog footer{padding:9px 12px;gap:6px}
  .m3-cinema .cinema-guide-dialog footer button{flex:1;min-width:0;font-size:12px;white-space:normal}
 }
+
+/* Compact brass instrument console. Existing desk aperture, controls and event model remain unchanged. */
+.m3-cinema.cinema-premium3 .cinema-controls{gap:3px;padding:2px;background:linear-gradient(180deg,#59351e,#2a190f 40%,#4f2c18);border:1px solid #d1a165;border-radius:6px;box-shadow:inset 0 1px #f6d191,inset 0 -2px #160a06,0 1px 3px #100703;box-sizing:border-box}
+.m3-cinema.cinema-premium3 .cinema-control{border:1px solid #bd9050;border-radius:5px;background:radial-gradient(circle at 3px 3px,#e3bc77 0 1px,#674322 2px,transparent 3px),radial-gradient(circle at calc(100% - 3px) 3px,#e3bc77 0 1px,#674322 2px,transparent 3px),radial-gradient(circle at 3px calc(100% - 3px),#e3bc77 0 1px,#674322 2px,transparent 3px),radial-gradient(circle at calc(100% - 3px) calc(100% - 3px),#e3bc77 0 1px,#674322 2px,transparent 3px),linear-gradient(130deg,#4b2816c2,#20120de8),url('./m3-cinema/premium/walnut.webp') center/cover;box-shadow:inset 0 0 0 1px #4a2917,inset 0 0 0 2px #8f6139,0 2px 3px #120804}
+.m3-cinema.cinema-premium3 .cinema-control-title{border:1px solid #a97a3d;border-radius:5px;background:linear-gradient(#f4d29a,#d7a768 45%,#b58144 47%,#e5bb7d 92%);box-shadow:inset 0 0 0 1px #ffe4b37d,inset 0 -1px #75441f,0 2px 2px #160b07;padding:2px 3px;gap:4px;min-height:0}
+.m3-cinema.cinema-premium3 .cinema-control-title>span{border:1px solid #8d5829;border-radius:50%;color:#341a0b;background:radial-gradient(circle at 38% 25%,#ffe8b6,#c08b4a);box-shadow:inset 0 1px #fff1c4;font-family:Georgia,serif;padding:2px 3px;flex:none}
+.m3-cinema.cinema-premium3 .cinema-control-title h3{color:#2b160b;font-family:Georgia,serif;text-shadow:0 1px #f8dc9f7a}
+.m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button{border:1px solid #966831;border-radius:5px;background:linear-gradient(180deg,#f7dfae 0%,#dfbd85 46%,#c59a5c 49%,#e0bd86 95%);color:#2c170b;font-weight:750;box-shadow:inset 0 0 0 1px #fff0bd8c,inset 0 -1px #976537,0 2px 2px #110703;text-shadow:0 1px #ffedba90}
+.m3-cinema.cinema-premium3 .cinema-choice-lamp{background:radial-gradient(circle at 32% 24%,#fff2bc,#ba853e 46%,#60401e 85%);border-color:#785024;box-shadow:inset 0 1px #fff1b688,0 1px 1px #130901}
+.m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button[aria-pressed="true"]{color:#fff0bf;background:linear-gradient(#654518,#3d2912);border-color:#f6c86f;box-shadow:inset 0 0 0 1px #f6bc57,0 0 6px #f3ad49b0;text-shadow:0 1px #2e1b0b}
+.m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button[data-verdict="right"]{background:linear-gradient(#4b6d3b,#253c25);color:#f2ffe0;border-color:#a5cf80;box-shadow:inset 0 0 0 1px #82a45e,0 0 5px #83bd6080;text-shadow:none}
+.m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button[data-verdict="wrong"]{background:linear-gradient(#975344,#512a24);color:#fff0dc;border-color:#e9a081;box-shadow:inset 0 0 0 1px #bb755d;text-shadow:none}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument] .cinema-dial{background:transparent;border:0;box-shadow:none;border-radius:4px;position:relative;filter:drop-shadow(0 2px 2px #110703);background-repeat:no-repeat;background-position:center;background-size:contain}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument] .cinema-dial>span{background:none;border:0;box-shadow:none;width:100%;height:100%;color:transparent}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument] .cinema-dial>span::before{display:none}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument] .cinema-dial>span svg{display:none}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="globe"] .cinema-dial{background-image:url('./m3-cinema/guide/identify.webp')}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="compass"] .cinema-dial{background-image:url('./m3-cinema/instruments/compass.svg')}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="lever"] .cinema-dial{background-image:url('./m3-cinema/instruments/lever.svg')}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="telegraph"] .cinema-dial{background-image:url('./m3-cinema/instruments/telegraph.svg')}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="wheel"] .cinema-dial{background-image:url('./m3-cinema/instruments/wheel.svg')}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="seal"] .cinema-dial{background-image:url('./m3-cinema/instruments/seal.svg')}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="shield"] .cinema-dial{background-image:url('./m3-cinema/instruments/shield.svg')}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="film"] .cinema-dial{background-image:url('./m3-cinema/instruments/film.svg')}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="beams"] .cinema-dial{background-image:url('./m3-cinema/instruments/beams.svg')}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument] .cinema-dial:not(:disabled):hover{filter:drop-shadow(0 0 5px #edbc67)}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument] .cinema-dial:not(:disabled):active{transform:scale(.94)}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument] .cinema-hardware .cinema-actuator{border-color:#c59a59;background:linear-gradient(#795030,#3d2315 52%,#2b170e);box-shadow:inset 0 1px #d4b07775,0 1px 2px #170a05}
+.m3-cinema.cinema-premium3 .cinema-control[data-instrument="beams"][data-device="buttons"] .cinema-direct button{background-image:linear-gradient(90deg,#b48850 0 13px,#f7dfae 13px,#dfbd85 50%,#d4ab72)}
+.m3-cinema.cinema-premium3 .cinema-control[data-device="buttons"] .cinema-direct button[aria-pressed="true"]{background-image:linear-gradient(#654518,#3d2912)}
+.m3-cinema.cinema-premium3 .cinema-control[data-device="buttons"] .cinema-direct button[data-verdict="right"]{background-image:linear-gradient(#4b6d3b,#253c25)}
+.m3-cinema.cinema-premium3 .cinema-control[data-device="buttons"] .cinema-direct button[data-verdict="wrong"]{background-image:linear-gradient(#975344,#512a24)}
+@media(min-width:1150px) and (min-height:700px){
+ .m3-cinema.cinema-premium3 .cinema-controls{padding:0;gap:3px;border:0}
+ .m3-cinema.cinema-premium3 .cinema-control-title{padding:1px 3px}
+ .m3-cinema.cinema-premium3 .cinema-control-title>span{padding:1px 2px}
+}
+@media(min-width:1150px) and (min-height:700px) and (max-height:780px){
+ .m3-cinema.cinema-premium3 .cinema-control-title{padding:0 2px;border-width:1px}
+ .m3-cinema.cinema-premium3 .cinema-control-title>span{font-size:8px;padding:0 2px}
+ .m3-cinema.cinema-premium3 .cinema-control-title h3{font-size:10px;line-height:1.02}
+}
+@media(max-width:480px){.m3-cinema.cinema-premium3 .cinema-controls:has([data-result="locked"]){padding:0;border:0;background:none;box-shadow:none}}
