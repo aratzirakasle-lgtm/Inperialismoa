@@ -4,7 +4,7 @@ import { CLUES, CARDS, SLOTS, CARTOON_PAGES, QUIZ, quizScore, quizReady, quizCom
 import { itineraryHeaderMarkup } from './m3-itinerary.mjs?v=jury-persist1';
 import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=berlin-persist1';
 import {berlinDraft,restoreBerlinDraft} from './m3-berlin-draft.mjs?v=berlin-persist1';
-import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-taldeak1';
+import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-museoa1';
 import {createEnigma,finished as enigmaFinished} from './m3-enigma.mjs?v=93';
 import {attachEnigma,detachEnigma} from './m3-enigma-ui.mjs?v=enigma-persist1';
 import {enigmaDraft,restoreEnigmaDraft} from './m3-enigma-draft.mjs?v=enigma-persist1';
@@ -396,6 +396,7 @@ async function init(){try{
   $('#berlin .notice').textContent='1. ariketa · Taldeko ikerketa';
   $('#berlin .toolbar > a').href='./index.html';
   mountStudentSync();renderStudentSync(berlinStore.state);
+  const boardOptions={preview:false,teamId:profile.team_id,loadRows:async()=>{const r=await db.rpc('mission3_class_progress_members',{});if(r.error)throw r.error;return r.data;}};mountMission3ClassProgress($('#berlin .toolbar'),boardOptions);mountMission3ClassProgress($('#station .dialog-foot'),boardOptions);
   $('#gate').hidden=true;$('#berlin').hidden=false;
   window.addEventListener('online',refreshStudent);window.addEventListener('focus',refreshStudent);document.addEventListener('visibilitychange',refreshStudent);
   studentPoll=setInterval(refreshStudent,10000);

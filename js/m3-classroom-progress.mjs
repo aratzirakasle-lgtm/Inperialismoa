@@ -5,7 +5,7 @@
 import {progressEyeMarkup,renderMission1ClassProgress} from './classroom-progress.js?v=m3-taldeak1';
 export function mountMission3ClassProgress(target,{preview=true,loadRows,teamId=null,classId=null}={}){
   if(!target||target.querySelector('.m3-class-toggle'))return;
-  if(!preview&&(typeof loadRows!=='function'||!teamId||!classId))return;
+  if(!preview&&(typeof loadRows!=='function'||!teamId))return;
   const trigger=document.createElement('button');
   trigger.type='button';trigger.className='m1-class-toggle m3-class-toggle';
   trigger.title='Ikusi gelako taldeen aurrerapena';
@@ -19,18 +19,18 @@ export function mountMission3ClassProgress(target,{preview=true,loadRows,teamId=
   document.body.append(dialog);
   const board=dialog.querySelector('.m3-class-board');
   const close=dialog.querySelector('.m1-class-close');
-  let rows=[],refreshing=false,error=false,timer;
+  let rows=[],refreshing=false,error=false,timer,ownClass=classId;
   function paint(){
     if(preview){
       board.innerHTML='<div class="m3-class-preview"><p><strong>Irakaslearen aurrebista</strong></p><p>Ikasleen benetako aurrerapena 3. misioaren zerbitzariko egiaztapena erabilgarri dagoenean agertuko da.</p><div class="m1-class-grid m3-class-grid-preview" aria-label="Sei ariketa eta misioa"><span>TALDEA</span>'+[1,2,3,4,5,6,'M'].map(n=>'<span>'+n+'</span>').join('')+'</div><p class="m1-class-info">Ez dago egiaztatutako taldeen daturik aurrebista honetan.</p></div>';
     }else{
-      board.innerHTML=renderMission1ClassProgress(rows,{ownTeamId:teamId,classId,missionId:3,showEmblems:true,error});
+      board.innerHTML=renderMission1ClassProgress(rows,{ownTeamId:teamId,classId:ownClass,missionId:3,showEmblems:true,error});
     }
   }
   async function refresh(){
     if(preview||refreshing||!dialog.open||document.hidden)return;
     refreshing=true;
-    try{const data=await loadRows();const list=Array.isArray(data)?data:[];rows=list.filter(row=>String(row.class_id)===String(classId));error=false;}catch{error=true;}
+    try{const data=await loadRows();const list=Array.isArray(data)?data:[];ownClass=classId||list.find(row=>String(row.team_id)===String(teamId))?.class_id||null;rows=ownClass?list.filter(row=>String(row.class_id)===String(ownClass)):[];error=!ownClass;}catch{error=true;}
     finally{refreshing=false;if(dialog.open)paint();}
   }
   trigger.addEventListener('click',()=>{if(dialog.open)return;paint();dialog.showModal();close.focus();void refresh();if(!preview)timer=setInterval(refresh,15000);});

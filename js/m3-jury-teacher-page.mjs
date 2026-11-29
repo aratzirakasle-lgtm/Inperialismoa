@@ -3,7 +3,7 @@ import {createJuryTeamSession} from './m3-jury-team-session.mjs?v=jury-persist1'
 import {createJurySession} from './m3-jury-session.mjs?v=auditoria1';
 import {attachJury,detachJury,renderJuryCeremonyPreview} from './m3-jury-ui.mjs?v=jury-persist2';
 import {itineraryHeaderMarkup} from './m3-itinerary.mjs?v=jury-persist1';
-import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-taldeak1';
+import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-museoa1';
 async function init(){
  const gate=document.querySelector('#jury-gate'),station=document.querySelector('#station'),root=document.querySelector('#station-body');
  try{
@@ -17,7 +17,7 @@ async function init(){
   if(!preview&&profile.role==='student'&&profile.team_id){
    const access=await db.rpc('mission3_access_status');if(access.error||access.data!==true)throw Error('Closed');
    const teamId=profile.team_id;
-   const [team,previous]=await Promise.all([db.from('teams').select('name,class_id').eq('id',teamId).single(),db.from('mission_completions').select('mission_id,completed_at').eq('team_id',teamId)]);
+   const [team,previous]=await Promise.all([db.from('teams').select('name,class_id').eq('id',teamId).single(),db.rpc('museum_own_mission_dates',{})]);
    if(team.error||previous.error||!team.data)throw Error('Team unavailable');
    const previousCompletedAt=Object.fromEntries((previous.data||[]).filter(x=>[1,2].includes(x.mission_id)).map(x=>[x.mission_id,x.completed_at]));
    let storage;try{storage=localStorage;}catch{}
@@ -30,6 +30,7 @@ async function init(){
    document.title='Historiaren epaimahaia · 6. ariketa';
    const stations={1:'',2:'fachoda',3:'atlas',4:'enigma',5:'cinema'};
    header.addEventListener('click',event=>{const button=event.target.closest('[data-m3-room]');if(!button||button.disabled)return;const room=Number(button.dataset.m3Room);if(Object.hasOwn(stations,room))location.assign('./berlingo-areto-sekretua.html'+(stations[room]?'?station='+stations[room]:''));});
+   mountMission3ClassProgress(previewHeader,{preview:false,teamId,classId:team.data.class_id,loadRows:async()=>{const r=await db.rpc('mission3_class_progress_members',{});if(r.error)throw r.error;return r.data;}});
    attachJury(root,session,{museumUrl:'./index.html'});station.hidden=false;gate.hidden=true;
    const refresh=()=>{if(!document.hidden&&!session.state.checking)void session.load();};
    const timer=setInterval(refresh,10000);window.addEventListener('online',refresh);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
