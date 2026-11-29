@@ -1,0 +1,38 @@
+name: Misión 3 · Fase 6 Atlas
+on:
+  pull_request:
+    paths:
+      - 'js/m3-atlas*'
+      - 'js/m3-fachoda*'
+      - 'js/m3-cinema*'
+      - 'js/m3-enigma*'
+      - 'js/m3-map-audit*'
+      - 'js/m3-cartoon*'
+      - 'tests/m3-berlin*'
+      - 'tests/m3-enigma*'
+      - 'tests/m3-cinema*'
+      - 'tests/m3-fachoda*'
+      - 'js/m3-berlin.js'
+      - 'tests/m3-atlas*'
+      - '.github/workflows/m3-fase6-atlas.yml'
+  workflow_dispatch:
+jobs:
+  atlas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/m3-atlas.test.mjs tests/m3-atlas-draft.test.mjs
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 && npx playwright install chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/m3-atlas.log 2>&1 &
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/berlingo-areto-sekretua.html >/dev/null
+          node tests/m3-berlin-persistence-browser.mjs
+          node tests/m3-fachoda-persistence-browser.mjs
+          node tests/m3-cinema-persistence-browser.mjs
+          node tests/m3-enigma-persistence-browser.mjs
+          node tests/m3-atlas-persistence-browser.mjs
+          node tests/m3-atlas-browser.mjs

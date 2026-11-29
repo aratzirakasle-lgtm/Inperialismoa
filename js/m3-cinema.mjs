@@ -36,12 +36,7 @@ export const FILMS = [
   },
 ];
 
-// Teacher preview only. A student release must obtain results from an authorized server.
-const previewKey = {
-  t_a_sender: 'ru', t_a_siberia: 'siberia', t_a_direction: 'himalaya-india', t_a_china: 'china',
-  t_b_sender: 'us', t_b_occupation: 'philippines-puerto-rico', t_b_cuba: 'control', t_b_war: 'war-1898',
-  t_c_sender: 'jp', t_c_annex: 'formosa-korea', t_c_manchuria: 'manchuria', t_c_rivals: 'china-russia',
-};
+// Academic verification is performed by the server; this model applies only its boolean verdict.
 
 export function createCinema() {
   return { active: 'a', answers: {}, results: {}, previewed: {}, introsSeen: new Set(), filmsChecked: new Set(), completed: [] };
@@ -94,22 +89,22 @@ export function readyToCheck(state, film, identityOnly = false) {
   return Boolean(field && (field.id === film.fields[0].id) === identityOnly && previewSeen(state,field.id));
 }
 
-export function checkIdentity(state, filmId = state.active) {
+export function checkIdentity(state, filmId = state.active, approved = false) {
   if (filmId !== state.active || !state.introsSeen.has(filmId)) return false;
   const identity = FILMS.find(film => film.id === filmId)?.fields[0].id;
   if (!identity || currentField(state)?.id !== identity || !previewSeen(state,identity)) return false;
-  const correct = state.answers[identity] === previewKey[identity];
+  const correct = approved === true;
   state.results[identity] = correct ? 'right' : 'wrong';
   return correct;
 }
 
 // Verify only the current decision; a wrong answer never unlocks the next one.
-export function checkFilm(state, filmId = state.active) {
+export function checkFilm(state, filmId = state.active, approved = false) {
   if (filmId !== state.active || state.completed.includes(filmId)) return false;
   const film = FILMS.find(item => item.id === filmId);
   if (!film || !readyToCheck(state,film)) return false;
   const field = currentField(state,film);
-  const correct = state.answers[field.id] === previewKey[field.id];
+  const correct = approved === true;
   state.results[field.id] = correct ? 'right' : 'wrong';
   state.filmsChecked.add(filmId);
   if (correct && !currentField(state,film)) state.completed.push(filmId);

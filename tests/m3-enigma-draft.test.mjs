@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as M from '../js/m3-enigma.mjs';
+import * as M from './m3-enigma-fixture.mjs';
 import {enigmaDraft,restoreEnigmaDraft} from '../js/m3-enigma-draft.mjs';
 import {mergeMission3Drafts} from '../js/m3-team-store.mjs';
 import {itineraryState} from '../js/m3-itinerary.mjs';
@@ -8,7 +8,7 @@ test('complete draft persists four clues, identities and eleven photographs',()=
  const s=M.createEnigma();
  for(const b of M.BOXES){s.opened[b]=true;M.acknowledge(s,b,'read','yes');M.acknowledge(s,b,'answers',M.CLUES[b].answer);M.confirmClue(s,b);M.identify(s,b,M.IDENTITIES[b]);}
  M.checkIdentities(s);for(const t of M.TERRITORIES)M.assign(s,t.id,t.box);assert.equal(M.seal(s),true);
- const d=enigmaDraft(s);assert.equal(Object.keys(d).length,33);const r=restoreEnigmaDraft(M.createEnigma(),d);assert.equal(M.finished(r),true);assert.deepEqual(enigmaDraft(r),d);
+ const d=enigmaDraft(s);assert.equal(Object.keys(d).length,33);const r=restoreEnigmaDraft(M.createEnigma(),d,true);assert.equal(M.finished(r),true);assert.deepEqual(enigmaDraft(r),d);
 });
 test('invalid clue verification cannot unlock the inventory',()=>{
  const s=restoreEnigmaDraft(M.createEnigma(),{opened_A:true,read_A:'no',clue_A:'two',verified_A:true,identity_A:'be',identities_checked:true,checked:true});

@@ -10,7 +10,9 @@ const browser = await chromium.launch({
   headless:true, executablePath:process.env.CINEMA_CHROMIUM,
   channel:process.env.SMOKE_USE_CHROME === '1' ? 'chrome' : undefined, args:['--no-sandbox'],
 });
+const visualFixture = {t_a_sender:'ru',t_a_siberia:'siberia',t_a_direction:'himalaya-india',t_a_china:'china',t_b_sender:'us',t_b_occupation:'philippines-puerto-rico',t_b_cuba:'control',t_b_war:'war-1898',t_c_sender:'jp',t_c_annex:'formosa-korea',t_c_manchuria:'manchuria',t_c_rivals:'china-russia'};
 const mock = role => `window.supabase={createClient:()=>({
+  rpc:async(name,args)=>({data:name==='mission3_check_cinema_decision'&&${JSON.stringify(visualFixture)}[args.p_field]===args.p_value,error:null}),
   auth:{getUser:async()=>({data:{user:${role ? '{id:"preview-test"}' : 'null'}},error:null})},
   from:()=>({select:()=>({eq:()=>({single:async()=>({data:{role:${JSON.stringify(role)}},error:null})})})})
 })};`;
@@ -170,7 +172,7 @@ try {
   assert.equal(await identity.isDisabled(),true);
   assert.equal(await skip.isDisabled(),true);
   await watch('t_a_sender');
-  await identity.click();
+  await identity.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   assert.equal(await wrongChoice.getAttribute('data-verdict'),'wrong');
   assert.equal(await feedback.textContent(),'Ez da zuzena. Irakurri pista berriro eta saiatu berriz.');
   assert.equal(await root.locator('[data-result="wrong"].cinema-montage-frame').count(),1);
@@ -192,7 +194,7 @@ try {
   assert.equal(await control('t_a_sender').getAttribute('data-result'),'selected');
   await act('t_a_sender');
   await watch('t_a_sender');
-  await identity.click();
+  await identity.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   assert.equal(await control('t_a_sender').locator('[data-cinema-option="ru"]').getAttribute('data-verdict'),'right');
   assert.match(await feedback.textContent(),/1\/4 zuzen.*Zer hartu/);
   assert.equal(await root.locator('[data-cinema-film="a"] .cinema-film-label').textContent(),'Errusia');
@@ -214,7 +216,7 @@ try {
     assert.equal(await screen.locator('.cinema-caption strong').textContent(),label);
     await shot('02b-hartu-'+id);
     await watch('t_a_siberia');
-    await check.click();
+    await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
     assert.equal(await control('t_a_siberia').getAttribute('data-result'),'wrong');
     assert.equal(await control('t_a_direction').locator('[data-cinema-option]').first().isDisabled(),true);
   }
@@ -264,13 +266,13 @@ try {
   assert.equal(await count.textContent(),'2 / 12 erabaki osatuta');
   assert.equal(await root.getAttribute('data-running'),'false');
   assert.equal(await control('t_a_direction').locator('[data-cinema-option]').first().isDisabled(),true);
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   assert.equal(await control('t_a_siberia').getAttribute('data-result'),'right');
   await choose('t_a_direction','himalaya-india');
   await act('t_a_direction');
   await page.waitForSelector('.cinema-effect--direction');
   await watch('t_a_direction');
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   await choose('t_a_china','cape-verde');
   await act('t_a_china');
   assert.match(await screen.evaluate(el=>el.style.getPropertyValue('--shot')),/cape-verde\.webp|The_Valley_at_Paul/);
@@ -283,7 +285,7 @@ try {
   await page.waitForSelector('.cinema-effect--arrive');
   assert.equal(await check.isDisabled(),true);
   await watch('t_a_china');
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   assert.equal(await root.locator('[data-cinema-count]').textContent(),'1 / 3 film berreskuratuta');
   assert.equal(await control('t_a_siberia').locator('[data-cinema-dial]').isDisabled(),true);
   await shot('11-primer-sello');
@@ -307,7 +309,7 @@ try {
   assert.equal(await root.locator('.cinema-control[data-result="locked"]').count(),3);
   await act('t_b_sender');
   await watch('t_b_sender');
-  await identity.click();
+  await identity.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   await choose('t_b_occupation','philippines-puerto-rico');
   await act('t_b_occupation');
   const ship = screen.locator('.cinema-ship');
@@ -321,13 +323,13 @@ try {
   await shot('05-barco');
   await pause.click();
   await watch('t_b_occupation');
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   await choose('t_b_cuba','annex');
   assert.equal(await screen.locator('.cinema-effect--annex').count(),0);
   assert.equal(await screen.locator('.cinema-draft').isVisible(),true);
   await watch('t_b_cuba');
   assert.equal(await check.isDisabled(),false);
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   assert.equal(await control('t_b_cuba').getAttribute('data-result'),'wrong');
   assert.equal(await control('t_b_war').locator('[data-cinema-option]').first().isDisabled(),true);
   assert.equal(await root.locator('[data-cinema-film="c"]').isDisabled(),true);
@@ -338,11 +340,11 @@ try {
   await shot('06-control-cuba');
   await pause.click();
   await watch('t_b_cuba');
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   await choose('t_b_war','war-1898');
   await act('t_b_war');
   await watch('t_b_war');
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   await screen.getByText('Filipinak',{exact:true}).waitFor();
   await screen.getByText('Puerto Rico',{exact:true}).waitFor();
   await pause.click();
@@ -358,7 +360,7 @@ try {
   await choose('t_c_sender','jp');
   await act('t_c_sender');
   await watch('t_c_sender');
-  await identity.click();
+  await identity.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   await choose('t_c_annex','formosa-korea');
   await act('t_c_annex');
   await page.waitForTimeout(650);
@@ -366,7 +368,7 @@ try {
   await shot('08-anexion');
   await pause.click();
   await watch('t_c_annex');
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   await choose('t_c_manchuria','manchuria');
   await act('t_c_manchuria');
   await page.waitForTimeout(650);
@@ -374,7 +376,7 @@ try {
   await shot('09-protectorado');
   await pause.click();
   await watch('t_c_manchuria');
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   await choose('t_c_rivals','china-russia');
   await act('t_c_rivals');
   assert.equal(await screen.locator('.cinema-map').isVisible(),false);
@@ -385,7 +387,7 @@ try {
   await shot('09b-mandos-1280');
   await watch('t_c_rivals');
   await page.setViewportSize({width:1440,height:960});
-  await check.click();
+  await check.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
   await screen.locator('.cinema-caption strong').filter({hasText:/^Japonia$/}).waitFor();
   await page.waitForTimeout(550);
   await pause.click();
@@ -443,7 +445,7 @@ try {
       await choose('t_a_sender','ru');
       await act('t_a_sender');
       await watch('t_a_sender');
-      await identity.click();
+      await identity.click();await page.waitForFunction(()=>document.querySelector('.m3-cinema')?.dataset.verifying!=='true');
       assert.equal(await activeStep.getAttribute('data-flow-step'),'film');
     }
   }

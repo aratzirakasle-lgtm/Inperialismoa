@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {createAtlas,TERRITORIES,STRATEGY_ANSWERS} from '../js/m3-atlas.mjs';
+import {createAtlas,TERRITORIES} from '../js/m3-atlas.mjs';
+import {choices,strategies} from './m3-atlas-fixture.mjs';
 import {atlasDraft} from '../js/m3-atlas-draft.mjs';
 import {createFachoda,FIELDS} from '../js/m3-fachoda.mjs';
+import {fragments} from './m3-fachoda-fixture.mjs';
 import {fachodaDraft} from '../js/m3-fachoda-draft.mjs';
-import * as M from '../js/m3-enigma.mjs';
+import * as M from './m3-enigma-fixture.mjs';
 import {enigmaDraft,restoreEnigmaDraft} from '../js/m3-enigma-draft.mjs';
 const ROOT='http://127.0.0.1:8765/berlingo-areto-sekretua.html';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 let draft={},revision=0,completedAt=null,online=true,atlasDone=false,writes=0,submits=0,forceReject=true;
-const fachoda=createFachoda();Object.assign(fachoda,{axes:{red:{points:['N','S'],country:'uk'},blue:{points:['E','W'],country:'fr'}},region:'sudan',year:'1898',answers:Object.fromEntries(FIELDS.map(f=>[f.id,f.expected])),sealed:[true,true,true]});
-const atlas=createAtlas();Object.assign(atlas,{territories:Object.fromEntries(TERRITORIES.map(t=>[t.id,t.answer])),strategies:STRATEGY_ANSWERS,rivalry:['fr','uk'],checked:true});
+const fachoda=createFachoda();Object.assign(fachoda,{axes:{red:{points:['N','S'],country:'uk'},blue:{points:['E','W'],country:'fr'}},region:'sudan',year:'1898',answers:Object.fromEntries(FIELDS.map(f=>[f.id,fragments[f.id]])),sealed:[true,true,true]});
+const atlas=createAtlas();Object.assign(atlas,{territories:Object.fromEntries(TERRITORIES.map(t=>[t.id,choices[t.id]])),strategies,rivalry:['fr','uk'],checked:true});
 const snapshot=status=>({status:completedAt?'completed':status,draft,revision,completedAt,missionCompletedAt:null});
 const errors=[];
 async function context(id,role='student',width=1440,height=900){
@@ -21,6 +23,7 @@ async function context(id,role='student',width=1440,height=900){
   const {name,args}=r.request().postDataJSON();let data=null,error=null;
   if(!online)error={message:'offline'};
   else if(name==='mission3_access_status')data=true;
+  else if(name==='mission3_check_enigma')data=M.fakeCheck(args.p_stage,args.p_box,args.p_draft);
   else if(args.p_exercise===1&&name==='mission3_load_draft')data={status:'completed',draft:{},revision:0,completedAt:'2026-11-29T18:00:00Z',missionCompletedAt:null};
   else if(args.p_exercise===2&&name==='mission3_load_draft')data={status:'completed',draft:fachodaDraft(fachoda),revision:0,completedAt:'2026-11-29T18:30:00Z',missionCompletedAt:null};
   else if(args.p_exercise===3&&name==='mission3_load_draft')data={status:atlasDone?'completed':'loaded',draft:atlasDone?atlasDraft(atlas):{},revision:0,completedAt:atlasDone?'2026-11-29T19:00:00Z':null,missionCompletedAt:null};
@@ -28,7 +31,7 @@ async function context(id,role='student',width=1440,height=900){
   else if(!atlasDone||args.p_exercise!==4)error={message:'locked'};
   else if(name==='mission3_load_draft')data=snapshot('loaded');
   else if(name==='mission3_save_draft'){if(completedAt)data=snapshot('completed');else if(args.p_revision!==revision)data=snapshot('conflict');else{draft=structuredClone(args.p_draft);revision++;writes++;data=snapshot('saved');}}
-  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&M.finished(restoreEnigmaDraft(M.createEnigma(),draft))){completedAt='2026-11-29T19:00:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
+  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&M.fakeCheck('inventory',null,draft).approved&&M.fakeCheck('identities',null,draft).approved&&M.BOXES.every(b=>M.fakeCheck('clue',b,draft).approved)){completedAt='2026-11-29T19:00:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
   else error={message:'Unexpected RPC: '+name};
   await r.fulfill({contentType:'application/json',body:JSON.stringify({data,error})});
  });
@@ -49,7 +52,7 @@ try{
  for(const id of M.BOXES)await p.locator('[data-enigma-id="'+id+'"]').selectOption(M.IDENTITIES[id]);await p.locator('[data-enigma-check-identities]').click();await wait(()=>draft.identities_checked===true);
  online=false;await p.locator('[data-enigma-card="congo"]').click();await p.locator('[data-enigma-box="B"]').click();await p.locator('#station .m3-berlin-sync [data-sync-retry]:visible').waitFor();
  online=true;await p.reload();await p.locator('.enigma77').waitFor();assert.equal(await p.locator('[data-enigma-inventory="B"] [data-enigma-remove="congo"]').count(),1);
- await p.locator('[data-enigma-seal]').click();assert.equal(submits,0);await p.locator('[data-enigma-remove="congo"]').click();
+ await p.locator('[data-enigma-seal]').click();await p.waitForFunction(()=>document.querySelector('.enigma77')?.dataset.verifying!=='true');assert.equal(submits,0);await p.locator('[data-enigma-remove="congo"]').click();
  for(const t of M.TERRITORIES){await p.locator('[data-enigma-card="'+t.id+'"]').click();await p.locator('[data-enigma-box="'+t.box+'"]').click();}
  await p.locator('[data-enigma-seal]').click();await p.locator('[data-enigma-feedback]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(completedAt,null);
  forceReject=false;await p.locator('[data-enigma-seal]').click();await p.locator('#m3-dialog-header [data-m3-room="4"].is-complete').waitFor();assert.equal(submits,2);

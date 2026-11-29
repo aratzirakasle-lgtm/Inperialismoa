@@ -24,8 +24,9 @@ export function restoreCinemaDraft(s,d={},resume=false){
    if(d['watched_'+id]!==value)break;
    M.markPreviewSeen(next,id,value);
    if(!['right','wrong'].includes(d['result_'+id]))break;
-   const ok=i===0?M.checkIdentity(next,film.id):M.checkFilm(next,film.id);
-   // A persisted flag alone never unlocks another decision.
+   const approved=d['result_'+id]==='right';
+   const ok=i===0?M.checkIdentity(next,film.id,approved):M.checkFilm(next,film.id,approved);
+   // Draft results restore UI only; the official receipt always requires the server.
    if(!ok)break;
    if(d['result_'+id]!=='right'){delete next.results[id];next.completed=next.completed.filter(f=>f!==film.id);break;}
   }

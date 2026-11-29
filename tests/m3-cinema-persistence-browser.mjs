@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {createAtlas,TERRITORIES,STRATEGY_ANSWERS} from '../js/m3-atlas.mjs';
+import {createAtlas,TERRITORIES} from '../js/m3-atlas.mjs';
+import {choices,strategies} from './m3-atlas-fixture.mjs';
 import {atlasDraft} from '../js/m3-atlas-draft.mjs';
 import {createFachoda,FIELDS} from '../js/m3-fachoda.mjs';
+import {fragments} from './m3-fachoda-fixture.mjs';
 import {fachodaDraft} from '../js/m3-fachoda-draft.mjs';
-import * as E from '../js/m3-enigma.mjs';
+import * as E from './m3-enigma-fixture.mjs';
 import * as M from '../js/m3-cinema.mjs';
 import {enigmaDraft} from '../js/m3-enigma-draft.mjs';
 import {cinemaDraft,restoreCinemaDraft} from '../js/m3-cinema-draft.mjs';
 const ROOT='http://127.0.0.1:8765/berlingo-areto-sekretua.html';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 let draft={},revision=0,completedAt=null,online=true,enigmaDone=false,writes=0,submits=0,forceReject=true;
-const fachoda=createFachoda();Object.assign(fachoda,{axes:{red:{points:['N','S'],country:'uk'},blue:{points:['E','W'],country:'fr'}},region:'sudan',year:'1898',answers:Object.fromEntries(FIELDS.map(f=>[f.id,f.expected])),sealed:[true,true,true]});
-const atlas=createAtlas();Object.assign(atlas,{territories:Object.fromEntries(TERRITORIES.map(t=>[t.id,t.answer])),strategies:STRATEGY_ANSWERS,rivalry:['fr','uk'],checked:true});
+const fachoda=createFachoda();Object.assign(fachoda,{axes:{red:{points:['N','S'],country:'uk'},blue:{points:['E','W'],country:'fr'}},region:'sudan',year:'1898',answers:Object.fromEntries(FIELDS.map(f=>[f.id,fragments[f.id]])),sealed:[true,true,true]});
+const atlas=createAtlas();Object.assign(atlas,{territories:Object.fromEntries(TERRITORIES.map(t=>[t.id,choices[t.id]])),strategies,rivalry:['fr','uk'],checked:true});
 const enigma=E.createEnigma();for(const id of E.BOXES){enigma.opened[id]=true;E.acknowledge(enigma,id,'read','yes');E.acknowledge(enigma,id,'answers',E.CLUES[id].answer);E.confirmClue(enigma,id);E.identify(enigma,id,E.IDENTITIES[id]);}E.checkIdentities(enigma);for(const t of E.TERRITORIES)E.assign(enigma,t.id,t.box);E.seal(enigma);
 const snapshot=status=>({status:completedAt?'completed':status,draft,revision,completedAt,missionCompletedAt:null});
 const errors=[];
@@ -24,6 +26,7 @@ async function context(id,role='student',width=1440,height=900){
   const {name,args}=r.request().postDataJSON();let data=null,error=null;
   if(!online)error={message:'offline'};
   else if(name==='mission3_access_status')data=true;
+  else if(name==='mission3_check_cinema_decision')data=key[args.p_field]===args.p_value;
   else if(args.p_exercise===1&&name==='mission3_load_draft')data={status:'completed',draft:{},revision:0,completedAt:'2026-11-29T18:00:00Z',missionCompletedAt:null};
   else if(args.p_exercise===2&&name==='mission3_load_draft')data={status:'completed',draft:fachodaDraft(fachoda),revision:0,completedAt:'2026-11-29T18:30:00Z',missionCompletedAt:null};
   else if(args.p_exercise===3&&name==='mission3_load_draft')data={status:'completed',draft:atlasDraft(atlas),revision:0,completedAt:'2026-11-29T19:00:00Z',missionCompletedAt:null};
@@ -31,7 +34,7 @@ async function context(id,role='student',width=1440,height=900){
   else if(!enigmaDone||args.p_exercise!==5)error={message:'locked'};
   else if(name==='mission3_load_draft')data=snapshot('loaded');
   else if(name==='mission3_save_draft'){if(completedAt)data=snapshot('completed');else if(args.p_revision!==revision)data=snapshot('conflict');else{draft=structuredClone(args.p_draft);revision++;writes++;data=snapshot('saved');}}
-  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&M.finished(restoreCinemaDraft(M.createCinema(),draft))){completedAt='2026-11-29T19:00:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
+  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&M.finished(restoreCinemaDraft(M.createCinema(),draft))&&Object.entries(key).every(([id,v])=>draft['answer_'+id]===v)){completedAt='2026-11-29T19:00:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
   else error={message:'Unexpected RPC: '+name};
   await r.fulfill({contentType:'application/json',body:JSON.stringify({data,error})});
  });

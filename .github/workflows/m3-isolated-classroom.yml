@@ -6,6 +6,12 @@ on:
       - 'tests/m3-isolated-classroom.mjs'
       - 'supabase/tests/mission3_isolated_baseline.sql'
       - '.github/workflows/m3-isolated-classroom.yml'
+  pull_request:
+    paths:
+      - 'tests/m3-isolated-classroom.mjs'
+      - 'supabase/mission3_*_proposal.sql'
+      - 'supabase/migrations/**'
+      - '.github/workflows/m3-isolated-classroom.yml'
   workflow_dispatch:
 jobs:
   isolated:
