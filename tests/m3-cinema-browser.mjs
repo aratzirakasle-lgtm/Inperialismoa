@@ -40,7 +40,7 @@ try {
   const root = page.locator('.m3-cinema');
   const screen = root.locator('[data-cinema-screen]');
   await root.waitFor();
-  assert.equal(await root.getAttribute('data-cinema-build'),'cartelas1');
+  assert.equal(await root.getAttribute('data-cinema-build'),'hartu2');
   const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));await root.locator('[data-cinema-option]').evaluateAll(async els=>{for(const el of els){const imgs=[...el.querySelectorAll('.cinema-answer-image')];if(!imgs.length)throw Error('Missing illustrated answer: '+el.dataset.cinemaOption);await Promise.all(imgs.map(img=>img.decode()));if(imgs.some(img=>!img.naturalWidth||img.alt!==''))throw Error('Invalid answer art');}});};
   await verifyLabels();
   const assets = {
@@ -189,6 +189,15 @@ try {
   await shot('02-potencia-identificada');
   await check.click();
   assert.equal(await root.locator('[data-result="pending"].cinema-montage-frame').count(),3);
+  for(const [id,label] of [['formosa','Formosa'],['puerto-rico','Puerto Rico']]){
+    await choose('t_a_siberia',id);
+    await act('t_a_siberia');
+    assert.match(await screen.evaluate(el=>el.style.getPropertyValue('--shot')),new RegExp('/'+id+'\\.webp'));
+    assert.equal(await screen.locator('.cinema-symbol').evaluate(el=>el.childElementCount),0);
+    assert.equal(await screen.getAttribute('data-draft'),'true');
+    assert.equal(await screen.locator('.cinema-caption strong').textContent(),label);
+    await shot('02b-hartu-'+id);
+  }
   await choose('t_a_siberia','siberia');
   const lever = control('t_a_siberia').locator('[data-cinema-act]');
   const box = await lever.boundingBox();
@@ -197,6 +206,7 @@ try {
   await page.mouse.move(box.x + box.width/2 + 29,box.y + box.height/2 - 14,{steps:4});
   await page.mouse.up();
   await page.waitForFunction(() => document.querySelector('.m3-cinema').dataset.running === 'true');
+  assert.equal(await screen.locator('.cinema-symbol').evaluate(el=>el.childElementCount),0);
   const train = screen.locator('.cinema-train');
   assert.match(await train.locator('img').getAttribute('src'),/premium\/train\.webp$/);
   const wheel = screen.locator('.cinema-train-wheel');

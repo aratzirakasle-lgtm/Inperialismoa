@@ -89,3 +89,7 @@ Los cuatro pasos de la guía de entrada llevan ilustraciones WebP transparentes 
 ## Cartelas ilustradas de respuesta
 
 Las 36 alternativas de las tres películas llevan miniaturas decorativas de los recursos originales del museo y símbolos SVG con fondo transparente. Los paisajes se recortan visualmente con máscara alfa, los pares usan dos miniaturas y los iconos vectoriales no tienen límite de resolución. No cambian los mecanismos, la apertura de pantalla, la evaluación ni el acceso docente. Las cartelas claras conservan los estados dorado, verde y rojo. Los PNG nuevos generados no se han transferido al repositorio; se reutilizan las ilustraciones HD disponibles y se añaden símbolos vectoriales.
+
+## Ajuste de las vistas previas HARTU
+
+Formosa, Puerto Rico y Siberia muestran su paisaje recreado sin iconos de documento, marcas territoriales ni símbolos de acierto superpuestos. Conservan el texto de la opción, HARTU y ZIRRIBORROA. Siberia conserva la locomotora. El efecto territorial de la proyección ya verificada se mantiene. Se añaden pruebas unitarias de igualdad de tratamiento y capturas de las dos alternativas incorrectas sin superposición.

@@ -1,5 +1,5 @@
 import * as M from './m3-cinema.mjs?v=pedagogia1';
-import { finalStory, intros, preview, screenMarkup, stage, stories } from './m3-cinema-animation.mjs?v=pedagogia1';
+import { finalStory, intros, preview, screenMarkup, stage, stories } from './m3-cinema-animation.mjs?v=hartu2';
 
 const sourceFiles = new WeakMap();
 const mounted = new WeakMap();
@@ -155,7 +155,7 @@ function controlsMarkup(film) {
 }
 
 function markup() {
-  return `<section class="m3-cinema cinema-premium3" data-cinema-build="cartelas1" aria-labelledby="cinema-title">
+  return `<section class="m3-cinema cinema-premium3" data-cinema-build="hartu2" aria-labelledby="cinema-title">
     <header class="cinema-heading">
       <div><h2 id="cinema-title">5. Inperialismoa mugimenduan</h2><p>Berreraiki historiaren hiru filmak</p></div>
       <button type="button" class="cinema-brass" data-cinema-notes>${icon('notes')} 22. diapositiba ikusi</button>

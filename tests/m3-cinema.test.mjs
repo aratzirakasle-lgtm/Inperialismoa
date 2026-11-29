@@ -119,3 +119,9 @@ test('preview scenery follows selected destinations and uses mapped alternatives
 });
 
 test('all twelve decision headings are explicit questions and verified scenes distinguish expansion from conquest',()=>{assert.ok(M.FILMS.every(f=>f.fields.every(q=>q.title.endsWith('?'))));assert.match(JSON.stringify(stories.a),/ez Indiaren konkista/);assert.match(JSON.stringify(stories.b),/ez anexioa/);assert.match(JSON.stringify(stories.c),/Ez da anexio zuzena/);});
+
+ test('HARTU alternatives show the chosen landscape without any evaluative overlay',()=>{
+ const field=M.FILMS[0].fields[1];
+ for(const [id,label] of field.options){const [frame]=preview(field,id,label);assert.equal(frame.art,id);assert.equal(frame.title,label);assert.equal(frame.note,'HARTU');assert.equal(frame.effect,'');}
+ assert.equal(stories.a[0].effect,'take');
+ });

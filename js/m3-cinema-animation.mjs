@@ -145,8 +145,9 @@ export function preview(field, value, label) {
   const map = (...keys) => [mapShot(keys,label,action)];
   switch (field.id) {
     case 't_a_siberia':
-      if (value === 'siberia') return scene('siberia','train','take');
-      return scene(value,'land','context');
+      // All three unverified choices use clean landscapes, with identical neutral treatment.
+      // The territorial emblem belongs only to the verified historical film.
+      return scene(value,value === 'siberia' ? 'train' : 'land','');
     case 't_a_direction':
       if (value === 'himalaya-india') return scene('himalaya','land','direction');
       return value === 'cuba-puerto-rico' ? map('cuba','puerto-rico') : map('libya','eritrea');
