@@ -1,38 +1,20 @@
 <!doctype html>
-<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inperioaren balantza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-balantza.css?v=4"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-balantza.mjs?v=4"></script></head>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inperioaren balantza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-balantza.css?v=5"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-balantza.mjs?v=5"></script></head>
 <body><p id="gate" role="status">Irakaslearen saioa egiaztatzen…</p><main id="room" hidden inert>
 <div id="missing" hidden class="notice"><h1>Inperioaren balantza</h1><p>Museoko jatorrizko irudia falta da. Aukeratu onartutako PNG irudia, aldaketarik gabe erakusteko.</p><label>Jatorrizko irudia <input type="file" id="local-art" accept="image/png,image/webp"></label></div>
-<div id="balance-workspace" hidden><section id="stage" aria-label="Inperioaren balantza · museoko erakusketa" hidden>
+<section id="stage" aria-label="Inperioaren balantza · museoko erakusketa" hidden>
 <img id="art" src="./assets/m4-balantza-original.png" width="1448" height="1086" alt="Museoko erakusketa: brontzezko balantza, metropolia eta kolonia, zazpi objektu eta hiru faseak." draggable="false">
-<div id="hotspots"></div></section>
-<section id="live-scale" aria-label="Balantza interaktiboa">
-  <svg class="scale-drawing" viewBox="0 0 900 440" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="scale-brass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6d58b"/><stop offset=".38" stop-color="#b48140"/><stop offset=".7" stop-color="#75431c"/><stop offset="1" stop-color="#d3a35b"/></linearGradient>
-      <linearGradient id="scale-bowl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5d28a"/><stop offset=".22" stop-color="#b98749"/><stop offset="1" stop-color="#543016"/></linearGradient>
-      <radialGradient id="scale-glow"><stop stop-color="#694427"/><stop offset="1" stop-color="#23140e"/></radialGradient>
-    </defs>
-    <rect x="0" y="0" width="900" height="440" rx="15" fill="url(#scale-glow)" stroke="#c39351" stroke-width="3"/>
-    <rect x="8" y="8" width="884" height="424" rx="10" fill="none" stroke="#a67d44" stroke-opacity=".45"/>
-    <path d="M450 116 L433 379 H467Z" fill="url(#scale-brass)" stroke="#482b16" stroke-width="3"/>
-    <path d="M411 379 H489 L510 399 H390Z M371 399 H529 V412 H371Z" fill="url(#scale-brass)" stroke="#482b16" stroke-width="3" stroke-linejoin="round"/>
-    <g id="scale-beam"><path d="M140 128 Q295 105 450 128 Q605 105 760 128" stroke="#4b2a12" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M140 128 Q295 105 450 128 Q605 105 760 128" stroke="url(#scale-brass)" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="140" cy="128" r="8" fill="#e4bf77"/><circle cx="760" cy="128" r="8" fill="#e4bf77"/></g>
-    <circle cx="450" cy="128" r="17" fill="url(#scale-brass)" stroke="#5c3517" stroke-width="3"/><circle cx="450" cy="128" r="5" fill="#523015"/>
-    <g id="scale-left">
-      <path d="M140 128 L20 320 M140 128 L260 320" fill="none" stroke="#d6ad69" stroke-width="3"/>
-      <path d="M12 320 Q140 382 268 320Z" fill="url(#scale-bowl)" stroke="#573319" stroke-width="3"/><ellipse cx="140" cy="320" rx="128" ry="8" fill="#d5aa64" stroke="#f5d58e" stroke-width="2"/>
-      <text x="140" y="375" text-anchor="middle" fill="#f9dfa4" font-size="25" font-weight="bold">METROPOLIA</text>
-    </g>
-    <g id="scale-right">
-      <path d="M760 128 L640 320 M760 128 L880 320" fill="none" stroke="#d6ad69" stroke-width="3"/>
-      <path d="M632 320 Q760 382 888 320Z" fill="url(#scale-bowl)" stroke="#573319" stroke-width="3"/><ellipse cx="760" cy="320" rx="128" ry="8" fill="#d5aa64" stroke="#f5d58e" stroke-width="2"/>
-      <text x="760" y="375" text-anchor="middle" fill="#f9dfa4" font-size="25" font-weight="bold">KOLONIA</text>
-    </g>
-  </svg>
-  <p class="scale-guide">Arrastatu objektuak balantzara</p>
-  <div class="scale-pan" id="pan-left" data-side="left"><button type="button" class="pan-target" aria-label="Jarri objektua metropoliaren platerean"></button><div class="pan-items"></div><svg class="pan-rim" viewBox="0 0 256 26" preserveAspectRatio="none" aria-hidden="true"><path d="M1 3 Q128 20 255 3 Q128 29 1 3Z" fill="#b68442" stroke="#7b4b23"/><path d="M1 3 Q128 20 255 3" fill="none" stroke="#f4d08a" stroke-width="1.8"/></svg></div>
-  <div class="scale-pan" id="pan-right" data-side="right"><button type="button" class="pan-target" aria-label="Jarri objektua koloniaren platerean"></button><div class="pan-items"></div><svg class="pan-rim" viewBox="0 0 256 26" preserveAspectRatio="none" aria-hidden="true"><path d="M1 3 Q128 20 255 3 Q128 29 1 3Z" fill="#b68442" stroke="#7b4b23"/><path d="M1 3 Q128 20 255 3" fill="none" stroke="#f4d08a" stroke-width="1.8"/></svg></div>
-</section></div>
+<div id="hotspots"></div>
+<div id="live-scale" aria-label="Balantza interaktiboa">
+  <img id="scale-backdrop" class="original-scale-layer" src="./assets/m4-scale-original/backdrop.png" alt="" aria-hidden="true" draggable="false">
+  <img id="scale-beam" class="original-scale-layer" src="./assets/m4-scale-original/beam.png" alt="" aria-hidden="true" draggable="false">
+  <div class="scale-pan" id="pan-left" data-side="left"><button type="button" class="pan-target" aria-label="Jarri objektua metropoliaren platerean"></button><div class="pan-items"></div></div>
+  <div class="scale-pan" id="pan-right" data-side="right"><button type="button" class="pan-target" aria-label="Jarri objektua koloniaren platerean"></button><div class="pan-items"></div></div>
+  <img id="scale-left" class="original-scale-layer" src="./assets/m4-scale-original/left.png" alt="" aria-hidden="true" draggable="false">
+  <img id="scale-right" class="original-scale-layer" src="./assets/m4-scale-original/right.png" alt="" aria-hidden="true" draggable="false">
+  <img id="scale-axle" class="original-scale-layer" src="./assets/m4-scale-original/axle.png" alt="" aria-hidden="true" draggable="false">
+</div>
+</section>
 <nav class="toolbar" aria-label="Ariketaren kontrolak"><a href="./index.html?teacherpanel=1">← Museora itzuli</a><span>4. MISIOA · 2. ARIKETA</span><button id="start">Erronka ireki →</button><span id="progress" aria-live="polite">0 / 9</span><button id="reset">Berrabiarazi</button><button id="scale-reset" type="button">Balantza hustu</button><span id="scale-status" role="status" aria-live="polite">Metropolia: 0 · Kolonia: 0 · Orekatuta</span></nav>
 <p class="notice">Irakaslearen aurrebista · Ez da taldearen aurrerapena gordeko. · Irudiak apaingarri didaktikoak dira; erantzunak 24. eta 26. diapositibetan oinarritzen dira.</p>
 <dialog id="challenge" aria-labelledby="task-title"><div class="paper"><header><span id="phase-name"></span><button id="close" aria-label="Itxi">×</button></header><h1 id="task-title"></h1><p id="instruction"></p><div id="prompt"></div><div id="choices"></div><div id="selection" aria-live="polite"></div><div class="actions"><button id="clear">Garbitu</button><button id="check" disabled>EGIAZTATU</button><button id="next" hidden>Jarraitu →</button></div><p id="feedback" role="status"></p></div></dialog>

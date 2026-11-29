@@ -17,7 +17,10 @@ let current=0,done=new Set(),selected=[],passed=false,authenticated=false,localU
 const names=['Kotoia','Mineralak','Kakaoa','Kafea','Zura','Espeziak','Bolia'];
 
 /* Every resource represents one symbolic weight unit, not a historical quantity. */
-const resourceSlots=names.map((_,i)=>({x:9.5+i*12.25,y:60.5,w:11.8,h:15.8}));
+// Coordinates measured on the original image at 820 × 615, not on a generic diagram.
+const normalise=([x,y,w,h])=>({x:x/820*100,y:y/615*100,w:w/820*100,h:h/615*100});
+const resourceSlots=[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]].map(normalise);
+const spriteSlots=[[99,389,82,59],[199,389,80,59],[290,389,84,59],[385,387,79,61],[476,390,85,58],[574,385,83,63],[665,387,83,60]].map(normalise);
 let placement=names.map(()=>null),picked=null,drag=null,settling=null;
 const sideNames={left:'Metropolia',right:'Kolonia'};
 const panEls={left:$('pan-left'),right:$('pan-right')};
@@ -26,7 +29,7 @@ let spriteSource='',sprites=[];
 function makeSprite(art,r){
  const w=192,h=Math.max(80,Math.round(w*r.h*art.naturalHeight/(r.w*art.naturalWidth))),canvas=document.createElement('canvas');
  canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
- ctx.drawImage(art,art.naturalWidth*(r.x+r.w*.045)/100,art.naturalHeight*(r.y+r.h*.035)/100,art.naturalWidth*r.w*.91/100,art.naturalHeight*r.h*.83/100,0,0,w,h);
+ ctx.drawImage(art,art.naturalWidth*r.x/100,art.naturalHeight*r.y/100,art.naturalWidth*r.w/100,art.naturalHeight*r.h/100,0,0,w,h);
  const image=ctx.getImageData(0,0,w,h),d=image.data,n=w*h,bins=new Map(),edge=[];
  for(let x=0;x<w;x+=8)edge.push(x,(h-1)*w+x);
  for(let y=0;y<h;y+=8)edge.push(y*w,y*w+w-1);
@@ -41,21 +44,30 @@ function makeSprite(art,r){
  if(right<left||bottom<top)return null;ctx.putImageData(image,0,0);
  const out=document.createElement('canvas');out.width=right-left+5;out.height=bottom-top+5;out.getContext('2d').drawImage(canvas,left,top,right-left+1,bottom-top+1,2,2,right-left+1,bottom-top+1);return out.toDataURL('image/png')
 }
-function prepareSprites(){const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceSlots.map(r=>{try{return makeSprite(art,r)}catch{return null}});spriteSource=key}
-function crop(el,i){const r=resourceSlots[i];if(sprites[i]){el.style.backgroundImage='url('+JSON.stringify(sprites[i])+')';el.classList.add('cutout')}else{el.style.backgroundImage='url('+JSON.stringify($('art').currentSrc||$('art').src)+')';el.style.backgroundSize=(10000/r.w)+'% '+(10000/r.h)+'%';el.style.backgroundPosition=(r.x/(100-r.w)*100)+'% '+(r.y/(100-r.h)*100)+'%';el.classList.add('soft-crop')}}
+function prepareSprites(){const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=spriteSlots.map(r=>{try{return makeSprite(art,r)}catch{return null}});spriteSource=key}
+function crop(el,i){const r=spriteSlots[i];if(sprites[i]){el.style.backgroundImage='url('+JSON.stringify(sprites[i])+')';el.classList.add('cutout')}else{el.style.backgroundImage='url('+JSON.stringify($('art').currentSrc||$('art').src)+')';el.style.backgroundSize=(10000/r.w)+'% '+(10000/r.h)+'%';el.style.backgroundPosition=(r.x/(100-r.w)*100)+'% '+(r.y/(100-r.h)*100)+'%';el.classList.add('soft-crop')}}
 function itemLayout(n,i){const rear=n>3?n-3:0,back=i<rear,count=back?rear:n-rear,k=back?i:i-rear,step=count===1?0:count===2?36:count===3?28:22,width=count===1?50:count===2?43:count===3?34:27;return{x:50+(k-(count-1)/2)*step,bottom:back?29+(k%2)*3:2+(k%2)*2,width,height:back?56:n>3?61:78,z:(back?2:8)+k}}
 function selectResource(i){picked=i;syncSelection()}
 function syncSelection(){
  document.querySelectorAll('[data-resource]').forEach(el=>{const i=Number(el.dataset.resource);el.setAttribute('aria-pressed',String(picked===i));if(el.classList.contains('resource')){el.classList.toggle('on-scale',placement[i]!==null);el.setAttribute('aria-label',names[i]+(placement[i]?' · '+sideNames[placement[i]]+' · itzultzeko hautatu':' · arrastatu edo hautatu'))}});
  Object.values(panEls).forEach(el=>el.classList.toggle('drop-ready',picked!==null));
 }
+let balanceRestTimer=0;
+const balanceGeometry={width:820,height:615,pivotX:411.5,pivotY:124,left:{x:280,y:136,panX:281.5,panY:279},right:{x:543,y:137,panX:542.5,panY:279}};
+function panDisplacement(side,angle){
+ const g=balanceGeometry,p=g[side],r=angle*Math.PI/180,x=p.x-g.pivotX,y=p.y-g.pivotY;
+ return {dx:x*(Math.cos(r)-1)-y*Math.sin(r),dy:x*Math.sin(r)+y*(Math.cos(r)-1)}
+}
 function renderBalance(){
- const t=totals(),angle=(t.right-t.left)*1.6,rad=angle*Math.PI/180;
+ const t=totals(),angle=(t.right-t.left)*.9,stage=$('live-scale');
+ clearTimeout(balanceRestTimer);
+ if(angle!==0)stage.classList.add('is-tilted');
+ else if(stage.classList.contains('is-tilted'))balanceRestTimer=setTimeout(()=>stage.classList.remove('is-tilted'),650);
  $('scale-beam').style.transform='rotate('+angle+'deg)';
  for(const side of ['left','right']){
-  const x=side==='left'?-310:310,dx=x*(Math.cos(rad)-1),dy=x*Math.sin(rad),pan=panEls[side];
-  $('scale-'+side).style.transform='translate('+dx+'px,'+dy+'px)';
-  pan.style.left=((450+x+dx)/900*100)+'%';pan.style.top=((320+dy)/440*100)+'%';
+  const g=balanceGeometry,p=g[side],{dx,dy}=panDisplacement(side,angle),pan=panEls[side];
+  $('scale-'+side).style.transform='translate('+dx/g.width*100+'%,'+dy/g.height*100+'%)';
+  pan.style.left=((p.panX+dx)/g.width*100)+'%';pan.style.top=((p.panY+dy)/g.height*100)+'%';
   const items=pan.querySelector('.pan-items');items.replaceChildren();
   const load=placement.map((s,i)=>s===side?i:-1).filter(i=>i>=0);
   load.forEach((i,k)=>{const l=itemLayout(load.length,k),item=document.createElement('button');item.type='button';item.className='scale-item';item.dataset.resource=i;item.title=names[i];item.setAttribute('aria-label',names[i]+' · '+sideNames[side]);item.style.setProperty('--item-tilt',((i%2?1:-1)*(5+i%3*3))+'deg');Object.assign(item.style,{left:l.x+'%',bottom:l.bottom+'%',width:l.width+'%',height:l.height+'%',zIndex:String(l.z)});crop(item,i);wireResource(item,i,false);if(settling===i)item.classList.add('settling');items.append(item)});
@@ -87,7 +99,7 @@ function openTask(i){if(!authenticated)return;current=Math.max(0,Math.min(tasks.
 function draw(){const t=tasks[current];$('choices').replaceChildren();t.choices.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.setAttribute('aria-pressed',String(selected.includes(i)));b.disabled=passed;b.onclick=()=>{if(selected.includes(i))selected=selected.filter(j=>j!==i);else if(selected.length<t.answer.length)selected.push(i);draw()};$('choices').append(b)});$('selection').textContent=selected.map(i=>t.choices[i]).join(t.order?' → ':' · ');$('check').disabled=passed||selected.length!==t.answer.length;}
 function check(){if(passed)return;const t=tasks[current],valid=t.order?selected.join(',')===t.answer.join(','):selected.slice().sort().join(',')===t.answer.slice().sort().join(',');$('feedback').className=valid?'ok':'bad';$('feedback').textContent=valid?'✓ Erronka gaindituta.':'Ez da zuzena. Berrikusi apunteak eta saiatu berriro.';if(!valid)return;passed=true;done.add(current);$('clear').disabled=true;$('next').hidden=false;$('next').textContent=done.size===tasks.length?'Amaitu ✓':'Jarraitu →';draw();update();}
 function next(){if(done.size===tasks.length){$('challenge').close();$('progress').textContent='9 / 9 · Ariketa gaindituta ✓';return}const i=tasks.findIndex((_,j)=>j>current&&!done.has(j));openTask(i<0?tasks.findIndex((_,j)=>!done.has(j)):i)}
-function assetState(){const ok=$('art').complete&&$('art').naturalWidth>0;$('missing').hidden=ok;$('stage').hidden=!ok;$('balance-workspace').hidden=!ok;if(ok){prepareSprites();renderBalance()}}
+function assetState(){const ok=$('art').complete&&$('art').naturalWidth>0;$('missing').hidden=ok;$('stage').hidden=!ok;if(ok){prepareSprites();renderBalance()}}
 $('art').addEventListener('load',assetState);$('art').addEventListener('error',assetState);$('local-art').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);$('art').src=localUrl});
 $('start').onclick=()=>openTask(current);$('reset').onclick=()=>{done.clear();current=0;resetBalance();update();openTask(0)};$('close').onclick=()=>$('challenge').close();$('check').onclick=check;$('next').onclick=next;$('clear').onclick=()=>{selected=[];draw();$('feedback').textContent=''};
 function deny(){cancelDrag();authenticated=false;if($('challenge').open)$('challenge').close();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
