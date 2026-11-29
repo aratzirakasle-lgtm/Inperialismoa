@@ -8,7 +8,16 @@ const views = new WeakMap();
 const mounts = new WeakMap();
 const num = i => String(i+1).padStart(2,'0');
 const pageArt = page => art+'iturriak/'+page+'.webp';
-const folderArt = index => art+'iturriak/karpeta-'+(index+1)+'.webp';
+// Original documents, not enlarged 400px thumbnails. Keep the source intact.
+const covers = [
+  ['./assets/m3-berlin-original.webp','center'],
+  ['./assets/m3-fachoda-encuentro53.webp','center'],
+  [pageArt(20),'center'],
+  [pageArt(21),'center'],
+  [pageArt(22),'center'],
+  ['./assets/m3-cinema/cuba.webp','center'],
+];
+const folderArt = index => covers[index][0];
 const scale = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v33m-10 1h20M7 14h34M12 14 5 28h14l-7-14Zm24 0-7 14h14l-7-14ZM5 28q7 11 14 0m10 0q7 11 14 0"/><circle cx="24" cy="11" r="3"/></svg>';
 const glyph = {
   verdict:scale,
@@ -37,9 +46,9 @@ function instructions() {
 }
 
 function folder(item,index,draft,active,sealed) {
-  return '<button type="button" class="jury-folder'+(active?' is-active':'')+'" data-jury="case" data-index="'+index+'"'+(sealed?' disabled':'')+
-    '><img src="'+art+'carpeta.webp" alt="" class="jury-folder-art"><span class="jury-folder-face"><span aria-hidden="true" class="jury-folder-no">'+num(index)+
-    '</span><b>'+item.title+'</b><img class="jury-folder-print" src="'+folderArt(index)+'" width="400" height="224" alt=""><span class="jury-folder-count">'+caseProgress(draft,item)+'/3 beteta</span></span>'+
+  const filled = caseProgress(draft,item);
+  return '<button type="button" class="jury-folder'+(active?' is-active':'')+'" data-jury="case" data-index="'+index+'" data-filled="'+filled+'" aria-label="'+num(index)+' · '+item.title+' · '+filled+'/3 beteta"'+(sealed?' disabled':'')+
+    '><img src="'+art+'carpeta.webp" alt="" class="jury-folder-art"><span class="jury-folder-face"><span class="jury-folder-top"><span aria-hidden="true" class="jury-folder-no">'+num(index)+'</span><span class="jury-folder-kicker">ESPEDIENTEA</span></span><span class="jury-folder-photo"><img class="jury-folder-print" src="'+folderArt(index)+'" alt="" decoding="async"></span><b>'+item.title+'</b><span class="jury-folder-count"><span class="jury-folder-dots" aria-hidden="true">'+Array.from({length:3},(_,i)=>'<i'+(i<filled?' class="is-filled"':'')+'></i>').join('')+'</span><span>'+filled+'/3 beteta</span></span><span class="jury-folder-open" aria-hidden="true">Ireki <span>→</span></span></span>'+
     (sealed?'<img class="jury-folder-seal" src="'+art+'sello-lacre.webp" alt="" style="--jury-delay:'+(index*95)+'ms">':'')+'</button>';
 }
 
@@ -65,13 +74,13 @@ function caseMarkup(v,state,tools) {
     const on = ids.includes(id);
     return '<article class="jury-proof" data-proof="'+id+'"'+(on?' data-linked':'')+'><i class="jury-pin" aria-hidden="true"></i>'+
       '<button type="button" class="jury-proof-open" data-jury="proof" data-id="'+id+'" aria-label="'+title+' · Handitu">'+
-      '<img src="'+sourceArt(id)+'" alt=""><span aria-hidden="true" class="jury-lens">'+glyph.evidence+'</span><b>'+title+'</b><small>'+page+'. diapositiba</small></button>'+
+      '<span class="jury-proof-photo"><img src="'+sourceArt(id)+'" alt="" decoding="async"><span aria-hidden="true" class="jury-lens">'+glyph.evidence+'</span></span><small class="jury-proof-index">'+id+' · '+page+'. diapositiba</small><b>'+title+'</b><span class="jury-proof-view" aria-hidden="true">Dokumentua ikusi ↗</span></button>'+
       choice('evidence',id,on?'Lotuta · Kendu':'Lotu froga',on,!on&&ids.length>=item.count)+'</article>';
   }).join('');
   const groupTitle = (id,title) => '<h3><span class="jury-emblem">'+glyph[id]+'</span>'+title+'</h3>';
   const nav = (offset,label) => button('case',label,'jury-secondary','data-index="'+(v.index+offset)+'"'+(!CASES[v.index+offset]?' disabled':''));
   return '<div class="jury-work jury-case"><div class="jury-case-head">'+sceneTitle(item.title,'ESPEDIENTEA · '+num(v.index)+'/06')+'<span class="jury-case-tally">'+caseProgress(state.draft,item)+'/3 beteta</span>'+casePicker(v.index)+'</div>'+
-    '<div class="jury-case-paper jury-paper"><div class="jury-case-grid"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" width="400" height="224" alt="">'+
+    '<div class="jury-case-paper jury-paper"><div class="jury-case-grid"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" alt="" decoding="async">'+
     '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div><i class="jury-pin" aria-hidden="true"></i></div>'+
     '<svg class="jury-threads" aria-hidden="true"></svg>'+
     '<section class="jury-verdict">'+groupTitle('verdict','1. Epaia eman')+'<div class="jury-verdict-options" role="group" aria-label="Epaia">'+
