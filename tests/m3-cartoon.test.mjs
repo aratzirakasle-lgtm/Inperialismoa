@@ -13,7 +13,7 @@ test('remove restores a single choice and invalidates the seal',()=>{const s=cre
 
 test('evidence question uses the teacher wording without changing its answer',()=>{const q=SLOTS.find(s=>s.id==='evidence');assert.equal(q.question,'Nola dakigu tartak zer kontinente irudikatzen duen?');assert.equal(q.expected,'literal');});
 
-test('optional observation clicks never block verification; wrong or missing answers still do',()=>{const s=createCartoon();quiz(s);fill(s);observe(s,'people');assert.equal(sealCartoon(s),true);remove(s,'boundary');assert.equal(ready(s),false);assert.equal(sealCartoon(s),false);place(s,'boundary','literal');assert.equal(ready(s),true);assert.equal(sealCartoon(s),false);place(s,'boundary','symbol');assert.equal(sealCartoon(s),true);});
+test('optional observation clicks never block verification; wrong or missing answers still do',()=>{const s=createCartoon();quiz(s);fill(s);observe(s,'people');assert.equal(sealCartoon(s),true);remove(s,'boundary');assert.equal(ready(s),false);assert.equal(sealCartoon(s),false);place(s,'boundary','inscription');assert.equal(ready(s),true);assert.equal(sealCartoon(s),false);place(s,'boundary','symbol');assert.equal(sealCartoon(s),true);});
 
 import * as Runtime from '../js/m3-cartoon.mjs';
 test('no expected choices and no local seal without server verdict',()=>{assert.ok([...Runtime.QUIZ,...Runtime.SLOTS].every(q=>!('expected' in q)));const s=Runtime.createCartoon();Runtime.QUIZ.forEach(q=>Runtime.chooseQuiz(s,q.id,q.options[0][0]));assert.equal(Runtime.sealQuiz(s),false);});

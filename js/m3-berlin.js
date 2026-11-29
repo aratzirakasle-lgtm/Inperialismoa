@@ -182,7 +182,7 @@ async function openStudentCinema(){
  if(!await ensureCinemaStore()){$('#status').textContent='Ezin izan da 5. ariketa ireki. Saiatu berriro.';$('#status').className='status error';return;}
  if(studentAuthorized)open('exercise5');
 }
-async function checkCinemaDecision(db,field,value){const {data,error}=await db.rpc('mission3_check_cinema_decision',{p_field:field,p_value:value});if(error||typeof data!=='boolean')throw Error('decision verification unavailable');return data;}
+async function checkCinemaDecision(db,field,value){const {data,error}=await db.rpc('mission3_check_cinema_decision',{p_field:field,p_value:value,p_draft:cinemaDraft(cinema)});if(error||typeof data!=='boolean')throw Error('decision verification unavailable');return data;}
 function attachStudentCinema(body){
  attachCinema(body,cinema,()=>{if(!cinemaRestoring){const d=cinemaDraft(cinema),p=projection(d);if(p!==cinemaProjection){cinemaProjection=p;cinemaMessage='';cinemaStore.edit(d);}}syncItinerary();},{checkDecision:(field,value)=>checkCinemaDecision(studentIdentity.db,field,value),server:{state:()=>cinemaStore.state,message:()=>cinemaMessage,submit:async()=>{if(!cinemaFinished(cinema))return false;const r=await cinemaStore.submit();cinemaMessage=r==='completed'?'✓ 5. ariketa zerbitzarian zigilatuta':r==='rejected'?'Ez da zuzena. Berrikusi erantzunak.':r==='conflict'?'Taldeko aldaketak ebatzi.':'Ezin izan da egiaztatu. Saiatu berriro.';if(currentExercise===5)body._cinemaSync?.(false);return r==='completed';}}});paintSyncBars();
 }

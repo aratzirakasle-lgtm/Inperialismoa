@@ -22,7 +22,7 @@ const allowed=new Map([
  ['mission3_access_status',[]],
  ['teacher_mission3_preview_atlas',['p_draft']],
  ['mission3_check_fachoda_phase',['p_phase','p_draft']],
- ['mission3_check_cinema_decision',['p_field','p_value']],
+ ['mission3_check_cinema_decision',['p_field','p_value','p_draft']],
  ['mission3_check_enigma',['p_stage','p_box','p_draft']],
  ['mission3_check_berlin',['p_stage','p_draft']],
  ['mission3_class_progress_members',[]],
@@ -61,6 +61,7 @@ async function setup(){
   'supabase/migrations/20261129185452_mission3_foundation_closed.sql',
   'supabase/migrations/20261129192451_mission3_fachoda_color_equivalence.sql',
   'supabase/migrations/20261129210029_mission3_museum_readonly.sql',
+  'supabase/mission3_attempt_budget_proposal.sql',
   'supabase/mission3_atlas_preview_proposal.sql',
   'supabase/mission3_fachoda_phase_proposal.sql',
   'supabase/mission3_cinema_decision_proposal.sql',
@@ -91,9 +92,9 @@ async function setup(){
  }
  eq(await call(teacher,'mission3_check_fachoda_phase',{p_phase:0,p_draft:{red_axis:fachodaKey.blue_axis,blue_axis:fachodaKey.red_axis}}),true);
  assert.equal((await rpc(roster[0].uid,'mission3_check_fachoda_phase',{p_phase:0,p_draft:fachodaKey})).error.code,'42501');
- eq(await call(teacher,'mission3_check_cinema_decision',{p_field:'t_a_sender',p_value:'fixture'}),true);
- eq(await call(teacher,'mission3_check_cinema_decision',{p_field:'t_a_sender',p_value:'wrong'}),false);
- assert.equal((await rpc(roster[0].uid,'mission3_check_cinema_decision',{p_field:'t_a_sender',p_value:'fixture'})).error.code,'42501');
+ eq(await call(teacher,'mission3_check_cinema_decision',{p_field:'t_a_sender',p_value:'fixture',p_draft:{}}),true);
+ eq(await call(teacher,'mission3_check_cinema_decision',{p_field:'t_a_sender',p_value:'wrong',p_draft:{}}),false);
+ assert.equal((await rpc(roster[0].uid,'mission3_check_cinema_decision',{p_field:'t_a_sender',p_value:'fixture',p_draft:{}})).error.code,'42501');
  const enigmaKey=Object.fromEntries(['A','B','C','D'].flatMap(b=>[['read_'+b,'yes'],['clue_'+b,'fictional-'+b],['identity_'+b,'country-'+b],['territory_fixture'+b,b]]));
  await pool.query('UPDATE private.mission3_answer_keys SET expected=$1 WHERE exercise=4',[JSON.stringify(enigmaKey)]);
  eq((await call(teacher,'mission3_check_enigma',{p_stage:'clue',p_box:'A',p_draft:enigmaKey})).approved,true);
@@ -121,6 +122,18 @@ async function setup(){
  await pool.query('UPDATE private.mission3_release_config SET ready=true');
  eq(await call(teacher,'teacher_set_mission3_access',{p_class_id:classId,p_open:true}),true);
  assert.equal((await rpc(other,'teacher_set_mission3_access',{p_class_id:classId,p_open:false})).error.code,'42501');
+ // A burst by two accounts of one team shares the same budget. Another team is unaffected.
+ for(let n=0;n<12;n++)eq((await call(roster[n%3].uid,'mission3_check_berlin',{p_stage:'act',p_draft:{}})).approved,false);
+ assert.equal((await rpc(roster[1].uid,'mission3_check_berlin',{p_stage:'act',p_draft:{}})).error.code,'P0001');
+ eq((await call(roster[3].uid,'mission3_check_berlin',{p_stage:'act',p_draft:{}})).approved,false);
+ const wrong=await save(roster[0].uid,1,0,{wrong:true});
+ for(let n=0;n<8;n++)eq((await submit(roster[n%3].uid,1,wrong.revision)).status,'rejected');
+ assert.equal((await rpc(roster[1].uid,'mission3_submit_exercise',{p_exercise:1,p_revision:wrong.revision})).error.code,'P0001');
+ await counts(0,0);
+ eq((await pool.query("SELECT has_table_privilege('authenticated','private.mission3_attempt_windows','SELECT') AS allowed")).rows[0].allowed,false);
+ // Reset only fixtures before the existing 30-client regression.
+ await pool.query('DELETE FROM private.mission3_attempt_windows; DELETE FROM public.mission3_team_drafts');
+ console.log('Team-based verification budgets and final submission limits verified.');
 }
 async function counts(exercises,badges){
  const {rows:[r]}=await pool.query("SELECT (SELECT count(*)::int FROM public.mission3_exercise_completions) AS exercises,(SELECT count(*)::int FROM public.mission_completions WHERE mission_id=3) AS completions,(SELECT count(*)::int FROM public.mission_badges WHERE mission_id=3) AS badges");

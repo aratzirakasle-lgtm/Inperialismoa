@@ -5,7 +5,7 @@ DECLARE k jsonb; b text; country text; target_box text; ids jsonb:='{}'; scores 
 BEGIN
  IF p_stage IS NULL OR p_stage NOT IN ('clue','identities','inventory') OR p_draft IS NULL OR jsonb_typeof(p_draft)<>'object' OR octet_length(p_draft::text)>32000 OR (p_stage='clue' AND (p_box IS NULL OR p_box NOT IN ('A','B','C','D')))
  THEN RAISE EXCEPTION 'Borrador baliogabea' USING ERRCODE='22023'; END IF;
- IF NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=(SELECT auth.uid()) AND role='teacher') THEN PERFORM private.mission3_require_team(4); END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=(SELECT auth.uid()) AND role='teacher') THEN PERFORM private.mission3_consume_budget(private.mission3_require_team(4),4,'check'); END IF;
  SELECT expected INTO k FROM private.mission3_answer_keys WHERE exercise=4;
  IF k IS NULL THEN RETURN jsonb_build_object('approved',false); END IF;
  IF p_stage='clue' THEN RETURN jsonb_build_object('approved',coalesce(p_draft->>('read_'||p_box)='yes' AND k ? ('clue_'||p_box) AND p_draft->('clue_'||p_box)=k->('clue_'||p_box),false)); END IF;
