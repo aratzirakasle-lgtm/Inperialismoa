@@ -924,3 +924,61 @@
  .jury-immersive .jury-submit-case { width:100%; }
 }
 @media(prefers-reduced-motion:reduce) { .jury-exhibit-photo img { transition:none; } .jury-exhibit-open:hover .jury-exhibit-photo img { transform:none; } }
+
+/* Fotografías a sangre y elección de una sola fuente. El visor conserva el original íntegro. */
+.jury-immersive-grid { align-items:stretch; }
+.jury-immersive-grid > * { min-width:0; max-width:100%; }
+.jury-dossier { grid-template-rows:minmax(0,1fr) auto; }
+.jury-dossier-stack { display:flex; min-width:0; }
+.jury-dossier-sheet { display:flex; flex-direction:column; align-items:stretch; width:100%; }
+.jury-dossier-image { flex:1 1 auto; min-height:clamp(220px,25vw,400px); display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); padding:7px; gap:6px; overflow:hidden; background:#fff0d1; }
+.jury-dossier-image[data-photo-count="2"] { grid-template-rows:repeat(2,minmax(0,1fr)); }
+.jury-dossier-image > span { display:block; min-height:0; position:relative; overflow:hidden; background:#b39464; }
+.jury-dossier-image img { position:absolute; inset:0; width:100%; height:100%; min-height:0; max-height:none; object-fit:cover; object-position:center; }
+.jury-dossier-image[data-case="j3"] img,.jury-dossier-image[data-case="j4"] img { object-position:right center; }
+.jury-exhibit { display:grid; gap:7px; min-width:0; }
+.jury-exhibit-open { align-items:stretch; }
+.jury-exhibit-photo { position:relative; display:block; padding:0; min-height:clamp(125px,12vw,175px); overflow:hidden; background:#b49365; }
+.jury-exhibit-photo img { position:absolute; inset:0; display:block; width:100%; height:100%; max-height:none; object-fit:cover; object-position:center; }
+.jury-exhibit-photo[data-source^="E20"] img,.jury-exhibit-photo[data-source^="E21"] img { object-position:right center; }
+.jury-exhibit-photo[data-source="P21"] img,.jury-exhibit-photo[data-source="P22"] img { object-position:70% center; }
+.jury-exhibit-photo[data-source="E22U"] img,.jury-exhibit-photo[data-source="E22R"] img,.jury-exhibit-photo[data-source="E22J"] img { object-position:center 60%; }
+.jury-exhibit-copy { overflow-wrap:anywhere; }
+.jury-exhibit-copy small { font-size:.75rem; }
+.jury-exhibit-intro { font-size:.96rem; font-weight:700; line-height:1.35; }
+.jury-immersive .jury-exhibit .jury-option[data-kind="evidence"] {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  min-height:40px; width:100%; padding:7px 9px; border:1px solid #a77a3e;
+  border-radius:4px; background:linear-gradient(#f6e3b8,#e6c18b); color:#422b16;
+  box-shadow:inset 0 0 0 2px #fff1ce60; font-size:.94rem; font-weight:700;
+}
+.jury-immersive .jury-exhibit .jury-option[data-kind="evidence"]::before { flex:0 0 16px; height:16px; border:1px solid #8f6634; border-radius:50%; background:#fff1d0; margin-right:4px; }
+.jury-exhibit[data-selected="true"] { outline:2px solid #c19748; border-color:#946322; box-shadow:0 0 0 2px #f4d999,0 4px 7px #603a1e70; }
+.jury-immersive .jury-exhibit .jury-option[data-kind="evidence"][aria-pressed="true"] { background:linear-gradient(#eac47e,#d8a452); color:#382511; border-color:#946322; }
+.jury-immersive .jury-exhibit .jury-option[data-kind="evidence"][aria-pressed="true"]::before { background:#906026; box-shadow:inset 0 0 0 3px #fff1d0; }
+.jury-immersive-main { align-self:start; width:100%; min-width:0; }
+.jury-immersive-paper,.jury-immersive-header,.jury-immersive-counter,.jury-immersive-footer { min-width:0; max-width:100%; }
+.jury-immersive-paper > .jury-engraved { max-width:100%; overflow-wrap:anywhere; }
+.jury-immersive .jury-tools { flex-wrap:wrap; min-width:0; }
+.jury-immersive .jury-tools .jury-actions,.jury-immersive .jury-tools .jury-sync { min-width:0; max-width:100%; flex-wrap:wrap; }
+.jury-immersive .jury-tools .jury-sync { overflow-wrap:anywhere; }
+@media(max-width:980px) {
+ .jury-dossier-image { min-height:250px; }
+ .jury-exhibit-photo { min-height:145px; max-height:none; }
+}
+@media(max-width:620px) {
+ .jury-immersive { width:100%; max-width:100%; min-width:0; margin:0; }
+ .jury-immersive-grid { display:grid; grid-template-columns:minmax(0,1fr); width:100%; }
+ .jury-immersive-grid > * { width:100%; min-width:0; max-width:100%; margin-inline:0; }
+ .jury-exhibit-panel { grid-column:auto; }
+ .jury-dossier-stack { margin-inline:4px; }
+ .jury-dossier-stack::before,.jury-dossier-stack::after { transform:none; inset:3px -3px -3px; }
+ .jury-dossier-image { min-height:250px; }
+ .jury-dossier-image[data-photo-count="2"] { min-height:330px; }
+ .jury-exhibit-open { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); }
+ .jury-exhibit-photo { min-height:135px; }
+ .jury-immersive-counter .jury-case-nav { flex-wrap:wrap; justify-content:center; }
+ .jury-immersive .jury-case-tab { width:36px; height:36px; }
+ .jury-immersive .jury-tools .jury-sync { flex-basis:100%; text-align:center; }
+ .jury-immersive .jury-tools .jury-actions { justify-content:center; }
+}
