@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inperioaren balantza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-balantza.css?v=2"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-balantza.mjs?v=2"></script></head>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inperioaren balantza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-balantza.css?v=3"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-balantza.mjs?v=3"></script></head>
 <body><p id="gate" role="status">Irakaslearen saioa egiaztatzen…</p><main id="room" hidden inert>
 <div id="missing" hidden class="notice"><h1>Inperioaren balantza</h1><p>Museoko jatorrizko irudia falta da. Aukeratu onartutako PNG irudia, aldaketarik gabe erakusteko.</p><label>Jatorrizko irudia <input type="file" id="local-art" accept="image/png,image/webp"></label></div>
 <section id="stage" aria-label="Inperioaren balantza · museoko erakusketa" hidden>
@@ -30,8 +30,8 @@
     </g>
   </svg>
   <p class="scale-guide">Arrastatu objektuak balantzara</p>
-  <div class="scale-pan" id="pan-left" data-side="left"><button type="button" class="pan-target" aria-label="Jarri objektua metropoliaren platerean"></button><div class="pan-items"></div></div>
-  <div class="scale-pan" id="pan-right" data-side="right"><button type="button" class="pan-target" aria-label="Jarri objektua koloniaren platerean"></button><div class="pan-items"></div></div>
+  <div class="scale-pan" id="pan-left" data-side="left"><button type="button" class="pan-target" aria-label="Jarri objektua metropoliaren platerean"></button><div class="pan-items"></div><svg class="pan-rim" viewBox="0 0 256 26" preserveAspectRatio="none" aria-hidden="true"><path d="M1 3 Q128 20 255 3 Q128 29 1 3Z" fill="#b68442" stroke="#7b4b23"/><path d="M1 3 Q128 20 255 3" fill="none" stroke="#f4d08a" stroke-width="1.8"/></svg></div>
+  <div class="scale-pan" id="pan-right" data-side="right"><button type="button" class="pan-target" aria-label="Jarri objektua koloniaren platerean"></button><div class="pan-items"></div><svg class="pan-rim" viewBox="0 0 256 26" preserveAspectRatio="none" aria-hidden="true"><path d="M1 3 Q128 20 255 3 Q128 29 1 3Z" fill="#b68442" stroke="#7b4b23"/><path d="M1 3 Q128 20 255 3" fill="none" stroke="#f4d08a" stroke-width="1.8"/></svg></div>
 </div></section>
 <nav class="toolbar" aria-label="Ariketaren kontrolak"><a href="./index.html?teacherpanel=1">← Museora itzuli</a><span>4. MISIOA · 2. ARIKETA</span><button id="start">Erronka ireki →</button><span id="progress" aria-live="polite">0 / 9</span><button id="reset">Berrabiarazi</button><button id="scale-reset" type="button">Balantza hustu</button><span id="scale-status" role="status" aria-live="polite">Metropolia: 0 · Kolonia: 0 · Orekatuta</span></nav>
 <p class="notice">Irakaslearen aurrebista · Ez da taldearen aurrerapena gordeko. · Irudiak apaingarri didaktikoak dira; erantzunak 24. eta 26. diapositibetan oinarritzen dira.</p>
