@@ -40,7 +40,7 @@ test('the twelve decisions require verification and unlock their films in order'
     assert.equal(M.configure(cinema,identity.id,key[identity.id]),true);
     assert.equal(M.checkIdentity(cinema,film.id),false);
     M.markPreviewSeen(cinema,identity.id,key[identity.id]);
-    assert.equal(M.checkIdentity(cinema,film.id),true);
+    assert.equal(M.checkIdentity(cinema,film.id,true),true);
     assert.equal(progress().identity_correct,true);
     assert.equal(progress().film_checked,false);
     assert.equal(progress().film_complete,false);
@@ -61,7 +61,7 @@ test('the twelve decisions require verification and unlock their films in order'
       assert.equal(M.previewSeen(cinema,id),false);
       assert.equal(M.checkFilm(cinema,film.id),false);
       assert.equal(M.markPreviewSeen(cinema,id,key[id]),true);
-      assert.equal(M.checkFilm(cinema,film.id),true);
+      assert.equal(M.checkFilm(cinema,film.id,true),true);
       assert.equal(M.configure(cinema,id,wrong),false);
       assert.equal(M.checkFilm(cinema,film.id),false);
     }
@@ -142,3 +142,5 @@ test('all 36 draft alternatives have illustrated scenes and no map fallback',()=
  test('power choices are geographic photographs rather than flag symbols',()=>{for(const film of M.FILMS)for(const [id,label] of film.fields[0].options){const frame=preview(film.fields[0],id,label)[0];assert.equal(frame.art,id);assert.equal(frame.mode,'land');}});
 
  test('rival choices project landscapes instead of flags',()=>{const field=M.FILMS[2].fields[3];for(const [id,label] of field.options)assert.ok(preview(field,id,label).every(frame=>frame.mode==='land'));});
+
+test('a completed viewing is insufficient without an affirmative verdict',()=>{const s=M.createCinema();M.markIntroSeen(s,'a');const f=M.FILMS[0].fields[0];M.configure(s,f.id,f.options[0][0]);M.markPreviewSeen(s,f.id,f.options[0][0]);assert.equal(M.checkIdentity(s,'a'),false);assert.equal(M.currentField(s).id,f.id);});

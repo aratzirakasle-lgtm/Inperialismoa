@@ -26,6 +26,7 @@ async function context(id,role='student',width=1440,height=900){
   const {name,args}=r.request().postDataJSON();let data=null,error=null;
   if(!online)error={message:'offline'};
   else if(name==='mission3_access_status')data=true;
+  else if(name==='mission3_check_cinema_decision')data=key[args.p_field]===args.p_value;
   else if(args.p_exercise===1&&name==='mission3_load_draft')data={status:'completed',draft:{},revision:0,completedAt:'2026-11-29T18:00:00Z',missionCompletedAt:null};
   else if(args.p_exercise===2&&name==='mission3_load_draft')data={status:'completed',draft:fachodaDraft(fachoda),revision:0,completedAt:'2026-11-29T18:30:00Z',missionCompletedAt:null};
   else if(args.p_exercise===3&&name==='mission3_load_draft')data={status:'completed',draft:atlasDraft(atlas),revision:0,completedAt:'2026-11-29T19:00:00Z',missionCompletedAt:null};
@@ -33,7 +34,7 @@ async function context(id,role='student',width=1440,height=900){
   else if(!enigmaDone||args.p_exercise!==5)error={message:'locked'};
   else if(name==='mission3_load_draft')data=snapshot('loaded');
   else if(name==='mission3_save_draft'){if(completedAt)data=snapshot('completed');else if(args.p_revision!==revision)data=snapshot('conflict');else{draft=structuredClone(args.p_draft);revision++;writes++;data=snapshot('saved');}}
-  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&M.finished(restoreCinemaDraft(M.createCinema(),draft))){completedAt='2026-11-29T19:00:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
+  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&M.finished(restoreCinemaDraft(M.createCinema(),draft))&&Object.entries(key).every(([id,v])=>draft['answer_'+id]===v)){completedAt='2026-11-29T19:00:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
   else error={message:'Unexpected RPC: '+name};
   await r.fulfill({contentType:'application/json',body:JSON.stringify({data,error})});
  });

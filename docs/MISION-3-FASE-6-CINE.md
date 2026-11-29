@@ -1,0 +1,2 @@
+# Fase 6 — Cine (rama de revisión)
+Las decisiones utilizan un veredicto booleano del servidor. No se instala la propuesta SQL ni se fusiona hasta validar autorización y regresión. Las sinopsis históricas y las pruebas visuales conservan el contenido educativo; ello no equivale a revocar la publicación anterior. Los resultados restaurados del borrador son estado de interfaz, no un sello oficial. Pendiente limitar intentos y validar las propuestas SQL en un entorno aislado.

@@ -17,9 +17,9 @@ import { finished as fachodaFinished, createFachoda } from './m3-fachoda.mjs?v=m
 import { attachFachoda, detachFachoda } from './m3-fachoda-ui.mjs?v=m3-fase6-fachoda1';
 import {fachodaDraft,restoreFachodaDraft} from './m3-fachoda-draft.mjs?v=m3-fase6-fachoda1';
 const fachoda=createFachoda();
-import { createCinema, finished as cinemaFinished } from './m3-cinema.mjs?v=urratsez2';
-import { attachCinema, detachCinema } from './m3-cinema-ui.mjs?v=cinema-persist3';
-import {cinemaDraft,restoreCinemaDraft} from './m3-cinema-draft.mjs?v=cinema-persist1';
+import { createCinema, finished as cinemaFinished } from './m3-cinema.mjs?v=m3-fase6-cine1';
+import { attachCinema, detachCinema } from './m3-cinema-ui.mjs?v=m3-fase6-cine1';
+import {cinemaDraft,restoreCinemaDraft} from './m3-cinema-draft.mjs?v=m3-fase6-cine1';
 const cinema=createCinema();
 let currentExercise=1,teacherSecondPreview=false,teacherPreviewAuthenticated=false,teacherPreviewDb=null;
 let berlinStore=null,lastProjection='',restoring=false,studentPoll,studentAuthorized=false;
@@ -181,8 +181,9 @@ async function openStudentCinema(){
  if(!await ensureCinemaStore()){$('#status').textContent='Ezin izan da 5. ariketa ireki. Saiatu berriro.';$('#status').className='status error';return;}
  if(studentAuthorized)open('exercise5');
 }
+async function checkCinemaDecision(db,field,value){const {data,error}=await db.rpc('mission3_check_cinema_decision',{p_field:field,p_value:value});if(error||typeof data!=='boolean')throw Error('decision verification unavailable');return data;}
 function attachStudentCinema(body){
- attachCinema(body,cinema,()=>{if(!cinemaRestoring){const d=cinemaDraft(cinema),p=projection(d);if(p!==cinemaProjection){cinemaProjection=p;cinemaMessage='';cinemaStore.edit(d);}}syncItinerary();},{server:{state:()=>cinemaStore.state,message:()=>cinemaMessage,submit:async()=>{if(!cinemaFinished(cinema))return false;const r=await cinemaStore.submit();cinemaMessage=r==='completed'?'✓ 5. ariketa zerbitzarian zigilatuta':r==='rejected'?'Ez da zuzena. Berrikusi erantzunak.':r==='conflict'?'Taldeko aldaketak ebatzi.':'Ezin izan da egiaztatu. Saiatu berriro.';if(currentExercise===5)body._cinemaSync?.(false);return r==='completed';}}});paintSyncBars();
+ attachCinema(body,cinema,()=>{if(!cinemaRestoring){const d=cinemaDraft(cinema),p=projection(d);if(p!==cinemaProjection){cinemaProjection=p;cinemaMessage='';cinemaStore.edit(d);}}syncItinerary();},{checkDecision:(field,value)=>checkCinemaDecision(studentIdentity.db,field,value),server:{state:()=>cinemaStore.state,message:()=>cinemaMessage,submit:async()=>{if(!cinemaFinished(cinema))return false;const r=await cinemaStore.submit();cinemaMessage=r==='completed'?'✓ 5. ariketa zerbitzarian zigilatuta':r==='rejected'?'Ez da zuzena. Berrikusi erantzunak.':r==='conflict'?'Taldeko aldaketak ebatzi.':'Ezin izan da egiaztatu. Saiatu berriro.';if(currentExercise===5)body._cinemaSync?.(false);return r==='completed';}}});paintSyncBars();
 }
 function blockStudentEdits(e){
  if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
@@ -352,7 +353,7 @@ else if(name==='cartoon'){title.textContent='Karikatura';body.innerHTML=cartoonM
 else if(name==='exercise2'){title.textContent='3. misioa · Fachodako bidegurutzea';if(berlinStore)attachStudentFachoda(body);else attachFachoda(body,fachoda,syncItinerary,{teacherPreview:teacherPreviewAuthenticated,startPhase,checkPhase:(s,phase)=>checkFachodaPhase(teacherPreviewDb,s,phase)});}
 else if(name==='exercise3'){title.textContent='3. misioa · Inperioen atlas ezkutua';if(berlinStore)attachStudentAtlas(body);else attachAtlas(body,atlas,syncItinerary,{previewVerify:async s=>{const {data,error}=await teacherPreviewDb.rpc('teacher_mission3_preview_atlas',{p_draft:atlasDraft(s)});if(error||typeof data!=='boolean')throw Error('preview unavailable');return data;}});}
 else if(name==='exercise4'){title.textContent='Lau inperioen enigma';if(berlinStore)attachStudentEnigma(body);else attachEnigma(body,enigma,syncItinerary);}
-else if(name==='exercise5'){title.textContent='Inperialismoa mugimenduan';if(berlinStore)attachStudentCinema(body);else attachCinema(body,cinema,syncItinerary);}
+else if(name==='exercise5'){title.textContent='Inperialismoa mugimenduan';if(berlinStore)attachStudentCinema(body);else attachCinema(body,cinema,syncItinerary,{checkDecision:(field,value)=>checkCinemaDecision(teacherPreviewDb,field,value)});}
 else{title.textContent='Iturria · 18. diapositiba';body.innerHTML='<img class="source-image" src="./assets/m3-berlin-slide18.webp" alt="3.1 Berlingo Konferentzia (1884–85)" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p hidden>Kontsultatu ikasgelako PDFko 18. diapositiba.</p>';}
 if(!$('#station').open)$('#station').showModal();paintSyncBars();}
 for(const type of ['click','change','keydown','dragstart','drop'])$('#station-body').addEventListener(type,blockStudentEdits,true);

@@ -247,8 +247,8 @@ const identityCopy = {
   right: 'Potentzia zuzen identifikatuta.',
 };
 export function attachCinema(container, state, onChange=()=>{}, options={}) {
-  const server=options.server;
-  const serverLocked=()=>{const s=server?.state();return !!(s&&(s.completedAt||s.checking||s.conflicts.length));};
+  const server=options.server;let decisionChecking=false;
+  const serverLocked=()=>{const s=server?.state();return decisionChecking||!!(s&&(s.completedAt||s.checking||s.conflicts.length));};
   detachCinema(container);
   preloadPhotos();
   container.innerHTML = markup();
@@ -339,7 +339,7 @@ export function attachCinema(container, state, onChange=()=>{}, options={}) {
       const index = field.options.findIndex(([id]) => id === selected);
       const verified = state.results[field.id] === 'right';
       const locked = !verified && field.id !== current?.id;
-      const disabled = (server&&serverLocked()) || introPlaying || !progress.intro_seen || progress.film_complete || verified || locked;
+      const disabled = serverLocked() || introPlaying || !progress.intro_seen || progress.film_complete || verified || locked;
       const result = locked ? 'locked' : state.results[field.id] || (selected ? 'selected' : 'neutral');
       const watched = M.previewSeen(state,field.id);
       const [mark, description] = result === 'selected' ? (watched ? ['▶','Eszena ikusita'] : ['▷','Ikusi eszena']) : statuses[result];
@@ -489,9 +489,17 @@ export function attachCinema(container, state, onChange=()=>{}, options={}) {
     view.endCard();
   }
 
-  root.addEventListener('click', event => {
+  async function verifyDecision(identityOnly){
+    if(decisionChecking||serverLocked()||!M.readyToCheck(state,film,identityOnly))return null;
+    const field=M.currentField(state,film),filmId=film.id,value=state.answers[field.id];
+    decisionChecking=true;root.dataset.verifying='true';paint(false);
+    try{if(typeof options.checkDecision!=='function')throw Error('no verifier');const approved=await options.checkDecision(field.id,value);if(abort.signal.aborted||state.active!==filmId||M.currentField(state,film)?.id!==field.id||state.answers[field.id]!==value)return null;if(typeof approved!=='boolean')throw Error('invalid verdict');return identityOnly?M.checkIdentity(state,filmId,approved):M.checkFilm(state,filmId,approved);}
+    catch{if(!abort.signal.aborted){decisionChecking=false;paint(false);$('[data-cinema-feedback]').textContent='Ezin izan da egiaztatu. Saiatu berriro.';}return null;}
+    finally{decisionChecking=false;delete root.dataset.verifying;if(!abort.signal.aborted)paint(false);}
+  }
+  root.addEventListener('click', async event => {
     const button = event.target.closest('button');
-    if (!button || button.disabled) return;
+    if (!button || button.disabled || decisionChecking) return;
     const {dataset} = button;
     const control = button.closest('[data-cinema-field]');
     const field = film.fields.find(item => item.id === control?.dataset.cinemaField);
@@ -516,12 +524,12 @@ export function attachCinema(container, state, onChange=()=>{}, options={}) {
     } else if ('cinemaIntro' in dataset) {
       playIntro();
     } else if ('cinemaIdentity' in dataset) {
-      const correct = M.checkIdentity(state,film.id);
+      const correct = await verifyDecision(true);if(correct===null)return;
       paint();
       rest();
       if (correct) controls.children[1].querySelector('[data-cinema-option]').focus({preventScroll:true});
     } else if ('cinemaCheck' in dataset) {
-      const correct = M.checkFilm(state,film.id);
+      const correct = await verifyDecision(false);if(correct===null)return;
       lastPreview = null;
       dragHandledAt = -Infinity;
       paint();
