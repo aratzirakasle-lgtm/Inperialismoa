@@ -133,6 +133,31 @@ export function createJurySession({transport, preview = false, pending} = {}) {
 
   return {
     state, load, flush,
+    async refresh() {
+      if (preview || !transport?.load || state.receipt || state.checking || state.conflict || saving || loading) return false;
+      if (!loaded) { await load(); return loaded; }
+      const previous = base;
+      const originalRevision = revision;
+      try {
+        const current = await transport.load();
+        // A save or submit may have started while the read was in flight.
+        if (state.checking || state.conflict || state.receipt || saving || revision !== originalRevision) return false;
+        if (!Number.isSafeInteger(current?.revision) || current.revision < revision) return false;
+        accept(current);
+        if (state.receipt) {
+          state.draft = base; state.conflict = null; state.save = 'confirmed'; history = [];
+        } else {
+          const {merged,conflicts} = compareDrafts(previous,state.draft,base);
+          state.draft = merged;
+          if (current.revision !== originalRevision) history = [];
+          state.conflict = conflicts.length ? {keys:conflicts,remote:base} : null;
+          state.save = state.conflict ? 'conflict' : needsSave() ? 'pending' : 'confirmed';
+        }
+        stash(); emit();
+        if (!state.conflict && needsSave()) void flush();
+        return true;
+      } catch { return false; }
+    },
     subscribe(notify) { listeners.add(notify); return () => listeners.delete(notify); },
     edit: change,
     canUndo: () => history.length > 0 && !state.receipt && !state.checking,
@@ -167,6 +192,20 @@ export function createJurySession({transport, preview = false, pending} = {}) {
           if (state.receipt) return 'approved';
           if (progress(state.draft) !== TOTAL) return 'incomplete';
           const result = await transport.verify({revision,draft:state.draft});
+          if (!preview && result?.status === 'conflict') {
+            // Another teammate saved between the flush and verification.
+            // Reconcile with the last confirmed revision, never silently re-submit.
+            const previous = base;
+            const local = state.draft;
+            accept(result);
+            const {merged,conflicts} = compareDrafts(previous,local,base);
+            state.draft = merged;
+            history = [];
+            state.conflict = conflicts.length ? {keys:conflicts,remote:base} : null;
+            state.save = state.conflict ? 'conflict' : needsSave() ? 'pending' : 'confirmed';
+            stash();
+            return 'save-error';
+          }
           if (approved(result,preview)) {
             state.receipt = result.receipt;
             return 'approved';
