@@ -244,6 +244,18 @@ BEGIN
  RETURN jsonb_build_object('status','stage-approved','revision',d.revision,'draft',d.draft,'stages',seals);
 END;$fn$;
 
+CREATE FUNCTION mission3_internal.teacher_status()
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $fn$
+DECLARE rows jsonb;
+BEGIN
+ IF auth.uid() IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=auth.uid() AND role='teacher') THEN
+   RAISE EXCEPTION 'Irakaslearentzat soilik' USING ERRCODE='42501';
+ END IF;
+ SELECT coalesce(jsonb_agg(jsonb_build_object('id',id,'open',mission3_open) ORDER BY id),'[]'::jsonb)
+ INTO rows FROM public.classes WHERE teacher_id=auth.uid();
+ RETURN jsonb_build_object('ready',mission3_internal.is_ready(),'classes',rows);
+END;$fn$;
+
 -- Class-scoped progress only; no other team's answers or individual activity.
 CREATE FUNCTION mission3_internal.progress()
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $fn$
@@ -290,17 +302,19 @@ FOR EACH ROW EXECUTE FUNCTION mission3_internal.guard_completion();
 
 -- No execution on privileged helpers; only authenticated wrappers have access.
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA mission3_internal FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION mission3_internal.teacher_set_access(uuid,boolean),mission3_internal.room_op(integer,text,bigint,jsonb),mission3_internal.progress(),mission3_internal.stage_op(integer,text,bigint) TO authenticated;
+GRANT EXECUTE ON FUNCTION mission3_internal.teacher_set_access(uuid,boolean),mission3_internal.room_op(integer,text,bigint,jsonb),mission3_internal.progress(),mission3_internal.stage_op(integer,text,bigint),mission3_internal.teacher_status() TO authenticated;
 CREATE FUNCTION public.teacher_set_mission3_access(p_class_id uuid,p_open boolean)
 RETURNS boolean LANGUAGE sql SECURITY INVOKER SET search_path='' AS $fn$ SELECT mission3_internal.teacher_set_access(p_class_id,p_open); $fn$;
 CREATE FUNCTION public.mission3_room(p_room integer,p_action text,p_revision bigint DEFAULT NULL,p_draft jsonb DEFAULT NULL)
 RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $fn$ SELECT mission3_internal.room_op(p_room,p_action,p_revision,p_draft); $fn$;
 CREATE FUNCTION public.mission3_stage(p_room integer,p_stage text,p_revision bigint)
 RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $fn$ SELECT mission3_internal.stage_op(p_room,p_stage,p_revision); $fn$;
+CREATE FUNCTION public.mission3_teacher_status()
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $fn$ SELECT mission3_internal.teacher_status(); $fn$;
 CREATE FUNCTION public.mission3_progress()
 RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $fn$ SELECT mission3_internal.progress(); $fn$;
-REVOKE ALL ON FUNCTION public.teacher_set_mission3_access(uuid,boolean),public.mission3_room(integer,text,bigint,jsonb),public.mission3_stage(integer,text,bigint),public.mission3_progress() FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.teacher_set_mission3_access(uuid,boolean),public.mission3_room(integer,text,bigint,jsonb),public.mission3_stage(integer,text,bigint),public.mission3_progress() TO authenticated;
+REVOKE ALL ON FUNCTION public.teacher_set_mission3_access(uuid,boolean),public.mission3_room(integer,text,bigint,jsonb),public.mission3_stage(integer,text,bigint),public.mission3_teacher_status(),public.mission3_progress() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.teacher_set_mission3_access(uuid,boolean),public.mission3_room(integer,text,bigint,jsonb),public.mission3_stage(integer,text,bigint),public.mission3_teacher_status(),public.mission3_progress() TO authenticated;
 NOTIFY pgrst,'reload schema';
 COMMIT;
  OR sid=ANY(prior)
@@ -492,7 +506,7 @@ CREATE FUNCTION public.mission3_room(p_room integer,p_action text,p_revision big
 RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path='' AS $fn$ SELECT mission3_internal.room_op(p_room,p_action,p_revision,p_draft); $fn$;
 CREATE FUNCTION public.mission3_progress()
 RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $fn$ SELECT mission3_internal.progress(); $fn$;
-REVOKE ALL ON FUNCTION public.teacher_set_mission3_access(uuid,boolean),public.mission3_room(integer,text,bigint,jsonb),public.mission3_stage(integer,text,bigint),public.mission3_progress() FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.teacher_set_mission3_access(uuid,boolean),public.mission3_room(integer,text,bigint,jsonb),public.mission3_stage(integer,text,bigint),public.mission3_progress() TO authenticated;
+REVOKE ALL ON FUNCTION public.teacher_set_mission3_access(uuid,boolean),public.mission3_room(integer,text,bigint,jsonb),public.mission3_stage(integer,text,bigint),public.mission3_teacher_status(),public.mission3_progress() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.teacher_set_mission3_access(uuid,boolean),public.mission3_room(integer,text,bigint,jsonb),public.mission3_stage(integer,text,bigint),public.mission3_teacher_status(),public.mission3_progress() TO authenticated;
 NOTIFY pgrst,'reload schema';
 COMMIT;
