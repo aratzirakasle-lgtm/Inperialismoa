@@ -7,7 +7,9 @@ import {mkdir} from 'node:fs/promises';
 
 const BASE=process.env.SMOKE_BASE_URL||'http://127.0.0.1:8765/';
 const browser=await chromium.launch({headless:true,channel:process.env.SMOKE_USE_CHROME==='1'?'chrome':undefined,args:['--no-sandbox']});
-let count=0;
+let count=0,seen=0;
+const shard=Number(process.env.M2_TEST_SHARD||0),shards=Number(process.env.M2_TEST_SHARDS||1),failures=[];
+assert.ok(Number.isInteger(shard)&&Number.isInteger(shards)&&shards>=1&&shard>=0&&shard<shards,'Invalid test shard');
 async function ensureAtlasPicturesDecoded(page){
  await page.locator('.m2-atlas-screen img.m2-atlas-card-illustration').evaluateAll(async imgs=>{
   await Promise.all(imgs.map(async img=>{
@@ -57,8 +59,10 @@ async function open(role='student',size={width:1365,height:900},badge=true){
  return {page,context,errors};
 }
 async function scenario(name,callback){
+ const index=seen++;
+ if(index%shards!==shard)return;
  try{await callback();count++;console.log('✓ '+name)}
- catch(error){console.error('✗ '+name);throw error}
+ catch(error){console.error('✗ '+name+'\n'+(error.stack||String(error)));failures.push({name,error});}
 }
 try{
  await scenario('Cartera común: pasaporte confirmado, dos expedientes y clase sin respuestas',async()=>{
@@ -1037,4 +1041,8 @@ try{
   }
  });
 }finally{await browser.close()}
-console.log('Misión 2: '+count+' escenarios verificados.');
+const expected=Array.from({length:seen},(_,i)=>i).filter(i=>i%shards===shard).length;
+assert.equal(count+failures.length,expected,'Every assigned scenario must execute');
+assert.equal(seen,20,'All twenty scenarios must be registered');
+console.log('Misión 2: '+count+' / '+expected+' escenarios verificados (grupo '+(shard+1)+'/'+shards+').');
+if(failures.length)throw new AggregateError(failures.map(f=>f.error),failures.map(f=>f.name).join('; '));

@@ -62,8 +62,13 @@ jobs:
             test-output/c-museo-*.png
           if-no-files-found: ignore
   mission2-browser:
+    name: mission2-browser · grupo ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -73,6 +78,8 @@ jobs:
       - name: Verificar todos los ejercicios de la segunda misión
         env:
           SMOKE_USE_CHROME: '1'
+          M2_TEST_SHARD: ${{ matrix.shard }}
+          M2_TEST_SHARDS: '4'
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/m2-server.log 2>&1 &
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/ >/dev/null
@@ -80,7 +87,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mision2-regresion-capturas
+          name: mision2-regresion-capturas-${{ matrix.shard }}
           path: test-output/m2-*.png
           if-no-files-found: ignore
   enigma-visual:
