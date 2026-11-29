@@ -391,17 +391,21 @@ try{
     await page.locator('[data-open="5"]').click();
     await page.locator('.m2-expedition-svg').waitFor();
     assert.equal(await page.locator('.m2-expedition-panel').count(),5);
-    assert.equal(await page.locator('.m2-expedition-svg .m2-historic-rivers path').count(),4);
-    assert.equal(await page.locator('.m2-africa-cartography').getAttribute('href'),'./assets/m2-africa-cartography.svg');
+    assert.equal(await page.locator('.m2-expedition-svg image').count(),1);
+    assert.equal(await page.locator('.m2-expedition-svg image').getAttribute('href'),'./assets/m2-e5-afrika-ibaiak-hd.webp');
+    assert.match(await page.locator('.m2-expedition-svg').getAttribute('aria-label'),/lau ibai nagusi izenik gabe/);
+    assert.equal(await page.locator('.m2-expedition-svg').getAttribute('viewBox'),'0 0 540 405');
     assert.equal(await page.locator('.m2-exploration-art').count(),3);
     await page.locator('.m2-exploration-art img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
     assert.equal(await page.locator('.m2-expedition-file-status[data-file-filled="true"]').count(),0);
-    const mapLoaded=await page.evaluate(async()=>{const img=new Image();img.src='./assets/m2-africa-cartography.svg';await img.decode();return img.naturalWidth>0});
+    const mapLoaded=await page.evaluate(async()=>{const img=new Image();img.src='./assets/m2-e5-afrika-ibaiak-hd.webp';await img.decode();return img.naturalWidth>=540&&img.naturalHeight>=405});
     assert.ok(mapLoaded);
     assert.equal(await page.locator('[data-multi="africa"]').count(),6);
     assert.equal(await page.locator('[data-multi="asia"]').count(),5);
-    assert.equal(await page.locator('select[data-field]').count(),1);
-    assert.equal(await page.locator('[data-expedition-field]').count(),7);
+    assert.equal(await page.locator('select[data-field]').count(),0);
+    assert.equal(await page.locator('[data-expedition-field]').count(),10);
+    assert.equal(await page.locator('[data-expedition-field="congo"]').count(),3);
+    await page.locator('.m2-polar-plate img').evaluate(img=>img.decode());
     const expLayout=await page.locator('.m2-expedition-research').evaluate(el=>{
      const root=el.getBoundingClientRect(),atlas=el.querySelector('.m2-atlas').getBoundingClientRect();
      return {rootWidth:root.width,rootLeft:root.left,rootRight:root.right,
@@ -413,7 +417,7 @@ try{
     await page.screenshot({path:'test-output/m2-e5-esploratzaileen-espedientea-'+label+'.png',fullPage:true,animations:'disabled'});
     await page.locator('[data-multi="africa"][data-value="congo"]').click();
     assert.match(await page.locator('.m2-atlas-route-ledger').innerText(),/Kongo/);
-    assert.equal(await page.locator('[data-multi="africa"][data-value="congo"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.m2-multi [data-multi="africa"][data-value="congo"]').getAttribute('aria-pressed'),'true');
     await page.locator('[data-expedition-field="meeting"][data-expedition-value="1869"]').click();
     assert.equal(await page.locator('[data-expedition-field="meeting"][data-expedition-value="1869"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('.m2-expedition-file-status[data-file-filled="true"]').count(),1);
@@ -529,7 +533,7 @@ try{
     await page.locator('[data-multi="asia"][data-value="'+id+'"]').click();
    for(const [id,value] of [['north','peary'],['south','amundsen'],['meeting','1871']])
     await page.locator('[data-expedition-field="'+id+'"][data-expedition-value="'+value+'"]').click();
-   await page.locator('[data-field="congo"]').selectOption('exploitation');
+   await page.locator('[data-expedition-field="congo"][data-expedition-value="exploitation"]').click();
    await page.locator('[data-check]').click();
    await page.locator('[data-ending]').waitFor();
    await page.locator('[data-ending]').click();
