@@ -1,0 +1,19 @@
+name: Misión 3 · Infraestructura y persistencia
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'js/m3-team-store.mjs'
+      - 'tests/m3-team-store.test.mjs'
+      - 'supabase/**/mission3*'
+      - '.github/workflows/m3-foundation.yml'
+  workflow_dispatch:
+jobs:
+  m3-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check js/m3-team-store.mjs && node --test tests/m3-team-store.test.mjs tests/m3-jury-session.test.mjs
