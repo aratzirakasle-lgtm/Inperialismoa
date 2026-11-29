@@ -1,5 +1,7 @@
 export const ERROR_GLOBAL = 'Ez da zuzena. Berrikusi erantzun guztiak eta saiatu berriro.';
 export const EVIDENCE = {
+  P21: {page:21,title:'Italiaren, Belgikaren, Portugalen eta Espainiaren inperioak',full:true},
+  P22: {page:22,title:'Errusiaren, Estatu Batuen eta Japoniaren inperioak',full:true},
   E18: {page:18,title:'Berlingo Konferentzia'},
   E19: {page:19,title:'Fachodako gatazka'},
   E20U: {page:20,title:'Britainia Handiaren espedientea'},
@@ -25,7 +27,7 @@ export const CASES = [
     ],
   },
   {
-    id:'j2', title:'Fachodako gatazka', evidence:['E19','E20U','E20F'],
+    id:'j2', title:'Fachodako gatazka', evidence:['E18','E19','E20D'],
     claim:'Fachodako gatazkan Britainia Handiaren eta Frantziaren hedapen-ardatzak elkarren aurka zeuden.',
     arguments:[
       ['j2-berdinak','Bi ardatzak berdinak ziren.'],
@@ -43,7 +45,7 @@ export const CASES = [
     ],
   },
   {
-    id:'j4', title:'Belgika eta Portugal', evidence:['E21I','E21P','E21B'],
+    id:'j4', title:'Belgika eta Portugal', evidence:['E20D','P21','E22J'],
     claim:'Belgikak Angola eta Mozambike zituen; Portugalek Kongo.',
     arguments:[
       ['j4-portugal-espainia','Kongok Portugal eta Espainia lotzen zituen.'],
@@ -52,7 +54,7 @@ export const CASES = [
     ],
   },
   {
-    id:'j5', title:'Munduko inperialismoa', evidence:['E22J','E22R','E22U'],
+    id:'j5', title:'Munduko inperialismoa', evidence:['P22','E21B','E20D'],
     claim:'Hedapen inperialista ez zen Europako potentzien kontua soilik.',
     arguments:[
       ['j5-europa','Estatu Batuak eta Japonia Europako estatuak ziren.'],
@@ -72,22 +74,25 @@ export const CASES = [
 ];
 
 export const fieldId = (item, kind) => item.id + '_' + kind;
-export const TOTAL = CASES.length * 2;
-const kinds = ['verdict','argument'];
+export const FIELDS_PER_CASE = 3;
+export const TOTAL = CASES.length * FIELDS_PER_CASE;
+const kinds = ['verdict','argument','evidence'];
 
 export function normalizeDraft(value) {
   const fields = {};
   for (const item of CASES) {
-    const [v,a] = kinds.map(kind => fieldId(item,kind));
+    const [v,a,e] = kinds.map(kind => fieldId(item,kind));
     if (['egia','gezurra'].includes(value?.[v])) fields[v] = value[v];
     if (item.arguments.some(([id]) => id === value?.[a])) fields[a] = value[a];
+    if (item.evidence.includes(value?.[e])) fields[e] = value[e];
   }
   return fields;
 }
 
 export function caseProgress(draft,item) {
   return Number(Boolean(draft[fieldId(item,'verdict')])) +
-    Number(Boolean(draft[fieldId(item,'argument')]));
+    Number(Boolean(draft[fieldId(item,'argument')])) +
+    Number(item.evidence.includes(draft[fieldId(item,'evidence')]));
 }
 export const progress = draft => CASES.reduce((total,item) => total + caseProgress(draft,item),0);
 export const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
