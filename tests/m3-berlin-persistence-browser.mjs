@@ -21,6 +21,7 @@ async function context(id,role='student',width=1440,height=900){
   if(!online)error={message:'offline'};
   else if(name==='mission3_access_status')data=allowed;
   else if(!allowed)error={message:'closed'};
+  else if(name==='mission3_load_draft'&&args.p_exercise===2)data={status:'loaded',draft:{},revision:0,completedAt:null,missionCompletedAt:null};
   else if(name==='mission3_load_draft')data=snapshot('loaded');
   else if(name==='mission3_save_draft'){
    if(completedAt)data=snapshot('completed');
@@ -65,7 +66,7 @@ try{
  assert.equal(await a.page.locator('#m3-room-header .m3-medal43.is-complete').count(),0);
  await a.page.locator('#verify').click();await a.page.locator('#m3-room-header .m3-medal43.is-complete').waitFor();
  assert.equal(submits,1);assert.equal(completedAt,'2026-11-29T18:00:00Z');
- assert.equal(await a.page.locator('#m3-room-header .m3-medal43:disabled').count(),5);
+ assert.equal(await a.page.locator('#m3-room-header .m3-medal43:disabled').count(),4);
  await a.page.reload();await a.page.locator('.act-scene').waitFor();assert.equal(await a.page.locator('#verify').isDisabled(),true);
  await a.page.locator('[data-clause="date"]').click();assert.equal(await a.page.locator('[data-clause="date"]').isChecked(),true);
  const before=writes;const teacher=await context('teacher','teacher');
