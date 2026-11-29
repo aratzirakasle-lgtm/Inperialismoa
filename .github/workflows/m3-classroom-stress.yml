@@ -1,0 +1,20 @@
+name: Misión 3 · Estrés controlado de aula
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/m3-classroom-stress.test.mjs'
+      - 'js/m3-team-store.mjs'
+      - '.github/workflows/m3-classroom-stress.yml'
+  workflow_dispatch:
+jobs:
+  classroom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Simulación concurrente con 30 clientes
+        run: node --test tests/m3-classroom-stress.test.mjs tests/m3-team-store.test.mjs
