@@ -19,6 +19,7 @@ CREATE TABLE mission3_internal.catalog (
   room integer PRIMARY KEY CHECK(room BETWEEN 1 AND 6),
   fields jsonb NOT NULL CHECK(jsonb_typeof(fields)='object' AND fields<>'{}'::jsonb),
   expected jsonb NOT NULL CHECK(jsonb_typeof(expected)='object'),
+  alternatives jsonb NOT NULL DEFAULT '[]'::jsonb CHECK(jsonb_typeof(alternatives)='array'),
   version text NOT NULL CHECK(length(version)>0),
   stages jsonb NOT NULL CHECK(jsonb_typeof(stages)='array' AND jsonb_array_length(stages)>0)
 );
@@ -100,12 +101,15 @@ BEGIN
    IF sid IS NULL OR sid!~'^[a-zA-Z0-9_]+
 CREATE FUNCTION mission3_internal.is_ready()
 RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $fn$
-DECLARE r record;
+DECLARE r record; alt jsonb;
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM mission3_internal.runtime WHERE singleton AND ready) THEN RETURN false; END IF;
  IF (SELECT count(*) FROM mission3_internal.catalog)<>6 THEN RETURN false; END IF;
- FOR r IN SELECT fields,expected,stages FROM mission3_internal.catalog LOOP
+ FOR r IN SELECT fields,expected,stages,alternatives FROM mission3_internal.catalog LOOP
    IF mission3_internal.normalize(r.fields,r.expected,true)<>r.expected OR NOT mission3_internal.valid_stages(r.fields,r.stages) THEN RETURN false; END IF;
+   FOR alt IN SELECT value FROM jsonb_array_elements(r.alternatives) LOOP
+     IF mission3_internal.normalize(r.fields,alt,true)<>alt THEN RETURN false; END IF;
+   END LOOP;
  END LOOP;
  RETURN true;
 EXCEPTION WHEN data_exception THEN RETURN false;
@@ -192,7 +196,7 @@ BEGIN
  IF p_room<6 AND jsonb_array_length(seals)<>jsonb_array_length(cat.stages) THEN
    RETURN jsonb_build_object('status','rejected');
  END IF;
- IF normalized<>cat.expected THEN RETURN jsonb_build_object('status','rejected'); END IF;
+ IF normalized<>cat.expected AND NOT (cat.alternatives @> jsonb_build_array(normalized)) THEN RETURN jsonb_build_object('status','rejected'); END IF;
  INSERT INTO mission3_internal.completions(team_id,room,completed_by,catalog_version)
  VALUES(tid,p_room,auth.uid(),cat.version) ON CONFLICT DO NOTHING;
  IF p_room=6 THEN
@@ -229,7 +233,10 @@ BEGIN
  IF NOT seals @> (st->'requires') THEN RAISE EXCEPTION 'Aurreko etapa amaitu behar da' USING ERRCODE='42501'; END IF;
  answers:=mission3_internal.subset(d.draft,st->'fields');
  expected_subset:=mission3_internal.subset(cat.expected,st->'fields');
- IF answers IS DISTINCT FROM expected_subset THEN RETURN jsonb_build_object('status','stage-rejected'); END IF;
+ IF answers IS DISTINCT FROM expected_subset AND NOT EXISTS(
+   SELECT 1 FROM jsonb_array_elements(cat.alternatives) alt(value)
+   WHERE mission3_internal.subset(alt.value,st->'fields')=answers
+ ) THEN RETURN jsonb_build_object('status','stage-rejected'); END IF;
  INSERT INTO mission3_internal.stage_seals(team_id,room,stage_id,answers,catalog_version)
  VALUES(tid,p_room,p_stage,answers,cat.version)
  ON CONFLICT(team_id,room,stage_id) DO UPDATE SET answers=excluded.answers,catalog_version=excluded.catalog_version;
