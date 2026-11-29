@@ -77,6 +77,7 @@ export function configure(state, fieldId, optionId) {
 }
 
 export function checkIdentity(state, filmId = state.active) {
+  if(state.classroom)return false;
   if (filmId !== state.active || !state.introsSeen.has(filmId)) return false;
   const identity = FILMS.find(film => film.id === filmId)?.fields[0].id;
   if (!state.answers[identity]) return false;
@@ -86,6 +87,7 @@ export function checkIdentity(state, filmId = state.active) {
 }
 
 export function checkFilm(state, filmId = state.active) {
+  if(state.classroom)return false;
   if (filmId !== state.active || state.completed.includes(filmId)) return false;
   const film = FILMS.find(item => item.id === filmId);
   if (!film || state.results[film.fields[0].id] !== 'right') return false;
@@ -114,4 +116,4 @@ export function filmProgress(state, film) {
   };
 }
 
-export const finished = state => state.completed.length === FILMS.length;
+export const finished = state => state.classroom?!!state.serverReceipt:state.completed.length === FILMS.length;
