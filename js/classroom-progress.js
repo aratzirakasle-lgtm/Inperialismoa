@@ -55,7 +55,7 @@ function teamEmblem(row,assigned){
  return '<img class="m1-team-emblem m1-team-emblem--'+palette+'" data-emblem="'+palette+'-'+motif+'" src="./assets/team-emblem-'+motif+'.webp" width="48" height="48" alt="" aria-hidden="true" decoding="async" draggable="false">';
 }
 
-const flags = [1,2,3,4,5];
+const flagsForMission = mission => mission===3?[1,2,3,4,5,6]:[1,2,3,4,5];
 const mark = (done,label,mission=false) =>
   '<span class="m1-class-mark '+(done?'is-done ':'is-waiting ')+(mission?'is-mission':'')+
   '" role="img" aria-label="'+esc(label+(done?' gaindituta':' osatu gabe'))+
@@ -64,7 +64,8 @@ const mark = (done,label,mission=false) =>
 export function renderMission1ClassProgress(rows,{
   ownTeamId=null,classId=null,loading=false,error=false,missionId=1,showEmblems=false
 }={}){
-  const mission=missionId===2?2:1;
+  const mission=[1,2,3].includes(missionId)?missionId:1;
+  const flags=flagsForMission(mission);
   const list=(Array.isArray(rows)?rows:[]).filter(row=>
     row && (classId===null||String(row.class_id)===String(classId)));
   if(!list.length){
@@ -83,13 +84,13 @@ export function renderMission1ClassProgress(rows,{
     const members=names.length?'<span class="m1-class-members">'+names.map(name=>'<span>'+esc(name.trim())+'</span>').join('')+'</span>':'';
     const name='<span class="m1-class-name" title="'+esc(row.team_name)+'">'+esc(row.team_name)+
         members+(own?'<span class="m1-class-you">ZUEN TALDEA</span>':'')+
-        '<small>'+total+'/5</small></span>';
+        '<small>'+total+'/'+flags.length+'</small></span>';
     const identity=showEmblems?'<span class="m1-class-identity">'+teamEmblem(row,emblems)+name+'</span>':name;
     return '<div class="m1-class-grid m1-class-team'+(own?' is-own':'')+'">'+identity+
       checks+mark(row.mission_completed===true,mission+'. misioa',true)+'</div>';
   }).join('');
   const info=error?'<p class="m1-class-info is-error">Konexioa eten da · azken datuak</p>':
     '<p class="m1-class-info">✓ Ariketa gaindituta · M misio osoa</p>';
-  return '<div class="m1-class-progress" aria-label="'+mission+'. misioa: taldeen ariketa eta misioaren aurrerapena">'+
+  return '<div class="m1-class-progress'+(mission===3?' m3-class-progress':'')+'" aria-label="'+mission+'. misioa: taldeen ariketa eta misioaren aurrerapena">'+
     head+body+info+'</div>';
 }

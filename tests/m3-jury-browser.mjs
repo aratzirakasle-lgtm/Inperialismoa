@@ -20,6 +20,14 @@ try{
   assert.equal(await header.locator('.is-complete').count(),0);
   const bounds=await header.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
   assert.ok(bounds.scroll<=bounds.client+2,JSON.stringify({device,...bounds}));
+  const classToggle=page.locator('#jury-preview-header .m3-class-toggle');
+  await classToggle.click();
+  const classDialog=page.locator('.m3-class-dialog[open]');
+  await classDialog.waitFor({state:'visible'});
+  assert.equal(await classDialog.locator('.m3-class-grid-preview span').count(),8);
+  assert.match(await classDialog.innerText(),/Ez dago egiaztatutako taldeen daturik/);
+  await classDialog.locator('.m1-class-close').click();
+  await classDialog.waitFor({state:'hidden'});
   const root=page.locator('.jury-scene');
   const click=(action,extra='')=>root.locator('[data-jury="'+action+'"]'+extra).click();
   await click('enter');await click('instructions');await click('archive');

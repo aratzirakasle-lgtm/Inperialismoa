@@ -2,6 +2,7 @@ import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {createJurySession} from './m3-jury-session.mjs?v=iturri-bakarra1';
 import {attachJury,detachJury,renderJuryCeremonyPreview} from './m3-jury-ui.mjs?v=hirugarren-zigilua1';
 import {itineraryHeaderMarkup} from './m3-itinerary.mjs?v=jury-nav6';
+import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-taldeak1';
 async function init(){
  const gate=document.querySelector('#jury-gate'),station=document.querySelector('#station'),root=document.querySelector('#station-body');
  try{
@@ -27,6 +28,7 @@ async function init(){
     if(room===6||!Object.hasOwn(stations,room))return;
     location.assign('./berlingo-areto-sekretua.html?preview=1'+(stations[room]?'&station='+stations[room]:''));
   });
+  mountMission3ClassProgress(document.querySelector('#jury-preview-header'));
   const session=createJurySession({preview:true});
   if(new URLSearchParams(location.search).get('finale')==='1'){
     renderJuryCeremonyPreview(root);

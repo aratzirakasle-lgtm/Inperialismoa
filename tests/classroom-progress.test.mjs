@@ -69,3 +69,5 @@ test('Ocho equipos agotan los ocho motivos antes de cambiar de color',()=>{
  assert.equal(new Set(emblems).size,8);
  assert.equal(new Set(emblems.map(e=>e.split('-')[0])).size,1);
 });
+
+test('Misión 3: seis ejercicios, progreso confirmado y sin completar por mera selección',()=>{const html=renderMission1ClassProgress([{team_id:'t3',class_id:'c3',team_name:'Atlas',exercise_1:true,exercise_2:true,exercise_6:true,mission_completed:false}],{missionId:3,classId:'c3',ownTeamId:'t3'});assert.match(html,/m3-class-progress/);assert.match(html,/3\/6/);assert.match(html,/6\. ariketa gaindituta/);assert.match(html,/3\. misioa osatu gabe/);assert.equal((html.match(/role="img"/g)||[]).length,7);});
