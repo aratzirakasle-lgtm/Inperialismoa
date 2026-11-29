@@ -16,7 +16,7 @@ export const EVIDENCE = {
 
 export const CASES = [
   {
-    id:'j1', title:'Berlingo Konferentzia', evidence:['E21P','E18','E19'], count:2,
+    id:'j1', title:'Berlingo Konferentzia', evidence:['E18','E19','E21P'],
     claim:'Berlingo Konferentziak gatazka kolonial guztiak amaitu zituen.',
     arguments:[
       ['j1-fachoda-lehen','Fachodako gatazka 1884 baino lehen gertatu zen.'],
@@ -25,9 +25,8 @@ export const CASES = [
     ],
   },
   {
-    id:'j2', title:'Fachodako gatazka', evidence:['E20F','E20D','E19','E20U'], count:3,
+    id:'j2', title:'Fachodako gatazka', evidence:['E19','E20U','E20F'],
     claim:'Fachodako gatazkan Britainia Handiaren eta Frantziaren hedapen-ardatzak elkarren aurka zeuden.',
-    instruction:'Hautatu gatazkari buruzko dokumentua eta bi potentzien banakako espedienteak.',
     arguments:[
       ['j2-berdinak','Bi ardatzak berdinak ziren.'],
       ['j2-sudan','Britainiarren ardatza ipar–hego zen, frantsesena ekialde–mendebalde, eta Sudanen talka egin zuten.'],
@@ -35,7 +34,7 @@ export const CASES = [
     ],
   },
   {
-    id:'j3', title:'Alemaniako inperioa', evidence:['E20U','E21B','E20D'], count:1,
+    id:'j3', title:'Alemaniako inperioa', evidence:['E20U','E21B','E20D'],
     claim:'Alemaniak berandu ekin zion hedapen inperialistari, eta Kamerun bere lurraldeetako bat zen.',
     arguments:[
       ['j3-hedapena','Alemania berandu sartu zen, eta Kamerun eta Afrikako beste eskualde batzuk kontrolatu zituen.'],
@@ -44,7 +43,7 @@ export const CASES = [
     ],
   },
   {
-    id:'j4', title:'Belgika eta Portugal', evidence:['E21I','E21P','E21B'], count:2,
+    id:'j4', title:'Belgika eta Portugal', evidence:['E21I','E21P','E21B'],
     claim:'Belgikak Angola eta Mozambike zituen; Portugalek Kongo.',
     arguments:[
       ['j4-portugal-espainia','Kongok Portugal eta Espainia lotzen zituen.'],
@@ -53,9 +52,8 @@ export const CASES = [
     ],
   },
   {
-    id:'j5', title:'Munduko inperialismoa', evidence:['E22J','E22R','E22U'], count:2,
+    id:'j5', title:'Munduko inperialismoa', evidence:['E22J','E22R','E22U'],
     claim:'Hedapen inperialista ez zen Europako potentzien kontua soilik.',
-    instruction:'Hautatu Europatik kanpoko bi potentziaren dokumentuak.',
     arguments:[
       ['j5-europa','Estatu Batuak eta Japonia Europako estatuak ziren.'],
       ['j5-pazifikoa','Estatu Batuek Filipinak eta Puerto Rico okupatu zituzten; Japoniak Formosa eta Korea anexionatu zituen.'],
@@ -63,7 +61,7 @@ export const CASES = [
     ],
   },
   {
-    id:'j6', title:'Kubaren auzia', evidence:['E21S','E22U','E22J'], count:1,
+    id:'j6', title:'Kubaren auzia', evidence:['E21S','E22U','E22J'],
     claim:'Estatu Batuek Kuba anexionatu zuten 1898ko gerraren ondoren.',
     arguments:[
       ['j6-japonia','Kuba Japoniaren esku geratu zen.'],
@@ -74,26 +72,21 @@ export const CASES = [
 ];
 
 export const fieldId = (item, kind) => item.id + '_' + kind;
-export const TOTAL = CASES.length * 3;
-const kinds = ['verdict','evidence','argument'];
+export const TOTAL = CASES.length * 2;
+const kinds = ['verdict','argument'];
 
 export function normalizeDraft(value) {
   const fields = {};
   for (const item of CASES) {
-    const [v,e,a] = kinds.map(kind => fieldId(item,kind));
+    const [v,a] = kinds.map(kind => fieldId(item,kind));
     if (['egia','gezurra'].includes(value?.[v])) fields[v] = value[v];
     if (item.arguments.some(([id]) => id === value?.[a])) fields[a] = value[a];
-    if (Array.isArray(value?.[e])) {
-      const valid = [...new Set(value[e].filter(id => item.evidence.includes(id)))].sort();
-      if (valid.length && valid.length <= item.count) fields[e] = valid;
-    }
   }
   return fields;
 }
 
 export function caseProgress(draft,item) {
   return Number(Boolean(draft[fieldId(item,'verdict')])) +
-    Number(draft[fieldId(item,'evidence')]?.length === item.count) +
     Number(Boolean(draft[fieldId(item,'argument')]));
 }
 export const progress = draft => CASES.reduce((total,item) => total + caseProgress(draft,item),0);
@@ -102,17 +95,8 @@ export const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
 export function editDraft(draft,item,kind,id) {
   if (!kinds.includes(kind)) return draft;
   const key = fieldId(item,kind);
-  if (kind !== 'evidence') {
-    if (!normalizeDraft({[key]:id})[key] || draft[key] === id) return draft;
-    return {...draft,[key]:id};
-  }
-  const selected = draft[key] || [];
-  if (!item.evidence.includes(id) || (!selected.includes(id) && selected.length === item.count)) return draft;
-  const ids = selected.includes(id) ? selected.filter(chosen => chosen !== id) : [...selected,id].sort();
-  if (ids.length) return {...draft,[key]:ids};
-  const result = {...draft};
-  delete result[key];
-  return result;
+  if (!normalizeDraft({[key]:id})[key] || draft[key] === id) return draft;
+  return {...normalizeDraft(draft),[key]:id};
 }
 
 export function compareDrafts(original, local, remote) {
