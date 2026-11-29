@@ -14,7 +14,7 @@ const act={act_clauses:set(['wrongDate','agents','wrongScope','date','wrongGoal'
 const map={map_scope:choice(['small','almost','all']),...field('map_arrow_',[1,2,3,4],['false','true']),map_legend:choice(['authority-control','control-authority'])};
 const quiz={quiz_politician:choice(['napoleon','bismarck','cavour']),quiz_beneficiaries:choice(['italyspain','germanyportugal','britainfrance']),quiz_continent:choice(['africa','asia','america'])};
 const cartoon={...field('cartoon_',['who','action','message'],['division','local','powers','critique']),...field('cartoon_',['evidence','meaning','boundary'],['limits','literal','inscription','symbol'])};
-const axes={axis_uk:set(['N','S','W','E'],2),axis_fr:set(['N','S','W','E'],2)};
+const axes={red_points:set(['N','S','W','E'],2),blue_points:set(['N','S','W','E'],2),red_country:choice(['uk','fr']),blue_country:choice(['uk','fr'])};
 const encounter={region:choice(['algeria','cameroon','sudan']),year:choice(['1885','1898','1914'])};
 const telegram={cause:choice(['trade','rail','independence']),withdrawal:choice(['uk','fr','both']),result:choice(['fr','uk','none'])};
 const atlas={...field('territory_',territories3,pow),...field('strategy_',pow,['ns','ew','late']),rivalry:set(pow,2)};
@@ -61,7 +61,7 @@ export function encodeRoomDraft(room,state){
    ...Object.fromEntries((a.directions||[]).map((v,i)=>['map_arrow_'+(i+1),String(v)])),
    map_legend:a.legend?.length===2?a.legend.join('-'):undefined,...record('quiz_',c.quizAnswers),...record('cartoon_',c.answers)};
  } else if(room===2){
-  for(const a of Object.values(state.axes||{})) if(a.country&&a.points?.length) draft['axis_'+a.country]=[...a.points];
+  for(const color of ['red','blue']){const a=state.axes?.[color];if(a?.points?.length)draft[color+'_points']=[...a.points];if(a?.country)draft[color+'_country']=a.country;}
   draft={...draft,region:state.region,year:state.year,...state.answers};
  } else if(room===3){
   draft={...record('territory_',state.territories),...record('strategy_',state.strategies),rivalry:[...(state.rivalry||[])]};
@@ -97,7 +97,7 @@ export function decodeRoomDraft(room,draft,state={}){
   state.cartoon={...state.cartoon,quizAnswers:take('quiz_'),answers:take('cartoon_'),quizChecked:false,checked:false};
   state.actChecked=false;
  } else if(room===2){
-  state.axes={red:{country:draft.axis_uk?'uk':null,points:draft.axis_uk||[]},blue:{country:draft.axis_fr?'fr':null,points:draft.axis_fr||[]}};
+  state.axes=Object.fromEntries(['red','blue'].map(c=>[c,{country:draft[c+'_country']||null,points:draft[c+'_points']||[]} ]));
   state.region=draft.region||null;state.year=draft.year||null;state.answers={};
   for(const k of keys(telegram))if(present(draft[k]))state.answers[k]=draft[k];
   state.sealed=[false,false,false];state.unlocked=0;state.feedback=null;
