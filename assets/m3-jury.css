@@ -553,8 +553,8 @@
 .jury-case .jury-activity .jury-secondary,.jury-case .jury-tools .jury-secondary { background:#24484b; box-shadow:0 2px 4px #0e201e80; border-color:#7d9a94; }
 .jury-case .jury-tools { background:#142724d9; padding:8px; border:1px solid #74918a55; border-radius:8px; }
 .jury-case .jury-sync { background:#203836; font-size:.82rem; }
-.jury-scene .jury-review-action { color:#35281a;background:linear-gradient(#f6d894,#d8ac5b); border-color:#f9e4ac; box-shadow:0 2px 7px #0b1e1a55; }
-.jury-review-action .jury-action-icon { color:#513c21; }
+.jury-scene .jury-next-action { color:#35281a;background:linear-gradient(#f6d894,#d8ac5b); border-color:#f9e4ac; box-shadow:0 2px 7px #0b1e1a55; }
+.jury-next-action .jury-action-icon { color:#513c21; }
 .jury-folder-count { display:flex; align-items:center; flex-wrap:wrap; gap:4px; justify-content:center; color:#214a50; background:#fff0cb; border-color:#a78550; }
 .jury-folder-count .jury-mini-progress i { background:#c6ae83; }
 .jury-folder-count .jury-mini-progress i.is-filled { background:#34666b; }

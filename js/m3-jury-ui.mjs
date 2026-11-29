@@ -109,7 +109,7 @@ function caseMarkup(v,state,tools) {
     const step={verdict:'01',evidence:'02',argument:'03'}[id];
     return '<h3 class="jury-section-title"><span class="jury-emblem">'+glyph[id]+'</span><span class="jury-section-name"><small>'+step+' · ATALA</small><strong>'+title+'</strong></span><span class="jury-section-state"'+(complete?' data-complete="true"':'')+' aria-label="'+(complete?'Erantzunda':'Erantzun gabe')+'">'+(complete?'✓':'—')+'</span></h3>';
   };
-  const nav = (offset,label) => button('case',label,'jury-secondary','data-index="'+(v.index+offset)+'"'+(!CASES[v.index+offset]?' disabled':''));
+  const nav = (offset,label) => button('case',label,offset===1?'jury-next-action':'jury-secondary','data-index="'+(v.index+offset)+'"'+(!CASES[v.index+offset]?' disabled':''));
   return '<div class="jury-work jury-case"><div class="jury-case-head">'+sceneTitle(item.title,'ESPEDIENTEA · '+num(v.index)+'/06')+casePicker(v.index,state.draft)+'</div>'+
     '<div class="jury-case-paper jury-paper jury-case-modern"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+claimArt(v.index)+'" width="400" height="224" alt="">'+
     '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div><div class="jury-claim-counter" aria-label="Espedientearen aurrerapena"><b>'+caseProgress(state.draft,item)+'<small>/3</small></b><span>BETETA</span><span class="jury-claim-segments" aria-hidden="true">'+Array.from({length:3},(_,i)=>'<i'+(i<caseProgress(state.draft,item)?' class="is-filled"':'')+'></i>').join('')+'</span></div></div>'+
@@ -119,7 +119,7 @@ function caseMarkup(v,state,tools) {
     '<section class="jury-evidence">'+groupTitle('evidence','Frogak')+'<div class="jury-evidence-instruction"><p>Zein dokumentuk lagundu dizu erantzun zuzena aukeratzen? Egin klik hiru iturrietako batean.</p><b aria-label="Aukeratutako iturria">'+ids.length+'/1</b></div>'+
     '<div class="jury-proof-grid" role="group" aria-label="Aukeratu informazio-iturria" data-proof-count="'+item.evidence.length+'">'+proof+'</div></section>'+
     '<section class="jury-argument">'+groupTitle('argument','Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label],index)=>illustratedChoice('argument',id,label,state.draft[fieldId(item,'argument')]===id,index)).join('')+'</div></section>'+
-    '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive',withIcon('archive','Espedienteak'),'jury-secondary')+nav(1,'Hurrengoa →')+button('review',withIcon('review','Laburpena'),'jury-review-action'))+tools+'</div>';
+    '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive',withIcon('archive','Espedienteak'),'jury-secondary')+nav(1,'Hurrengoa →')+button('review',withIcon('review','Laburpena'),'jury-secondary'))+tools+'</div>';
 }
 
 function review(v,state,tools) {

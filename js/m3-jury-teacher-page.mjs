@@ -1,6 +1,6 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {createJurySession} from './m3-jury-session.mjs?v=iturri-bakarra1';
-import {attachJury,detachJury} from './m3-jury-ui.mjs?v=epaimahaia5';
+import {attachJury,detachJury} from './m3-jury-ui.mjs?v=botoiak7';
 import {itineraryHeaderMarkup} from './m3-itinerary.mjs?v=jury-nav6';
 async function init(){
  const gate=document.querySelector('#jury-gate'),station=document.querySelector('#station'),root=document.querySelector('#station-body');
