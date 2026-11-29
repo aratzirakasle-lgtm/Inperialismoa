@@ -26,52 +26,86 @@ const sideNames={left:'Metropolia',right:'Kolonia'};
 const panEls={left:$('pan-left'),right:$('pan-right')};
 function totals(){return {left:placement.filter(s=>s==='left').length,right:placement.filter(s=>s==='right').length}}
 let spriteSource='',sprites=[];
-function makeSprite(art,r){
- const w=192,h=Math.max(80,Math.round(w*r.h*art.naturalHeight/(r.w*art.naturalWidth))),canvas=document.createElement('canvas');
- canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
- ctx.drawImage(art,art.naturalWidth*r.x/100,art.naturalHeight*r.y/100,art.naturalWidth*r.w/100,art.naturalHeight*r.h/100,0,0,w,h);
- const image=ctx.getImageData(0,0,w,h),d=image.data,n=w*h,bins=new Map(),edge=[];
- for(let x=0;x<w;x+=8)edge.push(x,(h-1)*w+x);
- for(let y=0;y<h;y+=8)edge.push(y*w,y*w+w-1);
- for(const p of edge){const k=p*4,a=d[k],b=d[k+1],c=d[k+2],key=(a>>4)*256+(b>>4)*16+(c>>4),q=bins.get(key)||[0,0,0,0];q[0]+=a;q[1]+=b;q[2]+=c;q[3]++;bins.set(key,q)}
- const palette=[...bins.values()].sort((a,b)=>b[3]-a[3]).slice(0,12).map(q=>q.slice(0,3).map(v=>v/q[3]));
- const bg=new Uint8Array(n),queue=new Int32Array(n);let first=0,last=0;
- function push(p){if(bg[p])return;const k=p*4;if(d[k+3]<16||palette.some(c=>(d[k]-c[0])**2+(d[k+1]-c[1])**2+(d[k+2]-c[2])**2<38**2)){bg[p]=1;queue[last++]=p}}
- for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
- while(first<last){const p=queue[first++],x=p%w,y=Math.floor(p/w);if(x)push(p-1);if(x<w-1)push(p+1);if(y)push(p-w);if(y<h-1)push(p+w)}
- const usable=last>n*.08&&last<n*.89;let left=w,right=-1,top=h,bottom=-1;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x,k=p*4;let a=d[k+3];if(usable){if(bg[p])a=0;else a*=1-.13*((x>0&&bg[p-1]?1:0)+(x<w-1&&bg[p+1]?1:0)+(y>0&&bg[p-w]?1:0)+(y<h-1&&bg[p+w]?1:0))}else{const radius=Math.hypot((x-w/2)/(w*.58),(y-h/2)/(h*.58));a*=Math.max(0,Math.min(1,(1-radius)*5))}a*=Math.min(1,Math.min(x,w-1-x,y,h-1-y)/5);d[k+3]=Math.round(a);if(a>32){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}}
- if(right<left||bottom<top)return null;ctx.putImageData(image,0,0);
- const out=document.createElement('canvas');out.width=right-left+5;out.height=bottom-top+5;out.getContext('2d').drawImage(canvas,left,top,right-left+1,bottom-top+1,2,2,right-left+1,bottom-top+1);return out.toDataURL('image/png')
-}
-// Kakaoa: hand-traced silhouette of the two original cacao pods.
- // The red/brown husks resemble the tray background, so automatic colour removal
- // incorrectly makes them translucent. Clip geometry only; keep every interior pixel opaque.
-function makeCacaoSprite(art){
- const canvas=document.createElement('canvas'),x=289,y=391,w=82,h=56;
- const sx=art.naturalWidth/820,sy=art.naturalHeight/615;
- canvas.width=Math.ceil(w*sx);canvas.height=Math.ceil(h*sy);
+// Hand-traced masks on the original 820 × 615 reference. Only the
+// exterior is transparent: wood grain, shadows and other dark details
+// inside each silhouette retain the original colour and full opacity.
+const resourceMasks=[
+  {
+    "bounds": [
+      97,
+      390,
+      85,
+      57
+    ],
+    "path": "M101 432 Q98 428 101 422 Q102 417 107 415 Q106 409 112 406 Q116 399 122 400 Q126 395 133 398 Q136 392 142 392 Q150 390 155 396 Q163 392 168 398 Q175 399 177 407 Q181 411 178 418 Q181 425 175 431 Q170 436 162 436 Q158 443 150 441 Q143 446 136 442 Q130 447 124 442 Q116 445 110 440 Q103 440 101 432 Z"
+  },
+  {
+    "bounds": [
+      198,
+      391,
+      80,
+      57
+    ],
+    "path": "M201 423 L205 413 L215 406 L220 402 L226 400 L235 394 L244 396 L249 393 L259 399 L260 404 L266 408 L274 416 L274 425 L270 432 L273 438 L268 443 L258 445 L250 443 L242 447 L234 443 L224 443 L217 439 L211 441 L204 435 Z"
+  },
+  {
+    "bounds": [
+      289,
+      391,
+      82,
+      58
+    ],
+    "path": "M292 435 C295 422 304 414 314 406 C325 396 338 392 346 395 C350 396 352 398 349 402 C345 410 336 418 326 425 C314 432 302 435 292 435 Z M319 434 C325 423 340 415 350 412 C359 410 365 411 367 416 C371 426 360 438 346 443 C333 448 322 445 319 440 C318 438 318 436 319 434 Z"
+  },
+  {
+    "bounds": [
+      386,
+      389,
+      77,
+      58
+    ],
+    "path": "M394 391 Q403 392 411 393 Q422 391 432 393 L450 394 Q457 395 455 400 L452 407 Q456 420 453 428 L456 433 L461 441 Q459 445 449 445 L399 445 Q389 444 387 440 L394 430 Q390 418 395 408 L396 402 Q391 397 394 391 Z"
+  },
+  {
+    "bounds": [
+      480,
+      394,
+      78,
+      54
+    ],
+    "path": "M482 431 Q480 424 484 420 L491 416 Q488 411 493 406 L511 398 Q519 394 526 398 L531 400 L538 397 Q545 395 551 401 L556 408 Q556 414 551 418 Q557 420 555 427 Q554 433 547 436 L532 444 Q525 448 519 443 Q510 447 504 442 Q498 446 491 441 Q483 441 482 434 Z"
+  },
+  {
+    "bounds": [
+      577,
+      383,
+      77,
+      65
+    ],
+    "path": "M580 394 Q581 389 590 386 Q599 383 606 386 Q612 390 613 398 Q618 388 625 388 Q632 390 634 396 Q628 400 621 402 Q627 408 635 414 Q642 421 640 431 L644 436 Q651 439 651 444 L581 445 Q578 443 582 439 L588 432 Q583 425 589 417 Q598 407 607 403 Q596 402 587 398 Z"
+  },
+  {
+    "bounds": [
+      665,
+      387,
+      82,
+      59
+    ],
+    "path": "M669 390 C684 403 700 411 718 418 C727 422 736 423 741 428 C746 433 745 439 741 443 C737 446 730 442 721 439 C701 432 686 421 677 410 C670 401 666 393 669 390 Z"
+  }
+];
+function makeResourceSprite(art,i){
+ const {bounds:[x,y,w,h],path}=resourceMasks[i];
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.ceil(w*art.naturalWidth/820);
+ canvas.height=Math.ceil(h*art.naturalHeight/615);
  const ctx=canvas.getContext('2d');if(!ctx)return null;
  ctx.scale(canvas.width/w,canvas.height/h);ctx.translate(-x,-y);
- ctx.beginPath();
- // Whole pod, diagonal behind the opened pod.
- ctx.moveTo(292,435);
- ctx.bezierCurveTo(295,422,304,414,314,406);
- ctx.bezierCurveTo(325,396,338,392,346,395);
- ctx.bezierCurveTo(350,396,352,398,349,402);
- ctx.bezierCurveTo(345,410,336,418,326,425);
- ctx.bezierCurveTo(314,432,302,435,292,435);ctx.closePath();
- // Open pod, including its rim, dark interior and all cacao beans.
- ctx.moveTo(319,434);
- ctx.bezierCurveTo(325,423,340,415,350,412);
- ctx.bezierCurveTo(359,410,365,411,367,416);
- ctx.bezierCurveTo(371,426,360,438,346,443);
- ctx.bezierCurveTo(333,448,322,445,319,440);
- ctx.bezierCurveTo(318,438,318,436,319,434);ctx.closePath();
- ctx.clip();ctx.drawImage(art,0,0,820,615);
+ ctx.clip(new Path2D(path),'nonzero');
+ ctx.drawImage(art,0,0,820,615);
  return canvas.toDataURL('image/png');
 }
-function prepareSprites(){const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=spriteSlots.map((r,i)=>{try{return names[i]==='Kakaoa'?makeCacaoSprite(art):makeSprite(art,r)}catch{return null}});spriteSource=key}
+function prepareSprites(){const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceMasks.map((_,i)=>{try{return makeResourceSprite(art,i)}catch{return null}});spriteSource=key}
 function crop(el,i){const r=spriteSlots[i];if(sprites[i]){el.style.backgroundImage='url('+JSON.stringify(sprites[i])+')';el.classList.add('cutout')}else{el.style.backgroundImage='url('+JSON.stringify($('art').currentSrc||$('art').src)+')';el.style.backgroundSize=(10000/r.w)+'% '+(10000/r.h)+'%';el.style.backgroundPosition=(r.x/(100-r.w)*100)+'% '+(r.y/(100-r.h)*100)+'%';el.classList.add('soft-crop')}}
 function itemLayout(n,i){const rear=n>3?n-3:0,back=i<rear,count=back?rear:n-rear,k=back?i:i-rear,step=count===1?0:count===2?36:count===3?28:22,width=count===1?50:count===2?43:count===3?34:27;return{x:50+(k-(count-1)/2)*step,bottom:back?29+(k%2)*3:2+(k%2)*2,width,height:back?56:n>3?61:78,z:(back?2:8)+k}}
 function selectResource(i){picked=i;syncSelection()}
