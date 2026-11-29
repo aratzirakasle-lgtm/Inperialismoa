@@ -78,6 +78,7 @@ async function refreshStudent(){
  studentRefresh=true;try{if(await berlinStore.load())await berlinStore.flush();}finally{studentRefresh=false;}
 }
 function blockStudentEdits(e){
+ if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
  if(!berlinStore||(!berlinStore.state.completedAt&&!berlinStore.state.checking&&!berlinStore.state.conflicts.length))return;
  const mutation=e.target.closest('[data-clause],[data-chain],[data-remove-clause],[data-audit-arrow],[data-audit-scope],[data-audit-swap],[data-audit-legend-card],[data-audit-undo],[data-audit-reset],[data-quiz-answer],[data-karik-card],[data-karik-slot],[data-karik-remove],[data-karik-reset],[data-drag-clause],[data-drop-slot]');
  const sealAction=e.target.closest('[data-act-seal],[data-audit-seal],[data-quiz-seal],[data-karik-seal]');

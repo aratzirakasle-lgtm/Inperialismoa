@@ -3,6 +3,7 @@
 BEGIN;
 SET LOCAL lock_timeout='4s';
 SET LOCAL statement_timeout='25s';
+DO $closed$ BEGIN IF EXISTS(SELECT 1 FROM private.mission3_release_config WHERE ready) THEN RAISE EXCEPTION 'Test requires globally closed mission'; END IF; END;$closed$;
 INSERT INTO auth.users(id) VALUES
  ('ae300000-0000-4000-8000-000000000001'),('ae300000-0000-4000-8000-000000000002'),
  ('ae300000-0000-4000-8000-000000000003'),('ae300000-0000-4000-8000-000000000004'),('ae300000-0000-4000-8000-000000000005'),('ae300000-0000-4000-8000-000000000006');
@@ -37,7 +38,7 @@ BEGIN
  BEGIN PERFORM public.teacher_set_mission3_access('ae300000-0000-4000-8000-000000000011',true); RAISE EXCEPTION 'Unready mission opened'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END;$test$;
 RESET ROLE;
-INSERT INTO private.mission3_answer_keys(exercise,expected) SELECT g,jsonb_build_object('test','fixture-correct') FROM generate_series(1,6)g;
+INSERT INTO private.mission3_answer_keys(exercise,expected) SELECT g,jsonb_build_object('test','fixture-correct') FROM generate_series(1,6)g ON CONFLICT(exercise) DO UPDATE SET expected=excluded.expected;
 UPDATE private.mission3_release_config SET ready=true WHERE singleton;
 SET LOCAL ROLE authenticated;
 DO $test$

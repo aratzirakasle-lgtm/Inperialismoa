@@ -47,7 +47,7 @@ try{
  await b.page.locator('[data-chain="0"]').selectOption('expansion');await wait(()=>draft.chain_0==='expansion');
  await a.page.reload();await a.page.locator('.act-scene').waitFor();assert.equal(await a.page.locator('[data-chain="0"]').inputValue(),'expansion');
  online=false;await a.page.locator('[data-chain="1"]').selectOption('tension');
- await a.page.locator('.m3-berlin-sync [data-sync-retry]:visible').waitFor();
+ await a.page.locator('#station .m3-berlin-sync [data-sync-retry]:visible').waitFor();
  online=true;await a.page.reload();await a.page.locator('.act-scene').waitFor();
  assert.equal(await a.page.locator('[data-chain="1"]').inputValue(),'tension');
  await a.page.locator('[data-clause="agents"]').check();await a.page.locator('[data-clause="goal"]').check();await a.page.locator('[data-chain="2"]').selectOption('berlin');
