@@ -9,9 +9,9 @@ import {createEnigma,finished as enigmaFinished} from './m3-enigma.mjs?v=93';
 import {attachEnigma,detachEnigma} from './m3-enigma-ui.mjs?v=enigma-persist1';
 import {enigmaDraft,restoreEnigmaDraft} from './m3-enigma-draft.mjs?v=enigma-persist1';
 const enigma=createEnigma();
-import { createAtlas, finished as atlasFinished } from './m3-atlas.mjs?v=20261128-atlas64';
-import { attachAtlas, detachAtlas } from './m3-atlas-ui.mjs?v=atlas-persist1';
-import {atlasDraft,restoreAtlasDraft} from './m3-atlas-draft.mjs?v=atlas-persist1';
+import { createAtlas, finished as atlasFinished } from './m3-atlas.mjs?v=m3-fase6-atlas1';
+import { attachAtlas, detachAtlas } from './m3-atlas-ui.mjs?v=m3-fase6-atlas1';
+import {atlasDraft,restoreAtlasDraft} from './m3-atlas-draft.mjs?v=m3-fase6-atlas1';
 const atlas=createAtlas();
 import { finished as fachodaFinished, createFachoda } from './m3-fachoda.mjs?v=20261127-irakaslea57';
 import { attachFachoda, detachFachoda } from './m3-fachoda-ui.mjs?v=fachoda-persist4';
@@ -21,7 +21,7 @@ import { createCinema, finished as cinemaFinished } from './m3-cinema.mjs?v=urra
 import { attachCinema, detachCinema } from './m3-cinema-ui.mjs?v=cinema-persist3';
 import {cinemaDraft,restoreCinemaDraft} from './m3-cinema-draft.mjs?v=cinema-persist1';
 const cinema=createCinema();
-let currentExercise=1,teacherSecondPreview=false,teacherPreviewAuthenticated=false;
+let currentExercise=1,teacherSecondPreview=false,teacherPreviewAuthenticated=false,teacherPreviewDb=null;
 let berlinStore=null,lastProjection='',restoring=false,studentPoll,studentAuthorized=false;
 let fachodaStore=null,fachodaLoading=null,fachodaProjection='',fachodaRestoring=false,studentIdentity=null,fachodaMessage='';
 let atlasStore=null,atlasLoading=null,atlasProjection='',atlasRestoring=false,atlasMessage='';
@@ -349,7 +349,7 @@ function open(name,teacherDirect=false,startPhase=undefined){if(berlinStore&&(na
 else if(name==='map'){title.textContent='Afrikaren mapa';body.innerHTML=mapMarkup();syncMap();}
 else if(name==='cartoon'){title.textContent='Karikatura';body.innerHTML=cartoonMarkup();syncCartoon();}
 else if(name==='exercise2'){title.textContent='3. misioa · Fachodako bidegurutzea';if(berlinStore)attachStudentFachoda(body);else attachFachoda(body,fachoda,syncItinerary,{teacherPreview:teacherPreviewAuthenticated,startPhase});}
-else if(name==='exercise3'){title.textContent='3. misioa · Inperioen atlas ezkutua';if(berlinStore)attachStudentAtlas(body);else attachAtlas(body,atlas,syncItinerary);}
+else if(name==='exercise3'){title.textContent='3. misioa · Inperioen atlas ezkutua';if(berlinStore)attachStudentAtlas(body);else attachAtlas(body,atlas,syncItinerary,{previewVerify:async s=>{const {data,error}=await teacherPreviewDb.rpc('teacher_mission3_preview_atlas',{p_draft:atlasDraft(s)});if(error||typeof data!=='boolean')throw Error('preview unavailable');return data;}});}
 else if(name==='exercise4'){title.textContent='Lau inperioen enigma';if(berlinStore)attachStudentEnigma(body);else attachEnigma(body,enigma,syncItinerary);}
 else if(name==='exercise5'){title.textContent='Inperialismoa mugimenduan';if(berlinStore)attachStudentCinema(body);else attachCinema(body,cinema,syncItinerary);}
 else{title.textContent='Iturria · 18. diapositiba';body.innerHTML='<img class="source-image" src="./assets/m3-berlin-slide18.webp" alt="3.1 Berlingo Konferentzia (1884–85)" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p hidden>Kontsultatu ikasgelako PDFko 18. diapositiba.</p>';}
@@ -382,7 +382,7 @@ async function init(){try{
  const {data:profile,error:pe}=await db.from('profiles').select('role,team_id').eq('id',user.id).single();if(pe||!profile)throw Error('role');
  const preview=new URLSearchParams(location.search).get('preview')==='1';
  if(preview&&profile.role==='teacher'){
-  teacherPreviewAuthenticated=true;teacherSecondPreview=true;mountMission3ClassProgress($('#berlin .toolbar'));mountMission3ClassProgress($('#station .dialog-foot'));$('#gate').hidden=true;$('#berlin').hidden=false;paint();
+  teacherPreviewAuthenticated=true;teacherPreviewDb=db;teacherSecondPreview=true;mountMission3ClassProgress($('#berlin .toolbar'));mountMission3ClassProgress($('#station .dialog-foot'));$('#gate').hidden=true;$('#berlin').hidden=false;paint();
   const params=new URLSearchParams(location.search);if(params.get('station')==='act'){open('act');}else if(params.get('station')==='map'){open('map');}else if(params.get('station')==='cartoon'){data.cartoonPage=-1;open('cartoon');}else if(params.get('station')==='atlas'){open('exercise3');}else if(params.get('station')==='enigma'){open('exercise4');}else if(params.get('station')==='cinema'){open('exercise5');}else if(params.get('station')==='fachoda'){const phase=params.get('phase');open('exercise2',true,['1','2','3'].includes(phase)?Number(phase)-1:undefined);}
  }else if(!preview&&profile.role==='student'&&profile.team_id){
   const access=await db.rpc('mission3_access_status');if(access.error||access.data!==true)throw Error('closed');

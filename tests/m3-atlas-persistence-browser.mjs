@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {createAtlas,TERRITORIES,STRATEGY_ANSWERS,finished} from '../js/m3-atlas.mjs';
-import {atlasDraft,restoreAtlasDraft} from '../js/m3-atlas-draft.mjs';
+import {TERRITORIES} from '../js/m3-atlas.mjs';
+import {choices,strategies,fakeGrade} from './m3-atlas-fixture.mjs';
 import {createFachoda,FIELDS} from '../js/m3-fachoda.mjs';
 import {fachodaDraft} from '../js/m3-fachoda-draft.mjs';
 const ROOT='http://127.0.0.1:8765/berlingo-areto-sekretua.html';
@@ -24,7 +24,7 @@ async function context(id,role='student',width=1440,height=900){
   else if(!fachodaDone||args.p_exercise!==3)error={message:'locked'};
   else if(name==='mission3_load_draft')data=snapshot('loaded');
   else if(name==='mission3_save_draft'){if(completedAt)data=snapshot('completed');else if(args.p_revision!==revision)data=snapshot('conflict');else{draft=structuredClone(args.p_draft);revision++;writes++;data=snapshot('saved');}}
-  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&finished(restoreAtlasDraft(createAtlas(),draft))){completedAt='2026-11-29T19:00:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
+  else if(name==='mission3_submit_exercise'){submits++;if(args.p_revision!==revision)data=snapshot('conflict');else if(!forceReject&&fakeGrade(draft)){completedAt='2026-11-29T19:00:00Z';data=snapshot('completed');}else data=snapshot('rejected');}
   else error={message:'Unexpected RPC: '+name};
   await r.fulfill({contentType:'application/json',body:JSON.stringify({data,error})});
  });
@@ -43,14 +43,14 @@ try{
  await p.reload();await p.locator('.atlas64').waitFor();assert.equal(await row('egypt').inputValue(),'uk');
  online=false;await row('suez').selectOption('uk');await p.locator('#station .m3-berlin-sync [data-sync-retry]:visible').waitFor();
  online=true;await p.reload();await p.locator('.atlas64').waitFor();assert.equal(await row('suez').inputValue(),'uk');
- for(const t of TERRITORIES)await row(t.id).selectOption(t.id==='india'?'fr':t.answer);
- for(const [id,v] of Object.entries(STRATEGY_ANSWERS))await p.locator('[data-atlas-strategy="'+id+'"]').selectOption(v);
+ for(const t of TERRITORIES)await row(t.id).selectOption(t.id==='india'?'fr':choices[t.id]);
+ for(const [id,v] of Object.entries(strategies))await p.locator('[data-atlas-strategy="'+id+'"]').selectOption(v);
  await p.locator('[data-atlas-rival="uk"]').click();await p.locator('[data-atlas-rival="fr"]').click();
  assert.equal(await p.locator('[data-atlas-count]').innerText(),'14 / 14 beteta');
- await p.locator('[data-atlas-seal]').click();assert.match(await p.locator('[data-atlas-feedback]').innerText(),/Ez da zuzena/);assert.equal(submits,0);
- await row('india').selectOption('uk');await p.locator('[data-atlas-seal]').click();await p.locator('[data-atlas-feedback]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(completedAt,null);
+ await p.locator('[data-atlas-seal]').click();await p.locator('[data-atlas-feedback]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(submits,1);
+ await row('india').selectOption(choices.india);await p.locator('[data-atlas-seal]').click();await p.locator('[data-atlas-feedback]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(completedAt,null);
  forceReject=false;await p.locator('[data-atlas-seal]').click();await p.locator('#m3-dialog-header [data-m3-room="3"].is-complete').waitFor();
- assert.equal(submits,2);assert.equal(await row('india').isDisabled(),true);assert.equal(await p.locator('#m3-dialog-header [data-m3-room="4"]').isDisabled(),false);
+ assert.equal(submits,3);assert.equal(await row('india').isDisabled(),true);assert.equal(await p.locator('#m3-dialog-header [data-m3-room="4"]').isDisabled(),false);
  await p.reload();await p.locator('.atlas64').waitFor();assert.equal(await p.locator('[data-atlas-seal]').isDisabled(),true);assert.equal(await p.locator('[data-atlas-reset]').isDisabled(),true);
  await b.page.reload();await b.page.locator('.atlas64').waitFor();assert.equal(await b.page.locator('#m3-dialog-header [data-m3-room="3"].is-complete').count(),1);
  await b.page.setViewportSize({width:390,height:844});assert.equal(await b.page.locator('[data-atlas-territory]').count(),10);
