@@ -691,7 +691,9 @@ try{
    assert.equal(await page.locator('.m2-atlas-pop-row').count(),3);
    assert.equal(await page.locator('.m2-atlas-top-question').count(),2);
    assert.equal(await page.locator('.m2-atlas-route-card').count(),3);
-   assert.equal(await page.locator('.m2-atlas-route-map img').getAttribute('src'),'./assets/m2-migration-map-clean.svg');
+   assert.equal(await page.locator('.m2-atlas-route-map img').getAttribute('src'),'./assets/m2-e3-mapamundi-mudo-hd.webp');
+   const mapGeometry=await page.locator('.m2-atlas-route-canvas').evaluate(el=>{const r=el.getBoundingClientRect(),im=el.querySelector('img').getBoundingClientRect(),svg=el.querySelector('svg').getBoundingClientRect();return [im,svg].every(b=>Math.abs(b.left-r.left)<1&&Math.abs(b.top-r.top)<1&&Math.abs(b.width-r.width)<1&&Math.abs(b.height-r.height)<1);});
+   assert.equal(mapGeometry,true,'Mapa, trazados y destinos deben compartir el mismo encuadre');
    assert.equal(await page.locator('[data-route-trace]').count(),0);
    await page.locator('.m2-atlas-route-map img').evaluate(img=>img.decode());
    assert.equal(await page.locator('.m2-atlas-statement').count(),5);
@@ -723,7 +725,9 @@ try{
    );
    assert.ok(art.every(img=>img.loaded&&img.visible&&img.transparent&&img.illustrated),JSON.stringify(art));
    assert.equal(await page.locator('[data-atlas-bag-zone].m2-atlas-suitcase').count(),2);
-   assert.equal(await page.locator('.m2-atlas-check[data-atlas-stage="4"]').isDisabled(),true);
+   assert.equal(await page.locator('.m2-neutral-stage').count(),4);
+   assert.match(await page.locator('#m2-luggage-part .m2-neutral-stage').innerText(),/BETETZEKO/);
+   assert.equal(await page.locator('.m2-atlas-final-controls [data-preview-check]').count(),1);
    const imgs=await page.locator('.m2-atlas-screen img').evaluateAll(els=>els.map(i=>({name:i.src,loaded:i.complete&&i.naturalWidth>0})));
    assert.ok(imgs.length>=5&&imgs.every(x=>x.loaded),JSON.stringify(imgs));
    const artAssets=await page.evaluate(async()=>{
@@ -749,8 +753,8 @@ try{
      luggage:get('.m2-atlas-luggage-activity','::before'),
      photograph:get('.m2-atlas-facts-activity','::after'),
      tray:get('.m2-atlas-luggage-available'),
-     red:get('.m2-atlas-suitcase-cause'),
-     blue:get('.m2-atlas-suitcase-effect')
+     red:getComputedStyle(root.querySelector('.m2-atlas-suitcase-cause')).borderImageSource,
+     blue:getComputedStyle(root.querySelector('.m2-atlas-suitcase-effect')).borderImageSource
     };
    });
    for(const [part,file] of Object.entries({
@@ -772,7 +776,8 @@ try{
    assert.equal(await page.locator('[data-atlas-route="africa"]').getAttribute('aria-pressed'),'true');
    await page.locator('[data-atlas-target="oceania"]').click();
    assert.equal(await page.locator('[data-route-trace="africa"]').count(),1);
-   assert.equal(await page.locator('[data-atlas-pin]').count(),0);
+   assert.equal(await page.locator('[data-atlas-target]').count(),3);
+   assert.equal(await page.locator('[data-atlas-target="oceania"].m2-pin-used').count(),1);
    await page.locator('[data-atlas-bag-card="growth"]').click();
    assert.equal(await page.locator('[data-atlas-bag-card="growth"]').getAttribute('aria-pressed'),'true');
    await page.locator('.m2-atlas-luggage-drop[data-atlas-bag-zone="cause"]').click();
