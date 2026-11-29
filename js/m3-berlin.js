@@ -16,9 +16,52 @@ import { attachCinema, detachCinema } from './m3-cinema-ui.mjs?v=guia2';
 const cinema=createCinema();
 import { attachJury, detachJury } from './m3-jury-ui.mjs?v=jury2';
 import { createJurySession, teacherPreviewTransport } from './m3-jury-session.mjs';
+import {connectClassroomRoom} from './m3-classroom-room-ui.mjs';
+import {createClassroomJurySession} from './m3-classroom-jury.mjs';
+import {classroomMission3Progress} from './m3-classroom-transport.mjs';
 let jurySession, directJuryPreview=false, guidedRoute=false;
+let classroom=false,classroomDb,classroomScope,confirmedRooms=[],roomSwitch=false,roomEpoch=0,activeRoomName='act',juryPending;
+const classroomControllers=new Map();
+const roomState=room=>({1:data,2:fachoda,3:atlas,4:enigma,5:cinema}[room]);
+const activeController=()=>classroomControllers.get(currentExercise);
+const busyClassroom=()=>classroom&&(roomSwitch||activeController()?.session.state.busy);
+function ownRooms(rows){const row=rows.find(r=>r.teamId===classroomScope.teamId);return Array.isArray(row?.rooms)?row.rooms.filter(n=>Number.isInteger(n)&&n>=1&&n<=6):[];}
+function acceptRoom(receipt){if(receipt?.scope==='room'&&!confirmedRooms.includes(receipt.room))confirmedRooms.push(receipt.room);else if(receipt?.scope==='mission')confirmedRooms=[1,2,3,4,5,6];syncItinerary();}
+function classroomStatus(state){
+ const bar=document.querySelector('#m3-classroom-sync');
+ if(!bar)return;
+ const label=bar.querySelector('[data-sync-label]');
+ label.textContent={loading:'Kargatzen…',confirmed:'Gordeta',pending:'Gordetzeko zain',conflict:'Taldekide batek erantzun bera aldatu du.',error:'Konexioa huts egin du. Saiatu berriro.'}[state.status]||'';
+ for(const b of bar.querySelectorAll('[data-sync-choice]'))b.hidden=state.status!=='conflict';
+ bar.querySelector('[data-sync-retry]').hidden=state.status!=='error';
+}
+async function controllerFor(room){
+ if(classroomControllers.has(room))return classroomControllers.get(room);
+ const ctrl=await connectClassroomRoom(room,roomState(room),classroomDb,classroomScope,{storage:sessionStorage,onComplete:acceptRoom,onStatus:st=>{if(currentExercise===room)classroomStatus(st);}});
+ classroomControllers.set(room,ctrl);return ctrl;
+}
+async function refreshClassroom(){
+ if(!classroom||roomSwitch||document.hidden)return;
+ try{confirmedRooms=ownRooms(await classroomMission3Progress(classroomDb));syncItinerary();}catch{}
+ if(currentExercise===6)await jurySession?.refresh();
+ else await activeController()?.refresh();
+}
+function closeClassroom(signOut=false){for(const c of classroomControllers.values())c.dispose({signOut});if(signOut)juryPending?.clear();}
+function refreshBerlinScreen(){
+ if(currentExercise!==1)return;
+ if(activeRoomName==='act'&&$('.act-scene')){$('#station-body').innerHTML=actMarkup();syncActCheck();}
+ else if(activeRoomName==='map')syncMap();
+ else if(activeRoomName==='cartoon'){
+  if(data.cartoonPage>=0&&!quizComplete(data.cartoon)){data.cartoonPage=-1;$('#station-body').innerHTML=cartoonMarkup();}
+  syncCartoon();
+ }
+ paint();
+}
 let currentExercise=1,teacherPreviewAuthenticated=false;
 function routeState() {
+  if(classroom)return {first:confirmedRooms.includes(1),second:confirmedRooms.includes(2),options:{
+    atlasAvailable:true,atlasDone:confirmedRooms.includes(3),enigmaPreview:true,enigmaDone:confirmedRooms.includes(4),
+    cinemaPreview:true,cinemaDone:confirmedRooms.includes(5),guided:true,juryAvailable:confirmedRooms.includes(5),juryDone:confirmedRooms.includes(6)}};
   const first=firstExerciseComplete(), second=fachodaFinished(fachoda);
   const atlasDone=atlasFinished(atlas), enigmaDone=enigmaFinished(enigma), cinemaDone=cinemaFinished(cinema);
   const options={
@@ -30,7 +73,7 @@ function routeState() {
   return {first,second,options};
 }
 function canOpenRoom(room) {
-  if (!teacherPreviewAuthenticated) return false;
+  if (!teacherPreviewAuthenticated&&!classroom) return false;
   const {first,second,options}=routeState();
   return itineraryState(currentExercise,first,second,true,options).rooms[room-1]?.available===true;
 }
@@ -55,13 +98,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const checked=(a,b)=>a===b?' checked':'';
 const options=(items,name,value)=>'<div class="choices">'+items.map(([id,label])=>'<label><input type="radio" name="'+name+'" value="'+id+'"'+checked(id,value)+'>'+esc(label)+'</label>').join('')+'</div>';
 const actReady=()=>data.act.size===3&&data.chain.every(Boolean);
-const actCorrect=()=>actReady()&&expected.every(x=>data.act.has(x))&&data.chain.join('|')==='expansion|tension|berlin';
+const actCorrect=()=>classroom?!!data.actChecked:actReady()&&expected.every(x=>data.act.has(x))&&data.chain.join('|')==='expansion|tension|berlin';
 const actFilled=()=>data.actChecked&&actCorrect();
 function sealAct(){data.actChecked=actReady();return actFilled();}
 const mapFilled=()=>complete(data.audit);
 const cartoonFilled=()=>completeCartoon(data.cartoon);
-const firstExerciseComplete=()=>actFilled()&&mapFilled()&&cartoonFilled();
-function paint(){const n=[actFilled(),mapFilled(),cartoonFilled()].filter(Boolean).length;const done=firstExerciseComplete();$('#count').textContent=n+' / 3 atalak';$('#verify').disabled=!done;const next=canOpenRoom(2);$('#next-exercise').hidden=!next;$('#next-exercise').disabled=!next;syncItinerary();if(!done&&$('#status').classList.contains('success')){$('#status').textContent='';$('#status').className='status';}}
+const firstExerciseComplete=()=>classroom?confirmedRooms.includes(1):actFilled()&&mapFilled()&&cartoonFilled();
+function paint(){if(classroom&&currentExercise===1)classroomControllers.get(1)?.onChange();const n=[actFilled(),mapFilled(),cartoonFilled()].filter(Boolean).length;const done=firstExerciseComplete();$('#count').textContent=n+' / 3 atalak';$('#verify').disabled=!done;const next=canOpenRoom(2);$('#next-exercise').hidden=!next;$('#next-exercise').disabled=!next;syncItinerary();if(!done&&$('#status').classList.contains('success')){$('#status').textContent='';$('#status').className='status';}}
 // Akta is completed only after explicit confirmation of the clauses and event chain.
 const actOrder=['wrongDate','agents','wrongScope','date','wrongGoal','goal'];
 const clauseText=id=>clauses.find(c=>c[0]===id)?.[1]||'';
@@ -81,7 +124,7 @@ function syncAct(){
   slots.innerHTML=actSlots();$('.act-selection-count').textContent=data.act.size+' / 3';
   document.querySelectorAll('.act-clause').forEach(label=>{const input=label.querySelector('input');input.checked=data.act.has(input.dataset.clause);label.classList.toggle('is-selected',input.checked);});syncActCheck();
 }
-function syncActCheck(){const panel=$('.act-check-panel');if(!panel)return;const ready=actReady(),done=actFilled(),feedback=panel.querySelector('.act-check-feedback'),button=panel.querySelector('[data-act-seal]');panel.dataset.result=done?'correct':data.actChecked?'wrong':'pending';feedback.textContent=done?'Akta zuzen osatuta!':data.actChecked?'Berrikusi: '+expected.filter(id=>data.act.has(id)).length+'/3 klausula eta '+['expansion','tension','berlin'].filter((id,i)=>data.chain[i]===id).length+'/3 kateko urrats zuzen.':ready?'Akta egiaztatzeko prest.':'Hautatu 3 klausula eta osatu gertakarien katea.';button.disabled=!ready;button.textContent=done?'Afrikaren mapa →':'Egiaztatu';}
+function syncActCheck(){const panel=$('.act-check-panel');if(!panel)return;const ready=actReady(),done=actFilled(),feedback=panel.querySelector('.act-check-feedback'),button=panel.querySelector('[data-act-seal]');panel.dataset.result=done?'correct':data.actChecked?'wrong':'pending';feedback.textContent=done?'Akta zuzen osatuta!':data.actChecked?(classroom?'Berrikusi erantzunak.':'Berrikusi: '+expected.filter(id=>data.act.has(id)).length+'/3 klausula eta '+['expansion','tension','berlin'].filter((id,i)=>data.chain[i]===id).length+'/3 kateko urrats zuzen.'):ready?'Akta egiaztatzeko prest.':'Hautatu 3 klausula eta osatu gertakarien katea.';button.disabled=!ready;button.textContent=done?'Afrikaren mapa →':'Egiaztatu';}
 
 function setActClause(id,selected){
   if(!clauses.some(c=>c[0]===id))return;
@@ -143,7 +186,7 @@ function syncMap(){
  if(changed){group.classList.remove('audit-flip');void group.getBoundingClientRect();group.classList.add('audit-flip');}
  });
  const feedback=scene.querySelector('.audit-feedback'),n=score(s);
- feedback.textContent=done?'Mapa zigilatuta! Sei erabakiak zuzenak dira.':s.checked?'Berrikusi mapa: '+(n.scope+n.arrows+n.legend)+'/6 erabaki zuzen. Zuzendu mapa eta saiatu berriro.':'Hautatu hedadura, zuzendu geziak eta antolatu legenda. Egiaztatu amaitzean.';
+ feedback.textContent=done?'Mapa zigilatuta! Sei erabakiak zuzenak dira.':s.checked?(classroom?'Berrikusi mapa.':'Berrikusi mapa: '+(n.scope+n.arrows+n.legend)+'/6 erabaki zuzen. Zuzendu mapa eta saiatu berriro.'):'Hautatu hedadura, zuzendu geziak eta antolatu legenda. Egiaztatu amaitzean.';
  feedback.dataset.result=done?'correct':s.checked?'wrong':'';
  scene.querySelector('[data-audit-seal]').innerHTML=done?'<span aria-hidden="true">✓</span> Karikatura →':'<span aria-hidden="true">✦</span> Mapa zigilatu';
  scene.querySelector('[data-audit-undo]').disabled=!auditHistory.length;
@@ -157,7 +200,7 @@ function collectedMedal(q){return '<span class="collected-emblem">'+engravedArt(
 function laurelArt(){return '<svg class="karik-laurel" viewBox="0 0 220 130" aria-hidden="true">'+[-1,1].map(side=>'<g transform="'+(side===-1?'translate(220 0) scale(-1 1)':'')+'"><path d="M110 120Q177 96 183 17" fill="none" stroke="#b68d4b" stroke-width="2.2"/>'+Array.from({length:8},(_,i)=>{const y=24+i*11,x=183-i*i*.85;return '<ellipse cx="'+(x-5)+'" cy="'+y+'" rx="5" ry="11" transform="rotate(-38 '+(x-5)+' '+y+')" fill="#d9b76d" stroke="#f2d490" stroke-width=".7"/><ellipse cx="'+(x+7)+'" cy="'+(y+4)+'" rx="4.5" ry="10" transform="rotate(39 '+(x+7)+' '+(y+4)+')" fill="#b78b46" stroke="#e9c77a" stroke-width=".7"/>';}).join('')+'</g>').join('')+'</svg>';}
 const journalNames={politician:'Politikaria',beneficiaries:'Potentziak',continent:'Kontinentea'};
 function journalMarkup(){return '<div class="karik-journal"><h3>Ikerketaren koadernoa</h3><div class="journal-list">'+QUIZ.map(q=>'<div class="journal-entry" data-journal="'+q.id+'"><span class="journal-medal" aria-hidden="true">'+karikSymbols[q.id]+'</span><div><strong>'+journalNames[q.id]+'</strong><span class="journal-value">Argitzeko zain…</span></div></div>').join('')+'</div><div class="journal-meter" role="progressbar" aria-label="Aztarna egiaztatuak" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span></span></div><p id="journal-count" aria-live="polite"></p></div>';}
-function syncJournal(){const s=data.cartoon,verified=s.quizChecked?quizScore(s):0;document.querySelectorAll('[data-journal]').forEach(el=>{const q=QUIZ.find(q=>q.id===el.dataset.journal),answer=s.quizAnswers[q.id],ok=s.quizChecked&&answer===q.expected;el.dataset.state=ok?'verified':answer?'recorded':'pending';el.querySelector('.journal-medal').innerHTML=ok?collectedMedal(q):karikSymbols[q.id];el.querySelector('.journal-value').textContent=ok?q.options.find(([id])=>id===answer)[1]:answer?'Erantzuna jasota':'Argitzeko zain…';});const meter=$('.journal-meter');if(meter){meter.setAttribute('aria-valuenow',String(verified));meter.firstElementChild.style.width=(verified/3*100)+'%';$('#journal-count').textContent='Aztarna egiaztatuak · '+verified+'/3';}}
+function syncJournal(){const s=data.cartoon,verified=s.quizChecked?quizScore(s):0;document.querySelectorAll('[data-journal]').forEach(el=>{const q=QUIZ.find(q=>q.id===el.dataset.journal),answer=s.quizAnswers[q.id],ok=s.quizChecked&&(classroom?true:answer===q.expected);el.dataset.state=ok?'verified':answer?'recorded':'pending';el.querySelector('.journal-medal').innerHTML=ok?collectedMedal(q):karikSymbols[q.id];el.querySelector('.journal-value').textContent=ok?q.options.find(([id])=>id===answer)[1]:answer?'Erantzuna jasota':'Argitzeko zain…';});const meter=$('.journal-meter');if(meter){meter.setAttribute('aria-valuenow',String(verified));meter.firstElementChild.style.width=(verified/3*100)+'%';$('#journal-count').textContent='Aztarna egiaztatuak · '+verified+'/3';}}
 // Numbered brass instruments: decorative parts never intercept pointer input.
 function lensArt(i){return '<span class="lens-instrument" aria-hidden="true"><span class="lens-metal"><span class="lens-crystal"><span class="lens-number">'+(i+1)+'</span></span></span><span class="lens-grip"></span><span class="lens-beacon"></span></span>';}
 function opticsMarkup(masked){return '<div class="karik-optics" aria-hidden="true" hidden><div class="optics-shade"></div><div class="optics-window"><div class="optics-enlarged"><img src="./assets/m3-berlin-karikatura-koloretan.webp" alt="" draggable="false">'+(masked?'<div class="karik-inscription-mask"></div>':'')+'</div></div><div class="optics-rim"><span class="optics-handle"></span><span class="optics-glass"></span></div></div>';}
@@ -174,7 +217,7 @@ function quizMarkup(){
 function syncQuiz(){
  const scene=$('.karik-quiz');if(!scene)return;
  const s=data.cartoon,q=QUIZ.find(q=>q.id===s.quizActive),done=quizComplete(s);
- scene.querySelectorAll('[data-quiz-clue]').forEach(b=>{const item=QUIZ.find(x=>x.id===b.dataset.quizClue),ok=s.quizChecked&&s.quizAnswers[item.id]===item.expected;b.classList.toggle('is-seen',ok);b.classList.toggle('is-recorded',!!s.quizAnswers[item.id]&&!ok);b.setAttribute('aria-pressed',String(s.quizActive===b.dataset.quizClue));});syncOptics(q);syncJournal();
+ scene.querySelectorAll('[data-quiz-clue]').forEach(b=>{const item=QUIZ.find(x=>x.id===b.dataset.quizClue),ok=s.quizChecked&&(classroom?true:s.quizAnswers[item.id]===item.expected);b.classList.toggle('is-seen',ok);b.classList.toggle('is-recorded',!!s.quizAnswers[item.id]&&!ok);b.setAttribute('aria-pressed',String(s.quizActive===b.dataset.quizClue));});syncOptics(q);syncJournal();
  $('#quiz-progress').textContent=Object.keys(s.quizAnswers).length+'/3 galdera erantzunda';
  $('#quiz-question').textContent=q?(QUIZ.indexOf(q)+1)+'. '+q.question:'Aukeratu lupa bat';
  $('#quiz-options').innerHTML=q?q.options.map(([id,label],i)=>'<button type="button" class="quiz-answer" data-quiz-answer="'+id+'" aria-pressed="'+(s.quizAnswers[q.id]===id)+'" '+(done?'disabled':'')+'><span class="answer-letter" aria-hidden="true">'+['A','B','C'][i]+'</span><span class="answer-art" aria-hidden="true">'+engravedArt(id)+'</span><span class="answer-copy"><span class="answer-label">'+esc(label)+'</span><span class="answer-selection" aria-hidden="true"><span class="selection-diamond">◆</span> HAUTATUTA</span></span></button>').join(''):'<div class="quiz-empty"><span aria-hidden="true">'+karikSymbols.search+'</span><p>Sakatu irudiko lupa bat galdera ikusteko.</p></div>';
@@ -213,22 +256,39 @@ function syncCartoon(){
  const confirm=$('[data-karik-seal]');confirm.disabled=done?false:data.cartoonPage===0?!page.slots.every(id=>s.answers[id]):!cartoonReady(s);confirm.textContent=done?'✓ Aretora itzuli':data.cartoonPage===0?'Hurrengo txanda →':'✓ Egiaztatu interpretazioa';scene.classList.toggle('karik-complete',done);
 }
 function showCartoonPage(page){if(page!==-1&&(!CARTOON_PAGES[page]||!quizComplete(data.cartoon)))return;data.cartoonReveal=data.cartoonPage===-1&&page===0;data.cartoonPage=page;data.cartoon.selected=null;data.cartoon.active=null;$('#station-body').innerHTML=cartoonMarkup();syncCartoon();data.cartoonReveal=false;}
-function open(name,startPhase=undefined){
+async function open(name,startPhase=undefined){
 const room=Number(/^exercise([2-6])$/.exec(name)?.[1] || 1);
 if(room>1&&!canOpenRoom(room))return;
-currentExercise=room;syncItinerary();detachFachoda($('#station-body'));detachAtlas($('#station-body'));detachEnigma($('#station-body'));detachCinema($('#station-body'));detachJury($('#station-body'));$('#station').classList.toggle('atlas-station',name==='exercise3');$('#station').classList.toggle('enigma-station',name==='exercise4');$('#station').classList.toggle('cinema-station',name==='exercise5');$('#station').classList.toggle('jury-station',name==='exercise6');$('#station').classList.toggle('fach-station',name==='exercise2');data.cartoonReveal=false;const title=$('#station-title'),body=$('#station-body');$('#status').textContent='';$('#station').classList.toggle('act-station',name==='act');$('#station').classList.toggle('map-station',name==='map');$('#station').classList.toggle('karik-station',name==='cartoon');if(name==='act'){title.textContent='Akta · Berlingo Konferentzia';body.innerHTML=actMarkup();syncActCheck();}
+if(classroom){
+ if(roomSwitch||activeController()?.session.state.busy)return;
+ roomSwitch=true;const epoch=++roomEpoch;
+ try{
+  if(room<6)await controllerFor(room);
+  else if(!jurySession){
+   const j=createClassroomJurySession(classroomDb,classroomScope,sessionStorage);jurySession=j.session;juryPending=j.pending;
+   await jurySession.load();
+   if(jurySession.state.save==='error'){jurySession=null;throw Error('Jury access not confirmed');}
+   jurySession.subscribe(({receipt})=>{if(receipt)acceptRoom(receipt);});
+  }
+  if(epoch!==roomEpoch)return;
+ }catch{ $('#status').textContent='Ez dago eskuragarri. Saiatu berriro.';return;}
+ finally{roomSwitch=false;}
+}
+activeController()?.bind(null);
+currentExercise=room;activeRoomName=name;syncItinerary();detachFachoda($('#station-body'));detachAtlas($('#station-body'));detachEnigma($('#station-body'));detachCinema($('#station-body'));detachJury($('#station-body'));$('#station').classList.toggle('atlas-station',name==='exercise3');$('#station').classList.toggle('enigma-station',name==='exercise4');$('#station').classList.toggle('cinema-station',name==='exercise5');$('#station').classList.toggle('jury-station',name==='exercise6');$('#station').classList.toggle('fach-station',name==='exercise2');data.cartoonReveal=false;const title=$('#station-title'),body=$('#station-body');$('#status').textContent='';$('#station').classList.toggle('act-station',name==='act');$('#station').classList.toggle('map-station',name==='map');$('#station').classList.toggle('karik-station',name==='cartoon');if(name==='act'){title.textContent='Akta · Berlingo Konferentzia';body.innerHTML=actMarkup();syncActCheck();}
 else if(name==='map'){title.textContent='Afrikaren mapa';body.innerHTML=mapMarkup();syncMap();}
 else if(name==='cartoon'){title.textContent='Karikatura';body.innerHTML=cartoonMarkup();syncCartoon();}
-else if(name==='exercise2'){title.textContent='3. misioa · Fachodako bidegurutzea';attachFachoda(body,fachoda,syncItinerary,{teacherPreview:teacherPreviewAuthenticated&&!guidedRoute,startPhase});}
-else if(name==='exercise3'){title.textContent='3. misioa · Inperioen atlas ezkutua';attachAtlas(body,atlas,syncItinerary);}
-else if(name==='exercise4'){title.textContent='Lau inperioen enigma';attachEnigma(body,enigma,syncItinerary);}
-else if(name==='exercise5'){title.textContent='Inperialismoa mugimenduan';attachCinema(body,cinema,syncItinerary);}
-else if(name==='exercise6'){title.textContent='Historiaren epaimahaia';attachJury(body,jurySession);}
+else if(name==='exercise2'){title.textContent='3. misioa · Fachodako bidegurutzea';const c=activeController();const ui=attachFachoda(body,fachoda,classroom?c.onChange:syncItinerary,{...c?.options,teacherPreview:teacherPreviewAuthenticated&&!guidedRoute,startPhase});if(classroom)c.bind(ui?.sync);}
+else if(name==='exercise3'){title.textContent='3. misioa · Inperioen atlas ezkutua';const c=activeController();const ui=attachAtlas(body,atlas,classroom?c.onChange:syncItinerary,c?.options);if(classroom)c.bind(ui?.sync);}
+else if(name==='exercise4'){title.textContent='Lau inperioen enigma';const c=activeController();const ui=attachEnigma(body,enigma,classroom?c.onChange:syncItinerary,c?.options);if(classroom)c.bind(ui?.sync);}
+else if(name==='exercise5'){title.textContent='Inperialismoa mugimenduan';const c=activeController();const ui=attachCinema(body,cinema,classroom?c.onChange:syncItinerary,c?.options);if(classroom)c.bind(ui?.sync);}
+else if(name==='exercise6'){title.textContent='Historiaren epaimahaia';attachJury(body,jurySession,classroom?{museumUrl:'./index.html',onComplete:acceptRoom}:{});}
 else{title.textContent='Iturria · 18. diapositiba';body.innerHTML='<img class="source-image" src="./assets/m3-berlin-slide18.webp" alt="3.1 Berlingo Konferentzia (1884–85)" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p hidden>Kontsultatu ikasgelako PDFko 18. diapositiba.</p>';}
+if(classroom&&room===1)activeController()?.bind(refreshBerlinScreen);
 if(!$('#station').open)$('#station').showModal();
 if(name==='exercise6')body.querySelector('.jury-scene h2')?.focus({preventScroll:true});}
-$('#station-body').addEventListener('change',e=>{const t=e.target;if(t.dataset.clause){setActClause(t.dataset.clause,t.checked);}else if(t.dataset.chain!==undefined){const i=Number(t.dataset.chain);if(data.chain[i]!==t.value){data.chain[i]=t.value;data.actChecked=false;}syncActCheck();}paint();});
-$('#station-body').addEventListener('click',e=>{if(e.target.closest('[data-act-seal]')){if(actFilled()){open('map');}else{sealAct();syncActCheck();paint();}return;}const quizClue=e.target.closest('[data-quiz-clue]');if(quizClue){data.cartoon.quizActive=quizClue.dataset.quizClue;syncQuiz();return;}const quizAnswer=e.target.closest('[data-quiz-answer]');if(quizAnswer){const choiceId=quizAnswer.dataset.quizAnswer;chooseQuiz(data.cartoon,data.cartoon.quizActive,choiceId);syncQuiz();paint();document.querySelector('[data-quiz-answer="'+choiceId+'"]')?.focus({preventScroll:true});return;}if(e.target.closest('[data-quiz-seal]')){if(quizComplete(data.cartoon)){showCartoonPage(0);}else{sealQuiz(data.cartoon);syncQuiz();paint();}return;}const page=e.target.closest('[data-karik-page]');if(page){showCartoonPage(Number(page.dataset.karikPage));return;}const clue=e.target.closest('[data-karik-clue]');if(clue){observe(data.cartoon,clue.dataset.karikClue);syncCartoon();paint();return;}const card=e.target.closest('[data-karik-card]');if(card){selectCard(data.cartoon,card.dataset.karikCard);syncCartoon();return;}const del=e.target.closest('[data-karik-remove]');if(del){const slotId=del.dataset.karikRemove;removeCartoonAnswer(data.cartoon,slotId);syncCartoon();paint();document.querySelector('[data-karik-slot="'+slotId+'"]')?.focus({preventScroll:true});return;}if(e.target.closest('[data-karik-reset]')){resetPage(data.cartoon,data.cartoonPage);syncCartoon();paint();return;}const slot=e.target.closest('[data-karik-slot]');if(slot){if(activateSlot(data.cartoon,slot.dataset.karikSlot)){syncCartoon();paint();}return;}if(e.target.closest('[data-karik-seal]')){if(completeCartoon(data.cartoon))$('#station').close();else if(data.cartoonPage===0){showCartoonPage(1);}else{sealCartoon(data.cartoon);syncCartoon();paint();}return;}const scope=e.target.closest('[data-audit-scope]');if(scope){if(data.audit.scope!==scope.dataset.auditScope)editAudit(s=>changeScope(s,scope.dataset.auditScope));return;}const arrow=e.target.closest('[data-audit-arrow]');if(arrow){editAudit(s=>reverseArrow(s,Number(arrow.dataset.auditArrow)));return;}if(e.target.closest('[data-audit-swap],[data-audit-legend-card]')){editAudit(s=>swapLegend(s));return;}if(e.target.closest('[data-audit-source]')){const sheet=$('.audit-source-sheet');sheet.hidden=!sheet.hidden;$('.audit-source-toggle').setAttribute('aria-expanded',String(!sheet.hidden));return;}if(e.target.closest('[data-audit-undo]')){if(auditHistory.length){restoreAudit(data.audit,auditHistory.pop());syncMap();paint();}return;}if(e.target.closest('[data-audit-reset]')){restoreAudit(data.audit,createAudit());auditHistory.length=0;syncMap();paint();return;}const zoom=e.target.closest('[data-audit-zoom]');if(zoom){const scene=zoom.closest('.audit-scene'),active=scene.classList.toggle('audit-zoomed');zoom.setAttribute('aria-pressed',String(active));zoom.textContent=active?'⊖ Txikitu':'⊕ Handitu';return;}if(e.target.closest('[data-audit-seal]')){if(complete(data.audit))open('cartoon');else{seal(data.audit);syncMap();paint();}return;}const removeClauseButton=e.target.closest('[data-remove-clause]');if(removeClauseButton){const id=removeClauseButton.dataset.removeClause;setActClause(id,false);document.querySelector('.act-clause[data-drag-clause="'+id+'"] input')?.focus();return;}const station=e.target.closest('[data-station]');if(station)open(station.dataset.station);});
+$('#station-body').addEventListener('change',e=>{if(busyClassroom()||classroom&&currentExercise===1&&confirmedRooms.includes(1))return;const t=e.target;if(t.dataset.clause){setActClause(t.dataset.clause,t.checked);}else if(t.dataset.chain!==undefined){const i=Number(t.dataset.chain);if(data.chain[i]!==t.value){data.chain[i]=t.value;data.actChecked=false;}syncActCheck();}paint();});
+$('#station-body').addEventListener('click',async e=>{if(busyClassroom())return;if(e.target.closest('[data-act-seal]')){if(actFilled()){open('map');}else{if(classroom){const r=await activeController().options.checkStage('act');if(r!=='stage-approved')$('.act-check-feedback').textContent='Berrikusi erantzunak.';}else sealAct();syncActCheck();paint();}return;}const quizClue=e.target.closest('[data-quiz-clue]');if(quizClue){data.cartoon.quizActive=quizClue.dataset.quizClue;syncQuiz();return;}const quizAnswer=e.target.closest('[data-quiz-answer]');if(quizAnswer){const choiceId=quizAnswer.dataset.quizAnswer;chooseQuiz(data.cartoon,data.cartoon.quizActive,choiceId);syncQuiz();paint();document.querySelector('[data-quiz-answer="'+choiceId+'"]')?.focus({preventScroll:true});return;}if(e.target.closest('[data-quiz-seal]')){if(quizComplete(data.cartoon)){showCartoonPage(0);}else{if(classroom){const r=await activeController().options.checkStage('quiz');if(r!=='stage-approved')$('.karik-feedback').textContent='Berrikusi erantzunak.';}else sealQuiz(data.cartoon);syncQuiz();paint();}return;}const page=e.target.closest('[data-karik-page]');if(page){showCartoonPage(Number(page.dataset.karikPage));return;}const clue=e.target.closest('[data-karik-clue]');if(clue){observe(data.cartoon,clue.dataset.karikClue);syncCartoon();paint();return;}const card=e.target.closest('[data-karik-card]');if(card){selectCard(data.cartoon,card.dataset.karikCard);syncCartoon();return;}const del=e.target.closest('[data-karik-remove]');if(del){const slotId=del.dataset.karikRemove;removeCartoonAnswer(data.cartoon,slotId);syncCartoon();paint();document.querySelector('[data-karik-slot="'+slotId+'"]')?.focus({preventScroll:true});return;}if(e.target.closest('[data-karik-reset]')){resetPage(data.cartoon,data.cartoonPage);syncCartoon();paint();return;}const slot=e.target.closest('[data-karik-slot]');if(slot){if(activateSlot(data.cartoon,slot.dataset.karikSlot)){syncCartoon();paint();}return;}if(e.target.closest('[data-karik-seal]')){if(completeCartoon(data.cartoon))$('#station').close();else if(data.cartoonPage===0){showCartoonPage(1);}else{if(classroom){const r=await activeController().options.checkStage('cartoon');if(r!=='stage-approved')$('.karik-feedback').textContent='Berrikusi erantzunak.';}else sealCartoon(data.cartoon);syncCartoon();paint();}return;}const scope=e.target.closest('[data-audit-scope]');if(scope){if(data.audit.scope!==scope.dataset.auditScope)editAudit(s=>changeScope(s,scope.dataset.auditScope));return;}const arrow=e.target.closest('[data-audit-arrow]');if(arrow){editAudit(s=>reverseArrow(s,Number(arrow.dataset.auditArrow)));return;}if(e.target.closest('[data-audit-swap],[data-audit-legend-card]')){editAudit(s=>swapLegend(s));return;}if(e.target.closest('[data-audit-source]')){const sheet=$('.audit-source-sheet');sheet.hidden=!sheet.hidden;$('.audit-source-toggle').setAttribute('aria-expanded',String(!sheet.hidden));return;}if(e.target.closest('[data-audit-undo]')){if(auditHistory.length){restoreAudit(data.audit,auditHistory.pop());syncMap();paint();}return;}if(e.target.closest('[data-audit-reset]')){restoreAudit(data.audit,createAudit());auditHistory.length=0;syncMap();paint();return;}const zoom=e.target.closest('[data-audit-zoom]');if(zoom){const scene=zoom.closest('.audit-scene'),active=scene.classList.toggle('audit-zoomed');zoom.setAttribute('aria-pressed',String(active));zoom.textContent=active?'⊖ Txikitu':'⊕ Handitu';return;}if(e.target.closest('[data-audit-seal]')){if(complete(data.audit))open('cartoon');else{if(classroom){const r=await activeController().options.checkStage('map');if(r!=='stage-approved')$('.audit-feedback').textContent='Berrikusi mapa.';}else seal(data.audit);syncMap();paint();}return;}const removeClauseButton=e.target.closest('[data-remove-clause]');if(removeClauseButton){const id=removeClauseButton.dataset.removeClause;setActClause(id,false);document.querySelector('.act-clause[data-drag-clause="'+id+'"] input')?.focus();return;}const station=e.target.closest('[data-station]');if(station)open(station.dataset.station);});
 $('#station-body').addEventListener('keydown',e=>{const arrow=e.target.closest('[data-audit-arrow]');if(arrow&&arrow.classList.contains('audit-arrow-group')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)editAudit(s=>reverseArrow(s,Number(arrow.dataset.auditArrow)));}});
 $('#station-body').addEventListener('dragstart',e=>{const legend=e.target.closest('[data-audit-legend-card]');if(legend&&e.dataTransfer){e.dataTransfer.setData('application/x-audit-legend',legend.dataset.auditLegendCard);e.dataTransfer.effectAllowed='move';return;}const karik=e.target.closest('[data-karik-card]');if(karik&&e.dataTransfer){e.dataTransfer.setData('application/x-karik-card',karik.dataset.karikCard);e.dataTransfer.effectAllowed='copy';return;}const clause=e.target.closest('[data-drag-clause]');if(!clause||!e.dataTransfer)return;e.dataTransfer.setData('text/plain',clause.dataset.dragClause);e.dataTransfer.effectAllowed='copy';});
 $('#station-body').addEventListener('dragover',e=>{const legend=e.target.closest('[data-audit-legend-card]');if(legend&&e.dataTransfer?.types.includes('application/x-audit-legend')){e.preventDefault();e.dataTransfer.dropEffect='move';legend.classList.add('is-drop-target');return;}const karik=e.target.closest('[data-karik-slot]');if(karik){e.preventDefault();karik.classList.add('is-drop-target');return;}const slot=e.target.closest('[data-drop-slot]');if(slot){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='copy';slot.classList.add('is-drop-target');}});
@@ -249,21 +309,51 @@ for(const id of ['#m3-room-header','#m3-dialog-header'])$(id).addEventListener('
 });
 $('#station').addEventListener('close',()=>{
   if($('#station').open)return;
+  activeController()?.bind(null);
   const body=$('#station-body');
   detachFachoda(body);detachAtlas(body);detachEnigma(body);detachCinema(body);detachJury(body);
-  currentExercise=1;syncItinerary();
+  currentExercise=1;if(classroom)classroomControllers.get(1)?.bind(refreshBerlinScreen);syncItinerary();
 });
 $('#verify').addEventListener('click',()=>{if(!actFilled()||!mapFilled()||!cartoonFilled())return;const correct=actFilled()&&complete(data.audit)&&completeCartoon(data.cartoon);$('#status').textContent=correct?'Berlingo akta zigilatuta · Irakaslearen aurrebista':'Ez da zuzena. Berrikusi erantzun guztiak eta saiatu berriro.';$('#status').className='status '+(correct?'success':'error');});
 const art=$('#room-art');const assetError=$('#asset-error');let localUrl=null;function failed(){assetError.hidden=false;}art.addEventListener('error',failed);art.addEventListener('load',()=>{assetError.hidden=true});if(art.complete&&!art.naturalWidth)failed();$('#local-image').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(file);art.src=localUrl;});
 async function init(){
   try{
     const params=new URLSearchParams(location.search);
-    if(params.get('preview')!=='1'||!window.supabase)throw Error('preview');
+    if((params.get('preview')!=='1'&&params.get('classroom')!=='1')||!window.supabase)throw Error('preview');
     const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
     const {data:{user},error}=await db.auth.getUser();
     if(error||!user)throw Error('user');
-    const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();
-    if(pe||profile?.role!=='teacher')throw Error('role');
+    const {data:profile,error:pe}=await db.from('profiles').select('role,team_id').eq('id',user.id).single();
+    if(pe)throw Error('role');
+    if(params.get('classroom')==='1'&&params.get('preview')!=='1'){
+      if(profile?.role!=='student'||!profile.team_id)throw Error('student');
+      const {data:team,error:te}=await db.from('teams').select('id,class_id').eq('id',profile.team_id).single();
+      if(te||!team?.class_id||team.id!==profile.team_id)throw Error('team');
+      classroomDb=db;classroomScope={userId:user.id,classId:team.class_id,teamId:team.id};
+      classroom=true;guidedRoute=true;
+      // Server checks access, M2 prerequisite, class and runtime; fail closed.
+      const c=await controllerFor(1);
+      confirmedRooms=ownRooms(await classroomMission3Progress(db));
+      c.bind(refreshBerlinScreen);
+      $('#gate').hidden=true;$('#berlin').hidden=false;
+      $('#berlin .notice').textContent='Taldeko lana · Aurrerapena zerbitzarian gordetzen da.';
+      for(const a of document.querySelectorAll('a[href="./index.html?teacherpanel=1"]'))a.href='./index.html';
+      const bar=document.createElement('div');bar.id='m3-classroom-sync';bar.setAttribute('role','status');
+      bar.innerHTML='<span data-sync-label></span> <button type="button" data-sync-choice="local" hidden>Gure bertsioa</button> <button type="button" data-sync-choice="remote" hidden>Zerbitzarikoa</button> <button type="button" data-sync-retry hidden>Saiatu berriro</button>';
+      bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ctrl=activeController();if(b.dataset.syncChoice)ctrl?.resolve(b.dataset.syncChoice);else void ctrl?.session.flush();});
+      document.body.append(bar);classroomStatus(c.session.state);
+      paint();
+      const timer=setInterval(()=>void refreshClassroom(),15000);
+      window.addEventListener('focus',()=>void refreshClassroom());
+      window.addEventListener('online',()=>void refreshClassroom());
+      document.addEventListener('visibilitychange',()=>void refreshClassroom());
+      db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){clearInterval(timer);closeClassroom(true);location.replace('./index.html');}});
+      window.addEventListener('pagehide',()=>{clearInterval(timer);closeClassroom();},{once:true});
+      const next=[1,2,3,4,5,6].find(n=>!confirmedRooms.includes(n))||6;
+      if(next>1)await open('exercise'+next);
+      return;
+    }
+    if(profile?.role!=='teacher')throw Error('role');
     teacherPreviewAuthenticated=true;
     guidedRoute=params.get('tour')==='1';
     const station=params.get('station');
