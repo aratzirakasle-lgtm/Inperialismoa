@@ -40,6 +40,20 @@ try {
     await click('instructions'); await shot('03-instrucciones');
     await click('archive'); await shot('04-archivo');
     assert.equal(await root.locator('.jury-folder').count(),6);
+    const covers=await root.locator('.jury-folder-print').evaluateAll(imgs=>imgs.map(img=>({width:img.naturalWidth,height:img.naturalHeight,src:img.getAttribute('src')})));
+    assert.equal(covers.length,6);
+    assert.ok(covers.every(img=>img.width>=800&&img.height>=400),JSON.stringify(covers));
+    assert.equal(await root.locator('.jury-folder-open').count(),6);
+    assert.equal(await root.locator('.jury-folder-dots i').count(),18);
+    const overflow=await root.locator('.jury-folder').evaluateAll(cards=>cards.flatMap(card=>{
+      const outer=card.getBoundingClientRect();
+      return [...card.querySelectorAll('.jury-folder-top,.jury-folder-photo,.jury-folder-face > b,.jury-folder-count,.jury-folder-open')].filter(el=>{
+        const b=el.getBoundingClientRect();
+        return b.left<outer.left-1||b.right>outer.right+1||b.top<outer.top-1||b.bottom>outer.bottom+1;
+      }).map(el=>({text:el.textContent,card:card.dataset.index}));
+    }));
+    assert.deepEqual(overflow,[]);
+
     for(let i=0;i<CASES.length;i++){
       const item=CASES[i];
       await click('case','[data-index="'+i+'"]');
