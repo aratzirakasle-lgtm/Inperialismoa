@@ -445,13 +445,13 @@ try{
    assert.equal(await page.locator('#m2-class-modal-board').isVisible(),false);
    await toggle.click();
    await page.locator('.m1-class-team').first().waitFor({state:'visible'});
-   assert.match(await page.locator('#m2-class-inline').innerText(),/2\. misioa/);
+   assert.match(await page.locator('#m2-reading-dialog[open] .m2-class-dialog-heading').innerText(),/2\. MISIOA/);
    assert.equal(await page.locator('.m1-class-team').count(),2);
    assert.match(await page.locator('#m2-class-modal-board').innerText(),/ZUEN TALDEA/);
    assert.match(await page.locator('#m2-class-modal-board').innerText(),/Nilo/);
    assert.match(await page.locator('#m2-class-modal-board').innerText(),/2\/5/);
    await page.locator('[data-m2-class-refresh]').click();
-   await toggle.click();
+   await page.locator('#m2-reading-dialog [data-dialog-close]').click();
    assert.equal(await page.locator('#m2-class-modal-board').isVisible(),false);
    assert.deepEqual(errors,[]);
   }finally{await context.close()}
