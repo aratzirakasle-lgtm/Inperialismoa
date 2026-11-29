@@ -73,7 +73,7 @@ try {
         return bounds.top < outer.top - 1 || bounds.bottom > outer.bottom + 1 ||
           bounds.left < outer.left - 1 || bounds.right > outer.right + 1 ||
           (el.textContent.trim() && el.scrollWidth > el.clientWidth + 1);
-      }).map(el => el.textContent?.trim() || el.getAttribute('aria-label'));
+      }).map(el => {const b=el.getBoundingClientRect();return {field:control.dataset.cinemaField,element:el.textContent?.trim()||el.getAttribute('aria-label'),overflow:[b.top-outer.top,b.bottom-outer.bottom,b.left-outer.left,b.right-outer.right],scroll:el.scrollWidth-el.clientWidth};});
     }));
     assert.deepEqual(faults,[]);
     const issues = await root.locator('[data-cinema-option]').evaluateAll(buttons => buttons.flatMap(button => {

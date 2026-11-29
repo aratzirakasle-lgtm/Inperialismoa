@@ -1015,3 +1015,14 @@
  .m3-cinema.cinema-premium3 .cinema-control[data-cinema-field="t_c_manchuria"] .cinema-answer-label{font:700 10px/1.04 Arial,sans-serif;overflow-wrap:anywhere}
  .m3-cinema.cinema-premium3 .cinema-control[data-cinema-field="t_c_manchuria"] .cinema-answer-art{flex-basis:25px;width:25px}
 }
+
+/* Low-height classroom screens: recover the space needed by the physical dial
+   and actuator without reducing their touch target or cropping answer plates.
+   At 1280x720 the screen remains at least 295px high. */
+@media(min-width:1150px) and (min-height:700px) and (max-height:780px){
+ .m3-cinema .cinema-frame{height:47%}
+ .m3-cinema.cinema-premium3 .cinema-desk{top:65.8%;left:22%;right:5.2%;gap:2px}
+ .m3-cinema.cinema-premium3 .cinema-hardware{gap:1px}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator{min-height:24px;padding:1px;box-sizing:border-box}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator b{font:700 7.5px/1 Arial,sans-serif;white-space:normal;overflow-wrap:anywhere}
+}

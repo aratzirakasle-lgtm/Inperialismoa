@@ -59,6 +59,9 @@ try{
    await choose(p,f,key[f.id]);await check(p,index);
   }
  }
+ await p.setViewportSize({width:1280,height:720});
+ const faults=await p.locator('.cinema-control').evaluateAll(controls=>controls.flatMap(control=>{const o=control.getBoundingClientRect();return [...control.querySelectorAll('button,h3')].filter(el=>{const b=el.getBoundingClientRect();return b.top<o.top-1||b.bottom>o.bottom+1||b.left<o.left-1||b.right>o.right+1||el.scrollWidth>el.clientWidth+1;}).map(el=>({field:control.dataset.cinemaField,label:el.textContent.trim()}));}));
+ assert.deepEqual(faults,[]);await p.setViewportSize({width:1440,height:900});
  assert.equal(await p.locator('#m3-dialog-header [data-m3-room="5"].is-complete').count(),0);
  await p.locator('[data-cinema-final]').click();await p.locator('[data-cinema-feedback]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(completedAt,null);
  forceReject=false;await p.locator('[data-cinema-final]').click();await p.locator('#m3-dialog-header [data-m3-room="5"].is-complete').waitFor();assert.equal(submits,2);
