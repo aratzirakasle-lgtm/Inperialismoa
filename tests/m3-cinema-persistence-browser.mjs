@@ -65,7 +65,7 @@ try{
  assert.equal(await p.locator('#m3-dialog-header [data-m3-room="5"].is-complete').count(),0);
  await p.locator('[data-cinema-final]').click();await p.locator('[data-cinema-feedback]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(completedAt,null);
  forceReject=false;await p.locator('[data-cinema-final]').click();await p.locator('#m3-dialog-header [data-m3-room="5"].is-complete').waitFor();assert.equal(submits,2);
- assert.equal(await p.locator('[data-cinema-reset]').isDisabled(),true);assert.equal(await p.locator('#m3-dialog-header [data-m3-room="6"]').isDisabled(),true);
+ assert.equal(await p.locator('[data-cinema-reset]').isDisabled(),true);assert.equal(await p.locator('#m3-dialog-header [data-m3-room="6"]').isDisabled(),false);
  await enter(b.page);assert.equal(await b.page.locator('[data-cinema-count]').innerText(),'3 / 3 film berreskuratuta');assert.equal(await b.page.locator('#m3-dialog-header [data-m3-room="5"].is-complete').count(),1);
  const before=writes,teacher=await context('teacher','teacher');await teacher.page.goto(ROOT+'?preview=1&station=cinema');await teacher.page.locator('.m3-cinema').waitFor();await teacher.page.locator('[data-cinema-help-close]').click();assert.equal(writes,before);
  await teacher.ctx.close();await a.ctx.close();await b.ctx.close();assert.deepEqual(errors,[]);

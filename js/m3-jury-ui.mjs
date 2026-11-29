@@ -129,6 +129,7 @@ function review(v,state,tools,canVerify=true) {
     rejected:ERROR_GLOBAL,
     unavailable:'Egiaztapena ez dago erabilgarri. Saiatu berriro konexioa berreskuratzean.',
     incomplete:'Erantzun gabe dauden atalak bete.',
+    conflict:'Taldeko aldaketak ebatzi.', 'save-error':'Ezin izan da lana gorde. Saiatu berriro.',
   }[v.result];
   return '<div class="jury-work jury-review"><div class="jury-review-desk"><img class="jury-review-board" src="'+art+'tablero-decorativo.webp" alt="">'+
     '<div class="jury-review-paper jury-paper"><h2 tabindex="-1">Ikerketaren laburpena</h2>'+
@@ -259,7 +260,7 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
     if (!modal.open) modal.showModal();
   }
   const unsubscribe = session.subscribe(() => {
-    if (session.state.receipt && v.step==='entry') go('final');
+    if (session.state.receipt && !['seals','final'].includes(v.step) && !session.state.checking) {if(modal.open)modal.close();go('final');}
     else render();
   });
   modal.addEventListener('close',()=>focusKey(opener),{signal});
