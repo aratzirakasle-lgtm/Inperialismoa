@@ -24,6 +24,7 @@ async function context(id,role='student',width=1440,height=900){
   else if(args.p_exercise===1&&name==='mission3_load_draft')data={status:'completed',draft:{},revision:0,completedAt:'2026-11-29T18:00:00Z',missionCompletedAt:null};
   else if(args.p_exercise===2&&name==='mission3_load_draft')data={status:'completed',draft:fachodaDraft(fachoda),revision:0,completedAt:'2026-11-29T18:30:00Z',missionCompletedAt:null};
   else if(args.p_exercise===3&&name==='mission3_load_draft')data={status:atlasDone?'completed':'loaded',draft:atlasDone?atlasDraft(atlas):{},revision:0,completedAt:atlasDone?'2026-11-29T19:00:00Z':null,missionCompletedAt:null};
+  else if(args.p_exercise===5&&completedAt&&name==='mission3_load_draft')data={status:'loaded',draft:{},revision:0,completedAt:null,missionCompletedAt:null};
   else if(!atlasDone||args.p_exercise!==4)error={message:'locked'};
   else if(name==='mission3_load_draft')data=snapshot('loaded');
   else if(name==='mission3_save_draft'){if(completedAt)data=snapshot('completed');else if(args.p_revision!==revision)data=snapshot('conflict');else{draft=structuredClone(args.p_draft);revision++;writes++;data=snapshot('saved');}}
@@ -52,7 +53,7 @@ try{
  for(const t of M.TERRITORIES){await p.locator('[data-enigma-card="'+t.id+'"]').click();await p.locator('[data-enigma-box="'+t.box+'"]').click();}
  await p.locator('[data-enigma-seal]').click();await p.locator('[data-enigma-feedback]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(completedAt,null);
  forceReject=false;await p.locator('[data-enigma-seal]').click();await p.locator('#m3-dialog-header [data-m3-room="4"].is-complete').waitFor();assert.equal(submits,2);
- assert.equal(await p.locator('[data-enigma-reset]').isDisabled(),true);assert.equal(await p.locator('[data-enigma-remove="congo"]').isDisabled(),true);assert.equal(await p.locator('#m3-dialog-header [data-m3-room="5"]').isDisabled(),true);
+ assert.equal(await p.locator('[data-enigma-reset]').isDisabled(),true);assert.equal(await p.locator('[data-enigma-remove="congo"]').isDisabled(),true);assert.equal(await p.locator('#m3-dialog-header [data-m3-room="5"]').isDisabled(),false);
  await p.reload();await p.locator('.enigma77').waitFor();assert.equal(await p.locator('[data-enigma-seal]').isDisabled(),true);assert.equal(await p.locator('[data-enigma-progress]').innerText(),'15 / 15');
  await b.page.reload();await b.page.locator('.enigma77').waitFor();assert.equal(await b.page.locator('#m3-dialog-header [data-m3-room="4"].is-complete').count(),1);
  await b.page.setViewportSize({width:420,height:900});assert.equal(await b.page.locator('.enigma87-photo').count(),11);

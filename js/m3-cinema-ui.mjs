@@ -246,7 +246,9 @@ const identityCopy = {
   wrong: 'Ez da zuzena. Irakurri pista berriro eta saiatu berriz.',
   right: 'Potentzia zuzen identifikatuta.',
 };
-export function attachCinema(container, state, onChange) {
+export function attachCinema(container, state, onChange=()=>{}, options={}) {
+  const server=options.server;
+  const locked=()=>{const s=server?.state();return !!(s&&(s.completedAt||s.checking||s.conflicts.length));};
   detachCinema(container);
   preloadPhotos();
   container.innerHTML = markup();
@@ -309,7 +311,7 @@ export function attachCinema(container, state, onChange) {
     projector(playing, paused);
   });
 
-  function paint() {
+  function paint(notify=true) {
     const progress = M.filmProgress(state,film);
     const introPlaying = playbackKind === 'intro';
     const current = M.currentField(state,film);
@@ -337,7 +339,7 @@ export function attachCinema(container, state, onChange) {
       const index = field.options.findIndex(([id]) => id === selected);
       const verified = state.results[field.id] === 'right';
       const locked = !verified && field.id !== current?.id;
-      const disabled = introPlaying || !progress.intro_seen || progress.film_complete || verified || locked;
+      const disabled = (server&&locked()) || introPlaying || !progress.intro_seen || progress.film_complete || verified || locked;
       const result = locked ? 'locked' : state.results[field.id] || (selected ? 'selected' : 'neutral');
       const watched = M.previewSeen(state,field.id);
       const [mark, description] = result === 'selected' ? (watched ? ['▶','Eszena ikusita'] : ['▷','Ikusi eszena']) : statuses[result];
@@ -381,10 +383,10 @@ export function attachCinema(container, state, onChange) {
 
     const identityCheck = $('[data-cinema-identity]');
     identityCheck.hidden = progress.identity_correct;
-    identityCheck.disabled = introPlaying || playbackKind === 'draft' || !M.readyToCheck(state,film,true);
+    identityCheck.disabled = locked() || introPlaying || playbackKind === 'draft' || !M.readyToCheck(state,film,true);
     const filmCheck = $('[data-cinema-check]');
     filmCheck.hidden = !progress.identity_correct || progress.film_complete;
-    filmCheck.disabled = introPlaying || playbackKind === 'draft' || !M.readyToCheck(state,film);
+    filmCheck.disabled = locked() || introPlaying || playbackKind === 'draft' || !M.readyToCheck(state,film);
     const watchHelp = $('[data-cinema-feedback]');
     watchHelp.id = 'cinema-watch-help';
     if (!progress.film_complete) {
@@ -394,8 +396,11 @@ export function attachCinema(container, state, onChange) {
       identityCheck.title = filmCheck.title = watched ? 'Egiaztatu uneko galdera' : 'Lehenik aukeratutako eszena osorik ikusi.';
     }
     $('[data-cinema-next]').hidden = !progress.film_complete || state.active === 'c';
-    $('[data-cinema-final]').disabled = !M.finished(state);
+    const remote=server?.state(),final=$('[data-cinema-final]');
+    final.disabled = !M.finished(state)||!!(remote?.checking||remote?.conflicts.length);
+    if(server){final.textContent=remote.completedAt?'Azken proiekzioa':remote.checking?'Egiaztatzen…':'Egiaztatu eta proiektatu';$('[data-cinema-reset]').disabled=locked();if(remote.completedAt||remote.checking||remote.conflicts.length||server.message())$('[data-cinema-feedback]').textContent=remote.completedAt?'✓ Zerbitzarian zigilatuta':remote.checking?'Zerbitzarian egiaztatzen…':remote.conflicts.length?'Taldeko aldaketak ebatzi.':server.message();}
     $('.cinema-desk').dataset.complete = progress.film_complete;
+    if(server&&notify)onChange();
   }
 
   function rest() {
@@ -406,7 +411,7 @@ export function attachCinema(container, state, onChange) {
 
   function playIntro() {
     root.dataset.finale = 'false';
-    M.markIntroSeen(state,film.id);
+    if(!locked())M.markIntroSeen(state,film.id);
     view.play(intros[film.id].frames,'intro',rest);
   }
 
@@ -431,7 +436,7 @@ export function attachCinema(container, state, onChange) {
   function seeDraft(field) {
     const id = state.answers[field.id];
     const selected = field.options.find(([option]) => option === id);
-    if (!selected || playbackKind === 'intro' || state.completed.includes(state.active) || M.currentField(state,film)?.id !== field.id) return;
+    if (locked() || !selected || playbackKind === 'intro' || state.completed.includes(state.active) || M.currentField(state,film)?.id !== field.id) return;
     lastPreview = {field, option:id, frames:preview(field,...selected)};
     const mechanism = $(`[data-cinema-field="${field.id}"]`);
     const knob = mechanism.querySelector('[data-cinema-act] i');
@@ -442,11 +447,11 @@ export function attachCinema(container, state, onChange) {
         {duration:380,easing:'ease-in-out'},
       );
     }
-    view.play(lastPreview.frames, 'draft', () => { M.markPreviewSeen(state,field.id,id); rest(); paint(); });
+    view.play(lastPreview.frames, 'draft', () => { if(!locked())M.markPreviewSeen(state,field.id,id); rest(); paint(); });
   }
 
   function setOption(field, value) {
-    if (!M.configure(state,field.id,value)) return;
+    if (locked() || !M.configure(state,field.id,value)) return;
     lastPreview = null;
     paint();
     rest();
@@ -534,8 +539,8 @@ export function attachCinema(container, state, onChange) {
       const next = M.FILMS[M.FILMS.indexOf(film) + 1];
       if (next && M.selectFilm(state,next.id)) openFilm(true);
     } else if ('cinemaFinal' in dataset && M.finished(state)) {
-      root.dataset.finale = 'true';
-      view.play(finalStory,'final',closeFinal);
+      const project=()=>{if(abort.signal.aborted)return;root.dataset.finale='true';view.play(finalStory,'final',closeFinal);};
+      if(server&&!server.state().completedAt)void server.submit().then(ok=>{if(ok)project();});else project();
     } else if ('cinemaReplay' in dataset) {
       root.dataset.finale = 'false';
       if (state.completed.includes(state.active)) view.play(stories[film.id],'film',rest);
@@ -608,13 +613,15 @@ export function attachCinema(container, state, onChange) {
     event.preventDefault();
     const choice = event.submitter?.value;
     reset.close(choice);
-    if (choice !== 'confirm') return;
+    if (choice !== 'confirm'||locked()) return;
     Object.assign(state,M.createCinema());
     openFilm(true);
     onChange();
   }, {signal:abort.signal});
 
+  container._cinemaSync=(remote=false)=>{if(abort.signal.aborted)return;if(remote){view.stop();openFilm(false,guide.open||notes.open||locked());}else paint(false);};
   mounted.set(container, () => {
+    container._cinemaSync=null;
     abort.abort();
     view.stop();
     for (const {animation} of reels) animation.cancel();
