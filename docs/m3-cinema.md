@@ -85,3 +85,7 @@ Se han comparado los doce IDs y alternativas con la página 7 del prompt maestro
 ## Guía inicial ilustrada
 
 Los cuatro pasos de la guía de entrada llevan ilustraciones WebP transparentes optimizadas a partir de los recursos originales: proyector, globo y lupa, consola, sello de verificación. Se conserva la numeración, el texto en euskera y los botones originales. Se comprueba la decodificación, el canal alfa y el ajuste a 1280 × 720, 390 × 844 y 1440 × 960. No se altera la evaluación ni el acceso docente.
+
+## Cartelas ilustradas de respuesta
+
+Las 36 alternativas de las tres películas llevan miniaturas decorativas de los recursos originales del museo y símbolos SVG con fondo transparente. Los paisajes se recortan visualmente con máscara alfa, los pares usan dos miniaturas y los iconos vectoriales no tienen límite de resolución. No cambian los mecanismos, la apertura de pantalla, la evaluación ni el acceso docente. Las cartelas claras conservan los estados dorado, verde y rojo. Los PNG nuevos generados no se han transferido al repositorio; se reutilizan las ilustraciones HD disponibles y se añaden símbolos vectoriales.

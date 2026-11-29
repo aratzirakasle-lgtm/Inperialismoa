@@ -31,12 +31,109 @@ function filmCard(film) {
   </button>`;
 }
 
+const answerArt = {
+  "jp": [
+    "m3-cinema/answers/jp.svg"
+  ],
+  "ru": [
+    "m3-cinema/answers/ru.svg"
+  ],
+  "us": [
+    "m3-cinema/answers/us.svg"
+  ],
+  "formosa": [
+    "m3-cinema/formosa.webp"
+  ],
+  "puerto-rico": [
+    "m3-cinema/puerto-rico.webp"
+  ],
+  "siberia": [
+    "m3-cinema/siberia.webp"
+  ],
+  "himalaya-india": [
+    "m3-cinema/himalaya.webp"
+  ],
+  "cuba-puerto-rico": [
+    "m3-cinema/cuba.webp",
+    "m3-cinema/puerto-rico.webp"
+  ],
+  "libya-eritrea": [
+    "m3-enigma-hd89/libya.webp",
+    "m3-enigma-hd89/eritrea.webp"
+  ],
+  "cape-verde": [
+    "m3-enigma-hd89/capeverde.webp"
+  ],
+  "china": [
+    "m3-cinema/china.webp"
+  ],
+  "sahara": [
+    "m3-enigma-hd89/sahara.webp"
+  ],
+  "siberia-india": [
+    "m3-cinema/siberia.webp",
+    "m3-atlas-territories70/india.webp"
+  ],
+  "philippines-puerto-rico": [
+    "m3-cinema/philippines.webp",
+    "m3-cinema/puerto-rico.webp"
+  ],
+  "formosa-korea": [
+    "m3-cinema/formosa.webp",
+    "m3-cinema/korea.webp"
+  ],
+  "annex": [
+    "m3-cinema/answers/annex.svg"
+  ],
+  "transfer": [
+    "m3-cinema/answers/transfer.svg"
+  ],
+  "control": [
+    "m3-cinema/answers/control.svg"
+  ],
+  "war-1898": [
+    "m3-cinema/answers/war.svg"
+  ],
+  "berlin-1884": [
+    "m3-cinema/answers/conference.svg"
+  ],
+  "fachoda-1898": [
+    "m3-cinema/answers/rivalry.svg"
+  ],
+  "angola-mozambique": [
+    "m3-enigma-hd89/angola.webp",
+    "m3-enigma-hd89/mozambique.webp"
+  ],
+  "cuba": [
+    "m3-cinema/cuba.webp"
+  ],
+  "manchuria": [
+    "m3-cinema/manchuria.webp"
+  ],
+  "china-russia": [
+    "m3-cinema/china.webp",
+    "m3-cinema/answers/ru.svg"
+  ],
+  "spain-portugal": [
+    "m3-cinema/answers/es.svg",
+    "m3-cinema/answers/pt.svg"
+  ],
+  "belgium-italy": [
+    "m3-cinema/answers/be.svg",
+    "m3-cinema/answers/it.svg"
+  ]
+};
+function answerIllustration(id) {
+  const sources = answerArt[id];
+  if (!sources) throw new Error('Missing answer illustration: '+id);
+  return '<span class="cinema-answer-art'+(sources.length>1?' cinema-answer-pair':'')+'" aria-hidden="true">'+sources.map(src=>'<img class="cinema-answer-image'+(src.endsWith('.webp')?' cinema-answer-photo':'')+'" src="./assets/'+src+'" alt="" decoding="async" draggable="false">').join('')+'<i class="cinema-choice-lamp" aria-hidden="true"></i></span>';
+}
 function controlsMarkup(film) {
   return film.fields.map((field, index) => {
     const mechanical = field.device === 'lever' || field.device === 'switch';
     const direct = field.device === 'buttons';
     const options = field.options.map(([id, label]) => `<button type="button" data-cinema-option="${id}"
-      title="${label}" aria-label="${label}" aria-pressed="false"><i class="cinema-choice-lamp" aria-hidden="true"></i><span>${label}</span></button>`).join('');
+      title="${label}" aria-label="${label}" aria-pressed="false">${answerIllustration(id)}<span class="cinema-answer-label">${label}</span></button>`).join('');
     const deviceIcon = field.device === 'shield' ? icon('shield') : field.device === 'beams' ? icon('beam') : '';
     const mechanism = direct ? `<div class="cinema-direct" role="group" aria-label="${field.title} · Aukerak">${options}</div>` :
       `<div class="cinema-mechanics">
@@ -58,7 +155,7 @@ function controlsMarkup(film) {
 }
 
 function markup() {
-  return `<section class="m3-cinema cinema-premium3" data-cinema-build="pedagogia1" aria-labelledby="cinema-title">
+  return `<section class="m3-cinema cinema-premium3" data-cinema-build="cartelas1" aria-labelledby="cinema-title">
     <header class="cinema-heading">
       <div><h2 id="cinema-title">5. Inperialismoa mugimenduan</h2><p>Berreraiki historiaren hiru filmak</p></div>
       <button type="button" class="cinema-brass" data-cinema-notes>${icon('notes')} 22. diapositiba ikusi</button>
