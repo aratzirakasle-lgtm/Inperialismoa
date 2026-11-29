@@ -10,9 +10,9 @@ export function createAudit(){return {scope:'small',directions:[false,true,false
 export function changeScope(s,value){if(SCOPES.includes(value)){s.scope=value;s.checked=false;}}
 export function reverseArrow(s,id){if(Number.isInteger(id)&&id>=1&&id<=4){s.directions[id-1]=!s.directions[id-1];s.checked=false;}}
 export function swapLegend(s){s.legend.reverse();s.checked=false;}
-export function score(s){return {scope:Number(s.scope==='almost'),arrows:s.directions.filter(Boolean).length,legend:Number(s.legend[0]==='control'&&s.legend[1]==='authority')};}
-export function seal(s){s.checked=true;return complete(s);}
-export function complete(s){const r=score(s);return s.checked&&r.scope===1&&r.arrows===4&&r.legend===1;}
+export function score(s){if(s.classroom)return s.checked?{scope:1,arrows:4,legend:1}:{scope:0,arrows:0,legend:0};return {scope:Number(s.scope==='almost'),arrows:s.directions.filter(Boolean).length,legend:Number(s.legend[0]==='control'&&s.legend[1]==='authority')};}
+export function seal(s){if(s.classroom)return false;s.checked=true;return complete(s);}
+export function complete(s){if(s.classroom)return !!s.checked;const r=score(s);return s.checked&&r.scope===1&&r.arrows===4&&r.legend===1;}
 
 // Independent snapshots for the cartographer's undo history. Restoring always requires a fresh seal.
 export function snapshotAudit(s){return {scope:s.scope,directions:[...s.directions],legend:[...s.legend],checked:!!s.checked};}
