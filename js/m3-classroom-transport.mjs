@@ -24,7 +24,18 @@ export function classroomRoomTransport(db,room) {
     }
     return data;
   }
-  return {load:()=>request('load'),save:p=>request('save',p),verify:p=>request('verify',p)};
+  async function stage(id,revision) {
+    if (room===6||typeof id!=='string'||!id||!Number.isSafeInteger(revision)||revision<0) throw new TypeError('Invalid stage request');
+    const {data,error}=await db.rpc('mission3_stage',{p_room:room,p_stage:id,p_revision:revision});
+    if(error)throw new Error('Mission 3 stage failed',{cause:error});
+    if(!data||!['stage-approved','stage-rejected','conflict'].includes(data.status))throw new Error('Invalid stage result');
+    if(data.status!=='stage-rejected'&&(!Number.isSafeInteger(data.revision)||data.revision<0||
+       !data.draft||typeof data.draft!=='object'||Array.isArray(data.draft)||
+       !Array.isArray(data.stages)||!data.stages.every(s=>typeof s==='string')))throw new Error('Invalid stage revision');
+    if(data.status==='stage-approved'&&!data.stages.includes(id))throw new Error('Missing stage receipt');
+    return data;
+  }
+  return {load:()=>request('load'),save:p=>request('save',p),verify:p=>request('verify',p),stage};
 }
 
 export async function classroomMission3Progress(db) {
