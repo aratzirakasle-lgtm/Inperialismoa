@@ -63,3 +63,24 @@
  }
  #m2-app.m2-atlas-active .m2-atlas-pop-row small{font-size:.72cqw}
 }
+
+/* Phase 4: the restored atlas action strip has normal-flow, 44px targets
+   at every viewport. The teacher simulation strip in room 1 must not
+   push the actual exercise down unnecessarily on wide screens. */
+#m2-app.m2-atlas-active .m2-atlas-final-controls .m2-buttons .m2-button{
+ min-height:44px;height:auto;box-sizing:border-box;
+}
+@media(min-width:1450px){
+ #m2-app.m2-first-room .m2-controls:has(.m2-preview-states){
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:4px 10px;padding:5px 10px;min-height:0;height:auto;margin-top:5px;
+ }
+ #m2-app.m2-first-room .m2-controls:has(.m2-preview-states)::after{display:none}
+ #m2-app.m2-first-room .m2-controls:has(.m2-preview-states) .m2-answer-count,
+ #m2-app.m2-first-room .m2-controls:has(.m2-preview-states) .m2-feedback{margin:0}
+ #m2-app.m2-first-room .m2-controls:has(.m2-preview-states) .m2-feedback{flex:1 1 180px;max-width:300px}
+ #m2-app.m2-first-room .m2-controls:has(.m2-preview-states) .m2-buttons{flex:0 0 auto;gap:6px;max-width:100%;width:auto}
+ #m2-app.m2-first-room .m2-controls:has(.m2-preview-states) .m2-buttons .m2-button{min-height:44px;padding:6px 12px;font-size:16px}
+ #m2-app.m2-first-room .m2-preview-states{flex:1 1 100%;margin:0;gap:6px}
+ #m2-app.m2-first-room .m2-preview-states .m2-button{min-height:44px;padding:4px 12px;font-size:14px}
+}
