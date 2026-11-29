@@ -1041,7 +1041,7 @@
  .m3-cinema.cinema-premium3 .cinema-preview-glyph{display:none}
  .m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct){grid-template-rows:repeat(3,minmax(20px,1fr));gap:2px}
  .m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button{min-height:20px;box-sizing:border-box;font-size:10px}
- .m3-cinema.cinema-premium3 .cinema-answer-art{flex-basis:22px;width:22px;max-height:24px}
+ .m3-cinema.cinema-premium3 .cinema-answer-art{flex-basis:24px;width:24px;max-height:26px}
  .m3-cinema.cinema-premium3 .cinema-answer-label{overflow-wrap:anywhere}
  .m3-cinema.cinema-premium3 .cinema-control-title{padding-bottom:0}
  .m3-cinema.cinema-premium3 .cinema-editbar{min-height:18px}
