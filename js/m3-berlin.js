@@ -286,6 +286,7 @@ else if(name==='exercise5'){title.textContent='Inperialismoa mugimenduan';const 
 else if(name==='exercise6'){title.textContent='Historiaren epaimahaia';attachJury(body,jurySession,classroom?{museumUrl:'./index.html',onComplete:acceptRoom}:{});}
 else{title.textContent='Iturria · 18. diapositiba';body.innerHTML='<img class="source-image" src="./assets/m3-berlin-slide18.webp" alt="3.1 Berlingo Konferentzia (1884–85)" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p hidden>Kontsultatu ikasgelako PDFko 18. diapositiba.</p>';}
 if(classroom&&room===1)activeController()?.bind(refreshBerlinScreen);
+if(classroom&&$('#m3-classroom-sync')){const bar=$('#m3-classroom-sync');$('#station').insertBefore(bar,$('#station-body'));bar.hidden=room===6;}
 if(!$('#station').open)$('#station').showModal();
 if(name==='exercise6')body.querySelector('.jury-scene h2')?.focus({preventScroll:true});}
 $('#station-body').addEventListener('change',e=>{if(busyClassroom()||classroom&&currentExercise===1&&confirmedRooms.includes(1))return;const t=e.target;if(t.dataset.clause){setActClause(t.dataset.clause,t.checked);}else if(t.dataset.chain!==undefined){const i=Number(t.dataset.chain);if(data.chain[i]!==t.value){data.chain[i]=t.value;data.actChecked=false;}syncActCheck();}paint();});
@@ -313,7 +314,7 @@ $('#station').addEventListener('close',()=>{
   activeController()?.bind(null);
   const body=$('#station-body');
   detachFachoda(body);detachAtlas(body);detachEnigma(body);detachCinema(body);detachJury(body);
-  currentExercise=1;if(classroom)classroomControllers.get(1)?.bind(refreshBerlinScreen);syncItinerary();
+  currentExercise=1;if(classroom){classroomControllers.get(1)?.bind(refreshBerlinScreen);const bar=$('#m3-classroom-sync');if(bar){$('#berlin').append(bar);bar.hidden=false;}classroomStatus(classroomControllers.get(1).session.state);}syncItinerary();
 });
 $('#verify').addEventListener('click',()=>{if(!actFilled()||!mapFilled()||!cartoonFilled())return;const correct=actFilled()&&complete(data.audit)&&completeCartoon(data.cartoon);$('#status').textContent=correct?'Berlingo akta zigilatuta · Irakaslearen aurrebista':'Ez da zuzena. Berrikusi erantzun guztiak eta saiatu berriro.';$('#status').className='status '+(correct?'success':'error');});
 const art=$('#room-art');const assetError=$('#asset-error');let localUrl=null;function failed(){assetError.hidden=false;}art.addEventListener('error',failed);art.addEventListener('load',()=>{assetError.hidden=true});if(art.complete&&!art.naturalWidth)failed();$('#local-image').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(file);art.src=localUrl;});
@@ -342,7 +343,7 @@ async function init(){
       const bar=document.createElement('div');bar.id='m3-classroom-sync';bar.setAttribute('role','status');
       bar.innerHTML='<span data-sync-label></span> <button type="button" data-sync-choice="local" hidden>Gure bertsioa</button> <button type="button" data-sync-choice="remote" hidden>Zerbitzarikoa</button> <button type="button" data-sync-retry hidden>Saiatu berriro</button> <button type="button" data-sync-finish hidden>Ariketa zigilatu</button>';
       bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ctrl=activeController();if(b.dataset.syncChoice)ctrl?.resolve(b.dataset.syncChoice);else if('syncFinish'in b.dataset)void ctrl?.session.verify();else void ctrl?.session.flush();});
-      document.body.append(bar);classroomStatus(c.session.state);
+      $('#berlin').append(bar);classroomStatus(c.session.state);
       paint();
       const timer=setInterval(()=>void refreshClassroom(),15000);
       window.addEventListener('focus',()=>void refreshClassroom());
