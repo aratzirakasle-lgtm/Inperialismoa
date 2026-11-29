@@ -1,0 +1,15 @@
+name: M4 visual calibration
+on:
+  push:
+    branches: [m4-visual-calibration]
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read reduced original image
+        run: |
+          convert assets/m4-balantza-original.png -resize 820x -quality 70 /tmp/m4.jpg
+          echo M4IMAGE_BEGIN
+          base64 -w 700 /tmp/m4.jpg
+          echo M4IMAGE_END
