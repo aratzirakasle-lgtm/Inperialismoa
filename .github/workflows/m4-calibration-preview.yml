@@ -9,7 +9,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Read reduced original image
         run: |
-          convert assets/m4-balantza-original.png -resize 820x -quality 70 /tmp/m4.jpg
+          python3 -c 'import PIL' || python3 -m pip install --user --break-system-packages pillow
+          python3 -c "from PIL import Image; im=Image.open('assets/m4-balantza-original.png').convert('RGB'); im.thumbnail((820,820)); im.save('/tmp/m4.jpg',quality=75)"
           echo M4IMAGE_BEGIN
-          base64 -w 700 /tmp/m4.jpg
+          base64 -w 700 /tmp/m4.jpg; echo
           echo M4IMAGE_END
