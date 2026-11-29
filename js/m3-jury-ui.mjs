@@ -1,6 +1,7 @@
 import {CASES,EVIDENCE,ERROR_GLOBAL,TOTAL,caseProgress,editDraft,fieldId,progress} from './m3-jury.mjs?v=iturri-bakarra1';
 import {SAVE_CONFLICT,SAVE_ERROR} from './m3-jury-session.mjs';
 import {sourceArt,TRANSCRIPT} from './m3-jury-sources.mjs?v=iturri-bakarra1';
+import {argumentIcon} from './m3-jury-argument-icons.mjs?v=argudioa3';
 import {renderMuseumPassport} from './museum-passport.js';
 
 const art = './assets/m3-jury/';
@@ -57,6 +58,15 @@ function choice(kind,id,label,selected,disabled = false) {
   return button('choose',label,'jury-option','data-kind="'+kind+'" data-id="'+id+'" aria-pressed="'+selected+'"'+(disabled?' disabled':''));
 }
 
+function argumentChoice(id,label,selected,index) {
+  const letter=String.fromCharCode(65+index);
+  return button('choose','<span class="jury-argument-icon" aria-hidden="true">'+argumentIcon(id)+'</span>'+
+    '<span class="jury-argument-text">'+label+'</span><span class="jury-argument-token" aria-hidden="true">'+
+    '<svg viewBox="0 0 32 38"><path class="jury-token-shape" d="M4 2h24v32l-12-7-12 7z"/><path class="jury-token-check" d="m9 16 5 5 10-11"/></svg>'+
+    '<span class="jury-token-letter">'+letter+'</span></span>',
+    'jury-option jury-argument-card','data-kind="argument" data-id="'+id+'" aria-pressed="'+selected+'" aria-label="'+letter+' · '+label+'"');
+}
+
 function caseMarkup(v,state,tools) {
   const item = CASES[v.index];
   const ids = state.draft[fieldId(item,'evidence')] || [];
@@ -80,7 +90,7 @@ function caseMarkup(v,state,tools) {
     ['Egia','Gezurra'].map(label=>choice('verdict',label.toLowerCase(),label,state.draft[fieldId(item,'verdict')]===label.toLowerCase())).join('')+'</div></section>'+
     '<section class="jury-evidence">'+groupTitle('evidence','Frogak')+'<div class="jury-evidence-instruction"><p>Zein dokumentuk lagundu dizu erantzun zuzena aukeratzen? Egin klik hiru iturrietako batean.</p><b aria-label="Aukeratutako iturria">'+ids.length+'/1</b></div>'+
     '<div class="jury-proof-grid" role="group" aria-label="Aukeratu informazio-iturria" data-proof-count="'+item.evidence.length+'">'+proof+'</div></section>'+
-    '<section class="jury-argument">'+groupTitle('argument','Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label])=>choice('argument',id,label,state.draft[fieldId(item,'argument')]===id)).join('')+'</div></section>'+
+    '<section class="jury-argument">'+groupTitle('argument','Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label],index)=>argumentChoice(id,label,state.draft[fieldId(item,'argument')]===id,index)).join('')+'</div></section>'+
     '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive','Espedienteak','jury-secondary')+nav(1,'Hurrengoa →')+button('review','Laburpena'))+tools+'</div>';
 }
 

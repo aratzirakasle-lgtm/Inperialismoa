@@ -431,3 +431,24 @@
   .jury-source-image img { transition:none; }
   .jury-source-card:hover .jury-source-image img { transform:none; }
 }
+
+/* Argudioa: iconos vectoriales de tema histórico y marcador de latón estilo marcapáginas. */
+.jury-arguments { gap:10px; }
+.jury-scene .jury-argument-card { display:grid; grid-template-columns:clamp(39px,4vw,58px) minmax(0,1fr) 31px; align-items:center; gap:10px; padding:9px 9px 9px 10px; min-height:76px; border-radius:8px; background:linear-gradient(120deg,#fff1d4,#f0dcb4); border:1px solid #bd9860; color:#362319; box-shadow:0 2px 4px #63452224; font-weight:600; line-height:1.35; text-align:left; }
+.jury-scene .jury-argument-card::before { content:none; display:none; }
+.jury-argument-icon { display:grid; place-items:center; min-width:0; width:100%; aspect-ratio:1; background:transparent; }
+.jury-argument-icon svg { display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 2px 1px #6b48262b); }
+.jury-argument-text { min-width:0; overflow-wrap:anywhere; font-size:clamp(.94rem,1.13vw,1.06rem); }
+.jury-argument-token { position:relative; display:grid; place-items:center; width:30px; height:36px; align-self:center; color:#79552c; }
+.jury-argument-token svg { width:100%; height:100%; overflow:visible; }
+.jury-token-shape { fill:#eddaa9; stroke:#b18c50; stroke-width:1.5; transition:fill .18s ease,stroke .18s ease; }
+.jury-token-letter { position:absolute; top:5px; left:0; width:100%; text-align:center; font:700 .85rem/1.3 Georgia,serif; }
+.jury-token-check { fill:none; stroke:#5d3b13; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:24; stroke-dashoffset:24; opacity:0; }
+.jury-scene .jury-argument-card[aria-pressed="true"] { background:linear-gradient(125deg,#fff0c8,#f1d096); border-color:#bb822e; box-shadow:0 0 0 2px #f7d47d,0 0 12px #dc9a39a6,inset 0 0 0 1px #a16b2a; }
+.jury-argument-card[aria-pressed="true"] .jury-token-shape { fill:#e7b957; stroke:#9c6422; }
+.jury-argument-card[aria-pressed="true"] .jury-token-letter { opacity:0; }
+.jury-argument-card[aria-pressed="true"] .jury-token-check { stroke-dashoffset:0; opacity:1; animation:jury-token-draw .22s ease-out both; }
+@keyframes jury-token-draw { from {stroke-dashoffset:24;opacity:0} to {stroke-dashoffset:0;opacity:1} }
+@media(hover:hover) { .jury-scene .jury-argument-card:not(:disabled):hover { border-color:#bb822e; box-shadow:0 0 0 2px #f7d47d,0 0 12px #dc9a39a6; } .jury-argument-card:hover .jury-token-shape { fill:#f0cc7a;stroke:#ad7730; } }
+@media(max-width:710px) { .jury-scene .jury-argument-card { grid-template-columns:42px minmax(0,1fr) 27px; gap:8px; padding:8px; min-height:68px; } .jury-argument-token { width:27px;height:33px; } }
+@media(prefers-reduced-motion:reduce) { .jury-token-check,.jury-token-shape { animation:none!important; transition:none!important; } }
