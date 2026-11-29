@@ -360,3 +360,35 @@
 @media (prefers-reduced-motion: reduce) {
   .jury-scene .jury-folder, .jury-folder-seal, .jury-final-passport * { animation: none !important; transition: none !important; }
 }
+
+/* Selección única: iluminación ámbar neutra, sin indicar aciertos ni cambiar la composición. */
+.jury-scene .jury-proof, .jury-scene .jury-option {
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.jury-scene .jury-proof[data-selected="true"] {
+  border-color:#c78b26;
+  box-shadow:0 0 0 2px #f6d078,0 0 13px 3px #dc9a39b8,0 3px 6px #40231066;
+}
+.jury-scene .jury-option[aria-pressed="true"] {
+  border-color:#b77b24;
+  box-shadow:inset 0 0 0 1px #95601d,0 0 0 2px #f2cb72,0 0 10px #dc9a398c;
+}
+.jury-scene .jury-proof .jury-option { justify-content:center; text-align:center; overflow-wrap:anywhere; }
+.jury-scene .jury-proof .jury-option::before { border-radius:50%; flex-shrink:0; }
+.jury-scene .jury-proof:has(:focus-visible), .jury-scene .jury-option:focus-visible {
+  border-color:#c78b26;
+  box-shadow:0 0 0 2px #f6d078,0 0 10px #dc9a39a6;
+}
+@media (hover:hover) {
+  .jury-scene .jury-proof:hover {
+    border-color:#c78b26;
+    box-shadow:0 0 0 2px #f6d078,0 0 12px 2px #dc9a39a6,0 3px 6px #40231066;
+  }
+  .jury-scene .jury-option:not(:disabled):hover {
+    border-color:#c78b26;
+    box-shadow:0 0 0 2px #f6d078,0 0 10px #dc9a39a6;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .jury-scene .jury-proof,.jury-scene .jury-option { transition:none; }
+}

@@ -1,6 +1,6 @@
-import {CASES,EVIDENCE,ERROR_GLOBAL,TOTAL,caseProgress,editDraft,fieldId,progress} from './m3-jury.mjs';
+import {CASES,EVIDENCE,ERROR_GLOBAL,TOTAL,caseProgress,editDraft,fieldId,progress} from './m3-jury.mjs?v=iturri-bakarra1';
 import {SAVE_CONFLICT,SAVE_ERROR} from './m3-jury-session.mjs';
-import {sourceArt,TRANSCRIPT} from './m3-jury-sources.mjs';
+import {sourceArt,TRANSCRIPT} from './m3-jury-sources.mjs?v=iturri-bakarra1';
 import {renderMuseumPassport} from './museum-passport.js';
 
 const art = './assets/m3-jury/';
@@ -18,7 +18,7 @@ const glyph = {
 
 const directions = [
   ['verdict','Epaia','Erabaki baieztapena egia ala gezurra den.'],
-  ['evidence','Frogak','Aukeratu eskatutako dokumentuak.'],
+  ['evidence','Frogak','Aukeratu erantzuna emateko erabili duzun dokumentua.'],
   ['argument','Argudioa','Hautatu azalpen egokia.'],
 ];
 
@@ -63,21 +63,21 @@ function caseMarkup(v,state,tools) {
   const proof = item.evidence.map(id => {
     const {page,title} = EVIDENCE[id];
     const on = ids.includes(id);
-    return '<article class="jury-proof" data-proof="'+id+'"'+(on?' data-linked':'')+'><i class="jury-pin" aria-hidden="true"></i>'+
+    return '<article class="jury-proof" data-proof="'+id+'"'+(on?' data-selected="true"':'')+'>'+
       '<button type="button" class="jury-proof-open" data-jury="proof" data-id="'+id+'" aria-label="'+title+' · Handitu">'+
       '<img src="'+sourceArt(id)+'" alt=""><span aria-hidden="true" class="jury-lens">'+glyph.evidence+'</span><small>'+page+'. diapositiba</small><b>'+title+'</b></button>'+
-      choice('evidence',id,on?'Lotuta · Kendu':'Lotu froga',on,!on&&ids.length>=item.count)+'</article>';
+      choice('evidence',id,on?'Iturria aukeratuta':'Iturri hau aukeratu',on)+'</article>';
   }).join('');
   const groupTitle = (id,title) => '<h3><span class="jury-emblem">'+glyph[id]+'</span>'+title+'</h3>';
   const nav = (offset,label) => button('case',label,'jury-secondary','data-index="'+(v.index+offset)+'"'+(!CASES[v.index+offset]?' disabled':''));
   return '<div class="jury-work jury-case"><div class="jury-case-head">'+sceneTitle(item.title,'ESPEDIENTEA · '+num(v.index)+'/06')+casePicker(v.index)+'</div>'+
     '<div class="jury-case-paper jury-paper"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" width="400" height="224" alt="">'+
-    '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div><i class="jury-pin" aria-hidden="true"></i></div>'+
-    '<svg class="jury-threads" aria-hidden="true"></svg><div class="jury-case-grid">'+
+    '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div></div>'+
+    '<div class="jury-case-grid">'+
     '<section class="jury-verdict">'+groupTitle('verdict','Epaia eman')+'<div class="jury-verdict-options" role="group" aria-label="Epaia">'+
     ['Egia','Gezurra'].map(label=>choice('verdict',label.toLowerCase(),label,state.draft[fieldId(item,'verdict')]===label.toLowerCase())).join('')+'</div></section>'+
-    '<section class="jury-evidence">'+groupTitle('evidence','Frogak')+'<div class="jury-evidence-instruction"><p>'+ (item.instruction || 'Aukeratu '+item.count+' froga.')+'</p><b aria-label="Lotutako frogak">'+ids.length+'/'+item.count+'</b></div>'+
-    '<div class="jury-proof-grid" data-proof-count="'+item.evidence.length+'">'+proof+'</div>'+(ids.length?'<p class="jury-links"><b>Lotutako frogak</b> · '+ids.map(id=>EVIDENCE[id].title).join(' · ')+'</p>':'')+'</section>'+
+    '<section class="jury-evidence">'+groupTitle('evidence','Frogak')+'<div class="jury-evidence-instruction"><p>Zein dokumentuk lagundu dizu erantzun zuzena aukeratzen? Aukeratu hiruretatik bat.</p><b aria-label="Aukeratutako iturria">'+ids.length+'/1</b></div>'+
+    '<div class="jury-proof-grid" role="group" aria-label="Aukeratu informazio-iturria" data-proof-count="'+item.evidence.length+'">'+proof+'</div></section>'+
     '<section class="jury-argument">'+groupTitle('argument','Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label])=>choice('argument',id,label,state.draft[fieldId(item,'argument')]===id)).join('')+'</div></section>'+
     '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive','Espedienteak','jury-secondary')+nav(1,'Hurrengoa →')+button('review','Laburpena'))+tools+'</div>';
 }
@@ -132,7 +132,7 @@ function markup(v,session,museumUrl) {
         '<h2 tabindex="-1">Historiaren<br> epaimahaia</h2></div>'+button('enter','Sartu aretoan')+'</div></div>';
     case 'story':
       return '<div class="jury-intro"><article class="jury-paper jury-letter"><span class="jury-emblem">'+scale+'</span><h2 tabindex="-1">Historiaren epaimahaia</h2>'+
-        '<p>Bost aretoetako ikerketak amaitu dituzue. Baina zuen azken zeregina falta da: historiari buruzko baieztapenak egiaztatzea. Sei espediente dituzue aurrean. Aztertu dokumentuak, bereizi egia eta gezurra, bilatu frogak eta arrazoitu zuen erabakia.</p>'+
+        '<p>Bost aretoetako ikerketak amaitu dituzue. Baina zuen azken zeregina falta da: historiari buruzko baieztapenak egiaztatzea. Sei espediente dituzue aurrean. Aztertu dokumentuak, bereizi egia eta gezurra, aukeratu informazio-iturria eta arrazoitu zuen erabakia.</p>'+
         '<p>Historialari batek ez du baieztapen bat frogarik gabe sinesten. Prest al zaudete azken epaia emateko?</p>'+
         button('instructions','Hasi ikerketa')+'<img class="jury-letter-seal" src="'+art+'sello-lacre.webp" alt=""></article></div>';
     case 'instructions':
@@ -152,32 +152,11 @@ function markup(v,session,museumUrl) {
 }
 
 function sourceBody({id,page,zoom}) {
-  const ids = id ? [id] : Object.keys(EVIDENCE).filter(key => EVIDENCE[key].page===page);
+  const ids = id ? [id] : Object.keys(EVIDENCE).filter(key => EVIDENCE[key].page===page&&!EVIDENCE[key].full);
   const art = id ? sourceArt(id) : pageArt(page);
   return '<div class="jury-reader" tabindex="0" aria-label="Dokumentu zabaldua"><img src="'+art+'" style="--jury-zoom:'+zoom+'%" alt="'+
     (id?EVIDENCE[id].title:'Inperialismoa · '+page+'. diapositiba')+'"></div><details class="jury-transcript"><summary>Testuaren transkripzioa</summary>'+
     ids.map(key=>'<p>'+TRANSCRIPT[key]+'</p>').join('')+'</details>';
-}
-
-function measureThreads(root) {
-  const svg = root.querySelector('.jury-threads');
-  if (!svg) return;
-  const edges = svg.getBoundingClientRect();
-  if (!edges.width) { svg.replaceChildren(); return; }
-  const center = el => {
-    const box = el.getBoundingClientRect();
-    return [box.left-edges.left+box.width/2,box.top-edges.top+box.height/2];
-  };
-  const [x1,y1] = center(root.querySelector('[data-claim] .jury-pin'));
-  svg.setAttribute('viewBox','0 0 '+edges.width+' '+edges.height);
-  const cords = [...root.querySelectorAll('[data-linked] .jury-pin')].map(pin => {
-    const [x2,y2] = center(pin);
-    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
-    const midY = y1+(y2-y1)*.62;
-    path.setAttribute('d','M '+x1+' '+y1+' C '+x1+' '+midY+', '+x2+' '+midY+', '+x2+' '+y2);
-    return path;
-  });
-  svg.replaceChildren(...cords);
 }
 
 export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1',onComplete=()=>{}} = {}) {
@@ -190,8 +169,6 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
   const modal = root.lastElementChild;
   const abort = new AbortController();
   const {signal} = abort;
-  const observer = new ResizeObserver(() => measureThreads(scene));
-  observer.observe(scene);
   let modalState, opener, endTimer;
   const getKey = el => el?.dataset.jury ? JSON.stringify([el.dataset.jury,el.dataset.index,el.dataset.kind,el.dataset.id]) : '';
   function focusKey(key) {
@@ -206,7 +183,6 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
       root.closest('dialog')?.scrollTo(0,0);
       scene.querySelector('h2')?.focus({preventScroll:true});
     } else if (!modal.open) focusKey(active);
-    measureThreads(scene);
   }
   function go(step) {
     if (step==='review') for (const file of ['salon-final.webp','medallon-iii.webp','sello-lacre.webp']) new Image().src=art+file;
@@ -290,7 +266,6 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
   if (!session.state.receipt) void session.load();
   mounts.set(root,()=>{
     abort.abort();
-    observer.disconnect();
     unsubscribe();
     clearTimeout(endTimer);
     if (session.state.receipt) v.step='final';

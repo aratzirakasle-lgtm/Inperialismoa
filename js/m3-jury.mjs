@@ -1,5 +1,8 @@
 export const ERROR_GLOBAL = 'Ez da zuzena. Berrikusi erantzun guztiak eta saiatu berriro.';
 export const EVIDENCE = {
+  P20: {page:20,title:'Britainia Handiaren, Frantziaren eta Alemaniaren inperioak',full:true},
+  P21: {page:21,title:'Italiaren, Belgikaren, Portugalen eta Espainiaren inperioak',full:true},
+  P22: {page:22,title:'Errusiaren, Estatu Batuen eta Japoniaren inperioak',full:true},
   E18: {page:18,title:'Berlingo Konferentzia'},
   E19: {page:19,title:'Fachodako gatazka'},
   E20U: {page:20,title:'Britainia Handiaren espedientea'},
@@ -16,7 +19,7 @@ export const EVIDENCE = {
 
 export const CASES = [
   {
-    id:'j1', title:'Berlingo Konferentzia', evidence:['E21P','E18','E19'], count:2,
+    id:'j1', title:'Berlingo Konferentzia', evidence:['E21P','E18','E19'], count:1,
     claim:'Berlingo Konferentziak gatazka kolonial guztiak amaitu zituen.',
     arguments:[
       ['j1-fachoda-lehen','Fachodako gatazka 1884 baino lehen gertatu zen.'],
@@ -25,9 +28,8 @@ export const CASES = [
     ],
   },
   {
-    id:'j2', title:'Fachodako gatazka', evidence:['E20F','E20D','E19','E20U'], count:3,
+    id:'j2', title:'Fachodako gatazka', evidence:['E18','P20','E21I'], count:1,
     claim:'Fachodako gatazkan Britainia Handiaren eta Frantziaren hedapen-ardatzak elkarren aurka zeuden.',
-    instruction:'Hautatu gatazkari buruzko dokumentua eta bi potentzien banakako espedienteak.',
     arguments:[
       ['j2-berdinak','Bi ardatzak berdinak ziren.'],
       ['j2-sudan','Britainiarren ardatza ipar–hego zen, frantsesena ekialde–mendebalde, eta Sudanen talka egin zuten.'],
@@ -44,7 +46,7 @@ export const CASES = [
     ],
   },
   {
-    id:'j4', title:'Belgika eta Portugal', evidence:['E21I','E21P','E21B'], count:2,
+    id:'j4', title:'Belgika eta Portugal', evidence:['E20D','P21','E22J'], count:1,
     claim:'Belgikak Angola eta Mozambike zituen; Portugalek Kongo.',
     arguments:[
       ['j4-portugal-espainia','Kongok Portugal eta Espainia lotzen zituen.'],
@@ -53,9 +55,8 @@ export const CASES = [
     ],
   },
   {
-    id:'j5', title:'Munduko inperialismoa', evidence:['E22J','E22R','E22U'], count:2,
+    id:'j5', title:'Munduko inperialismoa', evidence:['P22','E21B','E20D'], count:1,
     claim:'Hedapen inperialista ez zen Europako potentzien kontua soilik.',
-    instruction:'Hautatu Europatik kanpoko bi potentziaren dokumentuak.',
     arguments:[
       ['j5-europa','Estatu Batuak eta Japonia Europako estatuak ziren.'],
       ['j5-pazifikoa','Estatu Batuek Filipinak eta Puerto Rico okupatu zituzten; Japoniak Formosa eta Korea anexionatu zituen.'],
@@ -106,13 +107,9 @@ export function editDraft(draft,item,kind,id) {
     if (!normalizeDraft({[key]:id})[key] || draft[key] === id) return draft;
     return {...draft,[key]:id};
   }
-  const selected = draft[key] || [];
-  if (!item.evidence.includes(id) || (!selected.includes(id) && selected.length === item.count)) return draft;
-  const ids = selected.includes(id) ? selected.filter(chosen => chosen !== id) : [...selected,id].sort();
-  if (ids.length) return {...draft,[key]:ids};
-  const result = {...draft};
-  delete result[key];
-  return result;
+  // Preserve the existing one-element array transport format; choosing another source replaces it.
+  if (!item.evidence.includes(id) || same(draft[key],[id])) return draft;
+  return {...draft,[key]:[id]};
 }
 
 export function compareDrafts(original, local, remote) {

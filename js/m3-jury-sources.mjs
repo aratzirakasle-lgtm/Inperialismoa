@@ -1,4 +1,4 @@
-export const sourceArt = id => './assets/m3-jury/iturriak/' + ({E18:18,E19:19}[id] || id) + '.webp';
+export const sourceArt = id => './assets/m3-jury/iturriak/' + ({E18:18,E19:19,P20:20,P21:21,P22:22}[id] || id) + '.webp';
 
 // Transcripción del texto principal visible. Los mapas de las diapositivas están en el visor ampliable.
 export const TRANSCRIPT = {
@@ -15,3 +15,8 @@ export const TRANSCRIPT = {
   E22U: 'Estatu Batuak. Filipinak eta Puerto Rico okupatu eta Kuba kontrolatu (1898an gerra Espainiarekin).',
   E22J: 'Japonia. Txinaren eta Errusiaren aurka Formosa eta Korea anexionatu eta Mantxurian protektoratua sortu.',
 };
+
+// Full original teaching slides, for claims that compare multiple countries.
+TRANSCRIPT.P20 = [TRANSCRIPT.E20U,TRANSCRIPT.E20F,TRANSCRIPT.E20D].join(' ');
+TRANSCRIPT.P21 = [TRANSCRIPT.E21I,TRANSCRIPT.E21B,TRANSCRIPT.E21P,TRANSCRIPT.E21S].join(' ');
+TRANSCRIPT.P22 = [TRANSCRIPT.E22R,TRANSCRIPT.E22U,TRANSCRIPT.E22J].join(' ');

@@ -1,4 +1,4 @@
-import {CASES,TOTAL,compareDrafts,normalizeDraft,progress,same} from './m3-jury.mjs';
+import {CASES,TOTAL,compareDrafts,normalizeDraft,progress,same} from './m3-jury.mjs?v=iturri-bakarra1';
 
 export const SAVE_ERROR = 'Ezin izan da lana gorde. Berriro konektatu.';
 export const SAVE_CONFLICT = 'Taldekide batek erantzun berak aldatu ditu. Aukeratu zein bertsio gorde.';
