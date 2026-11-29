@@ -1,9 +1,11 @@
-name: Misión 3 · Berlín persistencia
+name: Misión 3 · Berlín y Fachoda persistencia
 on:
   push:
     branches: [main]
     paths:
       - 'js/m3-berlin*'
+      - 'js/m3-fachoda*'
+      - 'tests/m3-fachoda*'
       - 'js/m3-team-store.mjs'
       - 'js/m3-itinerary.mjs'
       - 'berlingo-areto-sekretua.html'
@@ -19,9 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check js/m3-berlin.js && node --test tests/m3-berlin-draft.test.mjs tests/m3-team-store.test.mjs tests/m3-itinerary.test.mjs tests/m3-map-audit.test.mjs tests/m3-cartoon.test.mjs
+      - run: node --check js/m3-berlin.js && node --test tests/m3-berlin-draft.test.mjs tests/m3-team-store.test.mjs tests/m3-itinerary.test.mjs tests/m3-map-audit.test.mjs tests/m3-cartoon.test.mjs tests/m3-fachoda-draft.test.mjs
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 && npx playwright install chromium
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/berlin-test.log 2>&1 &
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/berlingo-areto-sekretua.html >/dev/null
           node tests/m3-berlin-persistence-browser.mjs
+          node tests/m3-fachoda-persistence-browser.mjs

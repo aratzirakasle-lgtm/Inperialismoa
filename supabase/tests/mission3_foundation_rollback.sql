@@ -39,6 +39,7 @@ BEGIN
 END;$test$;
 RESET ROLE;
 INSERT INTO private.mission3_answer_keys(exercise,expected) SELECT g,jsonb_build_object('test','fixture-correct') FROM generate_series(1,6)g ON CONFLICT(exercise) DO UPDATE SET expected=excluded.expected;
+UPDATE private.mission3_answer_keys SET expected='{"red_axis":{"points":["N","S"],"country":"fixture-a"},"blue_axis":{"points":["E","W"],"country":"fixture-b"},"test":"fixture-correct"}'::jsonb WHERE exercise=2;
 UPDATE private.mission3_release_config SET ready=true WHERE singleton;
 SET LOCAL ROLE authenticated;
 DO $test$
@@ -71,7 +72,14 @@ BEGIN
  b:=public.mission3_submit_exercise(1,2);
  IF b->>'status'<>'completed' OR b->>'completedAt' IS NULL OR b->>'missionCompletedAt' IS NOT NULL THEN RAISE EXCEPTION 'Exercise seal invalid: %',b; END IF;
  FOR e IN 2..6 LOOP
-  a:=public.mission3_save_draft(e,0,'{"test":"fixture-correct"}');
+  IF e=2 THEN
+   a:=public.mission3_save_draft(e,0,'{"red_axis":{"points":["E","W"],"country":"fixture-b"},"blue_axis":{"points":["N","S"],"country":"fixture-a"},"test":"wrong"}');
+   b:=public.mission3_submit_exercise(e,(a->>'revision')::bigint);
+   IF b->>'status'<>'rejected' THEN RAISE EXCEPTION 'Swapped axes accepted with wrong remaining answer'; END IF;
+   a:=public.mission3_save_draft(e,(a->>'revision')::bigint,'{"red_axis":{"points":["E","W"],"country":"fixture-b"},"blue_axis":{"points":["N","S"],"country":"fixture-a"},"test":"fixture-correct"}');
+  ELSE
+   a:=public.mission3_save_draft(e,0,'{"test":"fixture-correct"}');
+  END IF;
   b:=public.mission3_submit_exercise(e,(a->>'revision')::bigint);
   IF b->>'status'<>'completed' THEN RAISE EXCEPTION 'Exercise % failed: %',e,b; END IF;
   IF e<6 AND b->>'missionCompletedAt' IS NOT NULL THEN RAISE EXCEPTION 'Premature mission award'; END IF;
