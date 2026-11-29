@@ -65,7 +65,7 @@ function caseMarkup(v,state,tools) {
     const on = ids.includes(id);
     return '<article class="jury-proof" data-proof="'+id+'"'+(on?' data-linked':'')+'><i class="jury-pin" aria-hidden="true"></i>'+
       '<button type="button" class="jury-proof-open" data-jury="proof" data-id="'+id+'" aria-label="'+title+' · Handitu">'+
-      '<img src="'+sourceArt(id)+'" alt=""><span aria-hidden="true" class="jury-lens">'+glyph.evidence+'</span><small>'+page+'. diapositiba</small><b>'+title+'</b></button>'+
+      '<img src="'+sourceArt(id)+'" alt=""><span aria-hidden="true" class="jury-lens">'+glyph.evidence+'</span><b>'+title+'</b><small>'+page+'. diapositiba</small></button>'+
       choice('evidence',id,on?'Lotuta · Kendu':'Lotu froga',on,!on&&ids.length>=item.count)+'</article>';
   }).join('');
   const groupTitle = (id,title) => '<h3><span class="jury-emblem">'+glyph[id]+'</span>'+title+'</h3>';
@@ -74,11 +74,11 @@ function caseMarkup(v,state,tools) {
     '<div class="jury-case-paper jury-paper"><div class="jury-claim" data-claim><img class="jury-claim-print" src="'+folderArt(v.index)+'" width="400" height="224" alt="">'+
     '<div class="jury-claim-copy"><span>Baieztapena</span><p>'+item.claim+'</p></div><i class="jury-pin" aria-hidden="true"></i></div>'+
     '<svg class="jury-threads" aria-hidden="true"></svg><div class="jury-case-grid">'+
-    '<section class="jury-verdict">'+groupTitle('verdict','Epaia eman')+'<div class="jury-verdict-options" role="group" aria-label="Epaia">'+
+    '<section class="jury-verdict">'+groupTitle('verdict','1. Epaia eman')+'<div class="jury-verdict-options" role="group" aria-label="Epaia">'+
     ['Egia','Gezurra'].map(label=>choice('verdict',label.toLowerCase(),label,state.draft[fieldId(item,'verdict')]===label.toLowerCase())).join('')+'</div></section>'+
-    '<section class="jury-evidence">'+groupTitle('evidence','Frogak')+'<div class="jury-evidence-instruction"><p>'+ (item.instruction || 'Aukeratu '+item.count+' froga.')+'</p><b aria-label="Lotutako frogak">'+ids.length+'/'+item.count+'</b></div>'+
+    '<section class="jury-evidence">'+groupTitle('evidence','2. Frogak')+'<div class="jury-evidence-instruction"><p>'+ (item.instruction || 'Aukeratu '+item.count+' froga.')+'</p><b aria-label="Lotutako frogak">'+ids.length+'/'+item.count+'</b></div>'+
     '<div class="jury-proof-grid" data-proof-count="'+item.evidence.length+'">'+proof+'</div>'+(ids.length?'<p class="jury-links"><b>Lotutako frogak</b> · '+ids.map(id=>EVIDENCE[id].title).join(' · ')+'</p>':'')+'</section>'+
-    '<section class="jury-argument">'+groupTitle('argument','Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label])=>choice('argument',id,label,state.draft[fieldId(item,'argument')]===id)).join('')+'</div></section>'+
+    '<section class="jury-argument">'+groupTitle('argument','3. Argudioa')+'<div class="jury-arguments" role="group" aria-label="Argudioa">'+item.arguments.map(([id,label])=>choice('argument',id,label,state.draft[fieldId(item,'argument')]===id)).join('')+'</div></section>'+
     '</div></div>'+activityBar(state.draft,nav(-1,'← Aurrekoa')+button('archive','Espedienteak','jury-secondary')+nav(1,'Hurrengoa →')+button('review','Laburpena'))+tools+'</div>';
 }
 
@@ -136,7 +136,7 @@ function markup(v,session,museumUrl) {
         '<p>Historialari batek ez du baieztapen bat frogarik gabe sinesten. Prest al zaudete azken epaia emateko?</p>'+
         button('instructions','Hasi ikerketa')+'<img class="jury-letter-seal" src="'+art+'sello-lacre.webp" alt=""></article></div>';
     case 'instructions':
-      return '<div class="jury-intro"><article class="jury-paper jury-letter"><h2 tabindex="-1">Nola jokatu</h2>'+instructions()+button('archive','Ulertuta, jarraitu')+'</article></div>';
+      return '<div class="jury-intro"><article class="jury-paper jury-letter"><h2 tabindex="-1">Nola funtzionatzen du?</h2>'+instructions()+button('archive','Ulertuta, jarraitu')+'</article></div>';
     case 'archive':
     case 'seals': {
       const sealed = v.step==='seals';
