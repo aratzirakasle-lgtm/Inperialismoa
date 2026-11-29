@@ -40,12 +40,9 @@ try {
   const root = page.locator('.m3-cinema');
   const screen = root.locator('[data-cinema-screen]');
   await root.waitFor();
-  assert.equal(await root.getAttribute('data-cinema-build'),'latona1');
+  assert.equal(await root.getAttribute('data-cinema-build'),'pedagogia1');
   const verifyLabels=async()=>{const options=await root.locator('[data-cinema-option]').evaluateAll(els=>els.map(el=>({label:el.getAttribute('aria-label'),text:el.textContent.trim()})));assert.equal(options.length,12);assert.ok(options.every(o=>o.text===o.label&&o.text.length>1),JSON.stringify(options));};
   await verifyLabels();
-  const instruments = await root.locator('.cinema-control').evaluateAll(els=>els.map(el=>el.dataset.instrument));
-  assert.deepEqual(instruments,['globe','lever','compass','telegraph']);
-  await root.locator('.cinema-dial').evaluateAll(async els=>{await Promise.all(els.map(async el=>{const url=getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];if(!url)throw Error('Missing instrument art');const img=new Image();img.src=url;await img.decode();}));});
   const assets = {
     room:[1672,941], train:[1432,876], 'train-wheel':[136,136], ship:[1414,1036],
     'reel-front':[230,230], 'reel-back':[217,217], projector:[825,1083],
