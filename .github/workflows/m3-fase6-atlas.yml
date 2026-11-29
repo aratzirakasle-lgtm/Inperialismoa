@@ -5,6 +5,8 @@ on:
       - 'js/m3-atlas*'
       - 'js/m3-fachoda*'
       - 'js/m3-cinema*'
+      - 'js/m3-enigma*'
+      - 'tests/m3-enigma*'
       - 'tests/m3-cinema*'
       - 'tests/m3-fachoda*'
       - 'js/m3-berlin.js'
@@ -27,5 +29,6 @@ jobs:
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/berlingo-areto-sekretua.html >/dev/null
           node tests/m3-fachoda-persistence-browser.mjs
           node tests/m3-cinema-persistence-browser.mjs
+          node tests/m3-enigma-persistence-browser.mjs
           node tests/m3-atlas-persistence-browser.mjs
           node tests/m3-atlas-browser.mjs

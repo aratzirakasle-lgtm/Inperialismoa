@@ -5,9 +5,9 @@ import { itineraryHeaderMarkup } from './m3-itinerary.mjs?v=jury-persist1';
 import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=m3-audit-sync1';
 import {berlinDraft,restoreBerlinDraft} from './m3-berlin-draft.mjs?v=berlin-persist1';
 import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-museoa1';
-import {createEnigma,finished as enigmaFinished} from './m3-enigma.mjs?v=93';
-import {attachEnigma,detachEnigma} from './m3-enigma-ui.mjs?v=enigma-persist1';
-import {enigmaDraft,restoreEnigmaDraft} from './m3-enigma-draft.mjs?v=enigma-persist1';
+import {createEnigma,finished as enigmaFinished} from './m3-enigma.mjs?v=m3-fase6-enigma1';
+import {attachEnigma,detachEnigma} from './m3-enigma-ui.mjs?v=m3-fase6-enigma1';
+import {enigmaDraft,restoreEnigmaDraft} from './m3-enigma-draft.mjs?v=m3-fase6-enigma1';
 const enigma=createEnigma();
 import { createAtlas, finished as atlasFinished } from './m3-atlas.mjs?v=m3-fase6-atlas1';
 import { attachAtlas, detachAtlas } from './m3-atlas-ui.mjs?v=m3-fase6-atlas1';
@@ -139,7 +139,7 @@ function attachStudentAtlas(body){
 function renderEnigmaSync(s){
  const p=projection(s.draft);
  if(p!==projection(enigmaDraft(enigma))){
-  enigmaRestoring=true;restoreEnigmaDraft(enigma,s.draft);enigmaProjection=projection(enigmaDraft(enigma));
+  enigmaRestoring=true;restoreEnigmaDraft(enigma,s.draft,!!s.completedAt);enigmaProjection=projection(enigmaDraft(enigma));
   if(currentExercise===4)$('#station-body')._enigmaSync?.(true);
   enigmaRestoring=false;
  }else if(currentExercise===4)$('#station-body')._enigmaSync?.(false);
@@ -151,14 +151,15 @@ function ensureEnigmaStore(){
  if(enigmaStore)return Promise.resolve(true);
  enigmaLoading=(async()=>{const {db,teamId,userId,storage}=studentIdentity;enigmaProjection=projection(enigmaDraft(enigma));enigmaStore=createMission3RoomStore({transport:createMission3Rpc(db,4),teamId,userId,exercise:4,storage,notify:renderEnigmaSync});
  if(!await enigmaStore.load()){enigmaStore.dispose();enigmaStore=null;return false;}
- restoreEnigmaDraft(enigma,enigmaStore.state.draft);enigmaProjection=projection(enigmaDraft(enigma));syncItinerary();return true;})().finally(()=>{enigmaLoading=null;});return enigmaLoading;
+ restoreEnigmaDraft(enigma,enigmaStore.state.draft,!!enigmaStore.state.completedAt);enigmaProjection=projection(enigmaDraft(enigma));syncItinerary();return true;})().finally(()=>{enigmaLoading=null;});return enigmaLoading;
 }
 async function openStudentEnigma(){
  if(!await ensureEnigmaStore()){$('#status').textContent='Ezin izan da 4. ariketa ireki. Saiatu berriro.';$('#status').className='status error';return;}
  if(studentAuthorized)open('exercise4');
 }
+async function verifyEnigma(db,stage,box){const {data,error}=await db.rpc('mission3_check_enigma',{p_stage:stage,p_box:box,p_draft:enigmaDraft(enigma)});if(error||!data||typeof data.approved!=='boolean')throw Error('enigma verification unavailable');return data;}
 function attachStudentEnigma(body){
- attachEnigma(body,enigma,()=>{if(!enigmaRestoring){const d=enigmaDraft(enigma),p=projection(d);if(p!==enigmaProjection){enigmaProjection=p;enigmaMessage='';enigmaStore.edit(d);}}syncItinerary();},{server:{state:()=>enigmaStore.state,message:()=>enigmaMessage,submit:async()=>{if(!enigmaFinished(enigma))return;const r=await enigmaStore.submit();if(r==='completed')void ensureCinemaStore();enigmaMessage=r==='completed'?'✓ 4. ariketa zerbitzarian zigilatuta':r==='rejected'?'Ez da zuzena. Berrikusi erantzunak.':r==='conflict'?'Taldeko aldaketak ebatzi.':'Ezin izan da egiaztatu. Saiatu berriro.';if(currentExercise===4)body._enigmaSync?.(false);}}});paintSyncBars();
+ attachEnigma(body,enigma,()=>{if(!enigmaRestoring){const d=enigmaDraft(enigma),p=projection(d);if(p!==enigmaProjection){enigmaProjection=p;enigmaMessage='';enigmaStore.edit(d);}}syncItinerary();},{draft:()=>enigmaDraft(enigma),verify:(stage,box)=>verifyEnigma(studentIdentity.db,stage,box),server:{state:()=>enigmaStore.state,message:()=>enigmaMessage,submit:async()=>{if(!enigmaFinished(enigma))return;const r=await enigmaStore.submit();if(r==='completed')void ensureCinemaStore();enigmaMessage=r==='completed'?'✓ 4. ariketa zerbitzarian zigilatuta':r==='rejected'?'Ez da zuzena. Berrikusi erantzunak.':r==='conflict'?'Taldeko aldaketak ebatzi.':'Ezin izan da egiaztatu. Saiatu berriro.';if(currentExercise===4)body._enigmaSync?.(false);}}});paintSyncBars();
 }
 function renderCinemaSync(s){
  const p=projection(s.draft);
@@ -352,7 +353,7 @@ else if(name==='map'){title.textContent='Afrikaren mapa';body.innerHTML=mapMarku
 else if(name==='cartoon'){title.textContent='Karikatura';body.innerHTML=cartoonMarkup();syncCartoon();}
 else if(name==='exercise2'){title.textContent='3. misioa · Fachodako bidegurutzea';if(berlinStore)attachStudentFachoda(body);else attachFachoda(body,fachoda,syncItinerary,{teacherPreview:teacherPreviewAuthenticated,startPhase,checkPhase:(s,phase)=>checkFachodaPhase(teacherPreviewDb,s,phase)});}
 else if(name==='exercise3'){title.textContent='3. misioa · Inperioen atlas ezkutua';if(berlinStore)attachStudentAtlas(body);else attachAtlas(body,atlas,syncItinerary,{previewVerify:async s=>{const {data,error}=await teacherPreviewDb.rpc('teacher_mission3_preview_atlas',{p_draft:atlasDraft(s)});if(error||typeof data!=='boolean')throw Error('preview unavailable');return data;}});}
-else if(name==='exercise4'){title.textContent='Lau inperioen enigma';if(berlinStore)attachStudentEnigma(body);else attachEnigma(body,enigma,syncItinerary);}
+else if(name==='exercise4'){title.textContent='Lau inperioen enigma';if(berlinStore)attachStudentEnigma(body);else attachEnigma(body,enigma,syncItinerary,{draft:()=>enigmaDraft(enigma),verify:(stage,box)=>verifyEnigma(teacherPreviewDb,stage,box)});}
 else if(name==='exercise5'){title.textContent='Inperialismoa mugimenduan';if(berlinStore)attachStudentCinema(body);else attachCinema(body,cinema,syncItinerary,{checkDecision:(field,value)=>checkCinemaDecision(teacherPreviewDb,field,value)});}
 else{title.textContent='Iturria · 18. diapositiba';body.innerHTML='<img class="source-image" src="./assets/m3-berlin-slide18.webp" alt="3.1 Berlingo Konferentzia (1884–85)" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><p hidden>Kontsultatu ikasgelako PDFko 18. diapositiba.</p>';}
 if(!$('#station').open)$('#station').showModal();paintSyncBars();}

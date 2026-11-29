@@ -6,7 +6,7 @@ import {atlasDraft} from '../js/m3-atlas-draft.mjs';
 import {createFachoda,FIELDS} from '../js/m3-fachoda.mjs';
 import {fragments} from './m3-fachoda-fixture.mjs';
 import {fachodaDraft} from '../js/m3-fachoda-draft.mjs';
-import * as E from '../js/m3-enigma.mjs';
+import * as E from './m3-enigma-fixture.mjs';
 import * as M from '../js/m3-cinema.mjs';
 import {enigmaDraft} from '../js/m3-enigma-draft.mjs';
 import {cinemaDraft,restoreCinemaDraft} from '../js/m3-cinema-draft.mjs';
