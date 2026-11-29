@@ -28,7 +28,7 @@ test('La réplica se alimenta de los datos existentes y nunca escribe ni solicit
  assert.match(module,/data-c-globe="1"/);
  assert.match(module,/data-mission="1"/);
  assert.match(module,/data-mission="2"/);
- assert.match(module,/3\. Misioa/);
+ assert.match(module,/3\. misioa:/);
  assert.doesNotMatch(module,/createClient\s*\(|\.rpc\s*\(|localStorage|fetch\s*\(/);
  assert.match(module,/canEnter3\?/);
  assert.doesNotMatch(module,/data-mission="4"/);

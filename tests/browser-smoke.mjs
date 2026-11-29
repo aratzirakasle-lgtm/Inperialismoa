@@ -18,6 +18,8 @@ async function open(role,path,viewport={width:1365,height:900}){
  const badges=(params.get('smoke_badges')||'').split(',').map(Number).filter(id=>id===1||id===2);
  const completedSteps=Math.min(5,Math.max(0,Number(params.get('smoke_m1_steps'))||0));
  const atlasComplete=params.has('smoke_atlas_complete');
+ const m3Steps=Math.min(6,Math.max(0,Number(params.get('smoke_m3_steps'))||0)),m3Open=params.has('smoke_m3_open');
+ if(m3Steps===6)badges.push(3);
  await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,async route=>{
    const url=route.request().url();
    await route.fulfill({status:200,contentType:url.includes('.css')?'text/css':'application/javascript',body:''});
@@ -25,7 +27,7 @@ async function open(role,path,viewport={width:1365,height:900}){
  if(!params.has('smoke_m2_closed')){
  await context.route('**/js/mission-release.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:"export const MISSION2_OPEN=true;export const MISSION2_LOCKED_TEXT='Bigarren misioa irakasleak irekiko du.';"}));
  }
- await context.addInitScript(({role,badges,completedSteps,m2Open,atlasComplete})=>{
+ await context.addInitScript(({role,badges,completedSteps,m2Open,atlasComplete,m3Steps,m3Open})=>{
    const userId=role==='teacher'?'teacher1':'student1';
    const people=[
      {id:'teacher1',display_name:'Profesor de pruebas',role:'teacher',team_id:null,class_id:'class1'},
@@ -51,6 +53,7 @@ async function open(role,path,viewport={width:1365,height:900}){
      mission_badges:badges.map(mission_id=>({team_id:'team1',mission_id,completed_at:'2026-11-21T12:00:00Z'})),
      mission_completions:badges.map(mission_id=>({team_id:'team1',mission_id,completed_at:'2026-11-21T12:00:00Z'})),
      mission1_exercise_completions:atlasComplete?Array.from({length:5},(_,i)=>({team_id:'team1',exercise:i+1,completed_at:'2026-11-22T11:00:00Z'})):[...(completedSteps>=3?[{team_id:'team1',exercise:3}]:[]),...(completedSteps>=5?[{team_id:'team1',exercise:5}]:[])],
+     mission3_exercise_completions:Array.from({length:m3Steps},(_,i)=>({team_id:'team1',exercise:i+1,completed_at:'2026-11-29T20:00:00.123Z'})),
      mission2_exercise_completions:atlasComplete?Array.from({length:5},(_,i)=>({team_id:'team1',exercise:i+1,completed_at:'2026-11-23T12:00:00Z'})):[],
      mission1_team_drafts:Array.isArray(previousM1Drafts)?previousM1Drafts:[],
      territory_claims:[],territory_markers:[],submissions:[],submission_assessments:[],
@@ -123,6 +126,10 @@ async function open(role,path,viewport={width:1365,height:900}){
      },
      from:table=>builder(table),
      rpc:async(name,args)=>{
+       if(name==='mission3_access_status')return {data:m3Open&&atlasComplete,error:null};
+       if(name==='teacher_mission3_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:false,is_open:false}]:[],error:null};
+       if(name==='mission3_class_progress_members')return {data:[{team_id:'team1',class_id:'class1',team_name:'Exploradores',...Object.fromEntries(Array.from({length:6},(_,i)=>['exercise_'+(i+1),i<m3Steps])),mission_completed:m3Steps===6}],error:null};
+       if(name==='museum_own_mission_dates')return {data:[...(atlasComplete?[{mission_id:1,completed_at:'2026-11-22T11:00:00Z'},{mission_id:2,completed_at:'2026-11-23T12:00:00Z'}]:[]),...(m3Steps===6?[{mission_id:3,completed_at:'2026-11-29T20:00:00.123Z'}]:[])],error:null};
        if(name==='mission2_access_status')return {data:m2Open,error:null};
        if(name==='mission2_class_progress_members')return {data:[],error:null};
        if(name==='teacher_set_mission2_access'){tables.classes.find(c=>c.id===args.p_class_id).mission2_open=args.p_open;return {data:args.p_open,error:null}}
@@ -333,7 +340,7 @@ async function open(role,path,viewport={width:1365,height:900}){
    };
    window.__smokeRpcCalls=[];
    window.supabase={createClient:()=>client};
- },{role,badges,completedSteps,m2Open:!params.has('smoke_m2_closed'),atlasComplete});
+ },{role,badges,completedSteps,m2Open:!params.has('smoke_m2_closed'),atlasComplete,m3Steps,m3Open});
  const page=await context.newPage();
  const errors=[];
  page.on('pageerror',err=>errors.push(err.message));
@@ -400,8 +407,8 @@ try{
    try{
      await waitVisible(page,'.gal-hall');
      const buttons=page.locator('.m1-archive-open button');
-     assert.equal(await buttons.count(),4);
-     for(const selector of ['[data-m1-dossier]','[data-m1-class-progress]','[data-museum-brief]','[data-museum-wallet]']){
+     assert.equal(await buttons.count(),3);
+     for(const selector of ['[data-m1-dossier]','[data-m1-class-progress]','[data-museum-wallet]']){
        assert.equal(await page.locator('.m1-archive-open '+selector).count(),1);
      }
      await page.locator('.m1-archive-open [data-museum-wallet]').click();
@@ -410,10 +417,6 @@ try{
      await page.locator('#museum-wallet-dialog [data-mw-close]').first().click();
      await page.locator('#museum-wallet-dialog').waitFor({state:'detached'});
      assert.equal(await page.locator('#museum-wallet-dialog').count(),0);
-     await page.locator('[data-museum-brief="1"]').click();
-     await waitVisible(page,'#museum-brief-dialog');
-     assert.match(await page.locator('#museum-brief-dialog').innerText(),/Lehen ikerketa/);
-     await page.locator('#museum-brief-dialog button').click();
      assert.equal(await page.locator('[data-m1-class-progress] .m1-progress-emblem').count(),1);
      assert.equal(await page.locator('[data-m1-class-progress] .m1-progress-emblem').getAttribute('aria-hidden'),'true');
      assert.match(await buttons.first().textContent(),/Ikerketa-espedientea/);
@@ -471,7 +474,7 @@ try{
      await mkdir('test-output',{recursive:true});
      await page.screenshot({path:'test-output/c-museo-atlas-concepto1-escritorio.png',animations:'disabled'});
      await page.locator('.atlas-archive summary').click();
-     assert.equal(await page.locator('.atlas-archive[open] .atlas-file li').count(),10);
+     assert.equal(await page.locator('.atlas-archive[open] .atlas-file li').count(),16);
      await page.locator('.atlas-archive summary').click();
      await page.locator('#modal-close').click();
      await mkdir('test-output',{recursive:true});
@@ -642,13 +645,13 @@ try{
      assert.equal(await page.locator('.atlas-seals time[datetime]').count(),2);
      assert.equal(await page.locator('.atlas-totals meter').first().getAttribute('value'),'2');
      assert.equal(await page.locator('.atlas-totals meter').nth(1).getAttribute('value'),'10');
-     assert.equal(await page.locator('.atlas-mission.is-locked').count(),2);
+     assert.equal(await page.locator('.atlas-mission:is(.is-locked,.is-unknown)').count(),2);
      assert.equal(await page.locator('.m1-class-widget').isVisible(),false);
      await page.locator('.atlas-mission-art img,.atlas-photo-medal').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
      await mkdir('test-output',{recursive:true});
      await page.screenshot({path:'test-output/c-museo-atlas-dos-misiones-escritorio.png',animations:'disabled'});
      await page.locator('.atlas-archive summary').click();
-     assert.equal(await page.locator('.atlas-archive[open] .atlas-file li').count(),10);
+     assert.equal(await page.locator('.atlas-archive[open] .atlas-file li').count(),16);
      await page.locator('.atlas-archive[open]').scrollIntoViewIfNeeded();
      await page.screenshot({path:'test-output/c-museo-atlas-dos-misiones-expediente.png',animations:'disabled'});
      await page.locator('#modal-close').click();
@@ -669,7 +672,7 @@ try{
      else await stage.locator('[data-atlas-continue="1"]').waitFor();
      await stage.locator('.atlas-photo-img').evaluate(img=>img.decode());
      assert.equal(await stage.locator('.atlas-photo-img').evaluate(img=>img.naturalWidth),3344);
-     assert.deepEqual(await stage.locator('.ap-name-signature').allTextContents(),['Alumno d. p.','Ikasle P.']);
+     assert.deepEqual(await stage.locator('.atlas-signature-name').allTextContents(),['Alumno d. p.','Ikasle P.']);
      await stage.locator('.ap-mission-artwork').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
      assert.deepEqual(await stage.locator('.ap-mission-artwork').evaluateAll(imgs=>imgs.map(img=>[img.naturalWidth,img.naturalHeight])),Array.from({length:4},()=>[1619,971]));
      assert.equal(await stage.locator('.ap-art-lock').count(),2);
@@ -689,12 +692,31 @@ try{
      assert.ok(geom.top>=-2&&geom.bottom<=geom.viewport+2&&geom.button<=geom.bottom);
      await mkdir('test-output',{recursive:true});
      await page.screenshot({path:'test-output/c-museo-atlas-fotografico-'+(done?'dos':'cero')+'.png',animations:'disabled'});
-     await stage.locator('.ap-archive summary').click();assert.equal(await stage.locator('.ap-archive[open] .atlas-file li').count(),10);
+     await stage.locator('.ap-archive summary').click();assert.equal(await stage.locator('.ap-archive[open] .atlas-file li').count(),16);
      await stage.locator('.ap-archive summary').click();
      await stage.locator('.ap-card-1 summary').click();assert.equal(await stage.locator('.ap-card-1[open] li').count(),5);
      await stage.locator('.ap-card-1 summary').click();
      await page.locator('#modal-close').click();await page.locator('#modal').waitFor({state:'hidden'});
      assert.deepEqual(errors,[]);
+    }finally{await context.close()}
+   }
+ });
+ await scenario('M3: vestíbulo reanuda la quinta sala confirmada por servidor',async()=>{
+   const {page,context,errors}=await open('student','index.html?smoke_m1_steps=5&smoke_badges=1,2&smoke_atlas_complete=1&smoke_m3_steps=4&smoke_m3_open=1',{width:1366,height:768});
+   try{await waitVisible(page,'.c-museo-stage');assert.equal(await page.locator('.c-museo-m3').isEnabled(),true);
+    await page.locator('.c-museo-globe').click();await page.locator('[data-atlas-continue="3"][data-atlas-step="5"]').waitFor();
+    assert.equal(await page.locator('.atlas-mission.is-active .atlas-steps .sealed').count(),4);
+    await page.route('**/berlingo-areto-sekretua.html?station=cinema',r=>r.fulfill({contentType:'text/html',body:'<p>cinema destination</p>'}));
+    await page.locator('[data-atlas-continue="3"]').click();await page.waitForURL('**/berlingo-areto-sekretua.html?station=cinema');assert.deepEqual(errors,[]);
+   }finally{await context.close()}
+ });
+ await scenario('M3: el globo conserva tercer sello fechado aun con la clase cerrada',async()=>{
+   for(const viewport of [{width:1366,height:768},{width:390,height:844}]){
+    const {page,context,errors}=await open('student','index.html?smoke_m1_steps=5&smoke_badges=1,2&smoke_atlas_complete=1&smoke_m3_steps=6',viewport);
+    try{await page.locator('.c-museo-book-progress').filter({hasText:'3 / 4'}).waitFor({state:'attached'});assert.equal(await page.locator('.c-museo-m3').isDisabled(),true);
+     await page.locator(viewport.width<500?'.c-museo-mobile-atlas':'.c-museo-globe').click();await page.locator('.atlas-seals .mp-earned').nth(2).waitFor();
+     assert.equal(await page.locator('.atlas-seals .mp-earned').count(),3);assert.equal(await page.locator('.atlas-seals time[datetime="2026-11-29T20:00:00.123Z"]').count(),1);assert.match(await page.locator('.atlas-seals').innerText(),/21:00:00/);assert.equal(await page.locator('[data-atlas-continue="4"]').count(),0);
+     await page.screenshot({path:'test-output/c-museo-tercer-sello-'+viewport.width+'.png',animations:'disabled'});assert.deepEqual(await page.evaluate(()=>window.__smokeRpcCalls),[]);assert.deepEqual(errors,[]);
     }finally{await context.close()}
    }
  });

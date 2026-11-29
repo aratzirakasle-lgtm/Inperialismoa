@@ -8,6 +8,7 @@ on:
       - 'js/m3-atlas*'
       - 'js/m3-enigma*'
       - 'js/m3-cinema*'
+      - 'assets/m3-cinema.css'
       - 'js/m3-jury*'
       - 'tests/m3-jury*'
       - 'historiaren-epaimahaia.html'

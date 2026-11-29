@@ -1026,3 +1026,24 @@
  .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator{min-height:24px;padding:1px;box-sizing:border-box}
  .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator b{font:700 7.5px/1 Arial,sans-serif;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* Short classroom monitors: wider and taller console with minimum usable targets. */
+@media(min-width:1150px) and (min-height:700px) and (max-height:780px){
+ .m3-cinema.cinema-premium3 .cinema-desk{top:63.8%;left:16.5%;right:2%;bottom:.35%;padding:3px 5px;gap:2px;grid-template-rows:auto auto minmax(86px,1fr) auto}
+ .m3-cinema.cinema-premium3 .cinema-controls{gap:3px;grid-template-rows:minmax(86px,1fr)}
+ .m3-cinema.cinema-premium3 .cinema-control{padding:2px;gap:1px;grid-template-rows:auto minmax(67px,1fr)}
+ .m3-cinema.cinema-premium3 .cinema-mechanics{grid-template-columns:46px minmax(0,1fr);gap:3px}
+ .m3-cinema.cinema-premium3 .cinema-hardware{justify-content:center;gap:1px}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-dial{width:42px;height:42px;min-height:42px;aspect-ratio:1;box-sizing:border-box}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator{height:24px;min-height:24px;flex-direction:row;gap:1px;padding:1px}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator i{flex:none;width:10px;height:10px}
+ .m3-cinema.cinema-premium3 .cinema-hardware .cinema-actuator b{font-size:7px;line-height:1;white-space:normal}
+ .m3-cinema.cinema-premium3 .cinema-preview-glyph{display:none}
+ .m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct){grid-template-rows:repeat(3,minmax(20px,1fr));gap:2px}
+ .m3-cinema.cinema-premium3 :is(.cinema-options,.cinema-direct) button{min-height:20px;box-sizing:border-box;font-size:10px}
+ .m3-cinema.cinema-premium3 .cinema-answer-art{flex-basis:22px;width:22px;max-height:24px}
+ .m3-cinema.cinema-premium3 .cinema-answer-label{overflow-wrap:anywhere}
+ .m3-cinema.cinema-premium3 .cinema-control-title{padding-bottom:0}
+ .m3-cinema.cinema-premium3 .cinema-editbar{min-height:18px}
+ .m3-cinema.cinema-premium3 .cinema-actions{gap:3px}
+}
