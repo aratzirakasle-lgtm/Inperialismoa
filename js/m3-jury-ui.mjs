@@ -10,7 +10,7 @@ const num = i => String(i+1).padStart(2,'0');
 const pageArt = page => art+'iturriak/'+page+'.webp';
 // Original documents, not enlarged 400px thumbnails. Keep the source intact.
 const covers = [
-  ['./assets/m3-berlin-original.webp','center'],
+  ['./assets/m3-berlin-karikatura-koloretan.webp','center'],
   ['./assets/m3-fachoda-encuentro53.webp','center'],
   [pageArt(20),'center'],
   [pageArt(21),'center'],
@@ -18,6 +18,19 @@ const covers = [
   ['./assets/m3-cinema/cuba.webp','center'],
 ];
 const folderArt = index => covers[index][0];
+// Decorative illustrations, separate from the full original documents in the reader.
+const dossierArt = index => [
+  [folderArt(0)],
+  [folderArt(1)],
+  [sourceArt('E20D')],
+  [sourceArt('E21B'),sourceArt('E21P')],
+  ['./assets/m3-cinema/japan.webp','./assets/m3-cinema/philippines.webp'],
+  [folderArt(5)],
+][index];
+const exhibitArt = id => ({
+  E18:'./assets/m3-berlin-karikatura-koloretan.webp',
+  E19:'./assets/m3-fachoda-encuentro53.webp',
+}[id] || sourceArt(id));
 const scale = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v33m-10 1h20M7 14h34M12 14 5 28h14l-7-14Zm24 0-7 14h14l-7-14ZM5 28q7 11 14 0m10 0q7 11 14 0"/><circle cx="24" cy="11" r="3"/></svg>';
 const glyph = {
   verdict:scale,
@@ -79,7 +92,7 @@ function caseMarkup(v,state,tools) {
   const proof = item.evidence.map((id,i) => {
     const {page,title} = EVIDENCE[id];
     return '<article class="jury-exhibit"'+(selectedSource===id?' data-selected="true"':'')+'><button type="button" class="jury-exhibit-open" data-jury="proof" data-id="'+id+'" aria-label="'+title+' · Handitu">'+
-      '<span class="jury-exhibit-photo"><img src="'+sourceArt(id)+'" alt="" decoding="async"></span>'+
+      '<span class="jury-exhibit-photo" data-source="'+id+'"><img src="'+exhibitArt(id)+'" alt="" decoding="async"></span>'+
       '<span class="jury-exhibit-copy"><span class="jury-exhibit-kicker">'+(i+1)+'. Dokumentua</span><b>'+title+'</b><span class="jury-exhibit-summary">'+shortSource(id)+'</span><small>'+page+'. diapositiba · Handitu</small></span>'+
       '<span class="jury-exhibit-lens" aria-hidden="true">'+glyph.evidence+'</span></button>'+choice('evidence',id,selectedSource===id?'Iturria hautatuta':'Iturri hau hautatu',selectedSource===id)+'</article>';
   }).join('');
@@ -93,7 +106,7 @@ function caseMarkup(v,state,tools) {
     '<aside class="jury-dossier"><div class="jury-dossier-stack"><div class="jury-dossier-sheet"><span class="jury-dossier-clip" aria-hidden="true"></span>'+
     '<div class="jury-dossier-stamp">ESPEDIENTEA<br><strong>Nº '+num(v.index)+'</strong></div>'+
     '<h3>'+item.title+'</h3>'+(caseDates[v.index]?'<p class="jury-dossier-date">('+caseDates[v.index]+')</p>':'')+
-    '<figure class="jury-dossier-image"><img src="'+folderArt(v.index)+'" alt="" decoding="async"></figure>'+
+    '<figure class="jury-dossier-image" data-case="'+item.id+'" data-photo-count="'+dossierArt(v.index).length+'">'+dossierArt(v.index).map(src=>'<span><img src="'+src+'" alt="" decoding="async"></span>').join('')+'</figure>'+
     '<img class="jury-dossier-wax" src="'+art+'sello-lacre.webp" alt=""></div></div>'+
     '<div class="jury-dossier-status"><span>'+filled+'/3 beteta</span><progress aria-label="Espedientearen aurrerapena" max="3" value="'+filled+'"></progress></div></aside>'+
     '<main class="jury-immersive-main">'+
