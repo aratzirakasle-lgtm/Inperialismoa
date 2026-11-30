@@ -1,7 +1,7 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=26';
 let missionHeader=null;
-import {CLUES,OPTIONS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=2';
+import {CLUES,OPTIONS,OPTION_PAIRS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=3';
 const $=id=>document.getElementById(id);
 let s=createState(),authorized=false,x=50,y=50,selected=null,drag=null;
 const button=(text,attrs={})=>{const b=document.createElement('button');b.type='button';b.textContent=text;for(const [k,v] of Object.entries(attrs))b.setAttribute(k,v);return b};
@@ -22,16 +22,56 @@ function drawClues(){
 }
 function updateNav(){for(const b of document.querySelectorAll('[data-phase]')){const p=Number(b.dataset.phase);b.disabled=!authorized||!canEnter(s,p);b.setAttribute('aria-current',s.phase===p?'step':'false');b.classList.toggle('passed',s.passed[p-1])}}
 function go(p){if(!authorized||!canEnter(s,p))return;s.phase=p;$('room').dataset.currentPhase=String(p);for(let i=1;i<=3;i++)$('phase'+i).hidden=i!==p;$('ceremony').hidden=!(s.passed[2]&&p===3);updateNav();if(p===2)renderLinks();if(p===3)renderFinal();requestAnimationFrame(()=>{$('heading'+p).scrollIntoView({block:'nearest'});if(p===2)drawWires()})}
+const SVG_NS='http://www.w3.org/2000/svg';
 function drawWires(){
- if($('phase2').hidden)return;const board=$('relation-board').getBoundingClientRect(),svg=$('wires').querySelector('svg');
- svg.setAttribute('viewBox','0 0 '+board.width+' '+board.height);svg.replaceChildren();
- for(const [a,b] of Object.entries(s.links)){const aa=$('sources').querySelector('[data-source="'+a+'"]'),bb=$('options').querySelector('[data-option="'+b+'"]');if(!aa||!bb)continue;const r=aa.getBoundingClientRect(),t=bb.getBoundingClientRect();const x1=r.right-board.left,y1=r.top+r.height/2-board.top,x2=t.left-board.left,y2=t.top+t.height/2-board.top,mid=x1+(x2-x1)*.52;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M'+x1+' '+y1+' C'+mid+' '+y1+' '+mid+' '+y2+' '+x2+' '+y2);path.setAttribute('class',s.passed[1]?'verified-wire':'wire');svg.append(path)}
+ if($('phase2').hidden)return;
+ const board=$('relation-board').getBoundingClientRect(),svg=$('wires').querySelector('svg');
+ svg.setAttribute('viewBox','0 0 '+board.width+' '+board.height);
+ svg.innerHTML='<defs><linearGradient id="rope-gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff5c3"/><stop offset=".48" stop-color="#ffc74f"/><stop offset="1" stop-color="#a86a1d"/></linearGradient><linearGradient id="rope-green" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e7f2ae"/><stop offset=".55" stop-color="#a1d36d"/><stop offset="1" stop-color="#48772f"/></linearGradient></defs>';
+ for(const [a,b] of Object.entries(s.links)){
+  const aa=$('sources').querySelector('[data-source="'+a+'"] .node'),bb=$('options').querySelector('[data-option="'+b+'"] .option-port');
+  if(!aa||!bb)continue;
+  const r=aa.getBoundingClientRect(),t=bb.getBoundingClientRect();
+  const x1=r.left+r.width/2-board.left,y1=r.top+r.height/2-board.top,x2=t.left+t.width/2-board.left,y2=t.top+t.height/2-board.top;
+  const span=x2-x1,shape='M'+x1+' '+y1+' C'+(x1+span*.43)+' '+y1+' '+(x2-span*.43)+' '+y2+' '+x2+' '+y2;
+  for(const name of ['rope-shadow',s.passed[1]?'verified-wire':'wire','rope-twist']){
+   const path=document.createElementNS(SVG_NS,'path');path.setAttribute('d',shape);path.setAttribute('class',name);svg.append(path);
+  }
+ }
 }
-function assign(source,option){if(!authorized||!setLink(s,source,option))return;selected=null;note('relation-note','Lotura gordeta.');renderLinks()}
+function assign(source,option){
+ if(!authorized)return;
+ if(!OPTION_PAIRS[source]?.includes(option)){note('relation-note','Aztarna horren bi aukeretako bat hautatu.');return}
+ if(!setLink(s,source,option))return;
+ selected=null;note('relation-note','Lotura gordeta.');renderLinks();
+ $('options').querySelector('[data-option="'+option+'"]')?.focus({preventScroll:true});
+}
+function engraving(id){
+ const svg=document.createElementNS(SVG_NS,'svg');svg.setAttribute('class','option-engraving');svg.setAttribute('viewBox','0 0 64 44');svg.setAttribute('aria-hidden','true');
+ const use=document.createElementNS(SVG_NS,'use');use.setAttribute('href','./assets/m4-itxura-relation-engraving.svg#'+id);svg.append(use);return svg
+}
 function renderLinks(){
  $('sources').replaceChildren();$('options').replaceChildren();
- for(const c of CLUES){const b=button('',{'data-source':c.id,'aria-pressed':String(selected===c.id),'aria-label':c.name+(s.links[c.id]?' · '+OPTIONS.find(o=>o[0]===s.links[c.id])[1]:'')});b.className='source'+(selected===c.id?' picked':'')+(s.links[c.id]?' linked':'')+(s.passed[1]?' verified':'');b.append(icon(c.id),Object.assign(document.createElement('b'),{textContent:c.name}),Object.assign(document.createElement('span'),{className:'node',textContent:String(CLUES.indexOf(c)+1)}));b.disabled=s.passed[1];b.draggable=!s.passed[1];b.onclick=()=>{selected=c.id;renderLinks();note('relation-note',c.name+' · Hautatu ondorioa.');$('options').querySelector('button')?.focus({preventScroll:true})};b.ondragstart=e=>{drag=c.id;e.dataTransfer.setData('text/plain',c.id);e.dataTransfer.effectAllowed='link'};b.ondragend=()=>{drag=null};$('sources').append(b)}
- for(const [id,label] of OPTIONS){const b=button(label,{'data-option':id,'aria-pressed':String(Object.values(s.links).includes(id))});const paired=CLUES.findIndex(c=>s.links[c.id]===id);b.className='option'+(paired>=0?' linked':'')+(s.passed[1]&&paired>=0?' verified':'');if(paired>=0)b.append(Object.assign(document.createElement('span'),{className:'pair-number',textContent:String(paired+1),'aria-hidden':'true'}));b.disabled=s.passed[1];b.onclick=()=>{if(selected)assign(selected,id);else note('relation-note','Lehenik, hautatu ezkerreko aztarna bat.')};b.ondragover=e=>{if(drag&&!s.passed[1]){e.preventDefault();e.dataTransfer.dropEffect='link'}};b.ondrop=e=>{e.preventDefault();if(drag)assign(drag,id);drag=null};$('options').append(b)}
+ for(const [idx,c] of CLUES.entries()){
+  const b=button('',{'data-source':c.id,'aria-pressed':String(selected===c.id),'aria-label':c.name+(s.links[c.id]?' · '+OPTIONS.find(o=>o[0]===s.links[c.id])[1]:'')});
+  b.className='source'+(selected===c.id?' picked':'')+(s.links[c.id]?' linked':'')+(s.passed[1]?' verified':'');
+  b.append(icon(c.id),Object.assign(document.createElement('b'),{textContent:c.name}),Object.assign(document.createElement('span'),{className:'node',textContent:String(idx+1)}));
+  b.disabled=s.passed[1];b.draggable=!s.passed[1];
+  b.onclick=()=>{selected=c.id;renderLinks();note('relation-note',c.name+' · Hautatu bi aukeretako bat.');$('options').querySelector('[data-for="'+c.id+'"] button')?.focus({preventScroll:true})};
+  b.ondragstart=e=>{drag=c.id;e.dataTransfer.setData('text/plain',c.id);e.dataTransfer.effectAllowed='link'};
+  b.ondragend=()=>{drag=null};$('sources').append(b);
+  const group=document.createElement('div');group.className='option-pair'+(selected===c.id?' pair-active':'');group.dataset.for=c.id;group.setAttribute('role','group');group.setAttribute('aria-label',c.name+' · Bi ondorio');
+  for(const id of OPTION_PAIRS[c.id]){
+   const label=OPTIONS.find(o=>o[0]===id)[1],paired=s.links[c.id]===id,b=button('',{'data-option':id,'aria-pressed':String(paired),'aria-label':label});
+   b.className='option'+(paired?' linked':'')+(s.passed[1]&&paired?' verified':'');
+   const port=document.createElement('span');port.className='option-port'+(paired?' pair-number':'');port.setAttribute('aria-hidden','true');port.textContent=paired?String(idx+1):'';
+   b.append(port,Object.assign(document.createElement('span'),{className:'option-copy',textContent:label}),engraving(id));
+   b.disabled=s.passed[1];b.onclick=()=>{if(selected)assign(selected,id);else note('relation-note','Lehenik, hautatu ezkerreko aztarna bat.')};
+   b.ondragover=e=>{if(drag===c.id&&!s.passed[1]){e.preventDefault();e.dataTransfer.dropEffect='link'}};
+   b.ondrop=e=>{e.preventDefault();if(drag)assign(drag,id);drag=null};group.append(b);
+  }
+  $('options').append(group)
+ }
  $('linked-count').textContent=Object.keys(s.links).length+' / 4';$('check2').disabled=s.passed[1]||Object.keys(s.links).length!==4;$('clear2').disabled=s.passed[1];$('next2').hidden=!s.passed[1];requestAnimationFrame(drawWires)
 }
 function renderFinal(){
