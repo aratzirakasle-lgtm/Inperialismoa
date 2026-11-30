@@ -44,3 +44,6 @@ Una segunda línea bajo la cabecera común indica I. Lentea, II. Kausa eta ondor
 
 ## Egiaztatu — comprobación de todo el ejercicio III
 El botón ceremonial conserva el arte y muestra «Egiaztatu» como texto HTML visible. Tras la comprobación de la tercera fase, solo se marca el ejercicio III de la misión como superado cuando las tres fases del recorrido normal están validadas. Se comunica «III. ariketa gaindituta! · 3 / 3 fase» y se entrega el sello. La vista aislada docente comunica únicamente la fase III superada, sin alterar el progreso de la misión. Una respuesta incorrecta no otorga el sello ni marca el ejercicio como superado. No se modifica la puntuación ni el acceso docente.
+
+## Referencia visible a los apuntes
+Se añade una línea discreta común a las tres fases y a la vista docente aislada: «Kontsultatu PDFa: “Ondorio sozio-kulturalak” · 25. diapositiba». El título corresponde literalmente a la diapositiva 25 de la presentación 26-27. AURKEZP. 3. INPERIALISMOA, GERRA ETA BAKEAREN ANTOLAKETA(2).pdf, comprobada visualmente. No se muestran respuestas ni se modifica el arte de las escenas.

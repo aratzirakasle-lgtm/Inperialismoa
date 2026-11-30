@@ -31,3 +31,18 @@
  .reference-replica .phase-strip button{gap:2px;padding:2px 3px;white-space:normal;text-align:center;min-height:26px}
  .reference-replica .phase-strip-separator{font-size:10px}
 }
+
+/* Shared source reference, outside the three exhibition scenes. */
+.reference-replica .study-reference{
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ margin:0 0 4px;padding:4px 8px;min-height:22px;
+ background:#231810;color:#cbb895;border-bottom:1px solid #8e6b3b40;
+ font:500 12px/1.35 Georgia,'Times New Roman',serif;text-align:center
+}
+.reference-replica .study-reference svg{flex:none;color:#c7a367}
+.reference-replica .study-reference strong{color:#f0d7a4;font-weight:700}
+.reference-replica .study-page{white-space:nowrap;color:#cbb895}
+@media(max-width:600px){
+ .reference-replica .study-reference{font-size:11px;padding:4px 6px;gap:5px}
+ .reference-replica .study-reference svg{width:13px;height:13px}
+}
