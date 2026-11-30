@@ -1,0 +1,35 @@
+/* A warm, image-led imperialism exhibition around the interactive restoration room.
+   Gallery illustrations reuse the museum's existing local resources; no additional questions. */
+body{background:#30251e;color:#f2e1c4}
+body::before{background:radial-gradient(ellipse at 50% 5%,#d4a36a39,transparent 58%),linear-gradient(90deg,#1d140f80,transparent 20%,transparent 80%,#1d140f80),repeating-linear-gradient(90deg,#ecd0a705 0 1px,transparent 1px 5px),linear-gradient(#624b36,#3c3027 67%,#231b15 67%)}
+#room.restoration-gallery{width:min(1760px,100%);padding-inline:clamp(8px,1.3vw,24px)}
+.restoration-gallery .museum-mast{background:radial-gradient(ellipse at 50% 0,#e1b57320,transparent 70%),linear-gradient(90deg,#37251b,#51402d 50%,#37251b);border-bottom-color:#bca16b}
+.restoration-gallery .mast-title>span{color:#e0b879}
+.restoration-gallery .mast h1{color:#fff0d3;text-shadow:0 2px 6px #0007}
+.restoration-gallery .mast p{color:#e5cda9}
+.restoration-gallery .steps{background:#3a2920;border-bottom-color:#ad895e}
+.imperial-exhibition{display:grid;grid-template-columns:clamp(122px,12vw,190px) minmax(0,1fr) clamp(122px,12vw,190px);gap:clamp(9px,1.25vw,19px);align-items:stretch;margin-top:8px}
+.exhibition-workspace{min-width:0}
+.exhibition-workspace>.paper:first-child,.exhibition-workspace>.paper{margin-top:0}
+.historical-wall{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:18px 9px 14px;min-width:0;background:radial-gradient(ellipse at 50% 5%,#e0ad5d2b,transparent 37%),repeating-linear-gradient(90deg,#ddc49a06 0 1px,transparent 1px 5px),linear-gradient(100deg,#66503b,#826548 48%,#594431);box-shadow:inset 0 0 0 1px #b89a6266,inset 0 0 15px #27190e80,0 6px 12px #160e0a88;border:1px solid #80613d;border-bottom:7px ridge #8b623b}
+.wall-cornice{position:absolute;inset:0 0 auto;height:9px;background:linear-gradient(#9b7344,#54371f 28%,#c09a5e 42%,#6a4828 69%,#372218);box-shadow:0 3px 4px #25150870;pointer-events:none}
+.historical-exhibit{margin:0;min-width:0;position:relative;padding-top:8px}
+.historical-exhibit::before{content:'';position:absolute;top:0;left:34%;right:34%;height:4px;background:linear-gradient(#eed6a1,#8f6a31);border-radius:1px;box-shadow:0 1px 6px #ffcf7e9c,0 6px 16px #f7bd5577;z-index:2}
+.historical-exhibit .exhibit-image{position:relative;aspect-ratio:1.28;overflow:hidden;padding:5px;border:5px ridge #bd965a;background:#34261b;box-shadow:0 5px 7px #1f120d8c,0 0 0 1px #4f3218,inset 0 0 0 1px #c7a674}
+.historical-exhibit:nth-of-type(2) .exhibit-image{aspect-ratio:1.18}
+.historical-exhibit .exhibit-image::after{content:'';position:absolute;inset:3px;box-shadow:inset 0 0 7px #27180c77;pointer-events:none;border:1px solid #9a7946}
+.historical-exhibit img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.13) saturate(.91) contrast(1.02)}
+.historical-exhibit:first-of-type img{object-fit:contain;background:#c9b394}
+.historical-exhibit figcaption{width:fit-content;max-width:100%;margin:5px auto 0;padding:3px 6px;background:linear-gradient(#e0cba3,#baa079);color:#322417;border:1px solid #80623d;text-align:center;font:500 clamp(10px,.87vw,13px)/1.2 Georgia,serif;box-shadow:0 2px 3px #20140e66}
+.restoration-gallery .exhibition-workspace .paper{background:radial-gradient(ellipse at 35% 12%,#e1b26c24,transparent 61%),repeating-linear-gradient(90deg,#d9ba9006 0 1px,transparent 1px 6px),linear-gradient(130deg,#4d4833,#35382b 78%);border-color:#ad8855;box-shadow:0 8px 20px #1b120d88,inset 0 0 0 4px #382e20,inset 0 0 0 5px #b7935640}
+.restoration-gallery .section-head h2{color:#ffebc5}.restoration-gallery .section-head p{color:#e9d1ab}
+.restoration-gallery .gallery-exhibit::before{background:radial-gradient(ellipse at 50% 10%,#ffe4a740,transparent 70%)}
+.restoration-gallery .cabinet,.evidence-case{background:radial-gradient(ellipse at 48% 0,#f6c37e1b,transparent 75%),linear-gradient(135deg,#59402c,#39261a);border-color:#b99a66}
+.restoration-gallery .archive-table{background:radial-gradient(ellipse at 50% 0,#e6b77830,transparent 80%),url('./m3-cinema/premium/walnut.webp') center/cover,#4d3423}
+.restoration-gallery .plaque-wall{background:radial-gradient(ellipse at 50% 0,#efc98624,transparent 80%)}
+.restoration-gallery .primary{background:linear-gradient(#526043,#37452f);border-color:#c8ab75}
+.restoration-gallery .notice{color:#f0d7b4}.restoration-gallery .notice.good{color:#d8e7ae}.restoration-gallery .notice.bad{color:#ffc7af}
+.restoration-gallery .ceremony{background:radial-gradient(ellipse at 60% 48%,#b6946255,transparent 70%),#493d2d}
+@media(min-width:1051px) and (max-width:1440px){.restoration-gallery .exhibition-workspace .paper{padding:12px}.restoration-gallery .explore{grid-template-columns:minmax(0,1.55fr) minmax(220px,1fr);gap:14px}.restoration-gallery .clue{font-size:13px;grid-template-rows:clamp(45px,5vw,68px) auto}.restoration-gallery .cabinet{padding:10px}.restoration-gallery .cabinet-title{font-size:17px}.restoration-gallery .relation-board,.archive-labels{gap:clamp(24px,3.8vw,54px)}.restoration-gallery .source{grid-template-columns:clamp(45px,5vw,70px) minmax(0,1fr) 20px;gap:5px;font-size:15px}.restoration-gallery .option{font-size:15px;padding:8px}.restoration-gallery .option.linked{padding-right:31px}.restoration-gallery .claim{font-size:17px;padding-inline:14px}.restoration-gallery .evidence{grid-template-columns:clamp(40px,4vw,55px) minmax(0,1fr) 19px;font-size:14px;gap:5px}.restoration-gallery .evidence .mark{width:19px;height:19px}.historical-wall{gap:10px;padding:15px 7px 10px}.historical-exhibit .exhibit-image{border-width:4px;padding:3px}}
+@media(max-width:1050px){.imperial-exhibition{grid-template-columns:1fr;gap:10px}.exhibition-workspace{grid-row:1}.historical-wall{grid-row:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 9px 8px}.historical-exhibit .exhibit-image,.historical-exhibit:nth-of-type(2) .exhibit-image{aspect-ratio:1.65}.historical-exhibit figcaption{font-size:12px}}
+@media(max-width:480px){.historical-wall{gap:6px;padding:12px 5px 7px}.historical-exhibit .exhibit-image{border-width:3px;padding:2px}.historical-exhibit figcaption{font-size:10px;padding:3px}.historical-exhibit .exhibit-image,.historical-exhibit:nth-of-type(2) .exhibit-image{aspect-ratio:1.22}.historical-wall .wall-cornice{height:6px}}
