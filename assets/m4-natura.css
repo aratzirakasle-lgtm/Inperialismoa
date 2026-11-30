@@ -76,3 +76,14 @@ dialog{max-width:min(620px,95vw);background:#352316;color:#f7e4ba;border:5px dou
  .specimen{max-width:100px;width:95%}
 }
 @media(max-width:760px){.choice-label{font-size:13px}.lab-task{font-size:15px}.choice{min-height:135px}}
+
+/* Fit long Basque compounds without clipping, even on narrow cards. */
+.choice-label{display:block;width:100%;flex:1 0 auto;align-content:center;overflow-wrap:anywhere;line-height:1.12}
+@media(min-width:1051px){
+ .choice{padding:3px;gap:2px}
+ .specimen{height:34%;max-width:94%}
+ .toggle-mark{height:clamp(13px,1.15cqw,18px);line-height:clamp(13px,1.15cqw,18px)}
+ .choice-label{font-size:clamp(11px,.96cqw,15px)}
+ .choice[data-option="wood"] .choice-label,.choice[data-option="mono"] .choice-label,.choice[data-option="culture"] .choice-label{font-size:clamp(10.5px,.9cqw,14px)}
+}
+@media(max-width:1050px){.choice-label{flex:1 0 auto;overflow-wrap:anywhere}.choice{min-height:145px}}

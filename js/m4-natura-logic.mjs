@@ -2,7 +2,7 @@
 export const STATIONS=Object.freeze([
  {id:'a',letter:'A',title:'Oihan tropikalaren maketa',task:'Identifikatu oihan tropikaletako baso-soiltzearen bi kausak.',instruction:'Hautatu bi aukera.',choices:[['protect','Basoaren babesa',0],['wood','Egurraren gehiegizko ustiapena',1],['mono','Monolaborantzako landaketak',2]],key:['wood','mono'],result:'Baso-soiltzea'},
  {id:'b',letter:'B',title:'Ibaiaren analisia',task:'Berreraiki ibaien kutsaduraren kausa-katea.',instruction:'Hautatu ordenan: 1 → 2 → 3.',choices:[['mercury','Merkurioa',5],['mining','Meatze-jarduerak',3],['waste','Meatzeetako hondakinak',4]],key:['mining','waste','mercury'],ordered:true,result:'Ibaien kutsadura'},
- {id:'c',letter:'C',title:'Bisontearen arrastoa',task:'Identifikatu bisonteen galeraren kausa eta lotura kulturala.',instruction:'Hautatu bi aukera.',choices:[['hunters','Ehiztari zuriak',6],['natural','Desagerpen naturala',7],['culture','Bisontea, kulturaren funtsezko osagaia',8]],key:['hunters','culture'],result:'Bisonteen ia desagerpena'}
+ {id:'c',letter:'C',title:'Bisontearen arrastoa',task:'Identifikatu bisonteen galeraren kausa eta lotura kulturala.',instruction:'Hautatu bi aukera.',choices:[['hunters','Ehiztari zuriak',6],['natural','Desagerpen naturala',7],['culture','Bisontea, kulturan funtsezkoa',8]],key:['hunters','culture'],result:'Bisonteen ia desagerpena'}
 ]);
 export const FINAL_OPTIONS=Object.freeze([
  ['a','Bisontea berez desagertu zen, eta galerak ez zuen eraginik izan herri indigenen kulturan.'],
