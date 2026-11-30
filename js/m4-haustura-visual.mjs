@@ -26,10 +26,10 @@ export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASS
  const button=(id,box,label,action,disabled=false)=>{const b=place(node('button','p2-hot'),box);b.type='button';b.id=id;b.title=label;b.setAttribute('aria-label',label);b.disabled=disabled;b.onclick=action;host.append(b);return b};
  function select(id){if(done)return;if(m.chosen.has(id)){if(m.focus===id){m.chosen.delete(id);m.chain=m.chain.map(x=>x===id?null:x);m.focus=null}else m.focus=id}else{if(m.chosen.size===3){say('Gehienez hiru froga. Kendu bat beste bat hautatzeko.','bad');rerender('p2-card-'+id);return}m.chosen.add(id);m.focus=id}say('');rerender('p2-card-'+id)}
  function put(id,i){if(done||!cards.some(c=>c[0]===id))return;if(!m.chosen.has(id)){if(m.chosen.size===3){say('Kendu froga bat lehenik.','bad');rerender();return}m.chosen.add(id)}const old=m.chain.indexOf(id),displaced=m.chain[i];if(old>=0)m.chain[old]=displaced===id?null:displaced;m.chain[i]=id;m.focus=null;say('');rerender('p2-slot-'+i)}
- patch([73,338,252,65],'Hautatu mugek eragindako haustura azaltzen duten 3 frogak.','p2-left');
- patch([713,133,374,39],'Hautatu haustura azaltzen duten 3 frogak.','p2-top');
+ patch([70,334,265,76],'Hautatu mugek eragindako haustura azaltzen duten 3 frogak.','p2-left');
+ patch([701,133,393,39],'Hautatu haustura azaltzen duten 3 frogak.','p2-top');
  patch([1102,137,190,30],'Hautatutakoak: '+m.chosen.size+' / 3','p2-count');
- patch([1372,224,242,86],'Aukeratu apunteetan aipatutako bi kasu historikoak.','p2-right');
+ patch([1368,221,264,91],'Aukeratu apunteetan aipatutako bi kasu historikoak.','p2-right');
  for(const [id,t,box] of cards){
    const [x,y,w,h]=box;
    patch([x+9,y+121,w-18,h-128],t,'p2-caption');
@@ -43,7 +43,7 @@ export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASS
    if(id){b.classList.add('p2-filled');b.textContent=cards.find(c=>c[0]===id)[1];b.draggable=!done;b.ondragstart=e=>{e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'}}
    b.ondragover=e=>{if(!done){e.preventDefault();b.classList.add('p2-hover')}};b.ondragleave=()=>b.classList.remove('p2-hover');b.ondrop=e=>{e.preventDefault();put(e.dataTransfer.getData('text/plain'),i)};
  }
- for(let i=0;i<cases.length;i++){const name=cases[i],y=326+i*56;patch([1437,y+6,161,34],name,'p2-case-label');const b=button('p2-case-'+i,[1385,y,223,46],name,()=>{const j=s.cases.indexOf(name);if(j>=0)s.cases.splice(j,1);else if(s.cases.length<2)s.cases.push(name);else{say('Bi kasu baino ez hautatu.','bad');rerender('p2-case-'+i);return}say('');rerender('p2-case-'+i)},done);b.setAttribute('aria-pressed',String(s.cases.includes(name)));if(s.cases.includes(name))b.append(node('span','p2-case-tick','✓'))}
+ for(let i=0;i<cases.length;i++){const name=cases[i],y=326+i*56;if(i===1||i===2)patch([1437,y+6,161,34],name,'p2-case-label');const b=button('p2-case-'+i,[1385,y,223,46],name,()=>{const j=s.cases.indexOf(name);if(j>=0)s.cases.splice(j,1);else if(s.cases.length<2)s.cases.push(name);else{say('Bi kasu baino ez hautatu.','bad');rerender('p2-case-'+i);return}say('');rerender('p2-case-'+i)},done);b.setAttribute('aria-pressed',String(s.cases.includes(name)));if(s.cases.includes(name))b.append(node('span','p2-case-tick','✓'))}
  button('p2-clear',[1451,704,131,64],'Ordena garbitu',()=>{m.chain=[null,null,null];m.focus=null;say('');rerender('p2-clear')},done);
  button('p2-notes',[49,855,237,60],'Apunteak ikusi',notes);
  button('p2-back',[693,851,57,59],'I. fasera itzuli',()=>go(1));
