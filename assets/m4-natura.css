@@ -1,7 +1,7 @@
 :root{color-scheme:dark;font-family:Georgia,'Times New Roman',serif;color:#f5dfb1;background:#21150e}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#664425,#21150e 70%)}button,a{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #fff1a7;outline-offset:3px}#gate{text-align:center;padding:2rem}#gate a,footer a{color:#e6c17c}#room{width:min(1550px,100%);margin:auto;padding:6px clamp(4px,1vw,12px) 15px;container-type:inline-size}
 .progress-strip{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1vw,15px);font-size:clamp(10px,1.1vw,14px);padding:5px 6px;background:#2e2016;border-block:1px solid #8e6b3b66;color:#dbc299;flex-wrap:wrap}
 .progress-strip .passed{color:#c3df9c}.progress-strip .passed::before{content:'✓ ';color:#b4d488}#lab-count{font-weight:bold;color:#ffe4a3}
-.stage{position:relative;width:100%;isolation:isolate;container-type:inline-size}.stage-header{text-align:center}.lab-title,.lab-task{margin:0;text-align:center}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.choice{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;min-width:0;min-height:0;padding:5px 3px;border:3px double #b58a45;border-radius:6px;background:linear-gradient(#f5dcad,#dec090);box-shadow:0 3px 5px #1c0c06b0,inset 0 0 10px #a16b2e44;color:#392311;text-shadow:0 1px #fff0cb;font-weight:700;line-height:1.04}.choice-label{text-align:center;overflow-wrap:anywhere;flex:1;display:grid;place-items:center}.specimen{display:block;width:100%;max-width:96px;aspect-ratio:3/2;background:url('./m4-natura-icons-hd.webp') calc(var(--icon) * 12.5%) center/900% 100% no-repeat;mix-blend-mode:multiply;flex:none}.toggle-mark{width:24px;height:17px;border-radius:12px;background:#756b5a;color:#fff4d5;font:800 12px/16px system-ui;box-shadow:inset 0 1px 3px #21170d;flex:none}.choice.selected{border-color:#f6cb70;box-shadow:0 0 0 1px #f4d786,0 0 9px #f9c764; background:linear-gradient(#fff0b8,#e3bf7b)}.choice.selected .toggle-mark{background:#a66a22}.lab.passed .choice.selected{border-color:#a9c874;box-shadow:0 0 0 1px #a4ca76,0 0 8px #9dcc6a70}.lab.passed .choice.selected .toggle-mark{background:#49743d}.lab.passed .choice:not(.selected){opacity:.82}
+.stage{position:relative;width:100%;isolation:isolate;container-type:inline-size}.stage-header{text-align:center}.lab-title,.lab-task{margin:0;text-align:center}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.choice{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;min-width:0;min-height:0;padding:5px 3px;border:3px double #b58a45;border-radius:6px;background:linear-gradient(#f5dcad,#dec090);box-shadow:0 3px 5px #1c0c06b0,inset 0 0 10px #a16b2e44;color:#392311;text-shadow:0 1px #fff0cb;font-weight:700;line-height:1.04}.choice-label{text-align:center;overflow-wrap:anywhere;flex:1;display:grid;place-items:center}.specimen{display:block;width:100%;max-width:96px;aspect-ratio:3/2;background:url('./m4-natura-icons-transparent.webp') calc(var(--icon) * 12.5%) center/900% 100% no-repeat;mix-blend-mode:normal;flex:none}.toggle-mark{width:24px;height:17px;border-radius:12px;background:#756b5a;color:#fff4d5;font:800 12px/16px system-ui;box-shadow:inset 0 1px 3px #21170d;flex:none}.choice.selected{border-color:#f6cb70;box-shadow:0 0 0 1px #f4d786,0 0 9px #f9c764; background:linear-gradient(#fff0b8,#e3bf7b)}.choice.selected .toggle-mark{background:#a66a22}.lab.passed .choice.selected{border-color:#a9c874;box-shadow:0 0 0 1px #a4ca76,0 0 8px #9dcc6a70}.lab.passed .choice.selected .toggle-mark{background:#49743d}.lab.passed .choice:not(.selected){opacity:.82}
 .scene{position:relative;overflow:hidden;background:url('./m4-natura-scenes-hd.webp') center 0/100% 300% no-repeat;isolation:isolate}.lab-b .scene{background-position:center 50%}.lab-c .scene{background-position:center 100%}.scene-effect{position:absolute;inset:0;pointer-events:none;transition:clip-path .5s ease,opacity .5s ease,background .5s ease}.lab-a .scene-effect{background:url('./m4-natura-forest-hd.webp') center/100% 100% no-repeat;clip-path:inset(0 var(--forest-reveal,0%) 0 0)}.lab-b .scene-effect{inset:62% 6% 3%;background:radial-gradient(ellipse,#78664a90,#917b4b10);mix-blend-mode:multiply;opacity:var(--water-tint,0)}.lab-c .scene-effect{background:linear-gradient(90deg,#7a573a66,transparent);backdrop-filter:saturate(.55);opacity:var(--prairie-dim,0)}
 .lab-instruction{text-align:center;color:#fff2cf;font-weight:700;margin:0}.lab-check{font-weight:700;border:2px double #b28742;border-radius:6px;color:#422612;background:linear-gradient(#fce5b5,#dcb67a);box-shadow:0 2px 6px #0008;padding:8px;line-height:1.1}.lab-check:disabled:not(.passed .lab-check){opacity:.83}.lab.passed .lab-check{color:#214527;background:linear-gradient(#e3e9bb,#b9ce89);border-color:#a8c276;box-shadow:0 0 6px #a5ce7777}.final-panel{text-align:center}.check-all{color:#fff3c7;font-weight:bold;background:linear-gradient(#497342,#244e32);border:4px double #dbb364;border-radius:18px;padding:8px 18px;font-size:20px;box-shadow:0 4px 8px #0008}.check-all:disabled{opacity:.7}.feedback{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;text-align:center;background:#291c13;border-top:1px solid #966b37;font-size:14px}.feedback .good{color:#d8e9ae}.feedback .bad{color:#ffbfa2}#reset,#close-final,#verify-final{border:2px solid #b68b49;border-radius:5px;background:#4f3520;padding:6px 12px;color:#ffe5ac;white-space:nowrap}#verify-final{background:#285438}#verify-final:disabled{opacity:.5}footer{padding:10px;text-align:center;font-size:12px;color:#d0b894}#ceremony{display:flex;align-items:center;justify-content:center;gap:15px;background:#263f29;border:3px double #bfaa64;padding:18px;text-align:center}#ceremony h2,#ceremony p{margin:4px}.seal{width:65px;height:65px;border:5px double #dbc17f;border-radius:50%;display:grid;place-items:center;background:#45683c;font-size:36px}
 dialog{max-width:min(620px,95vw);background:#352316;color:#f7e4ba;border:5px double #cda45c;border-radius:12px;box-shadow:0 10px 40px #000b;padding:0}dialog::backdrop{background:#170d07cc}.dialog-inner{padding:20px}dialog h2{color:#f7d99b;margin:0 0 12px;text-align:center}dialog p{line-height:1.4}.dialog-source{font-size:13px;color:#d4be91}.final-option{display:block;width:100%;padding:12px;margin:9px 0;text-align:left;background:linear-gradient(#f4ddad,#dfc18d);border:3px double #aa7b37;border-radius:5px;color:#372416}.final-option[aria-pressed=true]{box-shadow:0 0 0 2px #f5cd79,0 0 8px #ffcf6b;background:#ffedbb}#final-feedback{color:#ffbca3;min-height:20px}.dialog-actions{display:flex;justify-content:space-between;gap:12px}
@@ -47,3 +47,43 @@ dialog{max-width:min(620px,95vw);background:#352316;color:#f7e4ba;border:5px dou
  .lab-instruction{font-size:clamp(10px,.94cqw,15px)}
 }
 @media(max-width:1050px){.lab-tools{min-height:28px}.lab-feedback{font-size:13px}.lab-clear{min-height:28px}}
+
+/* Transparent specimen cutouts: original artwork isolated from paper and green
+   card backgrounds. The individual labels and task copy are live text. */
+.choice{gap:3px;line-height:1.13}
+.specimen{mix-blend-mode:normal;background-color:transparent;filter:drop-shadow(0 1px 1px #59391b28)}
+.choice-label{overflow-wrap:normal;hyphens:manual;line-height:1.12;min-width:0;max-width:100%;text-shadow:none;font-weight:700}
+.lab-task{line-height:1.15;font-weight:700}
+@media(min-width:1051px){
+ .lab .lab-task{
+  position:absolute!important;left:var(--left);top:31.95%;
+  width:var(--width)!important;height:3.85%!important;
+  clip-path:none!important;overflow:visible!important;white-space:normal!important;
+  display:grid;place-items:center;
+  padding:2px 6px!important;margin:0!important;color:#30200e;
+  background:linear-gradient(100deg,#dfba7d,#f0d7a4 45%,#e8c994);
+  border-radius:3px;font:700 clamp(11px,1.04cqw,17px)/1.12 Georgia,serif
+ }
+ .choice{padding:5px 4px 4px;gap:3px;font-size:clamp(11px,1.04cqw,16px)}
+ .specimen{height:42%;max-width:93%;min-height:0}
+ .choice-label{font-size:clamp(11px,1.035cqw,16px)}
+ .choice[data-option="wood"] .choice-label,.choice[data-option="mono"] .choice-label,.choice[data-option="culture"] .choice-label{font-size:clamp(10.5px,.965cqw,15px)}
+ .lab-instruction{font-size:clamp(11px,1.03cqw,16px);letter-spacing:.01em}
+}
+@media(max-width:1050px){
+ .choice{gap:5px;padding:8px 4px 5px}
+ .choice-label{font-size:clamp(12px,1.5vw,16px)}
+ .specimen{max-width:100px;width:95%}
+}
+@media(max-width:760px){.choice-label{font-size:13px}.lab-task{font-size:15px}.choice{min-height:135px}}
+
+/* Fit long Basque compounds without clipping, even on narrow cards. */
+.choice-label{display:block;width:100%;flex:1 0 auto;align-content:center;overflow-wrap:anywhere;line-height:1.12}
+@media(min-width:1051px){
+ .choice{padding:3px;gap:2px}
+ .specimen{height:34%;max-width:94%}
+ .toggle-mark{height:clamp(13px,1.15cqw,18px);line-height:clamp(13px,1.15cqw,18px)}
+ .choice-label{font-size:clamp(11px,.96cqw,15px)}
+ .choice[data-option="wood"] .choice-label,.choice[data-option="mono"] .choice-label,.choice[data-option="culture"] .choice-label{font-size:clamp(10.5px,.9cqw,14px)}
+}
+@media(max-width:1050px){.choice-label{flex:1 0 auto;overflow-wrap:anywhere}.choice{min-height:145px}}

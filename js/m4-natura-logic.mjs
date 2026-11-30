@@ -1,12 +1,12 @@
 // Teacher preview only. Source: Ondorio ekologikoak, slide 28.
 export const STATIONS=Object.freeze([
- {id:'a',letter:'A',title:'Oihan tropikalaren maketa',task:'Hautatu baso-soiltzea eragin zuten bi jarduerak.',instruction:'Hautatu bi jarduera:',choices:[['protect','Basoaren babesa',0],['wood','Egurraren gehiegizko ustiapena',1],['mono','Monolaborantzako landaketak',2]],key:['wood','mono'],result:'Baso-soiltzea'},
- {id:'b',letter:'B',title:'Ibaiaren analisia',task:'Ordenatu ibaiaren kutsaduraren kausa-ondorio katea.',instruction:'Sakatu kausatik kutsatzailera (1 → 2 → 3):',choices:[['mercury','Merkurioa',5],['mining','Meatze-jarduerak',3],['waste','Meatze-hondakinak',4]],key:['mining','waste','mercury'],ordered:true,result:'Ibaien kutsadura'},
- {id:'c',letter:'C',title:'Bisontearen arrastoa',task:'Hautatu bisonteen galeraren kausa eta lotutako kultura-froga.',instruction:'Hautatu kausa eta kultura-froga:',choices:[['hunters','Ehiztari zuriak',6],['natural','Berezko desagerpena',7],['culture','Ipar Amerikako herri indigenen kultura',8]],key:['hunters','culture'],result:'Bisonteen ia desagerpena'}
+ {id:'a',letter:'A',title:'Oihan tropikalaren maketa',task:'Identifikatu oihan tropikaletako baso-soiltzearen bi kausak.',instruction:'Hautatu bi aukera.',choices:[['protect','Basoaren babesa',0],['wood','Egurraren gehiegizko ustiapena',1],['mono','Monolaborantzako landaketak',2]],key:['wood','mono'],result:'Baso-soiltzea'},
+ {id:'b',letter:'B',title:'Ibaiaren analisia',task:'Berreraiki ibaien kutsaduraren kausa-katea.',instruction:'Hautatu ordenan: 1 → 2 → 3.',choices:[['mercury','Merkurioa',5],['mining','Meatze-jarduerak',3],['waste','Meatzeetako hondakinak',4]],key:['mining','waste','mercury'],ordered:true,result:'Ibaien kutsadura'},
+ {id:'c',letter:'C',title:'Bisontearen arrastoa',task:'Identifikatu bisonteen galeraren kausa eta lotura kulturala.',instruction:'Hautatu bi aukera.',choices:[['hunters','Ehiztari zuriak',6],['natural','Desagerpen naturala',7],['culture','Bisontea, kulturan funtsezkoa',8]],key:['hunters','culture'],result:'Bisonteen ia desagerpena'}
 ]);
 export const FINAL_OPTIONS=Object.freeze([
- ['a','Bisontearen galera naturala izan zen; ez zuen herri indigenen kulturan eraginik.'],
- ['b','Ehiztari zuriek bisontea ia akabatu zuten, eta bisontea funtsezkoa zen Ipar Amerikako herri indigenen kulturan.'],
+ ['a','Bisontea berez desagertu zen, eta galerak ez zuen eraginik izan herri indigenen kulturan.'],
+ ['b','Ehiztari zuriek bisontea ia desagerrarazi zuten; animalia hori funtsezkoa zen Ipar Amerikako herri indigenen kulturan.'],
  ['c','Meatzeetako merkurioa izan zen bisonteen galeraren arrazoi nagusia.']
 ]);
 export const createState=()=>({choices:{a:[],b:[],c:[]},passed:{a:false,b:false,c:false},final:null,complete:false});

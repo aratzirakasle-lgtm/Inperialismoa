@@ -1,6 +1,6 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=27';
-import {STATIONS,FINAL_OPTIONS,createState,toggle,ready,checkStation,allStations,chooseFinal,checkFinal,clearStation} from './m4-natura-logic.mjs?v=2';
+import {STATIONS,FINAL_OPTIONS,createState,toggle,ready,checkStation,allStations,chooseFinal,checkFinal,clearStation} from './m4-natura-logic.mjs?v=3';
 const $=id=>document.getElementById(id);
 let s=createState(),authorized=false,header=null,zoomTrigger=null;
 const stationNotes={a:null,b:null,c:null};
@@ -24,7 +24,7 @@ function build(){
    const b=btn('choice');b.dataset.option=id;b.setAttribute('aria-pressed','false');
    const icon=el('span','specimen');icon.style.setProperty('--icon',art);icon.setAttribute('aria-hidden','true');
    b.append(icon,el('span','choice-label',label),el('span','toggle-mark','○'));
-   b.onclick=()=>{if(!authorized)return;if(!toggle(s,t.id,id)){stationMessage(t.id,'Kendu aukera bat lehenik.','bad');return}render();selectionNote(t)};
+   b.onclick=()=>{if(!authorized)return;if(!toggle(s,t.id,id)){stationMessage(t.id,'Aukera bat kendu behar duzu beste bat hautatu aurretik.','bad');return}render();selectionNote(t)};
    if(t.ordered){b.draggable=true;b.ondragstart=e=>{if(authorized&&!s.passed[t.id]){e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='copy'}else e.preventDefault()}}
    choices.append(b)
   }
@@ -55,7 +55,7 @@ function render(){
  $('final-progress').classList.toggle('passed',s.complete);
  $('ceremony').hidden=!s.complete;
 }
-$('check-all').onclick=()=>{if(!authorized||s.complete)return;if(!allStations(s)){const next=STATIONS.find(t=>!s.passed[t.id]);message('Lehenik, egiaztatu hiru simulazioak (A, B eta C).','bad');stationMessage(next.id,'Osatu eta egiaztatu simulazioa.','bad');document.querySelector('[data-lab="'+next.id+'"] .choice:not(:disabled)')?.focus();return}$('final-feedback').textContent='';$('final-dialog').showModal();$('final-options').querySelector('[aria-pressed=true], button').focus()};
+$('check-all').onclick=()=>{if(!authorized||s.complete)return;if(!allStations(s)){const next=STATIONS.find(t=>!s.passed[t.id]);message('Lehenik, egiaztatu hiru simulazioak (A, B eta C).','bad');stationMessage(next.id,'Osatu simulazio hau eta sakatu Egiaztatu.','bad');document.querySelector('[data-lab="'+next.id+'"] .choice:not(:disabled)')?.focus();return}$('final-feedback').textContent='';$('final-dialog').showModal();$('final-options').querySelector('[aria-pressed=true], button').focus()};
 $('close-final').onclick=()=>$('final-dialog').close();
 $('close-scene').onclick=()=>$('scene-dialog').close();$('scene-dialog').addEventListener('close',()=>{$('scene-enlarged').replaceChildren();if(authorized)zoomTrigger?.focus({preventScroll:true});zoomTrigger=null});
 $('verify-final').onclick=()=>{if(!authorized)return;if(!checkFinal(s)){$('final-feedback').textContent='Berrikusi 28. diapositiba eta hautatu beste interpretazio bat.';return}header?.setComplete(true);$('final-dialog').close();render();message('✓ V. ariketa gaindituta!','good');$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'})};
