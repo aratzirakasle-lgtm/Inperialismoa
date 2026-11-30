@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="196" viewBox="0 0 420 196" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff1b1"/><stop offset=".12" stop-color="#ac6b25"/><stop offset=".24" stop-color="#e7bc65"/><stop offset=".39" stop-color="#76400f"/><stop offset=".55" stop-color="#f8d480"/><stop offset=".73" stop-color="#946021"/><stop offset=".87" stop-color="#e6b35a"/><stop offset="1" stop-color="#5a2c0a"/></linearGradient>
+ <linearGradient id="highlight" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff3ba"/><stop offset=".25" stop-color="#d5a448"/><stop offset=".53" stop-color="#87501c"/><stop offset=".78" stop-color="#f7cf71"/><stop offset="1" stop-color="#a36a24"/></linearGradient>
+ <radialGradient id="paper" cx="48%" cy="37%" r="79%"><stop stop-color="#fff1c8"/><stop offset=".57" stop-color="#f4dba3"/><stop offset=".86" stop-color="#d3a768"/><stop offset="1" stop-color="#ac713a"/></radialGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbe39c"/><stop offset=".38" stop-color="#e5b55d"/><stop offset=".61" stop-color="#9d6021"/><stop offset=".85" stop-color="#f2ca75"/><stop offset="1" stop-color="#6e380e"/></linearGradient>
+ <pattern id="fiber" width="9" height="8" patternUnits="userSpaceOnUse"><path d="M1 3l2-1M7 6l1-2M4 8l1-1" stroke="#754824" stroke-width=".34" opacity=".19"/><circle cx="6" cy="1" r=".4" fill="#fff3c9" opacity=".6"/></pattern>
+ <g id="acanthus">
+  <path d="M11 49Q8 38 14 29Q23 19 34 22Q40 25 36 31Q31 36 25 31Q24 27 29 26Q19 24 16 35Q13 43 20 48Q26 51 30 47Q35 41 29 38Q25 37 25 41" fill="none" stroke="#6b350e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M11 49Q8 38 14 29Q23 19 34 22Q40 25 36 31Q31 36 25 31Q24 27 29 26Q19 24 16 35Q13 43 20 48Q26 51 30 47Q35 41 29 38Q25 37 25 41" fill="none" stroke="url(#highlight)" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M15 27Q16 10 34 11Q29 19 20 21Q30 16 44 14Q41 25 30 26L21 27Q29 32 20 36L14 34Q8 33 11 25Z" fill="url(#leaf)" stroke="#754213" stroke-width=".85"/>
+  <path d="M18 29Q24 20 36 17M21 22Q26 15 33 13M19 30L15 34" fill="none" stroke="#fff1b8" stroke-width=".8"/>
+  <path d="M33 14Q39 5 53 7Q48 13 40 14L57 13Q54 20 43 20Q49 21 51 25Q41 29 35 21" fill="url(#leaf)" stroke="#704013" stroke-width=".8"/>
+  <path d="M38 18Q44 13 50 11M39 19Q46 18 49 17" stroke="#fff2b7" stroke-width=".65" fill="none"/>
+  <circle cx="12" cy="12" r="4.3" fill="url(#highlight)" stroke="#6f3a12" stroke-width="1"/><circle cx="11" cy="11" r="1.2" fill="#fff2be"/>
+ </g>
+ <g id="finial"><path d="M-39 0Q-27-12-14-2Q-8 2-4 0Q-10-6 0-13Q10-6 4 0Q8 2 14-2Q27-12 39 0Q26-3 20 4Q11 10 4 6L0 13-4 6Q-11 10-20 4Q-26-3-39 0Z" fill="url(#leaf)" stroke="#7d4515" stroke-width="1.1"/><path d="M-34 0Q-25-5-17 1Q-9 5-4 2M34 0Q25-5 17 1Q9 5 4 2M0-9V8" stroke="#ffedac" stroke-width=".9" fill="none"/></g>
+</defs>
+<!-- A stepped, non-rectangular cast-metal perimeter, not a flat card. -->
+<path d="M32 4H388Q394 5 394 12L406 14V27Q417 30 417 40V156Q417 166 406 169V182L394 184Q394 192 388 192H32Q26 192 26 184L14 182V169Q3 166 3 156V40Q3 30 14 27V14L26 12Q26 5 32 4Z" fill="#54290c" stroke="#2c1608" stroke-width="2"/>
+<path d="M33 6H387Q390 6 391 15L403 17V30Q414 32 414 41V155Q414 164 403 166V179L391 181Q390 190 387 190H33Q30 190 29 181L17 179V166Q6 164 6 155V41Q6 32 17 30V17L29 15Q30 6 33 6Z" fill="url(#metal)" stroke="#f6d78e" stroke-width="1.5"/>
+<path d="M38 14H382L386 23 395 25V36L406 44V152L395 160V171L386 173 382 182H38L34 173 25 171V160L14 152V44L25 36V25L34 23Z" fill="#693b13" stroke="#e9b65b" stroke-width="1.7"/>
+<path d="M43 20H377L380 29 389 31V40L399 47V149L389 156V165L380 167 377 176H43L40 167 31 165V156L21 149V47L31 40V31L40 29Z" fill="url(#paper)" stroke="#ffdfa0" stroke-width="2"/>
+<path d="M43 20H377L380 29 389 31V40L399 47V149L389 156V165L380 167 377 176H43L40 167 31 165V156L21 149V47L31 40V31L40 29Z" fill="url(#fiber)"/>
+<path d="M60 26H360M60 170H360M27 58V138M393 58V138" fill="none" stroke="#a36b2e" stroke-width="1" stroke-dasharray="1.4 3.2" stroke-linecap="round"/>
+<path d="M58 10H362M58 186H362M10 55V141M410 55V141" fill="none" stroke="#ffefb5" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M59 12H361M59 184H361M12 56V140M408 56V140" fill="none" stroke="#91531b" stroke-width="1.6" stroke-dasharray="2.5 2"/>
+<use href="#acanthus"/><use href="#acanthus" transform="translate(420 0) scale(-1 1)"/><use href="#acanthus" transform="translate(0 196) scale(1 -1)"/><use href="#acanthus" transform="translate(420 196) scale(-1 -1)"/>
+<use href="#finial" transform="translate(210 181) scale(.8)"/>
+<use href="#finial" transform="translate(210 15) scale(.75 -0.75)"/>
+</svg>

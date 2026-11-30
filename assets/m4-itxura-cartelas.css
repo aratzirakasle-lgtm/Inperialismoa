@@ -1,0 +1,67 @@
+/* Final museum plaques: shaped, sculpted brass castings with live text.
+   This sheet is scoped to room III. Other exercises and scoring are untouched. */
+.reference-replica .replica-phase-plaques{gap:clamp(10px,1.5cqw,24px);padding-top:17px}
+.reference-replica .replica-phase-plaques button,.reference-replica .claim{
+ --plate-shadow:drop-shadow(0 4px 3px #000b);--plate-tone:brightness(.98) saturate(.95);
+ position:relative;isolation:isolate;border:0;border-radius:0;background:none;color:#40270f;
+ box-shadow:none;text-shadow:0 1px #ffedc375;overflow:visible;
+ transition:transform .16s ease,filter .16s ease
+}
+.reference-replica .replica-phase-plaques button::after,.reference-replica .claim::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border:0;border-image:none;border-radius:0;
+ background:url('./m4-itxura-cartela-tallada.svg') center/100% 100% no-repeat;
+ filter:var(--plate-tone) var(--plate-shadow);opacity:1;box-shadow:none
+}
+.reference-replica .replica-phase-plaques button::before{display:none;content:none}
+.reference-replica .replica-phase-plaques button{min-height:clamp(78px,7.8cqw,122px);padding:17px 18px 13px;gap:3px}
+.reference-replica .replica-phase-plaques button strong{font-size:clamp(16px,1.55cqw,26px);font-weight:700;line-height:1.04}
+.reference-replica .replica-phase-plaques button small{color:#704b25;font-size:clamp(11px,.92cqw,15px)}
+.reference-replica .phase-medallion,.reference-replica .claim-letter{
+ position:absolute;z-index:4;left:50%;top:-12px;transform:translateX(-50%);display:grid;place-items:center;
+ width:clamp(48px,4.7cqw,72px);height:clamp(29px,2.7cqw,42px);
+ border:3px solid #dcb15b;border-radius:50%;
+ background:radial-gradient(ellipse at 40% 24%,#a85b36 0,#74321c 42%,#4a1a0c 83%);
+ color:#fff1b9;text-shadow:0 2px 2px #361508;font:700 clamp(17px,1.6cqw,25px)/1 Georgia,serif;
+ box-shadow:0 0 0 1px #6b3b13,0 0 0 3px #e6bf6c,0 0 0 4px #663411,inset 0 0 0 1px #f7d388,inset 0 0 7px #311307,0 5px 5px #0009
+}
+.reference-replica .phase-medallion::before,.reference-replica .phase-medallion::after,.reference-replica .claim-letter::before,.reference-replica .claim-letter::after{
+ content:'';position:absolute;top:50%;width:15px;height:7px;transform:translateY(-50%) rotate(-12deg);
+ border:1px solid #9c601e;border-radius:70% 20% 65% 25%;background:linear-gradient(175deg,#fff1ad,#e7b052 35%,#9f6322 55%,#eac476);
+ box-shadow:0 1px 2px #321a09;pointer-events:none
+}
+.reference-replica .phase-medallion::before,.reference-replica .claim-letter::before{left:-17px}
+.reference-replica .phase-medallion::after,.reference-replica .claim-letter::after{right:-17px;transform:translateY(-50%) scaleX(-1) rotate(-12deg)}
+.reference-replica .replica-phase-plaques button[aria-current=step],.reference-replica .claim[aria-pressed=true]{
+ --plate-tone:brightness(1.09) saturate(1.18);--plate-shadow:drop-shadow(0 0 6px #f4c46f99) drop-shadow(0 4px 4px #000b);
+ background:none;border:0;box-shadow:none;color:#42260e
+}
+.reference-replica .replica-phase-plaques button[aria-current=step] .phase-medallion,.reference-replica .claim[aria-pressed=true] .claim-letter{
+ background:radial-gradient(ellipse at 40% 24%,#ce8c39,#93551b 42%,#54290e 85%);color:#fff3bc
+}
+.reference-replica .replica-phase-plaques button.passed,.reference-replica .claim.verified{
+ --plate-tone:brightness(1.02) saturate(.89);--plate-shadow:drop-shadow(0 0 5px #a0bc6a88) drop-shadow(0 4px 3px #000b);
+ background:none;border:0;box-shadow:none;color:#334625;opacity:1
+}
+.reference-replica .replica-phase-plaques button.passed .phase-medallion,.reference-replica .claim.verified .claim-letter{
+ background:radial-gradient(ellipse at 40% 24%,#688e43,#33532d 47%,#182e1c 86%);border-color:#e4c978;color:#fff4c4
+}
+.reference-replica .replica-phase-plaques button:disabled{opacity:1;filter:none;--plate-tone:brightness(.86) saturate(.68)}
+.reference-replica .replica-phase-plaques button:disabled strong,.reference-replica .replica-phase-plaques button:disabled small{color:#533b27}
+.reference-replica .replica-phase-plaques button:disabled .phase-medallion{background:radial-gradient(ellipse at 40% 24%,#887456,#55412c 55%,#36261c)}
+.reference-replica .replica-phase-plaques button:not(:disabled):hover,.reference-replica .claim:not(:disabled):hover{transform:translateY(-2px);filter:none;--plate-shadow:drop-shadow(0 0 5px #e9b95766) drop-shadow(0 6px 5px #000b)}
+.reference-replica .claim{min-height:clamp(150px,13.2cqw,205px);padding:30px clamp(19px,2cqw,32px) 25px;line-height:1.24;font-size:clamp(14px,1.38cqw,21px);font-weight:600;display:flex;align-items:center;justify-content:center}
+.reference-replica .claim::after{content:none;display:none}
+.reference-replica .claim.verified::after{content:'✓';display:grid;position:absolute;top:12px;right:13px;left:auto;bottom:auto;transform:none;width:25px;height:25px;place-items:center;border:3px double #f1d591;border-radius:50%;background:#345d36;color:#fff3c5;font:800 15px/1 system-ui;box-shadow:0 2px 4px #0006;z-index:5}
+.reference-replica .claim-body{position:relative;z-index:1;overflow-wrap:anywhere;max-width:100%}
+.reference-replica .claim:disabled:not(.verified){opacity:.82}
+.reference-replica .claims{gap:clamp(12px,1.5cqw,24px);padding-top:7px}
+.reference-replica .evidence{border:3px double #9c6a30;border-radius:6px 2px 6px 2px;background:radial-gradient(ellipse at 50% 20%,#fff0c3,#d6ae72),#e2c38a;box-shadow:0 3px 4px #0008,inset 0 0 0 1px #f6db9d;padding:8px 10px}
+.reference-replica .evidence .thumb{border:3px double #a77a3b;box-shadow:0 1px 3px #69441c55}
+.reference-replica .evidence .mark{border:1px solid #98703b;background:linear-gradient(#f7e3ad,#caa46d);border-radius:50%;font-weight:800}
+.reference-replica .evidence[aria-pressed=true]{border-color:#e7bf6b;background:radial-gradient(#fff0b8,#e6c384);box-shadow:0 0 0 1px #eac777,0 3px 5px #0008}
+.reference-replica .evidence.verified{border-color:#adc57c;background:radial-gradient(#f0f3cb,#c7d39c)}
+.reference-replica .evidence.verified .mark{background:#365c37;border-color:#78964e;color:#fff3c5}
+.reference-replica .replica-phase-plaques button:focus-visible,.reference-replica .claim:focus-visible{outline:2px solid #ffda84;outline-offset:3px}
+@media(min-width:1051px) and (max-height:850px){.reference-replica .replica-phase-plaques{padding-top:14px}.reference-replica .replica-phase-plaques button{min-height:80px}}
+@media(max-width:760px){.reference-replica .replica-phase-plaques{padding:16px 8px 4px;gap:7px}.reference-replica .replica-phase-plaques button{min-height:80px;padding:17px 9px 10px}.reference-replica .replica-phase-plaques button strong{font-size:13px;overflow-wrap:anywhere}.reference-replica .replica-phase-plaques button small{font-size:10px}.reference-replica .phase-medallion,.reference-replica .claim-letter{width:37px;height:25px;top:-9px;font-size:15px;border-width:2px}.reference-replica .phase-medallion::before,.reference-replica .phase-medallion::after,.reference-replica .claim-letter::before,.reference-replica .claim-letter::after{width:9px;height:5px}.reference-replica .phase-medallion::before,.reference-replica .claim-letter::before{left:-11px}.reference-replica .phase-medallion::after,.reference-replica .claim-letter::after{right:-11px}.reference-replica .claim{min-height:112px;padding:24px 24px 21px;font-size:16px}.reference-replica .claim.verified::after{width:22px;height:22px;right:11px;top:10px;font-size:13px}.reference-replica .evidence{padding:6px}}
+@media(prefers-reduced-motion:reduce){.reference-replica .replica-phase-plaques button,.reference-replica .claim{transition:none}}
