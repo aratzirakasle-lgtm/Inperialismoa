@@ -1,7 +1,7 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=26';
 let missionHeader=null;
-import {CLUES,OPTIONS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=1';
+import {CLUES,OPTIONS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=2';
 const $=id=>document.getElementById(id);
 let s=createState(),authorized=false,x=50,y=50,selected=null,drag=null;
 const button=(text,attrs={})=>{const b=document.createElement('button');b.type='button';b.textContent=text;for(const [k,v] of Object.entries(attrs))b.setAttribute(k,v);return b};
@@ -16,7 +16,7 @@ function drawClues(){
  for(const c of CLUES){
  const found=s.found.has(c.id),el=document.createElement('div');el.className='clue '+(found?'found':'unknown');
  el.append(found?icon(c.id):Object.assign(document.createElement('span'),{className:'unknown-icon',textContent:'?'}),Object.assign(document.createElement('b'),{textContent:found?c.name:'Ezkutuko aztarna '+(CLUES.indexOf(c)+1)}),Object.assign(document.createElement('span'),{className:'mark',textContent:found?'✓':'◇'}));$('clues').append(el);
- if(found){const m=document.createElement('span');m.className='found-marker';m.style.left=c.x+'%';m.style.top=c.y+'%';m.textContent='✓';$('markers').append(m)}
+ if(found||c.id==='d'){const m=document.createElement('span');m.className=found?'found-marker':'replica-unfound-marker';m.style.left=c.x+'%';m.style.top=c.y+'%';m.textContent=found?'✓':'+';$('markers').append(m)}
  }
  $('found-count').textContent=s.found.size+' / 4';$('next1').disabled=!s.passed[0];
 }
