@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';import {chromium} from 'playwright';import {mkdir} from 'node:fs/promises';
+const browser=await chromium.launch({channel:process.env.SMOKE_USE_CHROME==='1'?'chrome':undefined,headless:true,args:['--no-sandbox']});
+const base='http://127.0.0.1:8765/naturaren-orbainak.html?preview=1';
+async function open(role,viewport,url=base){const context=await browser.newContext({viewport});await context.route('https://cdn.jsdelivr.net/**',route=>route.fulfill({contentType:'application/javascript',body:'window.supabase={createClient:()=>({auth:{getUser:async()=>({data:{user:{id:"fake"}},error:null}),onAuthStateChange:()=>{}},from:()=>({select:()=>({eq:()=>({single:async()=>({data:{role:'+JSON.stringify(role)+'},error:null})})})})})};'}));const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);return {context,page,errors}}
+try{await mkdir('test-output',{recursive:true});for(const [role,url] of [['student',base],['teacher',base.split('?')[0]]]){const {context,page}=await open(role,{width:1366,height:900},url);await page.locator('#gate').filter({hasText:'Irakaslearen saioa behar da'}).waitFor();assert.equal(await page.locator('#room').isVisible(),false);await context.close()}
+for(const viewport of [{width:1366,height:1000},{width:390,height:844}]){
+const {context,page,errors}=await open('teacher',viewport);try{
+await page.locator('#room').waitFor();assert.equal(await page.locator('.choice').count(),9);assert.equal(await page.locator('.choice[aria-pressed=true]').count(),0);assert.equal(await page.locator('#lab-count').innerText(),'0 / 3');assert.match(await page.locator('.source').innerText(),/Ondorio ekologikoak.*28\. diapositiba/);
+for(const name of ['stage','icons','scenes','forest'])assert.ok((await page.request.get(new URL('/assets/m4-natura-'+name+'.webp',page.url()).href)).ok());
+await page.screenshot({path:'test-output/m4-natura-'+viewport.width+'-initial.png',fullPage:true});
+await page.locator('#check-all').click();assert.equal(await page.locator('#final-dialog').isVisible(),false);
+const click=id=>page.locator('[data-option="'+id+'"]').click();const check=id=>page.locator('[data-check="'+id+'"]').click();
+await click('protect');await click('wood');await check('a');assert.equal(await page.locator('#lab-count').innerText(),'0 / 3');await click('protect');await click('mono');await check('a');assert.equal(await page.locator('#lab-count').innerText(),'1 / 3');
+await click('mercury');await click('mining');await click('waste');await check('b');assert.equal(await page.locator('#lab-count').innerText(),'1 / 3');await click('mercury');await click('mercury');await check('b');assert.equal(await page.locator('#lab-count').innerText(),'2 / 3');
+await click('hunters');await click('natural');await check('c');assert.equal(await page.locator('#lab-count').innerText(),'2 / 3');await click('natural');await click('culture');await check('c');assert.equal(await page.locator('#lab-count').innerText(),'3 / 3');
+await page.locator('#check-all').click();await page.locator('#final-dialog').waitFor();await page.locator('[data-final="a"]').click();await page.locator('#verify-final').click();assert.equal(await page.locator('#ceremony').isVisible(),false);await page.locator('[data-final="b"]').click();await page.locator('#verify-final').click();await page.locator('#ceremony').waitFor();assert.equal(await page.locator('.m4-mission-plaque.is-current.is-complete').count(),1);assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('m4-preview-completion-v1:fake'))),[5]);
+await page.screenshot({path:'test-output/m4-natura-'+viewport.width+'-complete.png',fullPage:true});
+page.on('dialog',dlg=>dlg.accept());await page.locator('#reset').click();assert.equal(await page.locator('#lab-count').innerText(),'0 / 3');assert.equal(await page.locator('#ceremony').isVisible(),false);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
+}finally{await context.close()}}
+console.log('M4 V: teacher access, three simulations, erroneous choices, final challenge, mission completion, reset, desktop/mobile verified.');
+}finally{await browser.close()}
