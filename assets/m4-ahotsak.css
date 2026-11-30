@@ -65,3 +65,23 @@ button,a{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Keep the shared team-progress dialogue independent from local exhibit styles. */
 .m3-class-dialog button{font:inherit}.m3-class-dialog .m1-class-close{font-size:19px}
+
+/* Phase III: the actual three adjoining frames from the supplied storyboard.
+   Their Spanish headings were removed; all captions, slots and card contents are live HTML.
+   Slot positions are measured on the 362 × 148 original crop. */
+.mural-columns{position:relative;display:grid;grid-template-columns:34.8% 31.2% 34%;gap:0;aspect-ratio:362/148;min-height:258px;background:url('./m4-ahotsak-mural.webp') center/100% 100% no-repeat;filter:drop-shadow(0 3px 4px #62401c77)}
+.mural-column,.mural-column.common{position:relative;display:block;min-width:0;padding:0;border:0;outline:0;border-radius:0;background:transparent;box-shadow:none}
+.mural-column h3{position:absolute;top:3%;left:5%;right:5%;height:24%;min-height:0;margin:0;padding:2px;gap:4px;border:0;justify-content:center;text-shadow:0 1px 2px #302010;line-height:1.04;font-size:clamp(14px,2.1vw,27px)}
+.mural-column h3 small{font-size:clamp(10px,1.3vw,17px)}
+.mural-column.common h3{top:4.5%;height:25%}
+.mural-column .mural-slots{position:absolute;top:30.4%;left:9.5%;right:7.5%;height:59%;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:4.5%;padding:0;border:0;border-radius:0;background:transparent}
+.mural-column.common .mural-slots{top:34%;left:8.5%;right:8%;height:40%;grid-template-rows:repeat(2,minmax(0,1fr));gap:7%}
+.mural-column.america .mural-slots{left:7.5%;right:9.5%}
+.mural-slot{min-height:0;height:100%;width:100%;border-radius:8px;font-size:clamp(12px,1.65vw,22px);line-height:1.1;padding:3px 6px}
+.mural-slot.empty{border:2px solid transparent;background:transparent;box-shadow:none}
+.mural-slot.empty span{opacity:0}
+.mural-slot.empty.drop-ready,.mural-slot.empty:hover:not(:disabled),.mural-slot.empty:focus-visible,.mural-slot.empty.drag-over{border:2px dashed #9f6b2e;background:#fff0bd55}
+.mural-slot.empty.drop-ready span,.mural-slot.empty:hover span,.mural-slot.empty:focus-visible span{opacity:.7}
+.mural-slot.filled{border:3px double #967045;background:linear-gradient(180deg,#fff0ca,#e7c68b)}
+.mural-slot.verified{background:linear-gradient(#e9efba,#afcc84);border-color:#527f43;padding-right:19px}
+@media(max-width:680px){.mural-columns{min-height:260px}.mural-column h3{font-size:clamp(11px,2.4vw,16px)}.mural-column h3 small{font-size:clamp(9px,1.8vw,12px)}.mural-slot{font-size:clamp(10px,2.2vw,14px);padding:3px 3px}.mural-slot.verified{padding-right:10px}.mural-slot.verified:after{font-size:10px;right:2px;top:2px}}
