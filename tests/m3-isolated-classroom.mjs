@@ -27,6 +27,7 @@ const allowed=new Map([
  ['mission3_check_berlin',['p_stage','p_draft']],
  ['mission3_class_progress_members',[]],
  ['teacher_mission3_observations',[]],
+ ['mission3_start_observation',['p_exercise']],
  ['museum_own_mission_dates',[]],
  ['teacher_set_mission3_access',['p_class_id','p_open']]
 ]);
@@ -151,6 +152,11 @@ async function counts(exercises,badges){
 async function parallelRooms(){
  for(let e=1;e<=6;e++){
   const initial=await all(r=>load(r.uid,e));assert.ok(initial.every(x=>x.revision===0&&Object.keys(x.draft).length===0));
+  const prefetch=await call(teacher,'teacher_mission3_observations');assert.ok(prefetch.filter(r=>r.exercise===e).every(r=>r.elapsed_seconds===null));
+  assert.ok((await all(r=>call(r.uid,'mission3_start_observation',{p_exercise:e}))).every(Boolean));
+  const entered=await call(teacher,'teacher_mission3_observations');assert.ok(entered.filter(r=>r.exercise===e).every(r=>r.elapsed_seconds!==null&&r.checks===0&&r.submissions===0));
+  if(e<6)assert.equal((await rpc(roster[0].uid,'mission3_start_observation',{p_exercise:e+1})).error.code,'42501');
+  assert.equal((await rpc(teacher,'mission3_start_observation',{p_exercise:e})).error.code,'42501');
   if(e<6)assert.equal((await rpc(roster[0].uid,'mission3_load_draft',{p_exercise:e+1})).error.code,'42501');
   // 30 independent transactions race on the same initial revision within each team.
   const race=await all(r=>save(r.uid,e,0,{wrong:r.uid}));
@@ -172,7 +178,9 @@ async function parallelRooms(){
   }finally{for(const s of stores)s.dispose();}
   await counts(e*10,e===6?10:0);
  }
- const observation=await call(teacher,'teacher_mission3_observations');eq(observation.length,60);assert.ok(observation.every(r=>r.completed&&r.submissions===4&&r.submission_errors===3&&r.errors_since_progress===0));
+ const observation=await call(teacher,'teacher_mission3_observations');eq(observation.length,60);assert.ok(observation.every(r=>r.completed&&r.elapsed_seconds!==null&&r.submissions===4&&r.submission_errors===3&&r.errors_since_progress===0));
+ const elapsed=observation.map(r=>r.elapsed_seconds);await sleep(1100);const after=await call(teacher,'teacher_mission3_observations');eq(after.map(r=>r.elapsed_seconds),elapsed);eq(await call(roster[0].uid,'mission3_start_observation',{p_exercise:6}),false);
+ console.log('Room timers: prefetch excluded, shared start, sequential authorization, frozen completion verified.');
  const boards=await all(r=>call(r.uid,'mission3_class_progress_members'));
  assert.ok(boards.every(b=>b.length===10&&b.every(x=>x.mission_completed)));
  eq(await call(outside,'museum_own_mission_dates'),[]);

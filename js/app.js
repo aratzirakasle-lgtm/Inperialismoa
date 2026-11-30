@@ -1,4 +1,4 @@
-import {renderMission3Observations} from './m3-teacher-observations.mjs?v=phase7-1';
+import {renderMission3Observations,tickMission3Timers} from './m3-teacher-observations.mjs?v=phase7-2';
 import { renderTeacherLiveProgress,indexTeacherActivity } from "./teacher-live-progress.js?v=20261124-atlas2";
 import { startClassAccess, stopClassAccess, renderClassAccessControls } from "./class-access.js?v=20261124-access2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_MODE } from "./config.js";
@@ -36,7 +36,7 @@ const key = "inperialismoa-demo-v1";
 let conceptCHome=new URLSearchParams(location.search).get("museo")!=="anterior";
 let demoData; let db=null; let demo=false; let user=null; let teams=[],missions=[],progress=[],claims=[],submissions=[],profiles=[],attempts=[],answerDetails=[],assessments=[],classes=[],mission1FifthStates=[];let teacherClassId="";let teacherPreview=false;let teacherPreviewTeamId=null;let currentMission=0,teacherTab="overview",continent="Africa",selectedCountry=null;let galleryQuestionsOpen=false;let galleryStates=[];let galleryTeamDrafts=[];let galleryHistory=[];let biSistemaStates=[];let biSistemaTeamDrafts=[];let biSistemaAttempts=[];let empireDossierStates=[];let empireDossierAttempts=[];let responses={},checkFeedback=null;let realtimeChannel=null;let realtimeRefreshing=false,realtimeDirty=false;
 let mission2Open=false,m2Rows=[],m2Error=false;
-let mission3Open=false,m3Release=[],m3Rows=[],m3Error=false,m3Observations=[],m3ObservationError=true;
+let mission3Open=false,m3Release=[],m3Rows=[],m3Error=false,m3Observations=[],m3ObservationError=true,m3ObservationAnchor=0,m3TimerTicker=null;
 let teacherActivity=new Map(),teacherActivityError=true,teacherLastSync=null,teacherActivityRequest=null,teacherMissionDates=new Map(),teacherDatesError=true;
 let classProgressRows=[],classProgressError=false,classProgressTicker=null;
 let classStudentRoster=[],issuedClassCredentials=[];
@@ -142,8 +142,8 @@ async function syncMission3Status(forUser=user?.id,{paint=true}={}){
  if(accountIsTeacher()){
   const [release,board,observation]=await Promise.all([db.rpc('teacher_mission3_release_status',{}),db.rpc('mission3_class_progress_members',{}),db.rpc('teacher_mission3_observations',{})].map(x=>Promise.resolve(x).catch(error=>({error}))));
   if(user?.id!==forUser)return;
-  m3Release=release.error?[]:release.data||[];m3Rows=board.error?[]:board.data||[];m3Error=!!board.error;m3Observations=Array.isArray(observation.data)?observation.data:[];m3ObservationError=!!observation.error;
-  const target=$('#m3-teacher-controls');if(paint&&target&&!target.contains(document.activeElement))target.innerHTML=mission3TeacherControls();else if(paint&&$('#m3-observations'))$('#m3-observations').innerHTML=renderMission3Observations(m3Observations,{classId:teacherClassId||null,error:m3ObservationError});
+  m3Release=release.error?[]:release.data||[];m3Rows=board.error?[]:board.data||[];m3Error=!!board.error;m3Observations=Array.isArray(observation.data)?observation.data:[];m3ObservationError=!!observation.error;m3ObservationAnchor=Date.now();
+  const target=$('#m3-teacher-controls');if(paint&&target&&!target.contains(document.activeElement))target.innerHTML=mission3TeacherControls();else if(paint&&$('#m3-observations'))$('#m3-observations').innerHTML=renderMission3Observations(m3Observations,{classId:teacherClassId||null,error:m3ObservationError,anchor:m3ObservationAnchor});
  }else{
   let next=false;try{const r=await db.rpc('mission3_access_status',{});next=!r.error&&r.data===true;}catch{}
   if(user?.id!==forUser)return;
@@ -151,12 +151,14 @@ async function syncMission3Status(forUser=user?.id,{paint=true}={}){
  }
 }
 function stopClassProgressPolling(){
+ if(m3TimerTicker!==null)clearInterval(m3TimerTicker);m3TimerTicker=null;
  if(classProgressTicker!==null)clearInterval(classProgressTicker);
  classProgressTicker=null;
 }
 function startClassProgressPolling(){
  stopClassProgressPolling();
  if(demo)return;
+ if(accountIsTeacher())m3TimerTicker=setInterval(()=>{if(user&&isTeacher()&&!document.hidden)tickMission3Timers($('#m3-observations'));},1000);
  classProgressTicker=setInterval(()=>{
    if(user&&!document.hidden)void syncClassProgress();
  },15000);
@@ -417,7 +419,7 @@ async function syncTeacherActivity(forUser=user?.id){
 }
 function mission3TeacherControls(){
  const rows=classes.map(c=>{const r=m3Release.find(x=>String(x.class_id)===String(c.id));const open=r?.is_open===true;return '<tr><td>'+esc(c.name)+'</td><td>'+(!r?'Estado no confirmado':!r.ready?'En pruebas · Cerrada':open?'IREKITA · Abierta':'ITXITA · Cerrada')+'</td><td><button class="btn '+(open?'outline':'primary')+'" data-m3-class="'+esc(c.id)+'" data-m3-open="'+(!open)+'" '+(!r||!r.ready&&!open?'disabled':'')+'>'+(open?'Cerrar misión 3':'Abrir misión 3')+'</button></td></tr>'}).join('');
- return '<h3>3. misioa · Control de apertura por clase</h3><p class="card-sub">La apertura requiere autorización global y que el equipo haya superado la segunda misión.</p><div class="table-scroll"><table><thead><tr><th>Clase</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+rows+'</tbody></table></div><p id="m3-access-result" role="status"></p><h4>Taldeen aurrerapena · 6 ariketa</h4>'+renderMission1ClassProgress(m3Rows,{classId:teacherClassId||null,missionId:3,error:m3Error})+'<section id="m3-observations" aria-label="Seguimiento formativo">'+renderMission3Observations(m3Observations,{classId:teacherClassId||null,error:m3ObservationError})+'</section>';
+ return '<h3>3. misioa · Control de apertura por clase</h3><p class="card-sub">La apertura requiere autorización global y que el equipo haya superado la segunda misión.</p><div class="table-scroll"><table><thead><tr><th>Clase</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+rows+'</tbody></table></div><p id="m3-access-result" role="status"></p><h4>Taldeen aurrerapena · 6 ariketa</h4>'+renderMission1ClassProgress(m3Rows,{classId:teacherClassId||null,missionId:3,error:m3Error})+'<section id="m3-observations" aria-label="Seguimiento formativo">'+renderMission3Observations(m3Observations,{classId:teacherClassId||null,error:m3ObservationError,anchor:m3ObservationAnchor})+'</section>';
 }
 function mission2TeacherControls(){
  const rows=classes.map(c=>{const known=typeof c.mission2_open==='boolean',open=c.mission2_open===true;return '<tr><td>'+esc(c.name)+'</td><td>'+(!known?'Estado no confirmado':open?'IREKITA · Abierta':'ITXITA · Cerrada')+'</td><td><button class="btn '+(open?'outline':'primary')+'" data-m2-class="'+esc(c.id)+'" data-m2-open="'+(!open)+'" '+(known?'':'disabled')+'>'+(open?'🔒 Cerrar misión 2':'🔓 Abrir misión 2')+'</button></td></tr>'}).join('');

@@ -282,8 +282,31 @@ BEGIN
  EXECUTE replace(replace(d,reject_marker,'THEN PERFORM private.mission3_record_observation(p_exercise,''submit'',false); RETURN private.mission3_snapshot(v_team,p_exercise,''rejected''); END IF;'),complete_marker,'PERFORM private.mission3_record_observation(p_exercise,''submit'',true); '||complete_marker);
 END;$patch$;
 
+-- Start once on explicit student entry, never on background draft prefetch.
+CREATE FUNCTION classroom_progress_internal.mission3_start_observation(p_exercise integer)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $fn$
+DECLARE v_team uuid; v_now timestamptz:=clock_timestamp();
+BEGIN
+ v_team:=private.mission3_require_team(p_exercise);
+ IF EXISTS(SELECT 1 FROM public.mission3_exercise_completions WHERE team_id=v_team AND exercise=p_exercise) THEN RETURN false; END IF;
+ BEGIN
+  INSERT INTO private.mission3_observations(team_id,exercise,first_activity,last_activity)
+  VALUES(v_team,p_exercise,v_now,v_now) ON CONFLICT(team_id,exercise) DO NOTHING;
+ EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'M3 timer unavailable (%)',SQLSTATE; RETURN false;
+ END;
+ RETURN true;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION classroom_progress_internal.mission3_start_observation(integer) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION classroom_progress_internal.mission3_start_observation(integer) TO authenticated;
+CREATE FUNCTION public.mission3_start_observation(p_exercise integer)
+RETURNS boolean LANGUAGE sql SECURITY INVOKER SET search_path='' AS $fn$ SELECT classroom_progress_internal.mission3_start_observation(p_exercise); $fn$;
+REVOKE ALL ON FUNCTION public.mission3_start_observation(integer) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.mission3_start_observation(integer) TO authenticated;
+
 CREATE FUNCTION classroom_progress_internal.teacher_mission3_observations()
-RETURNS TABLE(team_id uuid,class_id uuid,team_name text,class_name text,exercise integer,eligible boolean,class_open boolean,checks integer,check_errors integer,submissions integer,submission_errors integer,errors_since_progress integer,confirmed_steps integer,minutes_since_progress integer,minutes_since_activity integer,completed boolean)
+RETURNS TABLE(team_id uuid,class_id uuid,team_name text,class_name text,exercise integer,eligible boolean,class_open boolean,checks integer,check_errors integer,submissions integer,submission_errors integer,errors_since_progress integer,confirmed_steps integer,minutes_since_progress integer,minutes_since_activity integer,completed boolean,elapsed_seconds integer)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $fn$
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.profiles p WHERE p.id=(SELECT auth.uid()) AND p.role='teacher') THEN RAISE EXCEPTION 'Solo profesorado' USING ERRCODE='42501'; END IF;
@@ -294,7 +317,8 @@ BEGIN
  coalesce(o.checks,0),coalesce(o.check_errors,0),coalesce(o.submissions,0),coalesce(o.submission_errors,0),coalesce(o.errors_since_progress,0),coalesce(cardinality(o.stages),0),
  CASE WHEN coalesce(o.last_progress,o.first_activity,d.updated_at,e.completed_at) IS NOT NULL THEN greatest(0,floor(extract(epoch FROM (now()-coalesce(o.last_progress,o.first_activity,d.updated_at,e.completed_at)))/60)::int) END,
  CASE WHEN greatest(o.last_activity,d.updated_at,e.completed_at) IS NOT NULL THEN greatest(0,floor(extract(epoch FROM (now()-greatest(o.last_activity,d.updated_at,e.completed_at)))/60)::int) END,
- e.completed_at IS NOT NULL
+ e.completed_at IS NOT NULL,
+ CASE WHEN o.first_activity IS NOT NULL THEN greatest(0,floor(extract(epoch FROM (coalesce(e.completed_at,now())-o.first_activity)))::int) END
  FROM public.teams t JOIN public.classes c ON c.id=t.class_id
  CROSS JOIN generate_series(1,6) g(e)
  LEFT JOIN private.mission3_class_release r ON r.class_id=c.id
@@ -308,7 +332,7 @@ $fn$;
 REVOKE ALL ON FUNCTION classroom_progress_internal.teacher_mission3_observations() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION classroom_progress_internal.teacher_mission3_observations() TO authenticated;
 CREATE FUNCTION public.teacher_mission3_observations()
-RETURNS TABLE(team_id uuid,class_id uuid,team_name text,class_name text,exercise integer,eligible boolean,class_open boolean,checks integer,check_errors integer,submissions integer,submission_errors integer,errors_since_progress integer,confirmed_steps integer,minutes_since_progress integer,minutes_since_activity integer,completed boolean)
+RETURNS TABLE(team_id uuid,class_id uuid,team_name text,class_name text,exercise integer,eligible boolean,class_open boolean,checks integer,check_errors integer,submissions integer,submission_errors integer,errors_since_progress integer,confirmed_steps integer,minutes_since_progress integer,minutes_since_activity integer,completed boolean,elapsed_seconds integer)
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $fn$ SELECT * FROM classroom_progress_internal.teacher_mission3_observations(); $fn$;
 REVOKE ALL ON FUNCTION public.teacher_mission3_observations() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.teacher_mission3_observations() TO authenticated;
