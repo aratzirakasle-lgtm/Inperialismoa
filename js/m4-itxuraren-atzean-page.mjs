@@ -22,7 +22,10 @@ function drawClues(){
  }
  $('found-count').textContent=s.found.size+' / 4';$('next1').disabled=!s.passed[0];
 }
-function updateNav(){for(const b of document.querySelectorAll('[data-phase]')){const p=Number(b.dataset.phase);b.disabled=!authorized||(directPhase3&&p!==3)||!canEnter(s,p);b.setAttribute('aria-current',s.phase===p?'step':'false');b.classList.toggle('passed',(!directPhase3||p===3)&&s.passed[p-1])}}
+function updateNav(){
+ for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]')){const p=Number(b.dataset.phase||b.dataset.phaseJump);b.disabled=!authorized||(directPhase3&&p!==3)||!canEnter(s,p);b.setAttribute('aria-current',s.phase===p?'step':'false');b.classList.toggle('passed',(!directPhase3||p===3)&&s.passed[p-1]);}
+ $('phase-strip-count').textContent=s.phase+' / 3';
+}
 function go(p){if(!authorized||(directPhase3&&p!==3)||!canEnter(s,p))return;s.phase=p;$('room').dataset.currentPhase=String(p);for(let i=1;i<=3;i++)$('phase'+i).hidden=i!==p;$('ceremony').hidden=!(s.passed[2]&&p===3);updateNav();if(p===2)renderLinks();if(p===3)renderFinal();requestAnimationFrame(()=>{$('heading'+p).scrollIntoView({block:'nearest'});if(p===2)drawWires()})}
 const SVG_NS='http://www.w3.org/2000/svg';
 function drawWires(){
@@ -90,7 +93,7 @@ $('painting').addEventListener('click',()=>inspect());
 $('painting').addEventListener('keydown',e=>{const dirs={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]};if(dirs[e.key]){e.preventDefault();move(x+dirs[e.key][0],y+dirs[e.key][1])}else if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect()}});
 for(const b of document.querySelectorAll('[data-move]'))b.onclick=()=>{const dirs={left:[-5,0],right:[5,0],up:[0,-5],down:[0,5]};move(x+dirs[b.dataset.move][0],y+dirs[b.dataset.move][1])};
 $('inspect').onclick=inspect;$('next1').onclick=()=>go(2);$('next2').onclick=()=>go(3);
-for(const b of document.querySelectorAll('[data-phase]'))b.onclick=()=>go(Number(b.dataset.phase));
+for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]'))b.onclick=()=>go(Number(b.dataset.phase||b.dataset.phaseJump));
 $('clear2').onclick=()=>{if(authorized&&!s.passed[1]){s.links={};selected=null;note('relation-note','Loturak garbituta.');renderLinks()}};
 $('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
 $('clear3').onclick=()=>{if(authorized&&!s.passed[2]){s.claim=null;s.evidence.clear();note('final-note','Hautatu kartel bat eta hiru froga.');renderFinal()}};
