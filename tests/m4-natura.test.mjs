@@ -3,3 +3,5 @@ test('each station requires correct causal reconstruction, and all three precede
 test('three distinct controls per station, no extra choices',()=>{for(const t of STATIONS){assert.equal(t.choices.length,3);assert.equal(new Set(t.choices.map(c=>c[0])).size,3);assert.ok(t.key.every(k=>t.choices.some(c=>c[0]===k)))}});
 
 test('clear resets unverified choices only, and successful stations remain locked',()=>{const s=createState();toggle(s,'b','mercury');toggle(s,'b','mining');assert.equal(clearStation(s,'b'),true);assert.deepEqual(s.choices.b,[]);for(const k of ['mining','waste','mercury'])toggle(s,'b',k);assert.equal(checkStation(s,'b'),true);assert.equal(clearStation(s,'b'),false);assert.deepEqual(s.choices.b,['mining','waste','mercury']);assert.equal(clearStation(s,'unknown'),false)});
+
+test('all nine illustrations remain uniquely associated with the original choices',()=>{assert.deepEqual(STATIONS.flatMap(t=>t.choices.map(c=>c[2])).sort((a,b)=>a-b),[0,1,2,3,4,5,6,7,8]);});
