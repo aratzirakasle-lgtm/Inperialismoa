@@ -1,3 +1,4 @@
+import {createRoomEntryRecorder} from './m3-observation-entry.mjs?v=phase7-2';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {createJuryTeamSession} from './m3-jury-team-session.mjs?v=m3-audit-sync1';
 import {createJurySession} from './m3-jury-session.mjs?v=auditoria1';
@@ -31,7 +32,7 @@ async function init(){
    const stations={1:'',2:'fachoda',3:'atlas',4:'enigma',5:'cinema'};
    header.addEventListener('click',event=>{const button=event.target.closest('[data-m3-room]');if(!button||button.disabled)return;const room=Number(button.dataset.m3Room);if(Object.hasOwn(stations,room))location.assign('./berlingo-areto-sekretua.html'+(stations[room]?'?station='+stations[room]:''));});
    mountMission3ClassProgress(previewHeader,{preview:false,teamId,classId:team.data.class_id,loadRows:async()=>{const r=await db.rpc('mission3_class_progress_members',{});if(r.error)throw r.error;return r.data;}});
-   attachJury(root,session,{museumUrl:'./index.html'});station.hidden=false;gate.hidden=true;
+   attachJury(root,session,{museumUrl:'./index.html'});station.hidden=false;gate.hidden=true;if(!session.state.receipt)createRoomEntryRecorder(db)(6);
    const refresh=()=>{if(!document.hidden&&!session.state.checking)void session.load();};
    const timer=setInterval(refresh,10000);window.addEventListener('online',refresh);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
    const dispose=()=>{clearInterval(timer);unsub();detachJury(root);session.dispose();window.removeEventListener('online',refresh);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};

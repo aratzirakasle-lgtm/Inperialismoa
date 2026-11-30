@@ -128,6 +128,8 @@ async function open(role,path,viewport={width:1365,height:900}){
      rpc:async(name,args)=>{
        if(name==='mission3_access_status')return {data:m3Open&&atlasComplete,error:null};
        if(name==='teacher_mission3_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:false,is_open:false}]:[],error:null};
+       if(name==='teacher_mission3_observations')return role==='teacher'?{data:Array.from({length:6},(_,i)=>({team_id:'team1',class_id:'class1',team_name:'Exploradores',class_name:'4B',exercise:i+1,eligible:true,class_open:true,checks:i===0?5:0,check_errors:i===0?5:0,submissions:0,submission_errors:0,errors_since_progress:i===0?5:0,confirmed_steps:0,minutes_since_progress:i===0?11:null,minutes_since_activity:i===0?1:null,completed:false,elapsed_seconds:i===0?660:null})),error:null}:{data:null,error:{message:'Solo profesorado'}};
+       if(name==='mission3_start_observation')return {data:role==='student',error:null};
        if(name==='mission3_class_progress_members')return {data:[{team_id:'team1',class_id:'class1',team_name:'Exploradores',...Object.fromEntries(Array.from({length:6},(_,i)=>['exercise_'+(i+1),i<m3Steps])),mission_completed:m3Steps===6}],error:null};
        if(name==='museum_own_mission_dates')return {data:[...(atlasComplete?[{mission_id:1,completed_at:'2026-11-22T11:00:00Z'},{mission_id:2,completed_at:'2026-11-23T12:00:00Z'}]:[]),...(m3Steps===6?[{mission_id:3,completed_at:'2026-11-29T20:00:00.123Z'}]:[])],error:null};
        if(name==='mission2_access_status')return {data:m2Open,error:null};
@@ -499,6 +501,7 @@ try{
    try{
      await waitVisible(page,'#view');
      assert.equal(await page.locator('.c-museo-home').count(),0,'El panel docente permanece por defecto');
+     await waitVisible(page,'#m3-observations [data-m3-timer]');assert.match(await page.locator('#m3-observations').innerText(),/Posible atasco/);const first=await page.locator('#m3-observations [data-m3-timer]').innerText();await page.waitForTimeout(1200);assert.notEqual(await page.locator('#m3-observations [data-m3-timer]').innerText(),first);
      await page.locator('[data-view="preview"]').click();
      await waitVisible(page,'.c-museo-home');
      assert.equal(await page.locator('.c-museo-preview-tag').count(),1);
