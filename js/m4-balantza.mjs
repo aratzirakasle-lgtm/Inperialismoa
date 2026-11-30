@@ -1,4 +1,6 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
+import {mountMission4Header} from './m4-mission-header.mjs?v=22';
+let missionHeader=null;
 const $=id=>document.getElementById(id);
 const phases=['Aberastasunaren ibilbidea','Balantza desorekatua','Museoko gezurrak'];
 // New placement-based assessment: earlier quiz results are not carried over.
@@ -9,7 +11,7 @@ const activePhase=[2,3].includes(requestedPhase)?requestedPhase:1;
 let done=new Set(readProgress()),current=[6,7,8].find(i=>!done.has(i))??6,authenticated=false,localUrl=null;
 let balanceVerified=false;
 function phaseComplete(phase){return [0,1,2].every(i=>done.has((phase-1)*3+i))}
-function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','21');location.href=url.href}
+function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','22');location.href=url.href}
 const phase2Objects=[{"name":"Kapitala","detail":"metropoliaren irabaziak","src":"./assets/m4-phase2/kapitala.webp"},{"name":"Kolonietako zerga-erregistroa","detail":"ustiapen ekonomikoa","src":"./assets/m4-phase2/zergak.webp"},{"name":"Fabrika","detail":"industriaren hazkundea","src":"./assets/m4-phase2/fabrika.webp"},{"name":"Eskulana","detail":"soldata apala","src":"./assets/m4-phase2/eskulana.webp"},{"name":"Lur agortuak","detail":"gehiegizko ustiapena","src":"./assets/m4-phase2/lur-agortuak.webp"},{"name":"Tokiko tailerra","detail":"herriko industriaren hondamena","src":"./assets/m4-phase2/tailerra.webp"}];
 const phase3Objects=[{"name":"Prentsa zentsuratua","detail":"benetako arazoak ezkutatzen ditu","src":"./assets/m4-phase3/prentsa.webp","explanation":"Prentsak kolonialismoaren aldeko ikuspegia eskaintzen du; ez du berez biztanle guztien ongizatea frogatzen."},{"name":"Propaganda ofiziala","detail":"kolonialismoa justifikatzeko","src":"./assets/m4-phase3/propaganda.webp","explanation":"Propagandak kolonialismoa justifikatzen du; ez da ondorio ekonomikoen froga independentea."},{"name":"Kontratu koloniala","detail":"lan-baldintza ezberdinak","src":"./assets/m4-phase3/kontratua.webp","explanation":"Kontratuaren adibide didaktikoak eskulan merkea eta lan-baldintza desberdinak azaltzen ditu."},{"name":"Langile baten testigantza","detail":"bertakoen esperientzia","src":"./assets/m4-phase3/testigantza.webp","explanation":"Testigantza simulatuak lanaldi luzeak eta soldata apalak adierazten ditu."},{"name":"Merkataritza-estatistikak","detail":"aberastasunaren banaketa","src":"./assets/m4-phase3/estatistikak.webp","explanation":"Grafiko didaktikoak metropoliaren irabaziak eta kolonien ustiapena bereizten ditu; ez dira benetako neurketak."},{"name":"Eskuliburu eskolarra","detail":"gezurrak eta zuzenketak","src":"./assets/m4-phase3/eskuliburua.webp","explanation":"Eskuliburuaren zuzenketak ustiapena eta desberdintasuna azpimarratzen ditu."}];
 const phase3Claims=[
@@ -260,6 +262,7 @@ function makeHotspots(){const el=$('hotspots');el.replaceChildren();const add=(l
 }
 function update(){
  const complete=[1,2,3].filter(phaseComplete).length;
+ if(complete===3)missionHeader?.setComplete(true);
  $('progress').textContent=complete+' / 3 fase'+(complete===3?' · 2. ariketa gaindituta ✓':'');
  makeHotspots();renderBalance();
 }
@@ -328,9 +331,9 @@ if(activePhase===3){
 
 function assetState(){const ok=$('art').complete&&$('art').naturalWidth>0;$('missing').hidden=ok;$('stage').hidden=!ok;if(ok){prepareSprites();renderBalance()}}
 $('art').addEventListener('load',assetState);$('art').addEventListener('error',assetState);$('local-art').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);$('art').src=localUrl});
-$('reset').onclick=()=>{if(!authenticated)return;done.clear();saveProgress();if(activePhase!==1){navigatePhase(1);return}resetBalance();update()};
+$('reset').onclick=()=>{if(!authenticated)return;done.clear();missionHeader?.setComplete(false);saveProgress();if(activePhase!==1){navigatePhase(1);return}resetBalance();update()};
 function deny(message='Irakaslearen saioa behar da.'){
- cancelDrag();authenticated=false;$('room').hidden=true;$('room').inert=true;
+ missionHeader?.destroy();missionHeader=null;cancelDrag();authenticated=false;$('room').hidden=true;$('room').inert=true;
  const gate=$('gate');gate.hidden=false;gate.replaceChildren();
  const msg=document.createElement('span');msg.textContent=message+' ';gate.append(msg);
  const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli · Saioa hasi';gate.append(a);
@@ -339,7 +342,7 @@ function deny(message='Irakaslearen saioa behar da.'){
 async function init(){
  if(new URLSearchParams(location.search).get('preview')!=='1'){deny('Irakaslearen aurrebista behar da.');return}
  if(!window.supabase){deny('Ezin izan da saioa egiaztatzeko zerbitzua kargatu. Egiaztatu konexioa.');return}
- let db;
+ let db,teacherId;
  try{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   const {data,error}=await db.auth.getUser();
@@ -347,10 +350,11 @@ async function init(){
   const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',data.user.id).single();
   if(pe){deny('Ezin izan da irakaslearen profila egiaztatu.');return}
   if(profile?.role!=='teacher'){deny('Aurrebista irakasleentzat bakarrik dago erabilgarri.');return}
+  teacherId=data.user.id;
  }catch(e){console.error('Balance preview authentication:',e);deny('Ezin izan da saioa egiaztatu. Egiaztatu konexioa.');return}
  try{
   authenticated=true;db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny('Saioa amaitu da. Hasi saioa berriro.')});
-  $('gate').hidden=true;$('room').hidden=false;$('room').inert=false;assetState();update()
+  $('gate').hidden=true;$('room').hidden=false;$('room').inert=false;missionHeader=mountMission4Header($('m4-header-host'),2,teacherId);assetState();update()
  }catch(e){console.error('Balance preview initialization:',e);deny('Ariketa kargatzean errore bat gertatu da. Saiatu berriro.')}
 }
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});

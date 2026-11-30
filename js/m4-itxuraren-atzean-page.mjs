@@ -1,4 +1,6 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
+import {mountMission4Header} from './m4-mission-header.mjs?v=22';
+let missionHeader=null;
 import {CLUES,OPTIONS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=1';
 const $=id=>document.getElementById(id);
 let s=createState(),authorized=false,x=50,y=50,selected=null,drag=null;
@@ -39,7 +41,7 @@ function renderFinal(){
  $('evidence-count').textContent=s.evidence.size+' / 3';$('check3').disabled=s.passed[2]||!s.claim||s.evidence.size!==3;$('clear3').disabled=s.passed[2];
 }
 function reset(){s=createState();selected=null;drag=null;move(50,50);drawClues();renderLinks();renderFinal();note('clue-note','Mugitu lentea koadroaren gainetik.');note('relation-note','Hautatu aztarna bat, ondoren dagokion ondorioa.');note('final-note','Hautatu kartel bat eta hiru froga.');go(1)}
-function deny(){authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
+function deny(){missionHeader?.destroy();missionHeader=null;authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
 $('painting').addEventListener('pointermove',e=>{if(authorized&&(e.pointerType==='mouse'||e.buttons))point(e)});
 $('painting').addEventListener('pointerdown',e=>{if(authorized)point(e)});
 $('painting').addEventListener('click',()=>inspect());
@@ -50,8 +52,8 @@ for(const b of document.querySelectorAll('[data-phase]'))b.onclick=()=>go(Number
 $('clear2').onclick=()=>{if(authorized&&!s.passed[1]){s.links={};selected=null;note('relation-note','Loturak garbituta.');renderLinks()}};
 $('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
 $('clear3').onclick=()=>{if(authorized&&!s.passed[2]){s.claim=null;s.evidence.clear();note('final-note','Hautatu kartel bat eta hiru froga.');renderFinal()}};
-$('check3').onclick=()=>{if(!authorized||s.passed[2]||!s.claim||s.evidence.size!==3)return;const ok=verifyFinal(s);note('final-note',ok?'✓ Kartela egiaztatuta!':'Berrikusi kartela eta hautatutako frogak.',ok?'good':'bad');renderFinal();updateNav();if(ok){$('ceremony').hidden=false;$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'})}};
-$('restart').onclick=()=>{if(authorized&&window.confirm('Ariketa berrabiarazi?'))reset()};
+$('check3').onclick=()=>{if(!authorized||s.passed[2]||!s.claim||s.evidence.size!==3)return;const ok=verifyFinal(s);note('final-note',ok?'✓ Kartela egiaztatuta!':'Berrikusi kartela eta hautatutako frogak.',ok?'good':'bad');renderFinal();updateNav();if(ok){if(s.passed.every(Boolean))missionHeader?.setComplete(true);$('ceremony').hidden=false;$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'})}};
+$('restart').onclick=()=>{if(authorized&&window.confirm('Ariketa berrabiarazi?')){missionHeader?.setComplete(false);reset()}};
 window.addEventListener('resize',drawWires);
-async function init(){try{if(new URLSearchParams(location.search).get('preview')!=='1'||!window.supabase)throw Error('preview only');const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('session');const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('role');db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny()});authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;reset()}catch{deny()}}
+async function init(){try{if(new URLSearchParams(location.search).get('preview')!=='1'||!window.supabase)throw Error('preview only');const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('session');const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('role');db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny()});authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;missionHeader=mountMission4Header($('m4-header-host'),3,user.id);reset()}catch{deny()}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
