@@ -1,9 +1,9 @@
 // Teacher-preview model. The real student verifier must be private on the server before release.
 export const CLUES=[
- {id:'a',name:'Ospitalea',x:24,y:25,note:'Osasun-arretaren aztarna aurkitu duzu.'},
- {id:'b',name:'Biztanleria',x:75,y:25,note:'Biztanleriaren aztarna aurkitu duzu.'},
- {id:'c',name:'Herrixka',x:25,y:75,note:'Gizartearen aztarna aurkitu duzu.'},
- {id:'d',name:'Bizimodua',x:75,y:75,note:'Bizimoduaren aztarna aurkitu duzu.'}
+ {id:'a',name:'Ospitalea',x:19,y:53,note:'Osasun-arretaren aztarna aurkitu duzu.'},
+ {id:'b',name:'Biztanleria',x:80,y:27,note:'Biztanleriaren aztarna aurkitu duzu.'},
+ {id:'c',name:'Herrixka',x:46,y:84,note:'Gizartearen aztarna aurkitu duzu.'},
+ {id:'d',name:'Bizimodua',x:78,y:70,note:'Bizimoduaren aztarna aurkitu duzu.'}
 ];
 export const OPTIONS=[
  ['k7','Garraio-azpiegiturak garatu'],['k3','Gizarte tradizionala hautsi'],
