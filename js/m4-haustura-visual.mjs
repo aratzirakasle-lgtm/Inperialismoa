@@ -11,6 +11,8 @@ const cards=[
 ];
 const cases=['Ruanda','Liberia','Aljeria','India'];
 const slots=[[427,691,280,113],[778,691,280,113],[1126,691,279,113]];
+// Exact original gold nameplates: redraw over the photo, never over the drop target.
+const slotPlates=[[470,664,195,45],[820,664,200,45],[1167,664,200,45]];
 const mem=new WeakMap();
 function model(s){if(!mem.has(s))mem.set(s,{chosen:new Set(s.cause),chain:[s.cause[0]||null,s.cause[1]||null,s.cause[2]||null],focus:null,message:'',kind:''});return mem.get(s)}
 function sync(s,m){s.cause=m.chain.filter(Boolean)}
@@ -61,6 +63,7 @@ export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASS
    const id=m.chain[i],b=button('p2-slot-'+i,slots[i],['Kausa','Aldaketa','Ondorioa'][i]+(id?' · '+cards.find(c=>c[0]===id)[1]:''),()=>{if(m.focus){put(m.focus,i)}else if(id){m.chain[i]=null;say('');rerender('p2-slot-'+i)}else{say('Hautatu froga bat eta sakatu hutsunea.');rerender('p2-slot-'+i)}},done);
    if(id){b.classList.add('p2-filled','p2-photo-filled');const p=photo(asset,cards.find(c=>c[0]===id)[2]);b.append(p);b.draggable=!done;b.ondragstart=e=>{if(!done)dragPhoto(e,id,p)}}
    b.ondragover=e=>{if(!done){e.preventDefault();b.classList.add('p2-hover')}};b.ondragleave=()=>b.classList.remove('p2-hover');b.ondrop=e=>{e.preventDefault();put(e.dataTransfer.getData('text/plain'),i)};
+   if(id){const plate=place(crop(node('span','p2-slot-plate'),asset,slotPlates[i]),slotPlates[i]);plate.setAttribute('aria-hidden','true');host.append(plate);}
  }
  for(let i=0;i<cases.length;i++){const name=cases[i],y=326+i*56;if(i===1||i===2)patch([1437,y+6,161,34],name,'p2-case-label');const b=button('p2-case-'+i,[1385,y,223,46],name,()=>{const j=s.cases.indexOf(name);if(j>=0)s.cases.splice(j,1);else if(s.cases.length<2)s.cases.push(name);else{say('Bi kasu baino ez hautatu.','bad');rerender('p2-case-'+i);return}say('');rerender('p2-case-'+i)},done);b.setAttribute('aria-pressed',String(s.cases.includes(name)));if(s.cases.includes(name))b.append(node('span','p2-case-tick','✓'))}
  button('p2-clear',[1451,704,131,64],'Ordena garbitu',()=>{m.chain=[null,null,null];m.focus=null;say('');rerender('p2-clear')},done);
