@@ -5,7 +5,7 @@ export const M4_EXERCISES=Object.freeze([
  {number:2,roman:'II',title:'Inperioaren balantza',href:'./inperioaren-balantza.html?preview=1&v=26'},
  {number:3,roman:'III',title:'Itxuraren atzean',href:'./itxuraren-atzean.html?preview=1&v=26'},
  {number:4,roman:'IV',title:'Mugen ebakuntza',href:'./mugen-ebakuntza.html?preview=1&v=26'},
- {number:5,roman:'V',title:'Naturaren orbainak',href:null},
+ {number:5,roman:'V',title:'Naturaren orbainak',href:'./naturaren-orbainak.html?preview=1&v=1'},
  {number:6,roman:'VI',title:'Isilarazi gabeko ahotsak',href:null}
 ]);
 export function readMission4Progress(storage,userId){

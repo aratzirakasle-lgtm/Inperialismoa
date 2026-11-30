@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b1a10"><title>Naturaren orbainak · 4. misioa</title><link rel="stylesheet" href="./assets/m4-natura.css?v=1"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-natura-page.mjs?v=1"></script></head><body>
+<p id="gate" role="status">Irakaslearen saioa egiaztatzen…</p>
+<main id="room" hidden inert><div id="m4-header-host"></div>
+<div class="progress-strip" aria-label="Laborategiko aurrerapena"><span id="lab-count" aria-live="polite">0 / 3</span><span data-progress="a">A · Oihana</span><span aria-hidden="true">›</span><span data-progress="b">B · Ibaia</span><span aria-hidden="true">›</span><span data-progress="c">C · Bisontea</span><span class="final-progress" id="final-progress">· Amaierako erronka</span></div>
+<div class="stage" id="stage">
+<header class="stage-header"><span>5. ariketa</span><h1>Naturaren orbainak</h1><p>Inperialismoaren aztarna ekologikoak</p><p class="source">Kontsultatu PDFa: <strong>«Ondorio ekologikoak»</strong> · 28. diapositiba</p><p>Egin hiru simulazioak (A, B eta C) PDFeko 28. diapositibaren informazioa erabiliz, eta osatu kausa-ondorio harremanak.</p></header>
+<div id="labs" class="labs"></div>
+<section class="final-panel" aria-labelledby="final-heading"><h2 id="final-heading">AMAIERAKO ERRONKA</h2><p id="final-question">Zergatik izan zuen bisonteen ia desagerpenak, aldi berean, garrantzi sozio-kulturala?</p><button id="check-all" class="check-all" type="button" aria-describedby="final-question"><span>Egiaztatu</span></button></section>
+</div>
+<div class="feedback" aria-live="polite"><span id="status">Aztertu hiru maketak eta egiaztatu loturak.</span><button type="button" id="reset">↻ Berriz hasi</button></div>
+<section id="ceremony" hidden aria-live="polite"><div class="seal" aria-hidden="true">✓</div><div><h2>V. ariketa gaindituta!</h2><p>3 / 3 simulazio eta amaierako erronka gaindituta.</p></div></section>
+<footer>Irakaslearen aurrebista · Ez da ikasleen aurrerapen ofizialik gordetzen. <a href="./index.html?teacherpanel=1#mission4">← Misioa</a></footer>
+</main>
+<dialog id="final-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><h2 id="dialog-title">Amaierako erronka</h2><p>Bisonteen ia desagerpena ondorio ekologikoa izan zen. Zergatik izan zuen, aldi berean, garrantzi sozio-kulturala?</p><p class="dialog-source">«Ondorio ekologikoak» · 28. diapositiba</p><div id="final-options" role="group" aria-label="Hautatu interpretazioa"></div><p id="final-feedback" role="status"></p><div class="dialog-actions"><button type="button" id="close-final">Itzuli</button><button type="button" id="verify-final" disabled>Egiaztatu</button></div></div></dialog>
+</body></html>

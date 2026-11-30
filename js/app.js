@@ -1,4 +1,4 @@
-import {mountMission4Header} from './m4-mission-header.mjs?v=26';
+import {mountMission4Header} from './m4-mission-header.mjs?v=27';
 import {renderMission3Observations,tickMission3Timers} from './m3-teacher-observations.mjs?v=phase7-3';
 import { renderTeacherLiveProgress,indexTeacherActivity } from "./teacher-live-progress.js?v=20261124-atlas2";
 import { startClassAccess, stopClassAccess, renderClassAccessControls } from "./class-access.js?v=20261124-access2";
@@ -374,7 +374,7 @@ function renderMission4(){
   {number:2,title:'Inperioaren balantza',description:'Aberastasunaren ibilbidea · Balantza desorekatua · Museoko gezurrak',url:'./inperioaren-balantza.html?preview=1&v=26'},
   {number:3,title:'Itxuraren atzean',description:'Ondorio sozio-kulturalak',url:'./itxuraren-atzean.html?preview=1&v=26'},
   {number:4,title:'Mugen ebakuntza',description:'Diseinu estatikoaren aurrebista',url:'./mugen-ebakuntza.html?preview=1&v=26'},
-  {number:5,title:'Naturaren orbainak',description:'Prestatzen',url:null},
+  {number:5,title:'Naturaren orbainak',description:'Ondorio ekologikoak · Oihana, ibaia eta bisontea',url:'./naturaren-orbainak.html?preview=1&v=1'},
   {number:6,title:'Isilarazi gabeko ahotsak',description:'Prestatzen',url:null}
  ];
  $("#view").innerHTML='<div class="content-width">'+'<div id="m4-header-host"></div>'+pageHeading('4. MISIOA · INPERIALISMOAREN HISTORIA','Inperioen itzalak','Hautatu museoko sei ariketetako bat.','IRAKASLEAREN AURREBISTA')+'<div class="notice">Irakaslearen aurrebista · Ez da ikasleen aurrerapen ofizialik gordetzen.</div>'+exercises.map(e=>'<article class="card mission-card" style="border:2px solid #b89956;margin-top:12px"><div class="eyebrow">'+e.number+'. ARIKETA</div><h3>'+esc(e.title)+'</h3><p class="card-sub">'+esc(e.description)+'</p>'+(e.url?'<a class="btn primary" href="'+esc(e.url)+'">'+(e.number===4?'Aurrebista ireki':'Ariketa ireki')+' →</a>':'<button class="btn outline" disabled>Prestatzen</button>')+'</article>').join('')+'<p><button class="btn outline" data-view="teacher">← Irakaslearen panelera</button></p></div>';
