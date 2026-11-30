@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as m from '../js/m4-mugen-logic.mjs';
+test('vertical boundary: A split and joined; B/C joined',()=>{assert.deepEqual(m.expected('a','A'),['split','join']);assert.deepEqual(m.expected('a','B'),['join']);assert.deepEqual(m.expected('a','C'),['join'])});
+test('horizontal boundary: A unchanged; B/C joined',()=>{assert.deepEqual(m.expected('b','A'),['same']);assert.deepEqual(m.expected('b','B'),['join']);assert.deepEqual(m.expected('b','C'),['join'])});
+test('markers allow simultaneous effects and exclusive unchanged',()=>{assert.deepEqual(m.toggleMark(['split'],'join'),['split','join']);assert.deepEqual(m.toggleMark(['split','join'],'same'),['same']);assert.deepEqual(m.toggleMark(['same'],'join'),['join'])});
+test('no skipping or false completion; four correct stages pass',()=>{const s=m.fresh();assert.equal(m.canEnter(s,2),false);assert.equal(m.verify(s,1),false);s.seen=['a','b'];for(const a of m.MAPS)for(const g of m.GROUPS)s.marks[a][g]=m.expected(a,g);s.marks.a.A=['split'];assert.equal(m.verify(s,1),false);s.marks.a.A=['split','join'];assert.equal(m.verify(s,1),true);s.cause=['risk','forced','border'];s.cases=['Ruanda','Liberia'];assert.equal(m.verify(s,2),false);s.cause=m.CAUSE.slice();assert.equal(m.verify(s,2),true);s.telegrams=m.TELEGRAM.slice();assert.equal(m.verify(s,3),true);s.final=m.FINAL.slice();assert.equal(m.verify(s,4),true);assert.ok(s.passed.every(Boolean));assert.deepEqual(m.fresh().passed,[false,false,false,false])});
