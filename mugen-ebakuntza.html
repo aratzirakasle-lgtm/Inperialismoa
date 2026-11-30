@@ -1,34 +1,17 @@
 <!doctype html>
-<html lang="eu">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mugen ebakuntza · 4. misioa · IV. ariketa</title>
-<meta name="theme-color" content="#18120d">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#18120d;color:#f5e1b5;font-family:system-ui,sans-serif}
-[hidden]{display:none!important}main{max-width:1800px;margin:auto}figure{margin:0}img{display:block;width:100%;height:auto;object-fit:contain}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;flex-wrap:wrap;font-size:.9rem}
-a{color:inherit;text-underline-offset:.2em}#gate,#missing{margin:2rem;padding:1rem;border:1px solid #b99a61;border-radius:6px}
-</style>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-</head>
-<body>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#20160e"><title>Mugen ebakuntza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-mugen.css?v=1"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-mugen-page.mjs?v=1"></script></head><body>
 <p id="gate" role="status">Irakaslearen saioa egiaztatzen…</p>
 <main id="room" hidden inert><div id="m4-header-host"></div>
-<div class="toolbar"><a href="./itxuraren-atzean.html?preview=1">← III. ariketa</a><span>IV. ariketa · Irakaslearen aurrebista · Diseinu estatikoa</span><a href="./index.html?teacherpanel=1#mission4">Museora itzuli</a></div>
-<figure><img id="concept" width="1672" height="941" alt="Mugen ebakuntza. Mugen laborategiaren jatorrizko diseinua: mapa, muga kolonialen aukerak eta markatzaileak."></figure>
-<p id="missing" role="status" hidden>Diseinuaren jatorrizko irudia oraindik ez dago eskuragarri.</p>
-</main>
-<script type="module">
-import {SUPABASE_URL,SUPABASE_ANON_KEY} from './js/config.js';
-import {mountMission4Header} from './js/m4-mission-header.mjs?v=24';
-let missionHeader=null;
-const gate=document.getElementById('gate'),room=document.getElementById('room'),concept=document.getElementById('concept'),missing=document.getElementById('missing');
-function deny(){missionHeader?.destroy();missionHeader=null;room.hidden=true;room.inert=true;concept.removeAttribute('src');gate.hidden=false;gate.textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1#mission4';a.textContent='Museora itzuli';gate.append(a)}
-concept.addEventListener('error',()=>{concept.hidden=true;missing.hidden=false});
-async function init(){try{if(new URLSearchParams(location.search).get('preview')!=='1'||!window.supabase)throw Error('preview only');const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('session');const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('role');db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny()});gate.hidden=true;room.hidden=false;room.inert=false;missionHeader=mountMission4Header(document.getElementById('m4-header-host'),4,user.id);concept.src='./assets/m4-e4-mugen-ebakuntza-original.png'}catch{deny()}}
-if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
-</script>
-</body>
-</html>
+<header class="mast"><div><p class="kicker">4. MISIOA · IV. ARIKETA</p><h1>Mugen ebakuntza</h1><p>Mapetako marrak, herrien patua</p></div><div class="meta">Zailtasuna ★★★★★<br>20–25 min · Talde-lana</div></header>
+<nav class="steps" aria-label="Ariketaren faseak"><button data-phase="1">I · Mugen laborategia</button><button data-phase="2" disabled>II · Hausturaren aztarnak</button><button data-phase="3" disabled>III · Gerra aurreko telegramak</button><button data-phase="4" disabled>IV · Kartela zuzendu</button></nav>
+<section id="phase1" class="phase" aria-labelledby="heading1"><h2 id="heading1" tabindex="-1">I. Mugen laborategia</h2><p class="intro">Lurralde fikziozko batean hiru komunitate bizi dira. Aztertu jatorrizko mapa, eta alderatu bi muga kolonialak. Muga bakoitzak komunitate bakoitzean dituen ondorio guztiak markatu.</p>
+<div class="lab"><div class="paper"><div id="map-tabs" class="tabs" aria-label="Mapak"><button data-map="original">Jatorrizko mapa</button><button data-map="a">A mapa · muga bertikala</button><button data-map="b">B mapa · muga horizontala</button></div><div id="map" class="map" role="img"></div><div class="legend"><span>● A taldea</span><span>■ B taldea</span><span>▲ C taldea</span><span>– – Muga koloniala</span></div><p id="map-caption" aria-live="polite"></p></div>
+<aside class="paper"><h3>Zer egin behar duzue?</h3><ol><li>Ikusi jatorrizko mapa.</li><li>Aukeratu A edo B mapa.</li><li>Komunitate bakoitzean, markatu dagozkion ondorio guztiak. Bi batera gerta daitezke.</li><li>Errepikatu beste maparekin eta egiaztatu azterketa.</li></ol><div class="marker-key"><span>⚡ Segregazioa</span><span>⛓ Batasun behartua</span><span>＝ Aldaketarik ez</span></div><div id="diagnosis"></div><p id="map-progress" class="small"></p></aside></div></section>
+<section id="phase2" class="phase" hidden aria-labelledby="heading2"><h2 id="heading2" tabindex="-1">II. Hausturaren aztarnak</h2><p class="intro">Mapetan ikusitakoa azaldu: aukeratu sei dokumentuetatik hiru eta antolatu kausatik ondoriora. Ondoren, identifikatu 27. diapositiban aipatzen diren bi adibideak.</p><div class="lab"><div class="paper"><h3>Artxiboko dokumentuak</h3><div id="cause-pool" class="documents"></div></div><div class="paper"><h3>Kausa → ondorioa</h3><div id="cause-order"></div><h3>Apunteetako bi adibideak</h3><div id="cases" class="documents compact"></div></div></div></section>
+<section id="phase3" class="phase" hidden aria-labelledby="heading3"><h2 id="heading3" tabindex="-1">III. Gerra aurreko telegramak</h2><p class="intro">Artxibo diplomatikoan sei telegrama daude. Aukeratu hiru egokiak eta ordenatu: zerk piztu zuen lehia, zer gertatu zen potentzien artean eta zer ondorio historikorekin lotzen da?</p><div class="lab"><div class="paper"><h3>✦ Artxibo diplomatikoa</h3><div id="telegram-pool" class="documents"></div></div><div class="paper"><div class="telegraph" aria-hidden="true">◉ ━━━ ◉<br>╰━━━━━━━━╯</div><h3>Telegramen sekuentzia</h3><div id="telegram-order"></div></div></div></section>
+<section id="phase4" class="phase" hidden aria-labelledby="heading4"><h2 id="heading4" tabindex="-1">IV. Amaierako erronka · Kartela zuzendu</h2><p class="intro">Museoko kartelak bi akats ditu. Hautatu akats bakoitza zuzentzen duen esaldia; osatu azalpen historiko zehatza.</p><div class="lab"><div class="paper plaque"><p>HISTORIAREN MUSEOA · IV. ARETOA</p><h3>Muga berriak</h3><blockquote>«Inperialismoak ezarritako mugek aurreko gizarte-egiturak errespetatu zituzten, eta potentzien arteko gatazkak gutxitu zituzten.»</blockquote><div id="corrected" hidden><h3>Zuzenketa onartuta</h3><p>Muga artifizialek aurreko egiturak alde batera utzi zituzten; talde etnikoen batasuna edo segregazioa behartu zuten. Kolonien kontrolerako lehiak tentsio diplomatikoak sortu zituen, Lehen Mundu Gerraren pizgarrietako bat.</p></div></div><div class="paper" id="final-options"></div></div></section>
+<div id="ceremony" class="paper ceremony" hidden><div class="medal">IV</div><h2>Kartografoaren zigilua</h2><p>Ariketa osatuta! Inperialismoaren ondorio politikoak aztertu dituzue.</p></div>
+<footer class="toolbar"><button id="notes">▤ Apunteak ikusi</button><button id="reference" hidden>Diseinu originala ikusi</button><span id="feedback" role="status" aria-live="polite"></span><strong id="progress">0/4</strong><button id="reset">↻ Berrabiarazi</button><button id="check" class="primary" disabled>Egiaztatu azterketa</button><button id="next" class="primary" hidden>Jarraitu →</button></footer>
+<dialog id="notes-dialog"><h2>27. diapositiba · Ondorio politikoak</h2><p>Apunteen laburpena: mapa politikoak aldatu ziren, aurreko egiturekin zerikusirik ez zuten muga artifizialak sortuz; talde etnikoen batasuna edo segregazioa behartu zen. Apunteek arraza-gatazkak aipatzen dituzte, besteak beste Ruanda eta Liberia. Kolonia berrien kontrola lortzeko lehiak eta tentsio diplomatikoek Lehen Mundu Gerra pizten lagundu zuten.</p><p>Mapa fikziozkoa da. Muga artifizialak ez dira gatazka guztien kausa bakarra.</p><form method="dialog"><button>Itxi</button></form></dialog>
+<dialog id="reference-dialog"><img id="concept" alt="Mugen ebakuntza · jatorrizko kontzeptu bisuala" width="1672" height="941"><form method="dialog"><button>Itxi</button></form></dialog>
+<p class="small footnote">Irakaslearen aurrebista · Ez da ikasleen aurrerapen ofizialik gordetzen.</p></main></body></html>
