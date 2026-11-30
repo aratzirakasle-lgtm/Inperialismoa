@@ -1,0 +1,68 @@
+/* Approved cinematic concept, 30 Nov 2026.
+   The banner, two exhibit walls and carved frame are actual crops of the approved artwork.
+   The painting and every scoring/navigation control are the existing live exercise. */
+body{background:#1b120d;color:#f5e5c4}
+body::before{background:radial-gradient(ellipse at 50% 12%,#c68b4d25,transparent 58%),linear-gradient(90deg,#0f0b09aa,transparent 18%,transparent 82%,#0f0b09aa),repeating-linear-gradient(90deg,#cb9b6107 0 1px,transparent 1px 5px),linear-gradient(#2c2118 0 78%,#3b1a14 78%);z-index:-1}
+#room.cinematic-gallery{width:min(1700px,100%);padding:5px clamp(4px,.75vw,12px) 10px}
+.cinematic-gallery .imperial-exhibition{grid-template-columns:clamp(136px,13.8vw,250px) minmax(0,1fr) clamp(130px,13.3vw,241px);gap:0;align-items:stretch;margin-top:3px;border:1px solid #6e4828;box-shadow:0 10px 24px #080604bb;background:#20150f}
+.cinematic-gallery .historical-wall{display:block;position:relative;min-width:0;padding:0;border:0;border-radius:0;background:linear-gradient(90deg,#281a12,#533320 48%,#23170f);box-shadow:none;overflow:hidden}
+.cinematic-gallery .historical-wall-left{border-right:3px ridge #8e6337}.cinematic-gallery .historical-wall-right{border-left:3px ridge #8e6337}
+.cinematic-wall-art{display:block;width:100%;height:auto;object-fit:contain;filter:none}
+.cinematic-gallery .exhibition-workspace{min-width:0;position:relative;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 5%,#d1a96c18,transparent 65%),linear-gradient(180deg,#242920 0 83%,#4a201c 83% 85%,#631f20 85%);box-shadow:inset 0 0 20px #000b}
+.cinematic-gallery .museum-mast{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:0;padding:0;min-height:0;border:0;border-bottom:1px solid #966333;background:#2c1b13;box-shadow:none;overflow:hidden}
+.cinematic-gallery .museum-mast::before,.cinematic-gallery .museum-mast::after{display:none}
+.cinematic-banner{display:block;width:100%;height:auto;grid-column:1/-1;grid-row:1}
+.cinematic-gallery .mast-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cinematic-gallery .mast .back,.cinematic-gallery .mast .duration{grid-row:2;align-self:center;z-index:1;margin:0;padding:5px 12px;color:#e4c69a;background:none;border:0;border-radius:0;box-shadow:none;font-size:12px}
+.cinematic-gallery .mast .back{grid-column:1;justify-self:start}
+.cinematic-gallery .mast .duration{grid-column:2;justify-self:end}
+.cinematic-gallery .steps{background:linear-gradient(#252c23,#1a201a);padding:3px 8px;gap:8px;border-block:1px solid #7d613c;box-shadow:inset 0 -2px #090e0b}
+.cinematic-gallery .steps button{min-height:33px;width:auto;flex:1;max-width:230px;border:3px double #c49a53;border-radius:5px;background:linear-gradient(#67401e,#3e2616);color:#e6d3ac;font:600 14px/1.1 Georgia,serif;text-shadow:0 1px #20130c;box-shadow:0 2px 4px #0007;padding:4px 7px}
+.cinematic-gallery .steps button[aria-current=step]{background:linear-gradient(#8b3926,#531b15);color:#fff0c8;border:3px double #f2c873;box-shadow:0 0 8px #f4c57245,0 2px 3px #0009}
+.cinematic-gallery .steps button.passed{color:#dbe9c0;background:linear-gradient(#48633a,#293c25)}
+.cinematic-gallery .exhibition-workspace>.paper{background:radial-gradient(ellipse at 50% 2%,#c8a05b16,transparent 68%),linear-gradient(110deg,#202a21,#252922 75%,#1d241d);border:0;border-radius:0;box-shadow:none;margin:0;padding:clamp(10px,1.35vw,22px);color:#f3e5c8}
+.cinematic-gallery .section-head{padding:0 0 8px;margin:0 0 10px;border-bottom:1px solid #a68a574c}
+.cinematic-gallery .section-head h2{color:#fae8c4;font-size:clamp(19px,1.8vw,28px);font-weight:600;text-shadow:0 2px 3px #080c09}
+.cinematic-gallery .section-head p{color:#e7d9bb;font-size:clamp(12px,1.15vw,15px);font-style:normal}
+.cinematic-gallery .explore{grid-template-columns:minmax(0,2.2fr) minmax(190px,1fr);gap:clamp(9px,1.2vw,18px);align-items:start}
+.cinematic-gallery .gallery-exhibit{padding-top:7px}
+.cinematic-gallery .gallery-picture-light{height:5px;top:-2px;box-shadow:0 1px 14px 3px #f5bb6260}
+.cinematic-gallery .frame{border:0;border-radius:0;padding:clamp(19px,2.2vw,35px);background:#382410;box-shadow:0 9px 16px #000b}
+.cinematic-gallery .frame::after{inset:0;border:clamp(19px,2.2vw,35px) solid transparent;border-image:url('./m4-itxura-cinematic-frame.webp') 46 48 44 51 stretch;box-shadow:none;opacity:1;pointer-events:none}
+.cinematic-gallery .painting{border:1px solid #402811;aspect-ratio:1082/558}
+.cinematic-gallery .object-label{background:#dec391;border:3px double #9c6a37;color:#3b2415;box-shadow:0 4px 8px #0008;margin-top:7px;padding:5px 10px;font-size:12px}
+.cinematic-gallery .cabinet{color:#392412;background:radial-gradient(ellipse at 50% 20%,#fff0c9b0,#d8b27b32 80%),url('./m3-berlin-akta-paper.webp') center/cover,#e8c996;border:5px double #98703e;border-radius:2px;box-shadow:0 8px 13px #0009,inset 0 0 11px #8c4f2970;padding:10px}
+.cinematic-gallery .cabinet::after{inset:3px;border:1px solid #a77a4655;background:none}
+.cinematic-gallery .cabinet-title{color:#533417;text-align:left;border-bottom:1px solid #a78042;font-weight:600;font-size:clamp(15px,1.3vw,21px);margin-bottom:8px;padding:0 0 6px}
+.cinematic-gallery .case-index{color:#674321;border-color:#947044;font-size:10px;padding:3px}
+.cinematic-gallery .clue-grid{gap:7px}
+.cinematic-gallery .clue{background:#eed6a7;border:1px solid #b28a50;color:#3a2819;padding:5px;font-size:12px;grid-template-rows:clamp(39px,4.6vw,67px) auto}
+.cinematic-gallery .clue.unknown{background:#d6bb87;color:#5a432d}
+.cinematic-gallery .clue.unknown .unknown-icon{background:radial-gradient(#d5bb8c,#b19564);border-color:#97784c;color:#5d472d;font-size:24px}
+.cinematic-gallery .clue.found{background:#f7e6be;border-color:#b28a50}
+.cinematic-gallery .explore-bottom{gap:6px;margin-top:8px}
+.cinematic-gallery .explore-bottom strong{background:#e8c990;color:#422817;border:3px double #8e5f2d;padding:5px;font-size:18px}
+.cinematic-gallery .cabinet .notice{color:#594125;font-size:11px;min-height:15px}
+.cinematic-gallery .cabinet .notice.good{color:#25512f}.cinematic-gallery .cabinet .notice.bad{color:#8e3020}
+.cinematic-gallery .access-directions{margin-top:5px;gap:4px}
+.cinematic-gallery .access-directions button{background:#d1b27c;color:#402b1a;border:1px solid #997444;min-height:30px;min-width:31px}
+.cabinet-engraving{height:clamp(28px,4vw,47px);margin-top:6px;background:url('./m4-itxura-cinematic-palm.webp') center 65%/cover no-repeat;mix-blend-mode:multiply;opacity:.84;mask-image:linear-gradient(transparent 0,#000 25%,#000 85%,transparent 100%);pointer-events:none}
+.cinematic-gallery .primary,.cinematic-gallery .secondary{min-height:36px;border:3px double #cda56a;border-radius:5px;color:#fff0d0;background:linear-gradient(#35563b,#1d3828);font-size:clamp(13px,1.3vw,17px);padding:7px 14px;text-shadow:0 1px #1a1b10;box-shadow:0 3px 5px #0005}
+.cinematic-gallery .secondary{background:linear-gradient(#705031,#452a1b)}
+.cinematic-gallery .archive-table{background:radial-gradient(ellipse at 50% 0,#e6b77832,transparent 80%),url('./m3-cinema/premium/walnut.webp') center/cover,#4d3423;border:3px double #a67b45;padding:10px}
+.cinematic-gallery .source,.cinematic-gallery .option,.cinematic-gallery .evidence{background:radial-gradient(ellipse at center,#fbebc4,#dbbc84);border:3px double #a87c43;border-radius:3px;color:#3a2818;box-shadow:0 4px 6px #0006;font-size:clamp(13px,1.15vw,18px)}
+.cinematic-gallery .source.linked,.cinematic-gallery .option.linked,.cinematic-gallery .evidence[aria-pressed=true]{background:linear-gradient(#f6e5ad,#dfc080);border-color:#e4b45c}
+.cinematic-gallery .source.verified,.cinematic-gallery .option.verified,.cinematic-gallery .evidence.verified{background:linear-gradient(#e9edc9,#c4d69b);border-color:#72924c}
+.cinematic-gallery .claim{position:relative;background:radial-gradient(ellipse at center,#f8e6bb,#deb77d);border:0;border-radius:3px;color:#392615;box-shadow:0 6px 12px #000a,inset 0 0 14px #a9703a44;min-height:150px;padding:27px 19px 22px;font-size:clamp(15px,1.4vw,21px);font-weight:600}
+.cinematic-gallery .claim::before{inset:0;border:17px solid transparent;border-image:url('./m4-itxura-cinematic-frame.webp') 46 48 44 51 stretch;opacity:1}
+.cinematic-gallery .claim-letter{width:53px;height:32px;top:-12px;border:4px double #e2b764;border-radius:50%;background:linear-gradient(#8c3827,#541f15);color:#fff0bb;font-weight:700;font-size:21px;box-shadow:0 2px 4px #0009}
+.cinematic-gallery .claim[aria-pressed=true]{border:0;background:radial-gradient(#f8e8b3,#e0bd79);box-shadow:0 0 0 2px #e6bb5f,0 5px 10px #0009}
+.cinematic-gallery .claim.verified{border:0;background:radial-gradient(#e8edc8,#c5d39a);box-shadow:0 0 0 2px #97b36a,0 5px 10px #0009}
+.cinematic-gallery .claim.verified .claim-letter{background:linear-gradient(#466c3a,#294427);color:#f7edc3}
+.cinematic-gallery .evidence-case{background:linear-gradient(110deg,#4b3321,#322318);border:3px double #9d7745}
+.cinematic-gallery .notice{color:#eed8b0}.cinematic-gallery .notice.good{color:#cde5a8}.cinematic-gallery .notice.bad{color:#ffc7a6}
+.cinematic-gallery .exhibition-workspace>.ceremony{background:radial-gradient(ellipse,#61472c,#25291f);margin:0;padding:15px;border-top:1px solid #a77c43}
+.cinematic-gallery footer{padding-top:7px}
+@media(min-width:1051px) and (max-width:1440px){.cinematic-gallery .exhibition-workspace>.paper{padding:10px 12px}.cinematic-gallery .section-head h2{font-size:20px}.cinematic-gallery .section-head{margin-bottom:8px}.cinematic-gallery .explore{grid-template-columns:minmax(0,2.15fr) minmax(192px,1fr)}.cinematic-gallery .claim{min-height:140px;padding-inline:16px}.cinematic-gallery .source,.cinematic-gallery .option{min-height:64px}.cinematic-gallery .source .thumb{height:45px}.cinematic-gallery .evidence{min-height:70px}}
+@media(max-width:1050px){.cinematic-gallery .imperial-exhibition{grid-template-columns:1fr 1fr;gap:0}.cinematic-gallery .exhibition-workspace{grid-column:1/-1;grid-row:1}.cinematic-gallery .historical-wall{grid-row:2;display:block;padding:0;background:#21170f;max-height:520px}.cinematic-gallery .cinematic-wall-art{width:100%;height:100%;max-height:520px;object-fit:contain}.cinematic-gallery .historical-wall-left{border:0;border-right:1px solid #76502c}.cinematic-gallery .historical-wall-right{border:0}}
+@media(max-width:760px){.cinematic-gallery .mast-title{position:static;width:auto;height:auto;clip-path:none;white-space:normal;margin:0;overflow:visible;grid-column:1/-1;grid-row:2;padding:6px 5px;background:linear-gradient(#49301d,#2e1b12)}.cinematic-gallery .mast-title>span{font-size:9px;color:#e0bb7a}.cinematic-gallery .mast h1{font-size:27px;color:#fff0d1}.cinematic-gallery .mast p{font-size:12px;color:#e4c9a1}.cinematic-gallery .mast .back,.cinematic-gallery .mast .duration{grid-row:3}.cinematic-gallery .steps button{font-size:12px;padding:5px 3px;min-height:36px}.cinematic-gallery .explore{grid-template-columns:1fr;gap:12px}.cinematic-gallery .frame{padding:18px}.cinematic-gallery .frame::after{border-width:18px}.cinematic-gallery .cabinet{padding:10px}.cinematic-gallery .clue{grid-template-rows:58px auto;font-size:13px}.cinematic-gallery .claim{min-height:112px;padding:22px 17px 18px;font-size:16px}.cinematic-gallery .claim::before{border-width:13px}.cinematic-gallery .source,.cinematic-gallery .option,.cinematic-gallery .evidence{font-size:13px}.cinematic-gallery .historical-wall{max-height:640px}.cinematic-gallery .cinematic-wall-art{max-height:640px}.cinematic-gallery .cabinet-engraving{height:28px}.cinematic-gallery .exhibition-workspace>.paper{padding:11px}}
