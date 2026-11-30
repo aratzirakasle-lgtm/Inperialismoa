@@ -21,21 +21,29 @@ let done=new Set(readProgress()),current=(activePhase-1)*3,selected=[],passed=fa
 const unfinished=tasks.findIndex((_,i)=>Math.floor(i/3)===activePhase-1&&!done.has(i));
 if(unfinished>=0)current=unfinished;
 function phaseComplete(phase){return [0,1,2].every(i=>done.has((phase-1)*3+i))}
-function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','10');location.href=url.href}
+function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','11');location.href=url.href}
 const phase2Objects=[{"name":"Kapitala","detail":"metropoliaren irabaziak","src":"./assets/m4-phase2/kapitala.webp"},{"name":"Kolonietako zerga-erregistroa","detail":"ustiapen ekonomikoa","src":"./assets/m4-phase2/zergak.webp"},{"name":"Fabrika","detail":"industriaren hazkundea","src":"./assets/m4-phase2/fabrika.webp"},{"name":"Eskulana","detail":"soldata apala","src":"./assets/m4-phase2/eskulana.webp"},{"name":"Lur agortuak","detail":"gehiegizko ustiapena","src":"./assets/m4-phase2/lur-agortuak.webp"},{"name":"Tokiko tailerra","detail":"herriko industriaren hondamena","src":"./assets/m4-phase2/tailerra.webp"}];
+const phase3Objects=[{"name":"Prentsa zentsuratua","detail":"benetako arazoak ezkutatzen ditu","src":"./assets/m4-phase3/prentsa.webp","explanation":"Prentsak kolonialismoaren aldeko ikuspegia eskaintzen du; ez du berez biztanle guztien ongizatea frogatzen."},{"name":"Propaganda ofiziala","detail":"kolonialismoa justifikatzeko","src":"./assets/m4-phase3/propaganda.webp","explanation":"Propagandak kolonialismoa justifikatzen du; ez da ondorio ekonomikoen froga independentea."},{"name":"Kontratu koloniala","detail":"lan-baldintza ezberdinak","src":"./assets/m4-phase3/kontratua.webp","explanation":"Kontratuaren adibide didaktikoak eskulan merkea eta lan-baldintza desberdinak azaltzen ditu."},{"name":"Langile baten testigantza","detail":"bertakoen esperientzia","src":"./assets/m4-phase3/testigantza.webp","explanation":"Testigantza simulatuak lanaldi luzeak eta soldata apalak adierazten ditu."},{"name":"Merkataritza-estatistikak","detail":"aberastasunaren banaketa","src":"./assets/m4-phase3/estatistikak.webp","explanation":"Grafiko didaktikoak metropoliaren irabaziak eta kolonien ustiapena bereizten ditu; ez dira benetako neurketak."},{"name":"Eskuliburu eskolarra","detail":"gezurrak eta zuzenketak","src":"./assets/m4-phase3/eskuliburua.webp","explanation":"Eskuliburuaren zuzenketak ustiapena eta desberdintasuna azpimarratzen ditu."}];
+const phase3Claims=[
+ {text:'«El colonialismo trajo progreso para todos»',truth:false,evidence:[2,3],explanation:'Eskulan merkeak eta lan-baldintza desberdinek erakusten dute aurrerapena ez zela guztiontzat izan.'},
+ {text:'«Las colonias se beneficiaron por igual»',truth:false,evidence:[4,5],explanation:'Metropoliaren irabaziak eta kolonien ustiapena ez ziren berdinak; aberastasunaren banaketa desorekatua zen.'},
+ {text:'«Los trabajadores de las colonias recibían salarios bajos»',truth:true,evidence:[2,3],explanation:'Eskulan merkea inperialismoaren sistema ekonomikoaren ezaugarrietako bat izan zen.'}
+];
+let phase3Verdict=null;
+const displayObjects=activePhase===3?phase3Objects:phase2Objects;
 document.body.dataset.phase=String(activePhase);
 $('exercise-phase').textContent=activePhase===1?'4. MISIOA · 2. ARIKETA · I. FASEA':activePhase===2?'4. MISIOA · 2. ARIKETA · II. FASEA':'4. MISIOA · 2. ARIKETA · III. FASEA';
 // The left instruction panel remains the original artwork, just as in phase I.
-$('phase2-cabinet').hidden=activePhase!==2;
+$('phase2-cabinet').hidden=activePhase===1;$('phase3-controls').hidden=activePhase!==3;$('phase3-claim').hidden=activePhase!==3;$('phase3-evidence-label').hidden=activePhase!==3;if(activePhase===3)$('art').alt='Museoko erakusketa · III. fasea · Museoko gezurrak';
 if(activePhase===2)$('art').alt='Museoko erakusketa · II. fasea · Balantza desorekatua';
 function saveProgress(){try{sessionStorage.setItem(progressKey,JSON.stringify([...done]))}catch{}}
 function phaseTwo(){if(activePhase===2)return;if(!phaseComplete(1)){const i=tasks.findIndex((_,k)=>k<3&&!done.has(k));openTask(i<0?0:i);return}navigatePhase(2)}
-const names=activePhase===2?phase2Objects.map(o=>o.name):['Kotoia','Mineralak','Kakaoa','Kafea','Zura','Espeziak','Bolia'];
+const names=activePhase!==1?displayObjects.map(o=>o.name):['Kotoia','Mineralak','Kakaoa','Kafea','Zura','Espeziak','Bolia'];
 
 /* Every resource represents one symbolic weight unit, not a historical quantity. */
 // Coordinates measured on the original image at 820 × 615, not on a generic diagram.
 const normalise=([x,y,w,h])=>({x:x/820*100,y:y/615*100,w:w/820*100,h:h/615*100});
-const resourceSlots=(activePhase===2?phase2Objects.map((_,i)=>[87+i*111.5,376,111.5,92]):[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]]).map(normalise);
+const resourceSlots=(activePhase!==1?displayObjects.map((_,i)=>[87+i*111.5,376,111.5,92]):[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]]).map(normalise);
 const spriteSlots=[[99,389,82,59],[199,389,80,59],[290,389,84,59],[385,387,79,61],[476,390,85,58],[574,385,83,63],[665,387,83,60]].map(normalise);
 let placement=names.map(()=>null),picked=null,drag=null,settling=null;
 const sideNames={left:'Metropolia',right:'Kolonia'};
@@ -148,7 +156,7 @@ function preparePhase2Photos(){
 // Preserve every pixel of the original scene outside the interior of the lower display.
 // Reconstruct six cells using the actual original spotlight strip and a velvet-toned well.
 function paintPhase2Cabinet(){
- const canvas=$('phase2-cabinet'),art=$('art');if(!art.naturalWidth||activePhase!==2)return;
+ const canvas=$('phase2-cabinet'),art=$('art');if(!art.naturalWidth||activePhase===1)return;
  const W=820,H=615,sx=art.naturalWidth/W,sy=art.naturalHeight/H;canvas.width=art.naturalWidth;canvas.height=art.naturalHeight;
  const g=canvas.getContext('2d');g.scale(sx,sy);
  const top=375,bottom=468,tL=107,tR=728,bL=79,bR=759,n=6;
@@ -171,7 +179,7 @@ function paintPhase2Cabinet(){
  }
  g.restore()
 }
-function prepareSprites(){if(activePhase===2){paintPhase2Cabinet();preparePhase2Photos();return}const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceMasks.map((_,i)=>{try{return makeResourceSprite(art,i)}catch{return null}});spriteSource=key}
+function prepareSprites(){if(activePhase===3){paintPhase2Cabinet();sprites=phase3Objects.map(o=>o.src);return}if(activePhase===2){paintPhase2Cabinet();preparePhase2Photos();return}const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceMasks.map((_,i)=>{try{return makeResourceSprite(art,i)}catch{return null}});spriteSource=key}
 function crop(el,i){const r=spriteSlots[i];if(sprites[i]){el.style.backgroundImage='url('+JSON.stringify(sprites[i])+')';el.classList.add('cutout')}else{el.style.backgroundImage='url('+JSON.stringify($('art').currentSrc||$('art').src)+')';el.style.backgroundSize=(10000/r.w)+'% '+(10000/r.h)+'%';el.style.backgroundPosition=(r.x/(100-r.w)*100)+'% '+(r.y/(100-r.h)*100)+'%';el.classList.add('soft-crop')}}
 function itemLayout(n,i){const rear=n>3?n-3:0,back=i<rear,count=back?rear:n-rear,k=back?i:i-rear,step=count===1?0:count===2?36:count===3?28:22,width=count===1?50:count===2?43:count===3?34:27;return{x:50+(k-(count-1)/2)*step,bottom:back?29+(k%2)*3:2+(k%2)*2,width,height:back?56:n>3?61:78,z:(back?2:8)+k}}
 function selectResource(i){picked=i;syncSelection()}
@@ -200,10 +208,10 @@ function renderBalance(){
   load.forEach((i,k)=>{const l=itemLayout(load.length,k),item=document.createElement('button');item.type='button';item.className='scale-item';item.dataset.resource=i;item.title=names[i];item.setAttribute('aria-label',names[i]+' · '+sideNames[side]);item.style.setProperty('--item-tilt',((i%2?1:-1)*(5+i%3*3))+'deg');Object.assign(item.style,{left:l.x+'%',bottom:l.bottom+'%',width:l.width+'%',height:l.height+'%',zIndex:String(l.z)});crop(item,i);wireResource(item,i,false);if(settling===i)item.classList.add('settling');items.append(item)});
  }
  $('scale-status').textContent='Metropolia: '+t.left+' · Kolonia: '+t.right+' · '+(t.left===t.right?'Orekatuta':t.left>t.right?'Metropolia astunagoa':'Kolonia astunagoa');
- syncSelection();
+ syncSelection();if(activePhase===3)syncPhase3();
 }
-function place(i,side){if(!authenticated||!Number.isInteger(i)||i<0||i>=names.length||![null,'left','right'].includes(side))return;placement[i]=side;picked=null;settling=side?i:null;renderBalance();settling=null}
-function resetBalance(){placement=names.map(()=>null);picked=null;cancelDrag();renderBalance()}
+function place(i,side){if(!authenticated||!Number.isInteger(i)||i<0||i>=names.length||![null,'left','right'].includes(side))return;if(activePhase===3){if(side==='left'){$('phase3-feedback').textContent='Jarri froga eskuineko platerean.';return}if(side==='right')placement.fill(null);phase3Verdict=null;$('phase3-feedback').textContent=''}placement[i]=side;picked=null;settling=side?i:null;renderBalance();settling=null}
+function resetBalance(){if(activePhase===3){phase3Verdict=null;$('phase3-feedback').textContent=''}placement=names.map(()=>null);picked=null;cancelDrag();renderBalance()}
 function activateResource(i,fromSource){if(!authenticated)return;if(fromSource&&placement[i]!==null&&picked===i)place(i,null);else selectResource(i)}
 function wireResource(el,i,fromSource){
  el.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0)activateResource(i,fromSource)});
@@ -219,7 +227,7 @@ $('scale-reset').onclick=()=>{if(authenticated)resetBalance()};
 
 function makeHotspots(){const el=$('hotspots');el.replaceChildren();const add=(label,x,y,w,h,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.className='hotspot '+cls;b.setAttribute('aria-label',label);b.title=label;Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.onclick=fn;el.append(b)};
  names.forEach((n,i)=>{const r=resourceSlots[i];add(n,r.x,r.y,r.w,r.h,null,'resource');const b=el.lastElementChild;b.dataset.resource=i;
- if(activePhase===2){const item=phase2Objects[i];b.classList.add('phase2-resource');const photo=document.createElement('img');photo.src=sprites[i]||item.src;photo.alt='';photo.draggable=false;const label=document.createElement('span');label.className='phase2-label';const title=document.createElement('strong');title.textContent=item.name;const desc=document.createElement('small');desc.textContent='('+item.detail+')';label.append(title,desc);b.append(photo,label)}
+ if(activePhase!==1){const item=displayObjects[i];b.classList.add('phase2-resource');const photo=document.createElement('img');photo.src=sprites[i]||item.src;photo.alt='';photo.draggable=false;const label=document.createElement('span');label.className='phase2-label';const title=document.createElement('strong');title.textContent=item.name;const desc=document.createElement('small');desc.textContent='('+item.detail+')';label.append(title,desc);b.append(photo,label)}
  wireResource(b,i,true)});
  phases.forEach((p,i)=>{
  const phase=i+1,finished=phaseComplete(phase),isCurrent=activePhase===phase;
@@ -229,7 +237,7 @@ function makeHotspots(){const el=$('hotspots');el.replaceChildren();const add=(l
  });
 }
 function update(){ $('progress').textContent=done.size+' / '+tasks.length;makeHotspots();renderBalance(); }
-function openTask(i){if(!authenticated)return;current=Math.max(0,Math.min(tasks.length-1,i));selected=[];passed=false;const t=tasks[current];$('phase-name').textContent=(Math.floor(current/3)+1)+'. FASEA · '+phases[Math.floor(current/3)]+' · '+(current+1)+'/9';$('task-title').textContent=t.title;$('instruction').textContent=t.order?'Hautatu hiru elementu, hurrenkera logikoan.':'Hautatu '+t.answer.length+' erantzun zuzen.';$('prompt').textContent=t.prompt;$('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('clear').disabled=false;draw();update();if(!$('challenge').open)$('challenge').showModal();}
+function openTask(i){if(!authenticated)return;if(activePhase===3){choosePhase3(Math.max(0,Math.min(2,i-6)));return}current=Math.max(0,Math.min(tasks.length-1,i));selected=[];passed=false;const t=tasks[current];$('phase-name').textContent=(Math.floor(current/3)+1)+'. FASEA · '+phases[Math.floor(current/3)]+' · '+(current+1)+'/9';$('task-title').textContent=t.title;$('instruction').textContent=t.order?'Hautatu hiru elementu, hurrenkera logikoan.':'Hautatu '+t.answer.length+' erantzun zuzen.';$('prompt').textContent=t.prompt;$('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('clear').disabled=false;draw();update();if(!$('challenge').open)$('challenge').showModal();}
 function draw(){const t=tasks[current];$('choices').replaceChildren();t.choices.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.setAttribute('aria-pressed',String(selected.includes(i)));b.disabled=passed;b.onclick=()=>{if(selected.includes(i))selected=selected.filter(j=>j!==i);else if(selected.length<t.answer.length)selected.push(i);draw()};$('choices').append(b)});$('selection').textContent=selected.map(i=>t.choices[i]).join(t.order?' → ':' · ');$('check').disabled=passed||selected.length!==t.answer.length;}
 function check(){if(passed)return;const t=tasks[current],valid=t.order?selected.join(',')===t.answer.join(','):selected.slice().sort().join(',')===t.answer.slice().sort().join(',');$('feedback').className=valid?'ok':'bad';$('feedback').textContent=valid?'✓ Erronka gaindituta.':'Ez da zuzena. Berrikusi apunteak eta saiatu berriro.';if(!valid)return;passed=true;done.add(current);saveProgress();$('clear').disabled=true;$('next').hidden=false;$('next').textContent=done.size===tasks.length?'Amaitu ✓':phaseComplete(activePhase)&&activePhase<3?(activePhase===1?'II. fasera →':'III. fasera →'):'Jarraitu →';draw();update();}
 function next(){
@@ -238,6 +246,47 @@ function next(){
  const i=tasks.findIndex((_,k)=>Math.floor(k/3)===activePhase-1&&!done.has(k));
  if(i>=0)openTask(i);else $('challenge').close()
 }
+
+// Phase III uses the same original display, bronze layers and pointer interaction.
+// The exhibit documents are illustrative teaching reconstructions, not archival sources.
+function choosePhase3(i){
+ if(!authenticated||activePhase!==3||!phase3Claims[i])return;
+ current=6+i;phase3Verdict=null;placement.fill(null);picked=null;cancelDrag();
+ $('phase3-feedback').textContent='';renderBalance();
+}
+function syncPhase3(){
+ const idx=current-6,claim=phase3Claims[idx]||phase3Claims[0],ev=placement.indexOf('right');
+ $('phase3-claim-text').textContent=claim.text;
+ $('phase3-evidence-label').textContent=ev<0?'FROGA · Arrastatu dokumentu bat':'FROGA · '+names[ev];
+ $('phase3-evidence-detail').textContent=ev<0?'Hautatu beheko dokumentu bat eta arrastatu eskuineko platerean.':phase3Objects[ev].explanation;
+ for(const b of $('phase3-choices').querySelectorAll('button')){
+  const i=Number(b.dataset.claim);b.setAttribute('aria-pressed',String(i===idx));b.textContent=(done.has(i+6)?'✓ ':'')+(i+1)
+ }
+ $('phase3-true').setAttribute('aria-pressed',String(phase3Verdict===true));
+ $('phase3-false').setAttribute('aria-pressed',String(phase3Verdict===false));
+ $('phase3-check').disabled=ev<0||phase3Verdict===null||done.has(current);
+ $('phase3-next').hidden=!done.has(current);
+ $('phase3-next').textContent=phaseComplete(3)?'Amaitu ✓':'Hurrengoa →';
+ $('scale-status').textContent='III. fasea · '+[6,7,8].filter(i=>done.has(i)).length+' / 3';
+}
+function evaluateEvidence(claim,ev,verdict){return claim.evidence.includes(ev)&&verdict===claim.truth}
+function checkPhase3(){
+ if(!authenticated||activePhase!==3||done.has(current))return;
+ const claim=phase3Claims[current-6],ev=placement.indexOf('right');
+ if(ev<0||phase3Verdict===null)return;
+ const valid=evaluateEvidence(claim,ev,phase3Verdict);
+ $('phase3-feedback').textContent=valid?'✓ '+claim.explanation:phase3Verdict!==claim.truth?'Berrikusi baieztapena: egiazkoa ala gezurra?':'Froga horrek ez du baieztapena zuzenean egiaztatzen. Saiatu beste dokumentu batekin.';
+ $('phase3-feedback').className=valid?'correct':'incorrect';
+ if(valid){done.add(current);saveProgress();update()}else syncPhase3();
+}
+if(activePhase===3){
+ phase3Claims.forEach((claim,i)=>{const b=document.createElement('button');b.type='button';b.dataset.claim=i;b.title=claim.text;b.setAttribute('aria-label',(i+1)+'. '+claim.text);b.onclick=()=>choosePhase3(i);$('phase3-choices').append(b)});
+ $('phase3-true').onclick=()=>{if(authenticated){phase3Verdict=true;syncPhase3()}};
+ $('phase3-false').onclick=()=>{if(authenticated){phase3Verdict=false;syncPhase3()}};
+ $('phase3-check').onclick=checkPhase3;
+ $('phase3-next').onclick=()=>{if(!authenticated)return;const i=phase3Claims.findIndex((_,k)=>!done.has(k+6));if(i>=0)choosePhase3(i);else $('phase3-feedback').textContent=done.size===9?'✓ Ariketa osoa gaindituta!':'✓ III. fasea gaindituta! Aurreko faseak osatu.'};
+}
+
 function assetState(){const ok=$('art').complete&&$('art').naturalWidth>0;$('missing').hidden=ok;$('stage').hidden=!ok;if(ok){prepareSprites();renderBalance()}}
 $('art').addEventListener('load',assetState);$('art').addEventListener('error',assetState);$('local-art').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);$('art').src=localUrl});
 $('start').onclick=()=>openTask(current);$('reset').onclick=()=>{done.clear();saveProgress();if(activePhase!==1){navigatePhase(1);return}current=0;resetBalance();update();openTask(0)};$('close').onclick=()=>$('challenge').close();$('check').onclick=check;$('next').onclick=next;$('clear').onclick=()=>{selected=[];draw();$('feedback').textContent=''};

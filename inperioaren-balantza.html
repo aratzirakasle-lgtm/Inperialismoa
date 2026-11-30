@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inperioaren balantza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-balantza.css?v=10"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-balantza.mjs?v=10"></script></head>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inperioaren balantza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-balantza.css?v=11"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-balantza.mjs?v=11"></script></head>
 <body><p id="gate" role="status">Irakaslearen saioa egiaztatzen…</p><main id="room" hidden inert>
 <div id="missing" hidden class="notice"><h1>Inperioaren balantza</h1><p>Museoko jatorrizko irudia falta da. Aukeratu onartutako PNG irudia, aldaketarik gabe erakusteko.</p><label>Jatorrizko irudia <input type="file" id="local-art" accept="image/png,image/webp"></label></div>
 <section id="stage" aria-label="Inperioaren balantza · museoko erakusketa" hidden>
@@ -9,12 +9,20 @@
 <div id="live-scale" aria-label="Balantza interaktiboa">
   <img id="scale-backdrop" class="original-scale-layer" src="./assets/m4-scale-original/backdrop.png" alt="" aria-hidden="true" draggable="false">
   <img id="scale-beam" class="original-scale-layer" src="./assets/m4-scale-original/beam.png" alt="" aria-hidden="true" draggable="false">
-  <div class="scale-pan" id="pan-left" data-side="left"><button type="button" class="pan-target" aria-label="Jarri objektua metropoliaren platerean"></button><div class="pan-items"></div></div>
-  <div class="scale-pan" id="pan-right" data-side="right"><button type="button" class="pan-target" aria-label="Jarri objektua koloniaren platerean"></button><div class="pan-items"></div></div>
+  <div class="scale-pan" id="pan-left" data-side="left"><button type="button" class="pan-target" aria-label="Jarri objektua metropoliaren platerean"></button><div class="pan-items"></div><div id="phase3-claim" hidden><span>BAIEZTAPENA</span><strong id="phase3-claim-text"></strong></div></div>
+  <div class="scale-pan" id="pan-right" data-side="right"><button type="button" class="pan-target" aria-label="Jarri objektua koloniaren platerean"></button><div class="pan-items"></div><div id="phase3-evidence-label" hidden>FROGA</div></div>
   <img id="scale-left" class="original-scale-layer" src="./assets/m4-scale-original/left.png" alt="" aria-hidden="true" draggable="false">
   <img id="scale-right" class="original-scale-layer" src="./assets/m4-scale-original/right.png" alt="" aria-hidden="true" draggable="false">
   <img id="scale-axle" class="original-scale-layer" src="./assets/m4-scale-original/axle.png" alt="" aria-hidden="true" draggable="false">
 </div>
+</section>
+<section id="phase3-controls" hidden aria-label="Museoko gezurrak · erabakia">
+ <div class="phase3-step"><strong>1 · Hautatu baieztapen bat</strong><div id="phase3-choices" role="group" aria-label="Baieztapenak"></div></div>
+ <div class="phase3-step phase3-reading"><strong>2 · Hautatu edo arrastatu froga</strong><span id="phase3-evidence-detail"></span></div>
+ <div class="phase3-step"><strong>3 · Erabaki</strong><div class="phase3-verdict"><button id="phase3-true" type="button" aria-pressed="false">✓ Egiazkoa</button><button id="phase3-false" type="button" aria-pressed="false">✗ Gezurra</button></div></div>
+ <div class="phase3-step"><button id="phase3-check" type="button" disabled>EGIAZTATU ERABAKIA</button><button id="phase3-next" type="button" hidden>Hurrengoa →</button></div>
+ <p id="phase3-feedback" role="status" aria-live="polite"></p>
+ <small>Dokumentuak eta grafikoak adibide didaktiko simulatuak dira, ez benetako iturri historikoak.</small>
 </section>
 <nav class="toolbar" aria-label="Ariketaren kontrolak"><a href="./index.html?teacherpanel=1">← Museora itzuli</a><span id="exercise-phase">4. MISIOA · 2. ARIKETA · I. FASEA</span><button id="start">Erronka ireki →</button><span id="progress" aria-live="polite">0 / 9</span><button id="reset">Berrabiarazi</button><button id="scale-reset" type="button">Balantza hustu</button><span id="scale-status" role="status" aria-live="polite">Metropolia: 0 · Kolonia: 0 · Orekatuta</span></nav>
 <p class="notice">Irakaslearen aurrebista · Ez da taldearen aurrerapena gordeko. · Irudiak apaingarri didaktikoak dira; erantzunak 24. eta 26. diapositibetan oinarritzen dira.</p>
