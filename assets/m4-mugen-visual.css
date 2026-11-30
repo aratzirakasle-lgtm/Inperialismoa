@@ -39,3 +39,12 @@
 .p2-next{color:#fff3d4;background:linear-gradient(#4b692d,#223819);border:.15cqw solid #d5ab59;font:bold 1.7cqw Georgia,serif}
 .p2-feedback{font:bold 1cqw/1.2 Georgia,serif;color:#633322;border:.1cqw solid #ad8b54;border-radius:.25cqw}
 .p2-feedback.good{color:#315228}.p2-feedback.bad{color:#7d2c20}
+
+/* Phase II: the original photographs, not text, travel into the causal chain. */
+.p2-photo{display:block;background-repeat:no-repeat;pointer-events:none}
+.p2-source-photo{position:absolute;border-radius:.1cqw}
+.p2-hot[draggable=true]{cursor:grab}.p2-hot[draggable=true]:active{cursor:grabbing}
+.p2-photo-filled{display:flex;align-items:center;justify-content:center;padding:.3cqw .55cqw;overflow:hidden}
+.p2-photo-filled .p2-photo{height:100%;width:auto;max-width:100%;border-radius:.2cqw;box-shadow:0 .12cqw .25cqw #4b321f55}
+.p2-left-integrated,.p2-order-integrated{isolation:isolate;display:block;background:transparent;padding:.32cqw .35cqw;font:600 1.02cqw/1.27 Georgia,serif;text-align:left;white-space:pre-line;color:#2d2318}
+.p2-parchment{position:absolute;inset:0;z-index:-1;background-repeat:no-repeat;mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);pointer-events:none}
