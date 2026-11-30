@@ -1,0 +1,13 @@
+/* Phase II: exact 3:2 artwork, independent of phase I's 4:3 geometry. */
+#stage.phase2-stage{position:relative;width:min(100%,calc((100svh - 85px)*1.5));margin:auto;isolation:isolate;overflow:hidden}
+#scene{display:block;width:100%;height:auto;aspect-ratio:3/2;user-select:none}
+#hotspots,#load-items{position:absolute;inset:0;pointer-events:none}
+#hotspots button,#load-items button{pointer-events:auto;touch-action:none}
+.phase2-pan,.phase2-load{position:absolute;border:1px solid transparent;background:none;box-shadow:none;padding:0;touch-action:none;cursor:pointer;color:transparent}
+.phase2-pan{transform:translate(-50%,-100%);border-radius:45% 45% 15% 15%}
+.phase2-pan.ready:hover,.phase2-pan.drag-over,.phase2-pan:focus-visible{border:2px dashed #f9d28a;box-shadow:0 0 12px #f3b95080;outline:none}
+.phase2-load{transform:translate(-50%,-100%);cursor:grab;border-radius:20%}
+.phase2-load:hover,.phase2-load:focus-visible,.phase2-load[aria-pressed=true],.hotspot.resource[aria-pressed=true]{border:1px dashed #ffe0a0;box-shadow:0 0 9px #ffc04d;outline:none}
+.hotspot.resource.on-scale{background:transparent;border-color:transparent;box-shadow:none}
+.phase2-ghost{position:fixed;z-index:10000;pointer-events:none;background-position:center;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(3px 5px 3px #170b05aa);transform:translate(-50%,-50%) rotate(-7deg);width:96px;height:76px}
+@media(max-width:650px){#stage.phase2-stage{width:100%}.phase2-ghost{width:60px;height:48px}}
