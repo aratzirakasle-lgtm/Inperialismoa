@@ -2,9 +2,10 @@
  * Preview must not fabricate a class or query another mission as a substitute.
  * A future authorized host may inject loadRows; it must return server-confirmed rows only.
  */
-import {progressEyeMarkup,renderMission1ClassProgress} from './classroom-progress.js?v=m3-taldeak1';
-export function mountMission3ClassProgress(target,{preview=true,loadRows,teamId=null,classId=null}={}){
+import {progressEyeMarkup,renderMission1ClassProgress} from './classroom-progress.js?v=m4-taldeak1';
+export function mountMission3ClassProgress(target,{preview=true,loadRows,teamId=null,classId=null,missionId=3}={}){
   if(!target||target.querySelector('.m3-class-toggle'))return;
+  const mission=missionId===4?4:3;
   if(!preview&&(typeof loadRows!=='function'||!teamId))return;
   const trigger=document.createElement('button');
   trigger.type='button';trigger.className='m1-class-toggle m3-class-toggle';
@@ -15,16 +16,16 @@ export function mountMission3ClassProgress(target,{preview=true,loadRows,teamId=
   const dialog=document.createElement('dialog');
   dialog.className='m3-class-dialog';
   dialog.setAttribute('aria-label','Taldeen aurrerapena');
-  dialog.innerHTML='<div class="m1-class-panel-head"><strong>3. MISIOA · TALDEAK</strong><button type="button" class="m1-class-close" aria-label="Itxi">×</button></div><div class="m1-class-panel-body"><div class="m3-class-board" aria-live="polite"></div></div>';
+  dialog.innerHTML='<div class="m1-class-panel-head"><strong>'+mission+'. MISIOA · TALDEAK</strong><button type="button" class="m1-class-close" aria-label="Itxi">×</button></div><div class="m1-class-panel-body"><div class="m3-class-board" aria-live="polite"></div></div>';
   document.body.append(dialog);
   const board=dialog.querySelector('.m3-class-board');
   const close=dialog.querySelector('.m1-class-close');
   let rows=[],refreshing=false,error=false,timer,ownClass=classId;
   function paint(){
     if(preview){
-      board.innerHTML='<div class="m3-class-preview"><p><strong>Irakaslearen aurrebista</strong></p><p>Ikasleen benetako aurrerapena 3. misioaren zerbitzariko egiaztapena erabilgarri dagoenean agertuko da.</p><div class="m1-class-grid m3-class-grid-preview" aria-label="Sei ariketa eta misioa"><span>TALDEA</span>'+[1,2,3,4,5,6,'M'].map(n=>'<span>'+n+'</span>').join('')+'</div><p class="m1-class-info">Ez dago egiaztatutako taldeen daturik aurrebista honetan.</p></div>';
+      board.innerHTML='<div class="m3-class-preview"><p><strong>Irakaslearen aurrebista</strong></p><p>Ikasleen benetako aurrerapena '+mission+'. misioaren zerbitzariko egiaztapena erabilgarri dagoenean agertuko da.</p><div class="m1-class-grid m3-class-grid-preview" aria-label="Sei ariketa eta misioa"><span>TALDEA</span>'+[1,2,3,4,5,6,'M'].map(n=>'<span>'+n+'</span>').join('')+'</div><p class="m1-class-info">Ez dago egiaztatutako taldeen daturik aurrebista honetan.</p></div>';
     }else{
-      board.innerHTML=renderMission1ClassProgress(rows,{ownTeamId:teamId,classId:ownClass,missionId:3,showEmblems:true,error});
+      board.innerHTML=renderMission1ClassProgress(rows,{ownTeamId:teamId,classId:ownClass,missionId:mission,showEmblems:true,error});
     }
   }
   async function refresh(){
@@ -37,5 +38,8 @@ export function mountMission3ClassProgress(target,{preview=true,loadRows,teamId=
   close.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   dialog.addEventListener('close',()=>{clearInterval(timer);if(trigger.isConnected)trigger.focus({preventScroll:true});});
-  window.addEventListener('pagehide',()=>{clearInterval(timer);dialog.remove();},{once:true});
+  function cleanup(){clearInterval(timer);if(dialog.open)dialog.close();dialog.remove();trigger.remove();window.removeEventListener('pagehide',onHide)}
+  function onHide(e){if(!e.persisted)cleanup();else if(dialog.open)dialog.close()}
+  window.addEventListener('pagehide',onHide);
+  return cleanup;
 }

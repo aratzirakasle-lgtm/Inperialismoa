@@ -1,9 +1,10 @@
+import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m4-taldeak1';
 // Shared mission 4 teacher-preview header. No official student progress is written.
 export const M4_EXERCISES=Object.freeze([
- {number:1,roman:'I',title:'Boterearen makina',href:'./boterearen-makina.html?preview=1&v=24'},
- {number:2,roman:'II',title:'Inperioaren balantza',href:'./inperioaren-balantza.html?preview=1&v=24'},
- {number:3,roman:'III',title:'Itxuraren atzean',href:'./itxuraren-atzean.html?preview=1&v=24'},
- {number:4,roman:'IV',title:'Mugen ebakuntza',href:'./mugen-ebakuntza.html?preview=1&v=25'},
+ {number:1,roman:'I',title:'Boterearen makina',href:'./boterearen-makina.html?preview=1&v=26'},
+ {number:2,roman:'II',title:'Inperioaren balantza',href:'./inperioaren-balantza.html?preview=1&v=26'},
+ {number:3,roman:'III',title:'Itxuraren atzean',href:'./itxuraren-atzean.html?preview=1&v=26'},
+ {number:4,roman:'IV',title:'Mugen ebakuntza',href:'./mugen-ebakuntza.html?preview=1&v=26'},
  {number:5,roman:'V',title:'Naturaren orbainak',href:null},
  {number:6,roman:'VI',title:'Isilarazi gabeko ahotsak',href:null}
 ]);
@@ -19,9 +20,12 @@ export function changeMission4Progress(storage,userId,number,complete){
 }
 export function mission4State(number,current,done){return {complete:done.has(number),current:number===current}}
 let mounted=null;
-function ensureStyle(){if(document.getElementById('m4-mission-header-style'))return;const link=document.createElement('link');link.id='m4-mission-header-style';link.rel='stylesheet';link.href='./assets/m4-mission-header.css?v=24';document.head.append(link)}
+function ensureStyle(){
+ const sheets=[['m4-mission-header-style','./assets/m4-mission-header.css?v=26'],['m4-classroom-base-style','./assets/m1-classroom-progress.css?v=20261125-emblems2'],['m4-classroom-dialog-style','./assets/m3-classroom-progress.css?v=m4-taldeak1']];
+ for(const [id,href] of sheets){if(document.getElementById(id)||document.querySelector('link[href="'+href+'"]'))continue;const link=document.createElement('link');link.id=id;link.rel='stylesheet';link.href=href;document.head.append(link)}
+}
 function element(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node}
-export function mountMission4Header(host,current,userId){
+export function mountMission4Header(host,current,userId,{preview=true,loadRows,teamId=null,classId=null}={}){
  if(!host||!userId)return null;
  mounted?.destroy();ensureStyle();
  let done=readMission4Progress(sessionStorage,userId);
@@ -36,6 +40,7 @@ export function mountMission4Header(host,current,userId){
   const copy=element('span','m4-mission-copy'),name=element('strong','m4-mission-name',e.title),state=element('span','m4-mission-state');copy.append(name,state);a.append(medallion,copy);nav.append(a);return {a,medallion,state,e}
  });
  root.append(mast,nav);host.replaceChildren(root);
+ const disposeClassProgress=mountMission3ClassProgress(mast,{missionId:4,preview,loadRows,teamId,classId});
  function paint(){
   count.textContent=done.size+' / 6';count.setAttribute('aria-label',done.size+' / 6 ariketa gaindituta');
   for(const {a,medallion,state,e} of cards){
@@ -49,6 +54,6 @@ export function mountMission4Header(host,current,userId){
  }
  const refresh=()=>{done=readMission4Progress(sessionStorage,userId);paint()};
  window.addEventListener('pageshow',refresh);paint();
- const controller={setComplete(value=true){if(!M4_EXERCISES.some(e=>e.number===current&&e.href&&!e.concept))return;done=changeMission4Progress(sessionStorage,userId,current,value);paint()},destroy(){window.removeEventListener('pageshow',refresh);root.remove();if(mounted===controller)mounted=null}};
+ const controller={setComplete(value=true){if(!M4_EXERCISES.some(e=>e.number===current&&e.href&&!e.concept))return;done=changeMission4Progress(sessionStorage,userId,current,value);paint()},destroy(){disposeClassProgress?.();window.removeEventListener('pageshow',refresh);root.remove();if(mounted===controller)mounted=null}};
  mounted=controller;return controller
 }

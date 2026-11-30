@@ -39,3 +39,9 @@
 .m4-mission-plaque.is-unavailable{color:#9e9582;opacity:.72;cursor:default}
 @media(max-width:1250px){.m4-mission-header{flex-wrap:wrap;gap:2px}.m4-mission-mast{flex:1 0 100%;justify-content:space-between}.m4-mission-heading{flex-direction:row;align-items:baseline;gap:6px;border:0;padding:0}.m4-mission-track{flex:1 0 100%}}
 @media(max-width:690px){.m4-mission-track{grid-template-columns:repeat(6,minmax(105px,1fr));overflow-x:auto;scrollbar-width:thin;scrollbar-color:#9c8053 #142d2d;max-width:100%;padding-bottom:4px}.m4-mission-header .m4-mission-plaque{justify-content:flex-start}.m4-mission-name{font-size:11px}}
+
+/* Same class-progress tab as the Berlin mission; keep all six plaques on one horizontal rail. */
+.m4-mission-header .m3-class-toggle{margin-left:3px;letter-spacing:0;min-height:32px}
+.m4-mission-header .m3-class-toggle .m1-progress-eye{width:22px;height:22px;margin:0}
+@media(max-width:1450px){.m4-mission-header{flex-wrap:wrap;gap:2px}.m4-mission-mast{flex:1 0 100%;justify-content:space-between}.m4-mission-heading{flex-direction:row;align-items:baseline;gap:6px;border:0;padding:0}.m4-mission-track{flex:1 0 100%}}
+@media(max-width:480px){.m4-mission-mast{flex-wrap:wrap;gap:5px}.m4-mission-header .m3-class-toggle{margin-left:auto}}

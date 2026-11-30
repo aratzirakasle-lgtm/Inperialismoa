@@ -1,5 +1,5 @@
 /* Shared class-board visual language; scoped to mission 3. */
-#berlin .toolbar .m3-class-toggle,#station .m3-top43 .m3-class-toggle,#jury-preview-header .m3-class-toggle {
+#berlin .toolbar .m3-class-toggle,#station .m3-top43 .m3-class-toggle,#jury-preview-header .m3-class-toggle,.m4-mission-header .m3-class-toggle {
  display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-width:0;min-height:32px;
  padding:3px 8px;background:linear-gradient(#365143,#172f26);color:#f7deb1;border:1px solid #c39c61;border-radius:5px;
  font:bold 11px/1.12 Georgia,serif;letter-spacing:0;white-space:nowrap;text-shadow:0 1px 2px #0009;box-shadow:0 2px 5px #0006;
