@@ -17,7 +17,7 @@ function sync(s,m){s.cause=m.chain.filter(Boolean)}
 function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
 function place(n,[x,y,w,h]){Object.assign(n.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});return n}
 function crop(n,asset,[x,y,w,h]){Object.assign(n.style,{backgroundImage:'url("'+asset+'")',backgroundSize:W/w*100+'% '+H/h*100+'%',backgroundPosition:x/(W-w)*100+'% '+y/(H-h)*100+'%'});return n}
-function photoRect([x,y,w,h]){return [x+12,y+10,w-65,110]}
+function photoRect([x,y,w,h]){return [x+12,y+10,w-80,110]}
 function photo(asset,box){const r=photoRect(box);const p=crop(node('span','p2-photo'),asset,r);p.style.aspectRatio=r[2]+'/'+r[3];p.setAttribute('aria-hidden','true');return p}
 function dragPhoto(e,id,p){e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move';if(p?.clientWidth)e.dataTransfer.setDragImage(p,Math.round(p.clientWidth/2),Math.round(p.clientHeight/2))}
 export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASSET}){
@@ -30,9 +30,9 @@ export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASS
  const button=(id,box,label,action,disabled=false)=>{const b=place(node('button','p2-hot'),box);b.type='button';b.id=id;b.title=label;b.setAttribute('aria-label',label);b.disabled=disabled;b.onclick=action;host.append(b);return b};
  function select(id){if(done)return;if(m.chosen.has(id)){if(m.focus===id){m.chosen.delete(id);m.chain=m.chain.map(x=>x===id?null:x);m.focus=null}else m.focus=id}else{if(m.chosen.size===3){say('Gehienez hiru froga. Kendu bat beste bat hautatzeko.','bad');rerender('p2-card-'+id);return}m.chosen.add(id);m.focus=id}say('');rerender('p2-card-'+id)}
  function put(id,i){if(done||!cards.some(c=>c[0]===id))return;if(!m.chosen.has(id)){if(m.chosen.size===3){say('Kendu froga bat lehenik.','bad');rerender();return}m.chosen.add(id)}const old=m.chain.indexOf(id),displaced=m.chain[i];if(old>=0)m.chain[old]=displaced===id?null:displaced;m.chain[i]=id;m.focus=null;say('');rerender('p2-slot-'+i)}
- const left=patch([69,333,267,77],'Hautatu mugek eragindako\nhaustura azaltzen duten\nhiru frogak.','p2-left p2-left-integrated');const parchment=crop(node('span','p2-parchment'),asset,[76,669,250,65]);left.prepend(parchment);
+ const left=patch([69,333,267,77],'Hautatu mugek eragindako\nhaustura azaltzen duten\nhiru frogak.','p2-left p2-left-integrated');const parchment=crop(node('span','p2-parchment'),asset,[105,674,210,54]);left.prepend(parchment);
  patch([701,133,393,39],'Hautatu haustura azaltzen duten 3 frogak.','p2-top');
- patch([73,462,263,84],'Arrastatu hautatutako argazkiak eta osatu hausturaren katea:\nkausa → aldaketa → ondorioa.','p2-left p2-order-integrated');const orderPatch=host.lastElementChild;orderPatch.prepend(crop(node('span','p2-parchment'),asset,[76,669,250,65]));
+ patch([70,458,267,93],'Arrastatu hautatutako argazkiak eta osatu hausturaren katea:\nkausa → aldaketa → ondorioa.','p2-left p2-order-integrated');const orderPatch=host.lastElementChild;orderPatch.prepend(crop(node('span','p2-parchment'),asset,[105,674,210,54]));
  patch([758,611,794,32],'Arrastatu hautatutako hiru argazkiak eta jarri ordenan.','p2-top');
  patch([1102,137,190,30],'Hautatutakoak: '+m.chosen.size+' / 3','p2-count');
  patch([1368,221,264,91],'Aukeratu apunteetan aipatutako bi kasu historikoak.','p2-right');
