@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mugen ebakuntza · 4. misioa · IV. ariketa</title>
+<meta name="theme-color" content="#18120d">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#18120d;color:#f5e1b5;font-family:system-ui,sans-serif}
+[hidden]{display:none!important}main{max-width:1800px;margin:auto}figure{margin:0}img{display:block;width:100%;height:auto;object-fit:contain}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;flex-wrap:wrap;font-size:.9rem}
+a{color:inherit;text-underline-offset:.2em}#gate,#missing{margin:2rem;padding:1rem;border:1px solid #b99a61;border-radius:6px}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head>
+<body>
+<p id="gate" role="status">Irakaslearen saioa egiaztatzen…</p>
+<main id="room" hidden inert>
+<div class="toolbar"><a href="./itxuraren-atzean.html?preview=1">← III. ariketa</a><span>IV. ariketa · Irakaslearen aurrebista · Diseinu estatikoa</span><a href="./index.html?teacherpanel=1#mission4">Museora itzuli</a></div>
+<figure><img id="concept" width="1672" height="941" alt="Mugen ebakuntza. Mugen laborategiaren jatorrizko diseinua: mapa, muga kolonialen aukerak eta markatzaileak."></figure>
+<p id="missing" role="status" hidden>Diseinuaren jatorrizko irudia oraindik ez dago eskuragarri.</p>
+</main>
+<script type="module">
+import {SUPABASE_URL,SUPABASE_ANON_KEY} from './js/config.js';
+const gate=document.getElementById('gate'),room=document.getElementById('room'),concept=document.getElementById('concept'),missing=document.getElementById('missing');
+function deny(){room.hidden=true;room.inert=true;concept.removeAttribute('src');gate.hidden=false;gate.textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1#mission4';a.textContent='Museora itzuli';gate.append(a)}
+concept.addEventListener('error',()=>{concept.hidden=true;missing.hidden=false});
+async function init(){try{if(new URLSearchParams(location.search).get('preview')!=='1'||!window.supabase)throw Error('preview only');const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('session');const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('role');db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny()});gate.hidden=true;room.hidden=false;room.inert=false;concept.src='./assets/m4-e4-mugen-ebakuntza-original.png'}catch{deny()}}
+if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
+</script>
+</body>
+</html>
