@@ -7,7 +7,7 @@ let s=createState(),authorized=false,x=50,y=50,selected=null,drag=null;
 const button=(text,attrs={})=>{const b=document.createElement('button');b.type='button';b.textContent=text;for(const [k,v] of Object.entries(attrs))b.setAttribute(k,v);return b};
 const icon=(id)=>{const a=document.createElement('span');a.className='thumb thumb-'+id;a.setAttribute('aria-hidden','true');if(id==='coins')a.textContent='◉';if(id==='rail')a.textContent='▤';return a};
 const note=(id,msg,kind='')=>{$(id).textContent=msg;$(id).className='notice '+kind};
-function drawLens(){const p=$('painting');p.style.setProperty('--x',x+'%');p.style.setProperty('--y',y+'%');const c=clueAt(x,y);$('lens').classList.toggle('near',!!c);$('inspect').disabled=!authorized||s.passed[0]||!c||s.found.has(c.id)}
+function drawLens(){const p=$('painting');p.style.setProperty('--x',x+'%');p.style.setProperty('--y',y+'%');const c=clueAt(x,y);$('lens').classList.toggle('near',!!c);const glass=$('lens').querySelector('.lens-glass');glass.dataset.detail=c?.id||'';$('inspect').disabled=!authorized||s.passed[0]||!c||s.found.has(c.id)}
 function move(a,b){x=Math.max(2,Math.min(98,a));y=Math.max(3,Math.min(97,b));drawLens()}
 function point(e){const r=$('painting').getBoundingClientRect();move((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100)}
 function inspect(){if(!authorized)return;const c=discover(s,x,y);if(c){note('clue-note',c.note,'good');drawClues();drawLens();updateNav();if(s.passed[0])note('clue-note','✓ Lau aztarnak aurkituta!','good')}}
@@ -15,13 +15,13 @@ function drawClues(){
  $('clues').replaceChildren();$('markers').replaceChildren();
  for(const c of CLUES){
  const found=s.found.has(c.id),el=document.createElement('div');el.className='clue '+(found?'found':'unknown');
- el.append(found?icon(c.id):Object.assign(document.createElement('span'),{className:'unknown-icon',textContent:'?'}),Object.assign(document.createElement('b'),{textContent:found?c.name:'Ezkutuko aztarna'}),Object.assign(document.createElement('span'),{className:'mark',textContent:found?'✓':'◇'}));$('clues').append(el);
+ el.append(found?icon(c.id):Object.assign(document.createElement('span'),{className:'unknown-icon',textContent:'?'}),Object.assign(document.createElement('b'),{textContent:found?c.name:'Ezkutuko aztarna '+(CLUES.indexOf(c)+1)}),Object.assign(document.createElement('span'),{className:'mark',textContent:found?'✓':'◇'}));$('clues').append(el);
  if(found){const m=document.createElement('span');m.className='found-marker';m.style.left=c.x+'%';m.style.top=c.y+'%';m.textContent='✓';$('markers').append(m)}
  }
  $('found-count').textContent=s.found.size+' / 4';$('next1').disabled=!s.passed[0];
 }
 function updateNav(){for(const b of document.querySelectorAll('[data-phase]')){const p=Number(b.dataset.phase);b.disabled=!authorized||!canEnter(s,p);b.setAttribute('aria-current',s.phase===p?'step':'false');b.classList.toggle('passed',s.passed[p-1])}}
-function go(p){if(!authorized||!canEnter(s,p))return;s.phase=p;for(let i=1;i<=3;i++)$('phase'+i).hidden=i!==p;$('ceremony').hidden=!(s.passed[2]&&p===3);updateNav();if(p===2)renderLinks();if(p===3)renderFinal();requestAnimationFrame(()=>{$('heading'+p).scrollIntoView({block:'nearest'});if(p===2)drawWires()})}
+function go(p){if(!authorized||!canEnter(s,p))return;s.phase=p;$('room').dataset.currentPhase=String(p);for(let i=1;i<=3;i++)$('phase'+i).hidden=i!==p;$('ceremony').hidden=!(s.passed[2]&&p===3);updateNav();if(p===2)renderLinks();if(p===3)renderFinal();requestAnimationFrame(()=>{$('heading'+p).scrollIntoView({block:'nearest'});if(p===2)drawWires()})}
 function drawWires(){
  if($('phase2').hidden)return;const board=$('relation-board').getBoundingClientRect(),svg=$('wires').querySelector('svg');
  svg.setAttribute('viewBox','0 0 '+board.width+' '+board.height);svg.replaceChildren();
