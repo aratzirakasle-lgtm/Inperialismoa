@@ -1,5 +1,5 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
-import {mountMission4Header} from './m4-mission-header.mjs?v=27';
+import {mountMission4Header} from './m4-mission-header.mjs?v=28';
 import {STATIONS,FINAL_OPTIONS,createState,toggle,ready,checkStation,allStations,chooseFinal,checkFinal,clearStation} from './m4-natura-logic.mjs?v=3';
 const $=id=>document.getElementById(id);
 let s=createState(),authorized=false,header=null,zoomTrigger=null;

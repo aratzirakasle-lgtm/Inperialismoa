@@ -1,6 +1,6 @@
 import {renderPhaseTwo,PHASE_TWO_ASSET} from './m4-haustura-visual.mjs?v=7';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
-import {mountMission4Header} from './m4-mission-header.mjs?v=25';
+import {mountMission4Header} from './m4-mission-header.mjs?v=28';
 import {GROUPS,MAPS,MARKS,fresh,canEnter,ready,verify,toggleMark} from './m4-mugen-logic.mjs?v=1';
 const $=id=>document.getElementById(id), W=1648,H=928;
 const ASSET='./assets/m4-e4-mugen-ebakuntza-original.png';

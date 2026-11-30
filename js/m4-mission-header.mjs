@@ -1,12 +1,12 @@
 import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m4-taldeak1';
 // Shared mission 4 teacher-preview header. No official student progress is written.
 export const M4_EXERCISES=Object.freeze([
- {number:1,roman:'I',title:'Boterearen makina',href:'./boterearen-makina.html?preview=1&v=26'},
- {number:2,roman:'II',title:'Inperioaren balantza',href:'./inperioaren-balantza.html?preview=1&v=26'},
- {number:3,roman:'III',title:'Itxuraren atzean',href:'./itxuraren-atzean.html?preview=1&v=26'},
- {number:4,roman:'IV',title:'Mugen ebakuntza',href:'./mugen-ebakuntza.html?preview=1&v=26'},
- {number:5,roman:'V',title:'Naturaren orbainak',href:'./naturaren-orbainak.html?preview=1&v=1'},
- {number:6,roman:'VI',title:'Isilarazi gabeko ahotsak',href:null}
+ {number:1,roman:'I',title:'Boterearen makina',href:'./boterearen-makina.html?preview=1&v=ahotsak1'},
+ {number:2,roman:'II',title:'Inperioaren balantza',href:'./inperioaren-balantza.html?preview=1&v=ahotsak1'},
+ {number:3,roman:'III',title:'Itxuraren atzean',href:'./itxuraren-atzean.html?preview=1&v=ahotsak1'},
+ {number:4,roman:'IV',title:'Mugen ebakuntza',href:'./mugen-ebakuntza.html?preview=1&v=ahotsak1'},
+ {number:5,roman:'V',title:'Naturaren orbainak',href:'./naturaren-orbainak.html?preview=1&v=ahotsak1'},
+ {number:6,roman:'VI',title:'Isilarazi gabeko ahotsak',href:'./isilarazi-gabeko-ahotsak.html?preview=1&v=1'}
 ]);
 export function readMission4Progress(storage,userId){
  try{const values=JSON.parse(storage.getItem('m4-preview-completion-v1:'+userId)||'[]');

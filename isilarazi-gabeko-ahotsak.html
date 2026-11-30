@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#20160f"><title>Isilarazi gabeko ahotsak · 4. misioa · VI. ariketa</title>
+<link rel="stylesheet" href="./assets/m4-ahotsak.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head><body>
+<p id="gate" role="status">Irakaslearen saioa egiaztatzen…</p>
+<main id="room" hidden inert>
+<div id="m4-header-host"></div>
+<div class="exhibit">
+<header class="exhibit-title"><span>VI. ARETOA · 4. MISIOA</span><h1>ISILARAZI GABEKO AHOTSAK</h1><p>Erresistentziaren bi agertoki</p></header>
+<nav id="phase-nav" class="phase-nav" aria-label="Ariketaren hiru faseak" hidden>
+<button type="button" data-phase="0"><b>1</b><span>BOXERRAK</span><i></i></button>
+<button type="button" data-phase="1"><b>2</b><span>LITTLE BIG HORN</span><i></i></button>
+<button type="button" data-phase="2"><b>3</b><span>AMAIERAKO MURALA</span><i></i></button>
+</nav>
+<div id="preview-note" class="preview-note" hidden>Fasearen aurrebista zuzena · Ariketa osoa gainditzeko, hiru faseak osatu behar dira.</div>
+<div id="screen"></div>
+<footer class="exhibit-footer"><a href="./index.html?teacherpanel=1#mission4">← 4. misiora</a><span>29–30. diapositibak · Irudi didaktikoak · Irakaslearen aurrebista</span><button type="button" id="restart">↻ Berrabiarazi</button></footer>
+</div></main>
+<script type="module">import('./js/m4-ahotsak-page.mjs?v=1').catch(e=>{console.error(e);document.getElementById('gate').textContent='Ezin izan da ariketa kargatu. Freskatu orria.';});</script>
+</body></html>
