@@ -1,4 +1,4 @@
-import {renderPhaseTwo,PHASE_TWO_ASSET} from './m4-haustura-visual.mjs?v=2';
+import {renderPhaseTwo,PHASE_TWO_ASSET} from './m4-haustura-visual.mjs?v=3';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=25';
 import {GROUPS,MAPS,MARKS,fresh,canEnter,ready,verify,toggleMark} from './m4-mugen-logic.mjs?v=1';
