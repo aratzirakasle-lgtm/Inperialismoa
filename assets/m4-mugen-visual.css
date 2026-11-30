@@ -52,3 +52,6 @@
 /* Match the artwork's instruction lettering and retain the original paper texture. */
 .p2-ink-integrated{isolation:isolate;display:block;padding:.17cqw .18cqw;background:#efd8b0;color:#28251c;text-align:left;white-space:pre-line;font:600 1.03cqw/1.26 "Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;letter-spacing:-.014em}
 .p2-clean-ink{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+/* Preserve the original causal-chain titles above the full-bleed photos. */
+.p2-slot-plate{position:absolute;z-index:3;pointer-events:none;background-repeat:no-repeat;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%)}
