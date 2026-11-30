@@ -81,10 +81,6 @@ body[data-phase="2"] .phase2-resource[data-resource="1"] .phase2-label strong{fo
 body[data-phase="3"] .phase2-label strong{font-size:1.04cqw;overflow-wrap:anywhere}
 body[data-phase="3"] .phase2-label small{font-size:.77cqw}
 body[data-phase="3"] .hotspot.phase2-resource img{height:67%;width:89%;object-fit:contain;filter:drop-shadow(.18cqw .22cqw .12cqw #190a0499);border-radius:.18cqw}
-#phase3-claim{position:absolute;left:8%;right:8%;bottom:9%;height:84%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:5%;background:radial-gradient(ellipse at 48% 36%,#f7e1ae,#d9af72);border:1px solid #aa7641;border-radius:4%;box-shadow:0 .25cqw .5cqw #281409a0;color:#33210e;pointer-events:none;transform:rotate(-3deg)}
-#phase3-claim span{font-size:1.05cqw;font-weight:bold;letter-spacing:.03em;color:#784728;margin-bottom:.6cqw}
-#phase3-claim strong{font-size:1.6cqw;font-style:italic;line-height:1.15}
-#phase3-evidence-label{position:absolute;left:2%;right:2%;top:-19%;text-align:center;min-height:1.8cqw;padding:.24cqw .3cqw;font-size:1.08cqw;font-weight:bold;color:#34200d;background:linear-gradient(#f4daa4,#d6a461);border:1px solid #a47736;border-radius:.3cqw;pointer-events:none}
 #phase3-controls{width:min(100%,calc((100svh - 70px)*4/3));margin:0 auto 6px;padding:12px;display:grid;grid-template-columns:1fr 2fr 1.1fr 1.2fr;gap:12px;background:linear-gradient(#59341e,#2c180e);border:3px double #b88846;box-shadow:inset 0 0 14px #1e0f08;color:#f6dfa9}
 .phase3-step{display:flex;flex-direction:column;gap:7px;justify-content:center;font-size:14px}
 #phase3-choices,.phase3-verdict{display:flex;gap:5px;flex-wrap:wrap}
@@ -96,3 +92,6 @@ body[data-phase="3"] .hotspot.phase2-resource img{height:67%;width:89%;object-fi
 #phase3-feedback:empty{display:none}#phase3-feedback.correct{color:#c4e7a9}#phase3-feedback.incorrect{color:#ffcca3}
 #phase3-controls small{color:#d8b98a;font-style:italic}
 @media(max-width:850px){#phase3-controls{width:100%;grid-template-columns:1fr 1fr}.phase3-step{font-size:13px}}
+
+/* Phase III's claim is part of the decision controls, never on a scale pan. */
+#phase3-claim-text{display:block;font-size:14px;font-style:italic;line-height:1.35;color:#f8e4b4}#phase3-progress{font-size:12px;color:#d9b780;white-space:nowrap}

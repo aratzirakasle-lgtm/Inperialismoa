@@ -21,7 +21,7 @@ let done=new Set(readProgress()),current=(activePhase-1)*3,selected=[],passed=fa
 const unfinished=tasks.findIndex((_,i)=>Math.floor(i/3)===activePhase-1&&!done.has(i));
 if(unfinished>=0)current=unfinished;
 function phaseComplete(phase){return [0,1,2].every(i=>done.has((phase-1)*3+i))}
-function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','11');location.href=url.href}
+function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','12');location.href=url.href}
 const phase2Objects=[{"name":"Kapitala","detail":"metropoliaren irabaziak","src":"./assets/m4-phase2/kapitala.webp"},{"name":"Kolonietako zerga-erregistroa","detail":"ustiapen ekonomikoa","src":"./assets/m4-phase2/zergak.webp"},{"name":"Fabrika","detail":"industriaren hazkundea","src":"./assets/m4-phase2/fabrika.webp"},{"name":"Eskulana","detail":"soldata apala","src":"./assets/m4-phase2/eskulana.webp"},{"name":"Lur agortuak","detail":"gehiegizko ustiapena","src":"./assets/m4-phase2/lur-agortuak.webp"},{"name":"Tokiko tailerra","detail":"herriko industriaren hondamena","src":"./assets/m4-phase2/tailerra.webp"}];
 const phase3Objects=[{"name":"Prentsa zentsuratua","detail":"benetako arazoak ezkutatzen ditu","src":"./assets/m4-phase3/prentsa.webp","explanation":"Prentsak kolonialismoaren aldeko ikuspegia eskaintzen du; ez du berez biztanle guztien ongizatea frogatzen."},{"name":"Propaganda ofiziala","detail":"kolonialismoa justifikatzeko","src":"./assets/m4-phase3/propaganda.webp","explanation":"Propagandak kolonialismoa justifikatzen du; ez da ondorio ekonomikoen froga independentea."},{"name":"Kontratu koloniala","detail":"lan-baldintza ezberdinak","src":"./assets/m4-phase3/kontratua.webp","explanation":"Kontratuaren adibide didaktikoak eskulan merkea eta lan-baldintza desberdinak azaltzen ditu."},{"name":"Langile baten testigantza","detail":"bertakoen esperientzia","src":"./assets/m4-phase3/testigantza.webp","explanation":"Testigantza simulatuak lanaldi luzeak eta soldata apalak adierazten ditu."},{"name":"Merkataritza-estatistikak","detail":"aberastasunaren banaketa","src":"./assets/m4-phase3/estatistikak.webp","explanation":"Grafiko didaktikoak metropoliaren irabaziak eta kolonien ustiapena bereizten ditu; ez dira benetako neurketak."},{"name":"Eskuliburu eskolarra","detail":"gezurrak eta zuzenketak","src":"./assets/m4-phase3/eskuliburua.webp","explanation":"Eskuliburuaren zuzenketak ustiapena eta desberdintasuna azpimarratzen ditu."}];
 const phase3Claims=[
@@ -34,7 +34,7 @@ const displayObjects=activePhase===3?phase3Objects:phase2Objects;
 document.body.dataset.phase=String(activePhase);
 $('exercise-phase').textContent=activePhase===1?'4. MISIOA · 2. ARIKETA · I. FASEA':activePhase===2?'4. MISIOA · 2. ARIKETA · II. FASEA':'4. MISIOA · 2. ARIKETA · III. FASEA';
 // The left instruction panel remains the original artwork, just as in phase I.
-$('phase2-cabinet').hidden=activePhase===1;$('phase3-controls').hidden=activePhase!==3;$('phase3-claim').hidden=activePhase!==3;$('phase3-evidence-label').hidden=activePhase!==3;if(activePhase===3)$('art').alt='Museoko erakusketa · III. fasea · Museoko gezurrak';
+$('phase2-cabinet').hidden=activePhase===1;$('phase3-controls').hidden=activePhase!==3;if(activePhase===3)$('art').alt='Museoko erakusketa · III. fasea · Museoko gezurrak';
 if(activePhase===2)$('art').alt='Museoko erakusketa · II. fasea · Balantza desorekatua';
 function saveProgress(){try{sessionStorage.setItem(progressKey,JSON.stringify([...done]))}catch{}}
 function phaseTwo(){if(activePhase===2)return;if(!phaseComplete(1)){const i=tasks.findIndex((_,k)=>k<3&&!done.has(k));openTask(i<0?0:i);return}navigatePhase(2)}
@@ -210,7 +210,7 @@ function renderBalance(){
  $('scale-status').textContent='Metropolia: '+t.left+' · Kolonia: '+t.right+' · '+(t.left===t.right?'Orekatuta':t.left>t.right?'Metropolia astunagoa':'Kolonia astunagoa');
  syncSelection();if(activePhase===3)syncPhase3();
 }
-function place(i,side){if(!authenticated||!Number.isInteger(i)||i<0||i>=names.length||![null,'left','right'].includes(side))return;if(activePhase===3){if(side==='left'){$('phase3-feedback').textContent='Jarri froga eskuineko platerean.';return}if(side==='right')placement.fill(null);phase3Verdict=null;$('phase3-feedback').textContent=''}placement[i]=side;picked=null;settling=side?i:null;renderBalance();settling=null}
+function place(i,side){if(!authenticated||!Number.isInteger(i)||i<0||i>=names.length||![null,'left','right'].includes(side))return;if(activePhase===3){phase3Verdict=null;$('phase3-feedback').textContent=''}placement[i]=side;picked=null;settling=side?i:null;renderBalance();settling=null}
 function resetBalance(){if(activePhase===3){phase3Verdict=null;$('phase3-feedback').textContent=''}placement=names.map(()=>null);picked=null;cancelDrag();renderBalance()}
 function activateResource(i,fromSource){if(!authenticated)return;if(fromSource&&placement[i]!==null&&picked===i)place(i,null);else selectResource(i)}
 function wireResource(el,i,fromSource){
@@ -255,27 +255,27 @@ function choosePhase3(i){
  $('phase3-feedback').textContent='';renderBalance();
 }
 function syncPhase3(){
- const idx=current-6,claim=phase3Claims[idx]||phase3Claims[0],ev=placement.indexOf('right');
+ const idx=current-6,claim=phase3Claims[idx]||phase3Claims[0],evidence=placedEvidence(placement);
  $('phase3-claim-text').textContent=claim.text;
- $('phase3-evidence-label').textContent=ev<0?'FROGA · Arrastatu dokumentu bat':'FROGA · '+names[ev];
- $('phase3-evidence-detail').textContent=ev<0?'Hautatu beheko dokumentu bat eta arrastatu eskuineko platerean.':phase3Objects[ev].explanation;
+ $('phase3-evidence-detail').textContent=evidence.length===0?'Arrastatu froga egoki bat edo gehiago edozein plateretara.':evidence.map(i=>phase3Objects[i].name+': '+phase3Objects[i].explanation).join(' · ');
  for(const b of $('phase3-choices').querySelectorAll('button')){
   const i=Number(b.dataset.claim);b.setAttribute('aria-pressed',String(i===idx));b.textContent=(done.has(i+6)?'✓ ':'')+(i+1)
  }
  $('phase3-true').setAttribute('aria-pressed',String(phase3Verdict===true));
  $('phase3-false').setAttribute('aria-pressed',String(phase3Verdict===false));
- $('phase3-check').disabled=ev<0||phase3Verdict===null||done.has(current);
+ $('phase3-check').disabled=evidence.length===0||phase3Verdict===null||done.has(current);
  $('phase3-next').hidden=!done.has(current);
  $('phase3-next').textContent=phaseComplete(3)?'Amaitu ✓':'Hurrengoa →';
- $('scale-status').textContent='III. fasea · '+[6,7,8].filter(i=>done.has(i)).length+' / 3';
+ $('phase3-progress').textContent=[6,7,8].filter(i=>done.has(i)).length+' / 3';
 }
-function evaluateEvidence(claim,ev,verdict){return claim.evidence.includes(ev)&&verdict===claim.truth}
+function placedEvidence(positions){return positions.map((side,i)=>side==='left'||side==='right'?i:-1).filter(i=>i>=0)}
+function evaluateEvidence(claim,evidence,verdict){return evidence.length>0&&evidence.every(i=>claim.evidence.includes(i))&&verdict===claim.truth}
 function checkPhase3(){
  if(!authenticated||activePhase!==3||done.has(current))return;
- const claim=phase3Claims[current-6],ev=placement.indexOf('right');
- if(ev<0||phase3Verdict===null)return;
- const valid=evaluateEvidence(claim,ev,phase3Verdict);
- $('phase3-feedback').textContent=valid?'✓ '+claim.explanation:phase3Verdict!==claim.truth?'Berrikusi baieztapena: egiazkoa ala gezurra?':'Froga horrek ez du baieztapena zuzenean egiaztatzen. Saiatu beste dokumentu batekin.';
+ const claim=phase3Claims[current-6],evidence=placedEvidence(placement);
+ if(evidence.length===0||phase3Verdict===null)return;
+ const valid=evaluateEvidence(claim,evidence,phase3Verdict);
+ $('phase3-feedback').textContent=valid?'✓ '+claim.explanation:phase3Verdict!==claim.truth?'Berrikusi baieztapena: egiazkoa ala gezurra?':'Hautatutako froga guztiek baieztapenarekin lotura zuzena izan behar dute. Berrikusi dokumentuak.';
  $('phase3-feedback').className=valid?'correct':'incorrect';
  if(valid){done.add(current);saveProgress();update()}else syncPhase3();
 }
