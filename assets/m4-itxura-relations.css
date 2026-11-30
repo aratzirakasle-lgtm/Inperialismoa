@@ -1,0 +1,64 @@
+/* Phase II only — the approved archive-board concept, with four independent two-choice rows.
+   Real brass perimeter and compass from the reference; all answers and ropes are live. */
+.reference-replica #phase2 .relation-exhibit{
+ --source-col:minmax(0,1.05fr);--option-col:minmax(0,1.28fr);--gutter:clamp(54px,10.4cqw,180px);--row-gap:clamp(8px,.9cqw,14px);
+ position:relative;isolation:isolate;border:0;border-radius:15px;
+ padding:clamp(15px,1.65cqw,27px);box-shadow:0 6px 12px #000b,inset 0 0 24px #120b05;
+ background:radial-gradient(ellipse at 50% 35%,#9b71462b,transparent 58%),linear-gradient(90deg,#2c1b10e8 0%,#51382191 24%,#4e331d48 50%,#51382191 76%,#2c1b10e8 100%),url('./atlas-mapa-referencia-hd.webp') center/cover no-repeat,#533a26
+}
+.reference-replica #phase2 .relation-exhibit::after{content:'';position:absolute;inset:0;pointer-events:none;border:clamp(10px,1.15cqw,18px) solid transparent;border-image:url('./m4-itxura-relation-frame.webp') 24 stretch;z-index:5;border-radius:15px}
+.reference-replica #phase2 .archive-labels,.reference-replica #phase2 .relation-board{grid-template-columns:var(--source-col) var(--option-col);gap:var(--gutter)}
+.reference-replica #phase2 .archive-labels{display:grid;align-items:center;margin:0 0 10px;padding:0}
+.reference-replica #phase2 .archive-labels>span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:url('./m4-itxura-cartela-tallada.svg') center/100% 100% no-repeat;border:0;padding:8px 12px;color:#442b16;font:700 clamp(15px,1.35cqw,22px)/1 Georgia,serif;letter-spacing:.045em;text-shadow:0 1px #fff3cc;filter:drop-shadow(0 3px 2px #0009)}
+.reference-replica #phase2 .archive-labels i{font-style:normal;color:#885621;font-size:1.28em}
+.reference-replica #phase2 .archive-labels small{font:600 clamp(10px,.8cqw,12px)/1 Georgia,serif;letter-spacing:0;color:#81582e;white-space:nowrap}
+.reference-replica #phase2 .relation-board{position:relative;display:grid;align-items:stretch;min-height:0;padding:0;isolation:isolate}
+.reference-replica #phase2 .relation-compass{position:absolute;left:46%;bottom:3%;width:clamp(50px,7cqw,110px);aspect-ratio:1;transform:translateX(-50%);background:url('./m4-itxura-relation-compass.webp') center/contain no-repeat;opacity:.82;pointer-events:none;z-index:0;filter:drop-shadow(0 4px 4px #160e07cc)}
+.reference-replica #phase2 #sources,.reference-replica #phase2 #options{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--row-gap);min-width:0;z-index:2;align-items:stretch}
+.reference-replica #phase2 .option-pair{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(42px,1fr));gap:5px;padding:0;min-width:0;align-items:stretch}
+.reference-replica #phase2 .option-pair::before{content:'';position:absolute;inset:-3px -4px;pointer-events:none;border:1px solid #dcb36e44;border-radius:5px;transition:border-color .15s,background .15s}
+.reference-replica #phase2 .option-pair.pair-active::before{border-color:#f8cb6c;background:#ffd68012;box-shadow:0 0 7px #f7c66c44}
+.reference-replica #phase2 .source,.reference-replica #phase2 .option{
+ position:relative;isolation:isolate;display:grid;min-width:0;width:100%;height:100%;min-height:0;
+ background:none;border:0;border-radius:0;color:#3b2411;box-shadow:none;text-shadow:0 1px #fff5d0;overflow:visible;
+ font:700 clamp(14px,1.2cqw,19px)/1.13 Georgia,serif;text-align:left;transition:filter .15s,transform .15s
+}
+.reference-replica #phase2 .source{grid-template-columns:minmax(0,.92fr) minmax(0,1fr);align-items:center;gap:8px;padding:9px 22px 9px 10px;cursor:grab}
+.reference-replica #phase2 .source:active{cursor:grabbing}
+.reference-replica #phase2 .option{grid-template-columns:minmax(0,1fr) clamp(26px,3.8cqw,57px);align-items:center;gap:5px;padding:7px 9px 7px 22px;cursor:pointer}
+.reference-replica #phase2 .source::before,.reference-replica #phase2 .option::before{content:'';position:absolute;display:block;inset:0;pointer-events:none;z-index:-1;background:url('./m4-itxura-relation-paper.svg') center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #160b04aa);border:0;border-image:none;opacity:1}
+.reference-replica #phase2 .source::after,.reference-replica #phase2 .option::after{content:none;display:none}
+.reference-replica #phase2 .source .thumb{width:100%;height:100%;min-height:58px;max-height:90px;grid-column:auto;border:1px solid #81572c;border-radius:2px;box-shadow:inset 0 0 0 2px #f0c98e66;filter:sepia(.14) contrast(1.05)}
+.reference-replica #phase2 .source b{font-size:clamp(15px,1.35cqw,22px);line-height:1.15;overflow-wrap:anywhere}
+.reference-replica #phase2 .option-copy{position:relative;z-index:1;overflow-wrap:anywhere}
+.reference-replica #phase2 .option-engraving{display:block;width:100%;max-height:40px;color:#8f6637;opacity:.91;pointer-events:none}
+.reference-replica #phase2 .node,.reference-replica #phase2 .option-port{
+ position:absolute;display:grid;place-items:center;top:50%;width:clamp(21px,2.1cqw,31px);height:auto;aspect-ratio:1;transform:translateY(-50%);
+ border:3px solid #e8b65b;border-radius:50%;background:radial-gradient(circle at 35% 29%,#755326,#23170b 65%);color:#ffe7a1;
+ box-shadow:0 0 0 1px #623c14,0 0 0 2px #f2c573,inset 0 0 3px #000,0 3px 4px #0009;
+ font:700 clamp(11px,1.1cqw,16px)/1 Georgia,serif;z-index:4
+}
+.reference-replica #phase2 .node{right:1px;left:auto}
+.reference-replica #phase2 .option-port{left:1px;right:auto}
+.reference-replica #phase2 .picked{outline:none}
+.reference-replica #phase2 .picked::before,.reference-replica #phase2 .linked::before{filter:brightness(1.10) saturate(1.12) drop-shadow(0 0 4px #ffcf6790) drop-shadow(0 3px 2px #0009)}
+.reference-replica #phase2 .picked .node,.reference-replica #phase2 .linked .node,.reference-replica #phase2 .linked .option-port{background:radial-gradient(circle,#fff7bf,#e7a942 46%,#754719 85%);color:#442c10;box-shadow:0 0 0 1px #754a17,0 0 0 2px #ffe199,0 0 8px #ffc14e}
+.reference-replica #phase2 .verified::before{filter:sepia(.12) hue-rotate(27deg) saturate(.82) brightness(1.08) drop-shadow(0 0 5px #b1db78aa)}
+.reference-replica #phase2 .verified .node,.reference-replica #phase2 .verified .option-port{background:radial-gradient(circle,#d8efad,#69913f 57%,#274922);color:#15290d;box-shadow:0 0 0 1px #587238,0 0 0 2px #dce8a4,0 0 7px #a5ce69}
+.reference-replica #phase2 .source:disabled,.reference-replica #phase2 .option:disabled{opacity:1;cursor:default}
+.reference-replica #phase2 .option:disabled:not(.verified){opacity:.7}
+.reference-replica #phase2 .source:not(:disabled):hover,.reference-replica #phase2 .option:not(:disabled):hover{filter:brightness(1.07)}
+.reference-replica #phase2 .source:focus-visible,.reference-replica #phase2 .option:focus-visible{outline:2px solid #ffe2a1;outline-offset:3px}
+.reference-replica #phase2 #wires{display:block;position:absolute;inset:0;pointer-events:none;z-index:1}
+.reference-replica #phase2 #wires svg{width:100%;height:100%;overflow:visible}
+.reference-replica #phase2 .rope-shadow{fill:none;stroke:#291708;stroke-width:7;stroke-linecap:round;opacity:.8}
+.reference-replica #phase2 .wire,.reference-replica #phase2 .verified-wire{fill:none;stroke:url(#rope-gold);stroke-width:4.7;stroke-linecap:round;filter:drop-shadow(0 0 3px #ffd45bab)}
+.reference-replica #phase2 .verified-wire{stroke:url(#rope-green);filter:drop-shadow(0 0 3px #a8d77588)}
+.reference-replica #phase2 .rope-twist{fill:none;stroke:#fff4c2;stroke-width:1.2;stroke-dasharray:1.4 4.1;stroke-linecap:round;opacity:.82}
+.reference-replica #phase2 .actions{justify-content:center;align-items:center;gap:10px;padding:7px 0 0}
+.reference-replica #phase2 #linked-count{border:3px double #b68b49;border-radius:6px;padding:5px 12px;background:#392414;color:#ffe4ae;font:700 16px/1 Georgia,serif}
+.reference-replica #phase2 #check2{padding:9px clamp(18px,3.1cqw,45px);min-height:43px;background:radial-gradient(ellipse at 40% 0,#a34e32,#651f17 75%);border:4px double #e3b764;border-radius:10px;color:#ffe9b5;box-shadow:0 0 0 1px #743b18,0 4px 6px #0009,inset 0 0 0 1px #3c110b;font-size:clamp(16px,1.65cqw,25px)}
+.reference-replica #phase2 #relation-note{text-align:center;margin:7px 0 0;min-height:18px}
+@media(min-width:1051px) and (max-height:850px){.reference-replica #phase2 .relation-exhibit{--row-gap:7px;padding:14px}.reference-replica #phase2 .archive-labels{margin-bottom:7px}.reference-replica #phase2 .archive-labels>span{min-height:36px}.reference-replica #phase2 .option-pair{grid-template-rows:repeat(2,minmax(39px,1fr));gap:4px}.reference-replica #phase2 .source .thumb{max-height:78px}.reference-replica #phase2 .option{padding-block:5px}}
+@media(max-width:760px){.reference-replica #phase2 .relation-exhibit{--source-col:minmax(0,.92fr);--option-col:minmax(0,1.35fr);--gutter:15px;--row-gap:10px;padding:11px 8px 12px;border-radius:8px;background-size:auto,auto,cover,auto}.reference-replica #phase2 .relation-exhibit::after{border-width:7px}.reference-replica #phase2 .archive-labels{gap:var(--gutter);margin-bottom:7px}.reference-replica #phase2 .archive-labels>span{min-height:34px;padding:6px 4px;font-size:12px;gap:4px}.reference-replica #phase2 .archive-labels i{font-size:13px}.reference-replica #phase2 .archive-labels small{font-size:10px}.reference-replica #phase2 .source{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(48px,1fr) auto;gap:4px;padding:7px 12px 7px 7px;align-content:center}.reference-replica #phase2 .source .thumb{grid-column:1;min-height:40px;max-height:78px}.reference-replica #phase2 .source b{font-size:13px;line-height:1.15}.reference-replica #phase2 .option-pair{grid-template-rows:repeat(2,minmax(62px,1fr));gap:4px}.reference-replica #phase2 .option{grid-template-columns:minmax(0,1fr);font-size:12px;padding:6px 6px 6px 15px;gap:0}.reference-replica #phase2 .option-engraving{display:none}.reference-replica #phase2 .node,.reference-replica #phase2 .option-port{width:17px;border-width:2px;font-size:10px}.reference-replica #phase2 .node{right:-2px}.reference-replica #phase2 .option-port{left:-2px}.reference-replica #phase2 .relation-compass{display:none}.reference-replica #phase2 .wire,.reference-replica #phase2 .verified-wire{stroke-width:3}.reference-replica #phase2 .rope-shadow{stroke-width:5}.reference-replica #phase2 .rope-twist{stroke-width:.8}.reference-replica #phase2 .actions{gap:6px;flex-wrap:wrap}.reference-replica #phase2 #check2{font-size:16px;min-height:39px;padding:5px 12px}}
+@media(prefers-reduced-motion:reduce){.reference-replica #phase2 .source,.reference-replica #phase2 .option,.reference-replica #phase2 .option-pair::before{transition:none}}
