@@ -21,7 +21,7 @@ let done=new Set(readProgress()),current=(activePhase-1)*3,selected=[],passed=fa
 const unfinished=tasks.findIndex((_,i)=>Math.floor(i/3)===activePhase-1&&!done.has(i));
 if(unfinished>=0)current=unfinished;
 function phaseComplete(phase){return [0,1,2].every(i=>done.has((phase-1)*3+i))}
-function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','15');location.href=url.href}
+function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','16');location.href=url.href}
 const phase2Objects=[{"name":"Kapitala","detail":"metropoliaren irabaziak","src":"./assets/m4-phase2/kapitala.webp"},{"name":"Kolonietako zerga-erregistroa","detail":"ustiapen ekonomikoa","src":"./assets/m4-phase2/zergak.webp"},{"name":"Fabrika","detail":"industriaren hazkundea","src":"./assets/m4-phase2/fabrika.webp"},{"name":"Eskulana","detail":"soldata apala","src":"./assets/m4-phase2/eskulana.webp"},{"name":"Lur agortuak","detail":"gehiegizko ustiapena","src":"./assets/m4-phase2/lur-agortuak.webp"},{"name":"Tokiko tailerra","detail":"herriko industriaren hondamena","src":"./assets/m4-phase2/tailerra.webp"}];
 const phase3Objects=[{"name":"Prentsa zentsuratua","detail":"benetako arazoak ezkutatzen ditu","src":"./assets/m4-phase3/prentsa.webp","explanation":"Prentsak kolonialismoaren aldeko ikuspegia eskaintzen du; ez du berez biztanle guztien ongizatea frogatzen."},{"name":"Propaganda ofiziala","detail":"kolonialismoa justifikatzeko","src":"./assets/m4-phase3/propaganda.webp","explanation":"Propagandak kolonialismoa justifikatzen du; ez da ondorio ekonomikoen froga independentea."},{"name":"Kontratu koloniala","detail":"lan-baldintza ezberdinak","src":"./assets/m4-phase3/kontratua.webp","explanation":"Kontratuaren adibide didaktikoak eskulan merkea eta lan-baldintza desberdinak azaltzen ditu."},{"name":"Langile baten testigantza","detail":"bertakoen esperientzia","src":"./assets/m4-phase3/testigantza.webp","explanation":"Testigantza simulatuak lanaldi luzeak eta soldata apalak adierazten ditu."},{"name":"Merkataritza-estatistikak","detail":"aberastasunaren banaketa","src":"./assets/m4-phase3/estatistikak.webp","explanation":"Grafiko didaktikoak metropoliaren irabaziak eta kolonien ustiapena bereizten ditu; ez dira benetako neurketak."},{"name":"Eskuliburu eskolarra","detail":"gezurrak eta zuzenketak","src":"./assets/m4-phase3/eskuliburua.webp","explanation":"Eskuliburuaren zuzenketak ustiapena eta desberdintasuna azpimarratzen ditu."}];
 const phase3Claims=[
@@ -32,7 +32,7 @@ const phase3Claims=[
 let phase3Verdict=null;
 const displayObjects=activePhase===3?phase3Objects:phase2Objects;
 document.body.dataset.phase=String(activePhase);
-$('exercise-phase').textContent=activePhase===1?'4. MISIOA · 2. ARIKETA · I. FASEA':activePhase===2?'4. MISIOA · 2. ARIKETA · II. FASEA':'4. MISIOA · 2. ARIKETA · III. FASEA';
+$('exercise-phase').textContent=activePhase===1?'4. MISIOA · 3. ARIKETA · I. FASEA':activePhase===2?'4. MISIOA · 3. ARIKETA · II. FASEA':'4. MISIOA · 3. ARIKETA · III. FASEA';
 // The left instruction panel remains the original artwork, just as in phase I.
 $('phase2-cabinet').hidden=activePhase===1;$('phase3-controls').hidden=activePhase!==3;if(activePhase===3)$('art').alt='Museoko erakusketa · III. fasea · Museoko gezurrak';
 if(activePhase===2)$('art').alt='Museoko erakusketa · II. fasea · Balantza desorekatua';
@@ -253,12 +253,12 @@ function makeHotspots(){const el=$('hotspots');el.replaceChildren();const add=(l
  if(finished){const mark=document.createElement('span');mark.className='phase-completion-mark';mark.textContent='✓';mark.setAttribute('aria-hidden','true');b.append(mark)}
  });
 }
-function update(){ $('progress').textContent=done.size+' / '+tasks.length;makeHotspots();renderBalance(); }
+function update(){ $('progress').textContent=done.size+' / '+tasks.length+(done.size===tasks.length?' · 3. ariketa gaindituta ✓':'');makeHotspots();renderBalance(); }
 function openTask(i){if(!authenticated)return;if(activePhase===3){choosePhase3(Math.max(0,Math.min(2,i-6)));return}current=Math.max(0,Math.min(tasks.length-1,i));selected=[];passed=false;const t=tasks[current];$('phase-name').textContent=(Math.floor(current/3)+1)+'. FASEA · '+phases[Math.floor(current/3)]+' · '+(current+1)+'/9';$('task-title').textContent=t.title;$('instruction').textContent=t.order?'Hautatu hiru elementu, hurrenkera logikoan.':'Hautatu '+t.answer.length+' erantzun zuzen.';$('prompt').textContent=t.prompt;$('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('clear').disabled=false;draw();update();if(!$('challenge').open)$('challenge').showModal();}
 function draw(){const t=tasks[current];$('choices').replaceChildren();t.choices.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.setAttribute('aria-pressed',String(selected.includes(i)));b.disabled=passed;b.onclick=()=>{if(selected.includes(i))selected=selected.filter(j=>j!==i);else if(selected.length<t.answer.length)selected.push(i);draw()};$('choices').append(b)});$('selection').textContent=selected.map(i=>t.choices[i]).join(t.order?' → ':' · ');$('check').disabled=passed||selected.length!==t.answer.length;}
 function check(){if(passed)return;const t=tasks[current],valid=t.order?selected.join(',')===t.answer.join(','):selected.slice().sort().join(',')===t.answer.slice().sort().join(',');$('feedback').className=valid?'ok':'bad';$('feedback').textContent=valid?'✓ Erronka gaindituta.':'Ez da zuzena. Berrikusi apunteak eta saiatu berriro.';if(!valid)return;passed=true;done.add(current);saveProgress();$('clear').disabled=true;$('next').hidden=false;$('next').textContent=done.size===tasks.length?'Amaitu ✓':phaseComplete(activePhase)&&activePhase<3?(activePhase===1?'II. fasera →':'III. fasera →'):'Jarraitu →';draw();update();}
 function next(){
- if(done.size===tasks.length){$('challenge').close();$('progress').textContent='9 / 9 · Ariketa gaindituta ✓';return}
+ if(done.size===tasks.length){$('challenge').close();$('progress').textContent='9 / 9 · 3. ariketa gaindituta ✓';return}
  if(activePhase<3&&phaseComplete(activePhase)){navigatePhase(activePhase+1);return}
  const i=tasks.findIndex((_,k)=>Math.floor(k/3)===activePhase-1&&!done.has(k));
  if(i>=0)openTask(i);else $('challenge').close()
@@ -301,7 +301,7 @@ if(activePhase===3){
  $('phase3-true').onclick=()=>{if(authenticated){phase3Verdict=true;syncPhase3()}};
  $('phase3-false').onclick=()=>{if(authenticated){phase3Verdict=false;syncPhase3()}};
  $('phase3-check').onclick=checkPhase3;
- $('phase3-next').onclick=()=>{if(!authenticated)return;const i=phase3Claims.findIndex((_,k)=>!done.has(k+6));if(i>=0)choosePhase3(i);else $('phase3-feedback').textContent=done.size===9?'✓ Ariketa osoa gaindituta!':'✓ III. fasea gaindituta! Aurreko faseak osatu.'};
+ $('phase3-next').onclick=()=>{if(!authenticated)return;const i=phase3Claims.findIndex((_,k)=>!done.has(k+6));if(i>=0)choosePhase3(i);else $('phase3-feedback').textContent=done.size===9?'✓ 4. misioa · 3. ariketa gaindituta! Hiru faseak osatuta.':'✓ III. fasea gaindituta! Aurreko faseak osatu.'};
 }
 
 function assetState(){const ok=$('art').complete&&$('art').naturalWidth>0;$('missing').hidden=ok;$('stage').hidden=!ok;if(ok){prepareSprites();renderBalance()}}
