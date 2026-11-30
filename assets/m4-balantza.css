@@ -59,3 +59,23 @@
 .hotspot.resource.on-scale,.hotspot.resource.is-dragging{background:transparent;box-shadow:none;border-color:transparent}
 .hotspot.resource.on-scale::after{content:"✓";position:absolute;top:1px;right:1px;display:grid;place-items:center;width:clamp(12px,1.5vw,20px);height:clamp(12px,1.5vw,20px);border-radius:50%;font-size:clamp(9px,1.1vw,14px);line-height:1;color:#f6e2b8;background:#3e5635;border:1px solid #d1b772;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#scale-beam,#scale-left,#scale-right,.scale-pan{transition:none}}
+
+/* Phase II uses the exact original museum and the same brass balance layers.
+   Only the instructions and lower resource display change. */
+#stage{container-type:inline-size}
+#phase2-cabinet{position:absolute;left:10.9%;top:61.05%;width:81.3%;height:15.65%;background:linear-gradient(180deg,#7a3918 0%,#3b1510 8%,#260b08 60%,#4a1c12 90%,#8d572b 100%);box-shadow:inset 0 0 1.1cqw #160907;border:1px solid #8e592d;border-radius:.35cqw;pointer-events:none}
+#phase2-instruction{position:absolute;left:4.15%;top:26%;width:14.5%;height:21%;padding:.4cqw .55cqw;background:radial-gradient(ellipse at 42% 38%,#f1d29a,#d9af72);color:#28180e;font-size:1.55cqw;font-weight:bold;line-height:1.18;pointer-events:none;overflow:hidden}
+#phase2-instruction p{margin:0 0 .65cqw}
+#phase2-instruction p+p{border-top:1px solid #916137;padding-top:.45cqw;font-size:1.35cqw}
+.hotspot.phase2-resource{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:.3cqw .35cqw .2cqw;background:radial-gradient(ellipse at 50% 4%,#e0a45588 0%,#803b19 12%,#3a100d 43%,#250d0c 83%);border:1px solid #8d5a31;border-left:3px solid #773c26;border-right:2px solid #4d2116;border-radius:.2cqw;overflow:hidden;box-shadow:inset 0 -3px 4px #180906}
+.hotspot.phase2-resource img{width:93%;height:65%;object-fit:contain;object-position:center bottom;pointer-events:none;filter:drop-shadow(0 .3cqw .25cqw #17080599);image-rendering:auto}
+.hotspot.phase2-resource .phase2-label{width:100%;height:34%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:.15cqw .15cqw;background:linear-gradient(#f4daa4,#e8ba74);border:1px solid #d5a659;box-shadow:0 1px 3px #160907;border-radius:.45cqw;color:#29160c;pointer-events:none;line-height:1.05}
+.phase2-label strong{text-transform:uppercase;font-size:1.33cqw;overflow-wrap:anywhere;line-height:1}
+.phase2-label small{font-size:.98cqw;line-height:1.08;margin-top:.18cqw}
+.hotspot.phase2-resource:hover,.hotspot.phase2-resource:focus-visible,.hotspot.phase2-resource[aria-pressed=true]{border-color:#ffdc95;box-shadow:inset 0 0 .65cqw #ffd98666,0 0 .45cqw #ffc04d}
+.hotspot.phase2-resource.on-scale,.hotspot.phase2-resource.is-dragging{background:radial-gradient(ellipse at 50% 4%,#e0a45588 0%,#803b19 12%,#3a100d 43%,#250d0c 83%);border:1px solid #8d5a31;box-shadow:inset 0 -3px 4px #180906}
+.hotspot.phase2-resource.on-scale img{opacity:.48}
+.hotspot.phase-choice.current{border:2px solid #ffd478;box-shadow:inset 0 0 1.2cqw #ffdb714d,0 0 .8cqw #ffbd3c99;background:#ffca3718}
+.hotspot.phase-choice.done:not(.current){border-color:transparent;box-shadow:none;background:transparent}
+.phase-completion-mark{position:absolute;right:.4cqw;top:.35cqw;border:1px solid #cfe7bc;color:#fff;background:#237f3a;border-radius:50%;width:1.85cqw;height:1.85cqw;display:grid;place-items:center;font-size:1.3cqw;box-shadow:0 0 .3cqw #213e1d;pointer-events:none}
+body[data-phase="2"] .phase2-resource[data-resource="1"] .phase2-label strong{font-size:1.12cqw}

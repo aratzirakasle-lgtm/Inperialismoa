@@ -15,15 +15,27 @@ const tasks=[
 ];
 const progressKey='m4-balantza-progress-v1';
 function readProgress(){try{return JSON.parse(sessionStorage.getItem(progressKey)||'[]').filter(i=>Number.isInteger(i)&&i>=0&&i<9)}catch{return []}}
-let current=new URLSearchParams(location.search).get('phase')==='3'?6:0,done=new Set(readProgress()),selected=[],passed=false,authenticated=false,localUrl=null;
+const requestedPhase=Number(new URLSearchParams(location.search).get('phase'));
+const activePhase=[2,3].includes(requestedPhase)?requestedPhase:1;
+let done=new Set(readProgress()),current=(activePhase-1)*3,selected=[],passed=false,authenticated=false,localUrl=null;
+const unfinished=tasks.findIndex((_,i)=>Math.floor(i/3)===activePhase-1&&!done.has(i));
+if(unfinished>=0)current=unfinished;
+function phaseComplete(phase){return [0,1,2].every(i=>done.has((phase-1)*3+i))}
+function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','9');location.href=url.href}
+const phase2Objects=[{"name":"Kapitala","detail":"metropoliaren irabaziak","src":"./assets/m4-phase2/kapitala.webp"},{"name":"Kolonietako zerga-erregistroa","detail":"ustiapen ekonomikoa","src":"./assets/m4-phase2/zergak.webp"},{"name":"Fabrika","detail":"industriaren hazkundea","src":"./assets/m4-phase2/fabrika.webp"},{"name":"Eskulana","detail":"soldata apala","src":"./assets/m4-phase2/eskulana.webp"},{"name":"Lur agortuak","detail":"gehiegizko ustiapena","src":"./assets/m4-phase2/lur-agortuak.webp"},{"name":"Tokiko tailerra","detail":"herriko industriaren hondamena","src":"./assets/m4-phase2/tailerra.webp"}];
+document.body.dataset.phase=String(activePhase);
+$('exercise-phase').textContent=activePhase===1?'4. MISIOA · 2. ARIKETA · I. FASEA':activePhase===2?'4. MISIOA · 2. ARIKETA · II. FASEA':'4. MISIOA · 2. ARIKETA · III. FASEA';
+$('phase2-instruction').hidden=activePhase!==2;
+$('phase2-cabinet').hidden=activePhase!==2;
+if(activePhase===2)$('art').alt='Museoko erakusketa · II. fasea · Balantza desorekatua';
 function saveProgress(){try{sessionStorage.setItem(progressKey,JSON.stringify([...done]))}catch{}}
-function phaseTwo(){saveProgress();location.href='./inperioaren-balantza-fase2.html?preview=1'}
-const names=['Kotoia','Mineralak','Kakaoa','Kafea','Zura','Espeziak','Bolia'];
+function phaseTwo(){if(activePhase===2)return;if(!phaseComplete(1)){const i=tasks.findIndex((_,k)=>k<3&&!done.has(k));openTask(i<0?0:i);return}navigatePhase(2)}
+const names=activePhase===2?phase2Objects.map(o=>o.name):['Kotoia','Mineralak','Kakaoa','Kafea','Zura','Espeziak','Bolia'];
 
 /* Every resource represents one symbolic weight unit, not a historical quantity. */
 // Coordinates measured on the original image at 820 × 615, not on a generic diagram.
 const normalise=([x,y,w,h])=>({x:x/820*100,y:y/615*100,w:w/820*100,h:h/615*100});
-const resourceSlots=[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]].map(normalise);
+const resourceSlots=(activePhase===2?phase2Objects.map((_,i)=>[91+i*110.5,376,110.5,93]):[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]]).map(normalise);
 const spriteSlots=[[99,389,82,59],[199,389,80,59],[290,389,84,59],[385,387,79,61],[476,390,85,58],[574,385,83,63],[665,387,83,60]].map(normalise);
 let placement=names.map(()=>null),picked=null,drag=null,settling=null;
 const sideNames={left:'Metropolia',right:'Kolonia'};
@@ -109,7 +121,7 @@ function makeResourceSprite(art,i){
  ctx.drawImage(art,0,0,820,615);
  return canvas.toDataURL('image/png');
 }
-function prepareSprites(){const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceMasks.map((_,i)=>{try{return makeResourceSprite(art,i)}catch{return null}});spriteSource=key}
+function prepareSprites(){if(activePhase===2){sprites=phase2Objects.map(o=>o.src);return}const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceMasks.map((_,i)=>{try{return makeResourceSprite(art,i)}catch{return null}});spriteSource=key}
 function crop(el,i){const r=spriteSlots[i];if(sprites[i]){el.style.backgroundImage='url('+JSON.stringify(sprites[i])+')';el.classList.add('cutout')}else{el.style.backgroundImage='url('+JSON.stringify($('art').currentSrc||$('art').src)+')';el.style.backgroundSize=(10000/r.w)+'% '+(10000/r.h)+'%';el.style.backgroundPosition=(r.x/(100-r.w)*100)+'% '+(r.y/(100-r.h)*100)+'%';el.classList.add('soft-crop')}}
 function itemLayout(n,i){const rear=n>3?n-3:0,back=i<rear,count=back?rear:n-rear,k=back?i:i-rear,step=count===1?0:count===2?36:count===3?28:22,width=count===1?50:count===2?43:count===3?34:27;return{x:50+(k-(count-1)/2)*step,bottom:back?29+(k%2)*3:2+(k%2)*2,width,height:back?56:n>3?61:78,z:(back?2:8)+k}}
 function selectResource(i){picked=i;syncSelection()}
@@ -124,7 +136,7 @@ function panDisplacement(side,angle){
  return {dx:x*(Math.cos(r)-1)-y*Math.sin(r),dy:x*Math.sin(r)+y*(Math.cos(r)-1)}
 }
 function renderBalance(){
- const t=totals(),angle=(t.right-t.left)*.9,stage=$('live-scale');
+ const t=totals(),angle=(t.right-t.left)*(activePhase===2?1.15:.9),stage=$('live-scale');
  clearTimeout(balanceRestTimer);
  if(angle!==0)stage.classList.add('is-tilted');
  else if(stage.classList.contains('is-tilted'))balanceRestTimer=setTimeout(()=>stage.classList.remove('is-tilted'),650);
@@ -156,17 +168,29 @@ for(const side of ['left','right'])panEls[side].querySelector('.pan-target').add
 $('scale-reset').onclick=()=>{if(authenticated)resetBalance()};
 
 function makeHotspots(){const el=$('hotspots');el.replaceChildren();const add=(label,x,y,w,h,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.className='hotspot '+cls;b.setAttribute('aria-label',label);b.title=label;Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.onclick=fn;el.append(b)};
- names.forEach((n,i)=>{const r=resourceSlots[i];add(n,r.x,r.y,r.w,r.h,null,'resource');const b=el.lastElementChild;b.dataset.resource=i;wireResource(b,i,true)});
- phases.forEach((p,i)=>add(p,80.7,15.5+i*12.7,18.6,11,()=>i===1?phaseTwo():openTask(tasks.findIndex((_,j)=>Math.floor(j/3)===i&&!done.has(j))<0?i*3:tasks.findIndex((_,j)=>Math.floor(j/3)===i&&!done.has(j))),[0,1,2].every(j=>done.has(i*3+j))?'done':Math.floor(current/3)===i?'current':''));
+ names.forEach((n,i)=>{const r=resourceSlots[i];add(n,r.x,r.y,r.w,r.h,null,'resource');const b=el.lastElementChild;b.dataset.resource=i;
+ if(activePhase===2){const item=phase2Objects[i];b.classList.add('phase2-resource');const photo=document.createElement('img');photo.src=item.src;photo.alt='';photo.draggable=false;const label=document.createElement('span');label.className='phase2-label';const title=document.createElement('strong');title.textContent=item.name;const desc=document.createElement('small');desc.textContent='('+item.detail+')';label.append(title,desc);b.append(photo,label)}
+ wireResource(b,i,true)});
+ phases.forEach((p,i)=>{
+ const phase=i+1,finished=phaseComplete(phase),isCurrent=activePhase===phase;
+ add(p,80.7,15.5+i*12.7,18.6,11,()=>{if(phase===activePhase){const n=tasks.findIndex((_,k)=>Math.floor(k/3)===i&&!done.has(k));openTask(n<0?i*3:n)}else if(phase===2&&activePhase===1){phaseTwo()}else if(phase===3&&!phaseComplete(2)){if(activePhase===1)phaseTwo();else openTask(tasks.findIndex((_,k)=>k>=3&&k<6&&!done.has(k)))}else navigatePhase(phase)},'phase-choice'+(finished?' done':'')+(isCurrent?' current':''));
+ const b=el.lastElementChild;if(isCurrent)b.setAttribute('aria-current','step');
+ if(finished){const mark=document.createElement('span');mark.className='phase-completion-mark';mark.textContent='✓';mark.setAttribute('aria-hidden','true');b.append(mark)}
+ });
 }
 function update(){ $('progress').textContent=done.size+' / '+tasks.length;makeHotspots();renderBalance(); }
 function openTask(i){if(!authenticated)return;current=Math.max(0,Math.min(tasks.length-1,i));selected=[];passed=false;const t=tasks[current];$('phase-name').textContent=(Math.floor(current/3)+1)+'. FASEA · '+phases[Math.floor(current/3)]+' · '+(current+1)+'/9';$('task-title').textContent=t.title;$('instruction').textContent=t.order?'Hautatu hiru elementu, hurrenkera logikoan.':'Hautatu '+t.answer.length+' erantzun zuzen.';$('prompt').textContent=t.prompt;$('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('clear').disabled=false;draw();update();if(!$('challenge').open)$('challenge').showModal();}
 function draw(){const t=tasks[current];$('choices').replaceChildren();t.choices.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.setAttribute('aria-pressed',String(selected.includes(i)));b.disabled=passed;b.onclick=()=>{if(selected.includes(i))selected=selected.filter(j=>j!==i);else if(selected.length<t.answer.length)selected.push(i);draw()};$('choices').append(b)});$('selection').textContent=selected.map(i=>t.choices[i]).join(t.order?' → ':' · ');$('check').disabled=passed||selected.length!==t.answer.length;}
-function check(){if(passed)return;const t=tasks[current],valid=t.order?selected.join(',')===t.answer.join(','):selected.slice().sort().join(',')===t.answer.slice().sort().join(',');$('feedback').className=valid?'ok':'bad';$('feedback').textContent=valid?'✓ Erronka gaindituta.':'Ez da zuzena. Berrikusi apunteak eta saiatu berriro.';if(!valid)return;passed=true;done.add(current);saveProgress();$('clear').disabled=true;$('next').hidden=false;$('next').textContent=done.size===tasks.length?'Amaitu ✓':'Jarraitu →';draw();update();}
-function next(){if(done.size===tasks.length){$('challenge').close();$('progress').textContent='9 / 9 · Ariketa gaindituta ✓';return}const i=tasks.findIndex((_,j)=>j>current&&!done.has(j));const target=i<0?tasks.findIndex((_,j)=>!done.has(j)):i;if(target>=3&&target<6){phaseTwo();return}openTask(target)}
+function check(){if(passed)return;const t=tasks[current],valid=t.order?selected.join(',')===t.answer.join(','):selected.slice().sort().join(',')===t.answer.slice().sort().join(',');$('feedback').className=valid?'ok':'bad';$('feedback').textContent=valid?'✓ Erronka gaindituta.':'Ez da zuzena. Berrikusi apunteak eta saiatu berriro.';if(!valid)return;passed=true;done.add(current);saveProgress();$('clear').disabled=true;$('next').hidden=false;$('next').textContent=done.size===tasks.length?'Amaitu ✓':phaseComplete(activePhase)&&activePhase<3?(activePhase===1?'II. fasera →':'III. fasera →'):'Jarraitu →';draw();update();}
+function next(){
+ if(done.size===tasks.length){$('challenge').close();$('progress').textContent='9 / 9 · Ariketa gaindituta ✓';return}
+ if(activePhase<3&&phaseComplete(activePhase)){navigatePhase(activePhase+1);return}
+ const i=tasks.findIndex((_,k)=>Math.floor(k/3)===activePhase-1&&!done.has(k));
+ if(i>=0)openTask(i);else $('challenge').close()
+}
 function assetState(){const ok=$('art').complete&&$('art').naturalWidth>0;$('missing').hidden=ok;$('stage').hidden=!ok;if(ok){prepareSprites();renderBalance()}}
 $('art').addEventListener('load',assetState);$('art').addEventListener('error',assetState);$('local-art').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);$('art').src=localUrl});
-$('start').onclick=()=>openTask(current);$('reset').onclick=()=>{done.clear();saveProgress();current=0;resetBalance();update();openTask(0)};$('close').onclick=()=>$('challenge').close();$('check').onclick=check;$('next').onclick=next;$('clear').onclick=()=>{selected=[];draw();$('feedback').textContent=''};
+$('start').onclick=()=>openTask(current);$('reset').onclick=()=>{done.clear();saveProgress();if(activePhase!==1){navigatePhase(1);return}current=0;resetBalance();update();openTask(0)};$('close').onclick=()=>$('challenge').close();$('check').onclick=check;$('next').onclick=next;$('clear').onclick=()=>{selected=[];draw();$('feedback').textContent=''};
 function deny(){cancelDrag();authenticated=false;if($('challenge').open)$('challenge').close();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
 async function init(){try{if(new URLSearchParams(location.search).get('preview')!=='1'||!window.supabase)throw Error('Preview only');const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('Session');const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('Role');authenticated=true;db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny()});$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;assetState();update()}catch{deny()}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
