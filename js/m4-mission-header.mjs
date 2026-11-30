@@ -3,7 +3,7 @@ export const M4_EXERCISES=Object.freeze([
  {number:1,roman:'I',title:'Boterearen makina',href:'./boterearen-makina.html?preview=1&v=24'},
  {number:2,roman:'II',title:'Inperioaren balantza',href:'./inperioaren-balantza.html?preview=1&v=24'},
  {number:3,roman:'III',title:'Itxuraren atzean',href:'./itxuraren-atzean.html?preview=1&v=24'},
- {number:4,roman:'IV',title:'Mugen ebakuntza',href:'./mugen-ebakuntza.html?preview=1&v=24',concept:true},
+ {number:4,roman:'IV',title:'Mugen ebakuntza',href:'./mugen-ebakuntza.html?preview=1&v=25'},
  {number:5,roman:'V',title:'Naturaren orbainak',href:null},
  {number:6,roman:'VI',title:'Isilarazi gabeko ahotsak',href:null}
 ]);
