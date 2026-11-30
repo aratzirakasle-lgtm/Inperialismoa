@@ -38,3 +38,6 @@ En escritorio se utiliza la imagen aprobada como escenario completo (1648×885, 
 
 ## Enlace de inspección docente de la fase III
 `itxuraren-atzean.html?preview=1&phase=3` abre directamente Museoaren epaia después de verificar sesión y rol docente. Los requisitos previos se satisfacen solo en el estado efímero de esta vista aislada, no se marcan fases anteriores como superadas en la navegación y ni la validación ni el reinicio alteran el registro de finalización docente. El enlace «Ariketa osoa» vuelve al recorrido normal. El acceso ordinario sigue exigiendo las fases 1 y 2.
+
+## Subcabecera discreta de fase
+Una segunda línea bajo la cabecera común indica I. Lentea, II. Kausa eta ondorioa y III. Museoaren epaia, con contador de fase, dorado para la activa y una marca discreta en las superadas. Comparte las restricciones de la navegación inferior y no permite saltarse fases. La vista aislada docente no señala como completadas las dos fases previas. Estilos independientes de las escenas aprobadas.

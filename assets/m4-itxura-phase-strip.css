@@ -1,0 +1,33 @@
+/* A slim secondary navigation strip, independent of all exhibition art. */
+.reference-replica .phase-strip{
+ display:flex;align-items:center;justify-content:center;gap:clamp(4px,.75vw,12px);
+ min-height:28px;padding:2px 6px;margin:0 0 3px;border-block:1px solid #8e6b3b66;
+ background:linear-gradient(180deg,#2c1e14,#231810);color:#c9ae80;
+ font:500 12px/1.2 Georgia,'Times New Roman',serif;
+}
+.reference-replica .phase-strip-count{
+ flex:none;font:600 10px/1.1 system-ui,sans-serif;letter-spacing:.03em;color:#d4be97;
+ padding-right:8px;border-right:1px solid #b1915d55;white-space:nowrap
+}
+.reference-replica .phase-strip button{
+ display:flex;align-items:center;justify-content:center;gap:4px;min-height:23px;min-width:0;
+ margin:0;padding:2px 6px;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;
+ color:#bea784;box-shadow:none;font:inherit;white-space:nowrap
+}
+.reference-replica .phase-strip button:disabled{opacity:.72;color:#b29c7b;cursor:default}
+.reference-replica .phase-strip button[aria-current="step"]{
+ border-bottom-color:#d9af66;color:#ffe7b0;font-weight:700;text-shadow:0 0 6px #b58b4833
+}
+.reference-replica .phase-strip button.passed:not([aria-current="step"]){color:#c3d0a6}
+.reference-replica .phase-strip-numeral{font-size:.88em;color:inherit}
+.reference-replica .phase-strip-tick{display:none;color:#b6c693;font-size:.8em}
+.reference-replica .phase-strip button.passed .phase-strip-tick{display:inline}
+.reference-replica .phase-strip-separator{flex:none;color:#8f734d;font-size:12px}
+.reference-replica .phase-strip button:not(:disabled):hover{color:#ffe7b0;filter:none;background:#d3b07912}
+.reference-replica .phase-strip button:focus-visible{outline:1px solid #e6bf77;outline-offset:1px}
+@media(max-width:600px){
+ .reference-replica .phase-strip{gap:2px;min-height:30px;font-size:clamp(9px,2.7vw,12px);padding:2px 3px}
+ .reference-replica .phase-strip-count{padding-right:4px;font-size:9px}
+ .reference-replica .phase-strip button{gap:2px;padding:2px 3px;white-space:normal;text-align:center;min-height:26px}
+ .reference-replica .phase-strip-separator{font-size:10px}
+}
