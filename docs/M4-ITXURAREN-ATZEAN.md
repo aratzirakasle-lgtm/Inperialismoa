@@ -41,3 +41,6 @@ En escritorio se utiliza la imagen aprobada como escenario completo (1648×885, 
 
 ## Subcabecera discreta de fase
 Una segunda línea bajo la cabecera común indica I. Lentea, II. Kausa eta ondorioa y III. Museoaren epaia, con contador de fase, dorado para la activa y una marca discreta en las superadas. Comparte las restricciones de la navegación inferior y no permite saltarse fases. La vista aislada docente no señala como completadas las dos fases previas. Estilos independientes de las escenas aprobadas.
+
+## Egiaztatu — comprobación de todo el ejercicio III
+El botón ceremonial conserva el arte y muestra «Egiaztatu» como texto HTML visible. Tras la comprobación de la tercera fase, solo se marca el ejercicio III de la misión como superado cuando las tres fases del recorrido normal están validadas. Se comunica «III. ariketa gaindituta! · 3 / 3 fase» y se entrega el sello. La vista aislada docente comunica únicamente la fase III superada, sin alterar el progreso de la misión. Una respuesta incorrecta no otorga el sello ni marca el ejercicio como superado. No se modifica la puntuación ni el acceso docente.

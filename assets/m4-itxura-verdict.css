@@ -88,3 +88,25 @@
  .reference-replica #phase3 .verdict-tools{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.reference-replica #phase3 .claim,.reference-replica #phase3 .evidence{transition:none}}
+
+/* The ceremonial artwork is unchanged. The live label masks only the previous
+   printed words, retaining the gavel, sculpted gold rim and laurel branches. */
+.reference-replica #phase3 .verdict-submit #check3>span{
+ position:absolute!important;display:grid;place-items:center;
+ clip-path:none!important;overflow:visible!important;
+ width:65%!important;height:60%!important;left:29%;top:20%;
+ padding:0!important;margin:0!important;border:0!important;white-space:nowrap!important;
+ color:#ffebbb;text-shadow:0 2px 2px #37130c;
+ background:linear-gradient(180deg,#7b251f 0%,#671d19 43%,#4c1512 100%);
+ border-radius:4px;
+ box-shadow:0 0 5px 3px #661e19;
+ font:700 clamp(19px,2.25cqw,38px)/1 Georgia,'Times New Roman',serif;
+ pointer-events:none
+}
+.reference-replica #phase3 .verdict-submit #check3:disabled>span{color:#c3a77f;filter:brightness(.85)}
+.reference-replica #phase3 .verdict-submit #check3:not(:disabled)>span{color:#fff2c8}
+.reference-replica #ceremony #completion-title{color:#f4dfb2;font-weight:700}
+.reference-replica #ceremony #completion-detail{color:#dbe7be}
+@media(max-width:1050px){
+ .reference-replica #phase3 .verdict-submit #check3>span{left:34%;width:48%!important;top:24%;height:52%!important;font-size:clamp(18px,4vw,30px)}
+}

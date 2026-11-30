@@ -97,7 +97,18 @@ for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]'))b.on
 $('clear2').onclick=()=>{if(authorized&&!s.passed[1]){s.links={};selected=null;note('relation-note','Loturak garbituta.');renderLinks()}};
 $('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
 $('clear3').onclick=()=>{if(authorized&&!s.passed[2]){s.claim=null;s.evidence.clear();note('final-note','Hautatu kartel bat eta hiru froga.');renderFinal()}};
-$('check3').onclick=()=>{if(!authorized||s.passed[2]||!s.claim||s.evidence.size!==3)return;const ok=verifyFinal(s);note('final-note',ok?'✓ Kartela egiaztatuta!':'Berrikusi kartela eta hautatutako frogak.',ok?'good':'bad');renderFinal();updateNav();if(ok){if(!directPhase3&&s.passed.every(Boolean))missionHeader?.setComplete(true);$('ceremony').hidden=false;$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'})}};
+$('check3').onclick=()=>{
+ if(!authorized||s.passed[2]||!s.claim||s.evidence.size!==3)return;
+ const ok=verifyFinal(s),complete=!directPhase3&&ok&&s.passed.every(Boolean);
+ const result=complete?'✓ III. ariketa gaindituta! · 3 / 3 fase':directPhase3&&ok?'✓ 3. fasea gaindituta! · Aurrebista soilik.':'Oraindik ez duzu ariketa gainditu. Berrikusi kartela eta hautatutako frogak.';
+ note('final-note',result,ok?'good':'bad');renderFinal();updateNav();
+ if(ok){
+  if(complete)missionHeader?.setComplete(true);
+  $('completion-title').textContent=complete?'III. ariketa gaindituta!':'3. fasea gaindituta!';
+  $('completion-detail').textContent=complete?'3 / 3 fase gaindituta. Inperialismoaren ondorio sozio-kulturalak aztertu dituzu.':'Irakaslearen aurrebista · Ariketa osoaren aurrerapena ez da aldatu.';
+  $('ceremony').hidden=false;$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'});
+ }
+};
 $('restart').onclick=()=>{if(authorized&&window.confirm('Ariketa berrabiarazi?')){if(!directPhase3)missionHeader?.setComplete(false);reset()}};
 window.addEventListener('resize',drawWires);
 async function init(){try{if(new URLSearchParams(location.search).get('preview')!=='1'||!window.supabase)throw Error('preview only');const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('session');const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('role');db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny()});authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;missionHeader=mountMission4Header($('m4-header-host'),3,user.id);$('direct-phase-return').hidden=!directPhase3;reset()}catch{deny()}}
