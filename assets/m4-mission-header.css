@@ -26,3 +26,16 @@
 @media(max-width:850px){.m4-mission-header{flex-wrap:wrap;gap:2px;padding:4px 8px 5px}.m4-mission-mast{flex:1;justify-content:space-between;width:100%;gap:8px}.m4-mission-heading{flex-direction:row;align-items:baseline;border:0;padding:0;gap:7px}.m4-mission-track{flex:1 0 100%;gap:4px}.m4-mission-header .m4-mission-plaque{gap:4px;padding:6px 3px 7px}.m4-mission-medallion{width:21px;height:18px;font-size:10px}.m4-mission-name{font-size:clamp(11px,2.1vw,14px)}}
 @media(max-width:390px){.m4-mission-header .m4-mission-plaque{justify-content:flex-start;gap:3px}.m4-mission-medallion{width:17px;font-size:9px}.m4-mission-name{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.m4-mission-header *{transition:none!important}}
+
+/* Six rooms on one quiet horizontal rail. On very narrow screens the rail scrolls, never stacks. */
+.m4-mission-header{gap:8px;max-width:1800px}
+.m4-mission-mast{gap:6px}
+.m4-mission-heading{padding-right:7px}
+.m4-mission-title{font-size:clamp(11px,1vw,14px)}
+.m4-mission-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:stretch}
+.m4-mission-header .m4-mission-plaque{gap:5px;padding:5px 3px 7px;justify-content:center;min-height:37px}
+.m4-mission-medallion{width:23px;height:19px;font-size:10px}
+.m4-mission-name{font-size:clamp(11px,1.05vw,14px);line-height:1.13}
+.m4-mission-plaque.is-unavailable{color:#9e9582;opacity:.72;cursor:default}
+@media(max-width:1250px){.m4-mission-header{flex-wrap:wrap;gap:2px}.m4-mission-mast{flex:1 0 100%;justify-content:space-between}.m4-mission-heading{flex-direction:row;align-items:baseline;gap:6px;border:0;padding:0}.m4-mission-track{flex:1 0 100%}}
+@media(max-width:690px){.m4-mission-track{grid-template-columns:repeat(6,minmax(105px,1fr));overflow-x:auto;scrollbar-width:thin;scrollbar-color:#9c8053 #142d2d;max-width:100%;padding-bottom:4px}.m4-mission-header .m4-mission-plaque{justify-content:flex-start}.m4-mission-name{font-size:11px}}

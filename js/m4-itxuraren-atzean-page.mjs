@@ -1,5 +1,5 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
-import {mountMission4Header} from './m4-mission-header.mjs?v=23';
+import {mountMission4Header} from './m4-mission-header.mjs?v=24';
 let missionHeader=null;
 import {CLUES,OPTIONS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=1';
 const $=id=>document.getElementById(id);
