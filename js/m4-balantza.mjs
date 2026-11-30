@@ -21,7 +21,7 @@ let done=new Set(readProgress()),current=(activePhase-1)*3,selected=[],passed=fa
 const unfinished=tasks.findIndex((_,i)=>Math.floor(i/3)===activePhase-1&&!done.has(i));
 if(unfinished>=0)current=unfinished;
 function phaseComplete(phase){return [0,1,2].every(i=>done.has((phase-1)*3+i))}
-function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','13');location.href=url.href}
+function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','14');location.href=url.href}
 const phase2Objects=[{"name":"Kapitala","detail":"metropoliaren irabaziak","src":"./assets/m4-phase2/kapitala.webp"},{"name":"Kolonietako zerga-erregistroa","detail":"ustiapen ekonomikoa","src":"./assets/m4-phase2/zergak.webp"},{"name":"Fabrika","detail":"industriaren hazkundea","src":"./assets/m4-phase2/fabrika.webp"},{"name":"Eskulana","detail":"soldata apala","src":"./assets/m4-phase2/eskulana.webp"},{"name":"Lur agortuak","detail":"gehiegizko ustiapena","src":"./assets/m4-phase2/lur-agortuak.webp"},{"name":"Tokiko tailerra","detail":"herriko industriaren hondamena","src":"./assets/m4-phase2/tailerra.webp"}];
 const phase3Objects=[{"name":"Prentsa zentsuratua","detail":"benetako arazoak ezkutatzen ditu","src":"./assets/m4-phase3/prentsa.webp","explanation":"Prentsak kolonialismoaren aldeko ikuspegia eskaintzen du; ez du berez biztanle guztien ongizatea frogatzen."},{"name":"Propaganda ofiziala","detail":"kolonialismoa justifikatzeko","src":"./assets/m4-phase3/propaganda.webp","explanation":"Propagandak kolonialismoa justifikatzen du; ez da ondorio ekonomikoen froga independentea."},{"name":"Kontratu koloniala","detail":"lan-baldintza ezberdinak","src":"./assets/m4-phase3/kontratua.webp","explanation":"Kontratuaren adibide didaktikoak eskulan merkea eta lan-baldintza desberdinak azaltzen ditu."},{"name":"Langile baten testigantza","detail":"bertakoen esperientzia","src":"./assets/m4-phase3/testigantza.webp","explanation":"Testigantza simulatuak lanaldi luzeak eta soldata apalak adierazten ditu."},{"name":"Merkataritza-estatistikak","detail":"aberastasunaren banaketa","src":"./assets/m4-phase3/estatistikak.webp","explanation":"Grafiko didaktikoak metropoliaren irabaziak eta kolonien ustiapena bereizten ditu; ez dira benetako neurketak."},{"name":"Eskuliburu eskolarra","detail":"gezurrak eta zuzenketak","src":"./assets/m4-phase3/eskuliburua.webp","explanation":"Eskuliburuaren zuzenketak ustiapena eta desberdintasuna azpimarratzen ditu."}];
 const phase3Claims=[
@@ -43,7 +43,7 @@ const names=activePhase!==1?displayObjects.map(o=>o.name):['Kotoia','Mineralak',
 /* Every resource represents one symbolic weight unit, not a historical quantity. */
 // Coordinates measured on the original image at 820 × 615, not on a generic diagram.
 const normalise=([x,y,w,h])=>({x:x/820*100,y:y/615*100,w:w/820*100,h:h/615*100});
-const resourceSlots=(activePhase===3?displayObjects.map((_,i)=>[87+i*111.5,381,111.5,86]):activePhase===2?displayObjects.map((_,i)=>[87+i*111.5,376,111.5,92]):[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]]).map(normalise);
+const resourceSlots=(activePhase===3?displayObjects.map((_,i)=>[87+i*111.5,376,111.5,92]):activePhase===2?displayObjects.map((_,i)=>[87+i*111.5,376,111.5,92]):[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]]).map(normalise);
 const spriteSlots=[[99,389,82,59],[199,389,80,59],[290,389,84,59],[385,387,79,61],[476,390,85,58],[574,385,83,63],[665,387,83,60]].map(normalise);
 let placement=names.map(()=>null),picked=null,drag=null,settling=null;
 const sideNames={left:'Metropolia',right:'Kolonia'};
@@ -179,7 +179,20 @@ function paintPhase2Cabinet(){
  }
  g.restore()
 }
-function prepareSprites(){if(activePhase===3){paintPhase2Cabinet();sprites=phase3Objects.map(o=>o.src);return}if(activePhase===2){paintPhase2Cabinet();preparePhase2Photos();return}const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceMasks.map((_,i)=>{try{return makeResourceSprite(art,i)}catch{return null}});spriteSource=key}
+// Re-cropped from the original phase III reference, not enlarged thumbnails.
+// Keep the full photographic detail within the individual document silhouettes.
+const phase3Masks=[{"src":"./assets/m4-phase3/prentsa-hd.webp","bounds":[0,0,200,132],"path":"M43 6 L188 1 L194 2 L194 10 L198 11 L197 23 L194 32 L184 126 Q182 130 171 130 L4 130 L1 124 L13 99 L24 64 Z"},{"src":"./assets/m4-phase3/propaganda-hd.webp","bounds":[0,0,200,178],"path":"M40 1 L198 1 L180 173 L1 173 L2 166 Z"},{"src":"./assets/m4-phase3/kontratua-hd.webp","bounds":[0,0,194,182],"path":"M20 5 L26 2 L175 2 L188 6 L190 14 L187 20 L191 28 L189 70 L191 83 L191 176 L8 177 L5 171 L7 163 L3 155 L5 145 L1 135 L5 121 L8 113 L7 106 L12 95 L13 76 L15 70 L13 58 L17 47 L15 39 L19 26 L17 16 Z"},{"src":"./assets/m4-phase3/testigantza-hd.webp","bounds":[0,0,200,159],"path":"M3 5 L20 5 Q42 -1 64 1 L150 1 L152 56 L199 56 L199 137 L166 138 L169 157 L2 156 Z"},{"src":"./assets/m4-phase3/estatistikak-hd.webp","bounds":[0,0,200,158],"path":"M2 1 L174 1 L198 155 L16 155 Z"},{"src":"./assets/m4-phase3/eskuliburua-hd.webp","bounds":[0,0,200,120],"path":"M1 18 L5 8 Q27 5 45 4 Q65 4 83 11 Q99 7 125 3 Q145 0 174 1 L199 105 L199 113 L121 117 Q110 114 99 114 Q69 109 43 114 L23 119 L11 96 Z"}];
+let phase3Loading=false;
+function preparePhase3Photos(){
+ if(phase3Loading)return;phase3Loading=true;
+ sprites=phase3Objects.map(o=>o.src);
+ Promise.all(phase3Masks.map((m,i)=>decodePhase2Photo(m).catch(()=>phase3Objects[i].src))).then(results=>{
+  sprites=results;
+  document.querySelectorAll('.phase2-resource').forEach(el=>{const i=Number(el.dataset.resource),img=el.querySelector('img');if(img)img.src=sprites[i]});
+  if(!drag)renderBalance()
+ })
+}
+function prepareSprites(){if(activePhase===3){paintPhase2Cabinet();preparePhase3Photos();return}if(activePhase===2){paintPhase2Cabinet();preparePhase2Photos();return}const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceMasks.map((_,i)=>{try{return makeResourceSprite(art,i)}catch{return null}});spriteSource=key}
 function crop(el,i){const r=spriteSlots[i];if(sprites[i]){el.style.backgroundImage='url('+JSON.stringify(sprites[i])+')';el.classList.add('cutout')}else{el.style.backgroundImage='url('+JSON.stringify($('art').currentSrc||$('art').src)+')';el.style.backgroundSize=(10000/r.w)+'% '+(10000/r.h)+'%';el.style.backgroundPosition=(r.x/(100-r.w)*100)+'% '+(r.y/(100-r.h)*100)+'%';el.classList.add('soft-crop')}}
 function itemLayout(n,i){const rear=n>3?n-3:0,back=i<rear,count=back?rear:n-rear,k=back?i:i-rear,step=count===1?0:count===2?36:count===3?28:22,width=count===1?50:count===2?43:count===3?34:27;return{x:50+(k-(count-1)/2)*step,bottom:back?29+(k%2)*3:2+(k%2)*2,width,height:back?56:n>3?61:78,z:(back?2:8)+k}}
 function selectResource(i){picked=i;syncSelection()}
