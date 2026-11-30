@@ -1,4 +1,4 @@
-import {renderPhaseTwo,PHASE_TWO_ASSET} from './m4-haustura-visual.mjs?v=4';
+import {renderPhaseTwo,PHASE_TWO_ASSET} from './m4-haustura-visual.mjs?v=5';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=25';
 import {GROUPS,MAPS,MARKS,fresh,canEnter,ready,verify,toggleMark} from './m4-mugen-logic.mjs?v=1';
@@ -56,7 +56,7 @@ const phaseTwoPreload=new Image();
 phaseTwoPreload.onload=()=>{phaseTwoReady=true;if(authorized&&s.phase===2)draw()};
 phaseTwoPreload.src=PHASE_TWO_ASSET;
 function draw(){if(!authorized)return;let p2=$('phase-two-concept');if(!p2){p2=document.createElement('section');p2.id='phase-two-concept';p2.hidden=true;$('stage').append(p2)}p2.hidden=s.phase!==2||!phaseTwoReady;
-if(!p2.hidden){$('hotspots').replaceChildren();$('later').hidden=true;$('phase-progress').hidden=true;$('status').hidden=true;renderPhaseTwo(p2,s,{redraw:draw,check:complete,notes:()=>$('notes-dialog').showModal(),go});return}
+if(!p2.hidden){$('hotspots').replaceChildren();$('later').hidden=true;$('phase-progress').hidden=true;$('status').hidden=true;renderPhaseTwo(p2,s,{redraw:draw,check:complete,notes:()=>$('notes-dialog').showModal(),go,artwork:phaseTwoPreload});return}
 const h=$('hotspots');h.replaceChildren();drawAlternate();mapDecor();decorate();renderLater();drawProgress();hot('home',BOX.home,'Museora itzuli',()=>location.assign('./index.html?teacherpanel=1#mission4'));
  for(let i=0;i<4;i++){const p=i+1;hot('phase-'+p,BOX.phases[i],p+'. fasea · '+phaseNames[i],()=>go(p),{disabled:!canEnter(s,p),current:p===s.phase})}
  if(s.phase===1){for(const map of ['original','a','b'])hot('map-'+map,BOX.maps[map],MAP_LABEL[map]+(map==='original'?' · Behaketa soilik':''),()=>selectMap(map),{pressed:s.map===map});if(s.map==='original'){for(const g of GROUPS)hot('observe-'+g,OBS_BOX[g],g+' taldea · Kokapena eta loturak aztertu',()=>observeGroup(g),{pressed:observed.has(g)});}for(const m of MARKS){const b=hot('mark-'+m,BOX.marks[m],LABEL[m],()=>chooseMark(m),{pressed:selected===m,disabled:!editable()||s.map==='original'});b.dataset.mark=m;b.draggable=editable()&&MAPS.includes(s.map);b.addEventListener('dragstart',e=>{if(!editable()||!MAPS.includes(s.map)){e.preventDefault();return}selected=m;e.dataTransfer.setData('text/plain',m);e.dataTransfer.effectAllowed='copy';decorate()})}
