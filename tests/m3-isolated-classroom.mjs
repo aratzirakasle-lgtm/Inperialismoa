@@ -26,6 +26,7 @@ const allowed=new Map([
  ['mission3_check_enigma',['p_stage','p_box','p_draft']],
  ['mission3_check_berlin',['p_stage','p_draft']],
  ['mission3_class_progress_members',[]],
+ ['teacher_mission3_observations',[]],
  ['museum_own_mission_dates',[]],
  ['teacher_set_mission3_access',['p_class_id','p_open']]
 ]);
@@ -38,7 +39,7 @@ async function rpc(uid,name,args={}){
   await c.query('BEGIN');await c.query('SET LOCAL ROLE authenticated');
   await c.query("SELECT set_config('request.jwt.claim.sub',$1,true)",[uid]);
   const params=keys.map(k=>k==='p_draft'?JSON.stringify(args[k]):args[k]);
-  const setReturning=['mission3_class_progress_members','museum_own_mission_dates'].includes(name);
+  const setReturning=['mission3_class_progress_members','museum_own_mission_dates','teacher_mission3_observations'].includes(name);
   const q=await c.query('SELECT '+(setReturning?'* FROM ':'')+'public.'+name+'('+keys.map((_,i)=>'$'+(i+1)).join(',')+')'+(setReturning?'':' AS data'),params);
   await c.query('COMMIT');
   const data=setReturning?q.rows:q.rows[0].data;
@@ -66,7 +67,8 @@ async function setup(){
   'supabase/mission3_fachoda_phase_proposal.sql',
   'supabase/mission3_cinema_decision_proposal.sql',
   'supabase/mission3_enigma_proposal.sql',
-  'supabase/mission3_berlin_proposal.sql'])await pool.query(await readFile(p,'utf8'));
+  'supabase/mission3_berlin_proposal.sql',
+  'supabase/mission3_observations_proposal.sql'])await pool.query(await readFile(p,'utf8'));
  await pool.query('INSERT INTO public.profiles(id,display_name,role) VALUES($1,$2,$3),($4,$5,$3)',[teacher,'QA Teacher','teacher',other,'QA Other']);
  await pool.query('INSERT INTO public.classes(id,name,teacher_id) VALUES($1,$2,$3),($4,$5,$6)',[classId,'QA Aula',teacher,otherClass,'QA Other',other]);
  for(let t=0;t<11;t++)await pool.query('INSERT INTO public.teams VALUES($1,$2,$3)',[uuid(101+t),'QA Team '+(t+1),t===10?otherClass:classId]);
@@ -129,10 +131,17 @@ async function setup(){
  const wrong=await save(roster[0].uid,1,0,{wrong:true});
  for(let n=0;n<8;n++)eq((await submit(roster[n%3].uid,1,wrong.revision)).status,'rejected');
  assert.equal((await rpc(roster[1].uid,'mission3_submit_exercise',{p_exercise:1,p_revision:wrong.revision})).error.code,'P0001');
+ const observation=await call(teacher,'teacher_mission3_observations');
+ eq(observation.length,60);const row=observation.find(r=>r.team_id===roster[0].team&&r.exercise===1);
+ eq([row.checks,row.check_errors,row.submissions,row.submission_errors,row.errors_since_progress],[12,12,8,8,20]);
+ eq((await call(other,'teacher_mission3_observations')).length,6);
+ assert.equal((await rpc(roster[0].uid,'teacher_mission3_observations')).error.code,'42501');
+ eq((await pool.query("SELECT has_table_privilege('authenticated','private.mission3_observations','SELECT') AS allowed")).rows[0].allowed,false);
+ eq((await pool.query("SELECT has_function_privilege('anon','public.teacher_mission3_observations()','EXECUTE') AS allowed")).rows[0].allowed,false);
  await counts(0,0);
  eq((await pool.query("SELECT has_table_privilege('authenticated','private.mission3_attempt_windows','SELECT') AS allowed")).rows[0].allowed,false);
  // Reset only fixtures before the existing 30-client regression.
- await pool.query('DELETE FROM private.mission3_attempt_windows; DELETE FROM public.mission3_team_drafts');
+ await pool.query('DELETE FROM private.mission3_attempt_windows; DELETE FROM private.mission3_observations; DELETE FROM public.mission3_team_drafts');
  console.log('Team-based verification budgets and final submission limits verified.');
 }
 async function counts(exercises,badges){
@@ -163,6 +172,7 @@ async function parallelRooms(){
   }finally{for(const s of stores)s.dispose();}
   await counts(e*10,e===6?10:0);
  }
+ const observation=await call(teacher,'teacher_mission3_observations');eq(observation.length,60);assert.ok(observation.every(r=>r.completed&&r.submissions===4&&r.submission_errors===3&&r.errors_since_progress===0));
  const boards=await all(r=>call(r.uid,'mission3_class_progress_members'));
  assert.ok(boards.every(b=>b.length===10&&b.every(x=>x.mission_completed)));
  eq(await call(outside,'museum_own_mission_dates'),[]);

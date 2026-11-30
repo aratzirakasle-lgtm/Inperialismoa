@@ -10,6 +10,8 @@ on:
     paths:
       - 'tests/m3-isolated-classroom.mjs'
       - 'supabase/mission3_*_proposal.sql'
+      - 'js/m3-teacher-observations.mjs'
+      - 'tests/m3-teacher-observations.test.mjs'
       - 'supabase/migrations/**'
       - '.github/workflows/m3-isolated-classroom.yml'
   workflow_dispatch:
@@ -43,4 +45,5 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/m3-qa-http.log 2>&1 &
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/historiaren-epaimahaia.html >/dev/null
+          node --test tests/m3-teacher-observations.test.mjs
           node tests/m3-isolated-classroom.mjs
