@@ -101,3 +101,14 @@ body[data-phase="3"] .hotspot.phase2-resource img{width:98%;height:100%;min-heig
 body[data-phase="3"] .hotspot.phase2-resource .phase2-label{width:100%;height:100%;min-height:0;padding:.14cqw .16cqw;display:flex;justify-content:center;align-items:center;gap:.10cqw;clip-path:none;border-radius:.32cqw;border:1px solid #aa742e;background:linear-gradient(180deg,#fae5b7,#f3d9a1 48%,#ddb375);box-shadow:inset 0 0 0 1px #fff0c4,inset 0 0 0 2px #a5702d,0 .15cqw .22cqw #211008b0;color:#231408}
 body[data-phase="3"] .phase2-label strong{display:block;width:100%;font-size:1.28cqw;font-weight:700;line-height:1.05;white-space:pre-line;text-transform:none;overflow-wrap:normal;hyphens:none;letter-spacing:0}
 body[data-phase="3"] .hotspot.phase2-resource.on-scale img{opacity:1}
+
+/* Verify placements directly on the original balance; shared artwork is untouched. */
+#balance-controls{width:min(100%,calc((100svh - 70px)*4/3));margin:0 auto 6px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 18px;background:linear-gradient(#59341e,#2c180e);border:3px double #b88846;color:#f6dfa9}
+.balance-instructions{display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.35}
+#balance-count{font-size:13px;color:#e5c28b}
+.balance-actions{display:flex;gap:8px;flex-wrap:wrap}
+#balance-check,#balance-next{font-weight:bold;background:linear-gradient(#3d7537,#1d4122);border:2px solid #d5ab61;padding:10px 18px}
+#balance-next{background:linear-gradient(#a36c2e,#69401c)}
+#balance-feedback{grid-column:1/-1;margin:0;font-size:14px;line-height:1.4}
+#balance-feedback:empty{display:none}#balance-feedback.correct{color:#c4e7a9}#balance-feedback.incorrect{color:#ffcca3}
+@media(max-width:650px){#balance-controls{width:100%;grid-template-columns:1fr}.balance-actions{justify-content:center}}
