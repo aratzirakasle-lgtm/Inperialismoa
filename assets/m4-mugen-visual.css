@@ -2,11 +2,11 @@
 
 /* Original map: passive diagnosis panel, active observation on the map only. */
 .observation-instructions,.observation-shade,.observation-ring{position:absolute;pointer-events:none}
-.observation-instructions{display:flex;flex-direction:column;justify-content:center;gap:.65cqw;padding:1.15cqw 1.35cqw;background:linear-gradient(125deg,#f6e4c2,#e3c18a);border:.2cqw solid #ac824b;border-radius:.5cqw;color:#322b25;box-shadow:0 .2cqw .6cqw #0005;font-size:1.3cqw;line-height:1.35}
-.observation-instructions strong{font-size:1.45cqw;text-align:center;letter-spacing:.04em}
-.observation-instructions p{margin:0}.observation-count{font-weight:bold;font-size:1.12cqw;border-top:1px solid #b58b51;padding-top:.45cqw}
+.observation-instructions{display:flex;flex-direction:column;justify-content:flex-start;gap:.55cqw;padding:.7cqw 1.15cqw;background:radial-gradient(ellipse at 48% 32%,#eddbb6,#e2c89c 70%,#d1af7b);border:0;border-radius:.15cqw;color:#392719;font-size:1.20cqw;line-height:1.32;overflow:hidden}
+.observation-instructions strong{font-size:1.48cqw;text-align:center;letter-spacing:.015em;color:#58301d;padding:0 0 .45cqw;border-bottom:1px solid #a87d45}
+.observation-instructions p{margin:0;text-wrap:pretty}.observation-instructions p:nth-of-type(2){font-size:1.08cqw;font-style:italic;color:#674727}.observation-count{font-weight:bold;font-size:1.06cqw;border-top:1px solid #b58b51;padding-top:.4cqw;margin-top:auto;text-align:center;color:#573720}
 .observation-shade{background:transparent;border:0;border-radius:.5cqw;display:flex;align-items:flex-end;justify-content:center;padding:.5cqw}
-.observation-shade span{background:#49301bee;color:#fff0d0;padding:.5cqw .8cqw;border-radius:.35cqw;font-size:1.1cqw;font-weight:bold}
+.observation-shade span{background:#e2c89c;color:#5a4028;padding:.28cqw .55cqw;border-radius:.15cqw;font-size:.95cqw;font-style:italic;border:1px solid #b58b51}
 .observation-ring{border:.2cqw solid #d5c28a;border-radius:.45cqw}
 .observation-ring.active{border-color:#ffe477;box-shadow:0 0 .7cqw #ffd868,inset 0 0 .3cqw #ffd868}
 .hot[id^=observe-]{border:1px dashed #fff3bd80}.hot[id^=observe-]:hover:not(:disabled){box-shadow:inset 0 0 0 2px #ffe477,0 0 .7cqw #ffd868}
@@ -14,5 +14,5 @@
 
 /* The original map is visibly different even when another map is selected. */
 .original-card{position:absolute;pointer-events:none;background:transparent;border:0;border-radius:.65cqw;overflow:hidden}
-.original-card-label{position:absolute;left:2%;right:2%;bottom:3%;height:28%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12cqw;background:linear-gradient(#f7e6bd,#e6c690);border-top:1px solid #ad8b54;color:#392519;text-align:center;line-height:1.1}
-.original-card-label strong{font:bold 1.12cqw Georgia,serif}.original-card-label span{font:bold .76cqw system-ui,sans-serif;letter-spacing:.055em}
+.original-card-label{position:absolute;left:4%;right:4%;bottom:3%;height:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.14cqw;background:radial-gradient(ellipse at 50% 30%,#e9d3a9,#d4b481);color:#392519;text-align:center;line-height:1.12;border-radius:.12cqw}
+.original-card-label strong{font:bold 1.03cqw Georgia,serif;white-space:nowrap}.original-card-label span{font:italic .78cqw Georgia,serif;letter-spacing:.015em;white-space:nowrap;color:#684425}
