@@ -1,0 +1,57 @@
+import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
+import {CLUES,OPTIONS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=1';
+const $=id=>document.getElementById(id);
+let s=createState(),authorized=false,x=50,y=50,selected=null,drag=null;
+const button=(text,attrs={})=>{const b=document.createElement('button');b.type='button';b.textContent=text;for(const [k,v] of Object.entries(attrs))b.setAttribute(k,v);return b};
+const icon=(id)=>{const a=document.createElement('span');a.className='thumb thumb-'+id;a.setAttribute('aria-hidden','true');if(id==='coins')a.textContent='◉';if(id==='rail')a.textContent='▤';return a};
+const note=(id,msg,kind='')=>{$(id).textContent=msg;$(id).className='notice '+kind};
+function drawLens(){const p=$('painting');p.style.setProperty('--x',x+'%');p.style.setProperty('--y',y+'%');const c=clueAt(x,y);$('lens').classList.toggle('near',!!c);$('inspect').disabled=!authorized||s.passed[0]||!c||s.found.has(c.id)}
+function move(a,b){x=Math.max(2,Math.min(98,a));y=Math.max(3,Math.min(97,b));drawLens()}
+function point(e){const r=$('painting').getBoundingClientRect();move((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100)}
+function inspect(){if(!authorized)return;const c=discover(s,x,y);if(c){note('clue-note',c.note,'good');drawClues();drawLens();updateNav();if(s.passed[0])note('clue-note','✓ Lau aztarnak aurkituta!','good')}}
+function drawClues(){
+ $('clues').replaceChildren();$('markers').replaceChildren();
+ for(const c of CLUES){
+ const found=s.found.has(c.id),el=document.createElement('div');el.className='clue '+(found?'found':'unknown');
+ el.append(found?icon(c.id):Object.assign(document.createElement('span'),{className:'unknown-icon',textContent:'?'}),Object.assign(document.createElement('b'),{textContent:found?c.name:'Ezkutuko aztarna'}),Object.assign(document.createElement('span'),{className:'mark',textContent:found?'✓':'◇'}));$('clues').append(el);
+ if(found){const m=document.createElement('span');m.className='found-marker';m.style.left=c.x+'%';m.style.top=c.y+'%';m.textContent='✓';$('markers').append(m)}
+ }
+ $('found-count').textContent=s.found.size+' / 4';$('next1').disabled=!s.passed[0];
+}
+function updateNav(){for(const b of document.querySelectorAll('[data-phase]')){const p=Number(b.dataset.phase);b.disabled=!authorized||!canEnter(s,p);b.setAttribute('aria-current',s.phase===p?'step':'false');b.classList.toggle('passed',s.passed[p-1])}}
+function go(p){if(!authorized||!canEnter(s,p))return;s.phase=p;for(let i=1;i<=3;i++)$('phase'+i).hidden=i!==p;$('ceremony').hidden=!(s.passed[2]&&p===3);updateNav();if(p===2)renderLinks();if(p===3)renderFinal();requestAnimationFrame(()=>{$('heading'+p).scrollIntoView({block:'nearest'});if(p===2)drawWires()})}
+function drawWires(){
+ if($('phase2').hidden)return;const board=$('relation-board').getBoundingClientRect(),svg=$('wires').querySelector('svg');
+ svg.setAttribute('viewBox','0 0 '+board.width+' '+board.height);svg.replaceChildren();
+ for(const [a,b] of Object.entries(s.links)){const aa=$('sources').querySelector('[data-source="'+a+'"]'),bb=$('options').querySelector('[data-option="'+b+'"]');if(!aa||!bb)continue;const r=aa.getBoundingClientRect(),t=bb.getBoundingClientRect();const x1=r.right-board.left,y1=r.top+r.height/2-board.top,x2=t.left-board.left,y2=t.top+t.height/2-board.top,mid=x1+(x2-x1)*.52;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M'+x1+' '+y1+' C'+mid+' '+y1+' '+mid+' '+y2+' '+x2+' '+y2);path.setAttribute('class',s.passed[1]?'verified-wire':'wire');svg.append(path)}
+}
+function assign(source,option){if(!authorized||!setLink(s,source,option))return;selected=null;note('relation-note','Lotura gordeta.');renderLinks()}
+function renderLinks(){
+ $('sources').replaceChildren();$('options').replaceChildren();
+ for(const c of CLUES){const b=button('',{'data-source':c.id,'aria-pressed':String(selected===c.id),'aria-label':c.name+(s.links[c.id]?' · '+OPTIONS.find(o=>o[0]===s.links[c.id])[1]:'')});b.className='source'+(selected===c.id?' picked':'')+(s.links[c.id]?' linked':'');b.append(icon(c.id),Object.assign(document.createElement('b'),{textContent:c.name}),Object.assign(document.createElement('span'),{className:'node',textContent:'●'}));b.disabled=s.passed[1];b.draggable=!s.passed[1];b.onclick=()=>{selected=c.id;renderLinks();note('relation-note',c.name+' · Hautatu ondorioa.');$('options').querySelector('button')?.focus({preventScroll:true})};b.ondragstart=e=>{drag=c.id;e.dataTransfer.setData('text/plain',c.id);e.dataTransfer.effectAllowed='link'};b.ondragend=()=>{drag=null};$('sources').append(b)}
+ for(const [id,label] of OPTIONS){const b=button(label,{'data-option':id,'aria-pressed':String(Object.values(s.links).includes(id))});b.className='option'+(Object.values(s.links).includes(id)?' linked':'');b.disabled=s.passed[1];b.onclick=()=>{if(selected)assign(selected,id);else note('relation-note','Lehenik, hautatu ezkerreko aztarna bat.')};b.ondragover=e=>{if(drag&&!s.passed[1]){e.preventDefault();e.dataTransfer.dropEffect='link'}};b.ondrop=e=>{e.preventDefault();if(drag)assign(drag,id);drag=null};$('options').append(b)}
+ $('linked-count').textContent=Object.keys(s.links).length+' / 4';$('check2').disabled=s.passed[1]||Object.keys(s.links).length!==4;$('clear2').disabled=s.passed[1];$('next2').hidden=!s.passed[1];requestAnimationFrame(drawWires)
+}
+function renderFinal(){
+ $('claims').replaceChildren();$('evidence').replaceChildren();
+ for(const [id,label] of CLAIMS){const b=button('',{'data-claim':id,'aria-pressed':String(s.claim===id)});b.className='claim';b.append(Object.assign(document.createElement('span'),{className:'claim-letter',textContent:id.toUpperCase()}),Object.assign(document.createElement('span'),{textContent:label}));b.disabled=s.passed[2];b.onclick=()=>{chooseClaim(s,id);note('final-note','Hautatu kartela zuzenean justifikatzen duten frogak.');renderFinal();$('claims').querySelector('[data-claim="'+id+'"]')?.focus({preventScroll:true})};$('claims').append(b)}
+ for(const [id,label,art] of EVIDENCE){const b=button('',{'data-evidence':id,'aria-pressed':String(s.evidence.has(id))});b.className='evidence';b.append(icon(art),Object.assign(document.createElement('span'),{textContent:label}),Object.assign(document.createElement('span'),{className:'mark',textContent:s.evidence.has(id)?'✓':'□'}));b.disabled=s.passed[2];b.onclick=()=>{if(!toggleEvidence(s,id)){note('final-note','Hiru froga bakarrik hauta daitezke.');return}note('final-note','Frogak hautatuta: '+s.evidence.size+' / 3');renderFinal();$('evidence').querySelector('[data-evidence="'+id+'"]')?.focus({preventScroll:true})};$('evidence').append(b)}
+ $('evidence-count').textContent=s.evidence.size+' / 3';$('check3').disabled=s.passed[2]||!s.claim||s.evidence.size!==3;$('clear3').disabled=s.passed[2];
+}
+function reset(){s=createState();selected=null;drag=null;move(50,50);drawClues();renderLinks();renderFinal();note('clue-note','Mugitu lentea koadroaren gainetik.');note('relation-note','Hautatu aztarna bat, ondoren dagokion ondorioa.');note('final-note','Hautatu kartel bat eta hiru froga.');go(1)}
+function deny(){authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
+$('painting').addEventListener('pointermove',e=>{if(authorized&&(e.pointerType==='mouse'||e.buttons))point(e)});
+$('painting').addEventListener('pointerdown',e=>{if(authorized)point(e)});
+$('painting').addEventListener('click',()=>inspect());
+$('painting').addEventListener('keydown',e=>{const dirs={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]};if(dirs[e.key]){e.preventDefault();move(x+dirs[e.key][0],y+dirs[e.key][1])}else if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect()}});
+for(const b of document.querySelectorAll('[data-move]'))b.onclick=()=>{const dirs={left:[-5,0],right:[5,0],up:[0,-5],down:[0,5]};move(x+dirs[b.dataset.move][0],y+dirs[b.dataset.move][1])};
+$('inspect').onclick=inspect;$('next1').onclick=()=>go(2);$('next2').onclick=()=>go(3);
+for(const b of document.querySelectorAll('[data-phase]'))b.onclick=()=>go(Number(b.dataset.phase));
+$('clear2').onclick=()=>{if(authorized&&!s.passed[1]){s.links={};selected=null;note('relation-note','Loturak garbituta.');renderLinks()}};
+$('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
+$('clear3').onclick=()=>{if(authorized&&!s.passed[2]){s.claim=null;s.evidence.clear();note('final-note','Hautatu kartel bat eta hiru froga.');renderFinal()}};
+$('check3').onclick=()=>{if(!authorized||s.passed[2]||!s.claim||s.evidence.size!==3)return;const ok=verifyFinal(s);note('final-note',ok?'✓ Kartela egiaztatuta!':'Berrikusi kartela eta hautatutako frogak.',ok?'good':'bad');renderFinal();updateNav();if(ok){$('ceremony').hidden=false;$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'})}};
+$('restart').onclick=()=>{if(authorized&&window.confirm('Ariketa berrabiarazi?'))reset()};
+window.addEventListener('resize',drawWires);
+async function init(){try{if(new URLSearchParams(location.search).get('preview')!=='1'||!window.supabase)throw Error('preview only');const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('session');const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('role');db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny()});authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;reset()}catch{deny()}}
+if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
