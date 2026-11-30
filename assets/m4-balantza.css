@@ -72,9 +72,11 @@
 .hotspot.phase2-resource:hover,.hotspot.phase2-resource:focus-visible,.hotspot.phase2-resource[aria-pressed=true]{border:1px solid #ffdc95;border-radius:.4cqw;box-shadow:0 0 .45cqw #ffc04d}
 .hotspot.phase2-resource.on-scale,.hotspot.phase2-resource.is-dragging{background:transparent;box-shadow:none;border-color:transparent}
 .hotspot.phase2-resource.on-scale img{opacity:1}
-.hotspot.phase-choice.current{border:2px solid #ffd478;box-shadow:inset 0 0 1.2cqw #ffdb714d,0 0 .8cqw #ffbd3c99;background:#ffca3718}
+.hotspot.phase-choice{border:1px solid transparent;border-radius:.55cqw;background:transparent;box-shadow:none}
+.hotspot.phase-choice.current{border:clamp(1px,.16cqw,2px) solid #ffd478;box-shadow:0 0 .55cqw #ffbd3caa;background:transparent}
+.hotspot.phase-choice:hover,.hotspot.phase-choice:focus-visible{border-color:#ffe0a0;box-shadow:0 0 .55cqw #ffbd3caa;background:transparent;outline:0}
 .hotspot.phase-choice.done:not(.current){border-color:transparent;box-shadow:none;background:transparent}
-.phase-completion-mark{position:absolute;right:.4cqw;top:.35cqw;border:1px solid #cfe7bc;color:#fff;background:#237f3a;border-radius:50%;width:1.85cqw;height:1.85cqw;display:grid;place-items:center;font-size:1.3cqw;box-shadow:0 0 .3cqw #213e1d;pointer-events:none}
+.phase-completion-mark{position:absolute;left:.9cqw;top:56%;border:1px solid #cfe7bc;color:#fff;background:#237f3a;border-radius:50%;width:1.55cqw;height:1.55cqw;display:grid;place-items:center;font-size:1.05cqw;box-shadow:0 0 .3cqw #213e1d;pointer-events:none}
 body[data-phase="2"] .phase2-resource[data-resource="1"] .phase2-label strong{font-size:1.02cqw}
 
 /* Phase III: same artwork, original phase panel and bronze layers. */
