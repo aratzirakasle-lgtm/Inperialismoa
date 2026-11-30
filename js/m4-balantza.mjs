@@ -21,11 +21,11 @@ let done=new Set(readProgress()),current=(activePhase-1)*3,selected=[],passed=fa
 const unfinished=tasks.findIndex((_,i)=>Math.floor(i/3)===activePhase-1&&!done.has(i));
 if(unfinished>=0)current=unfinished;
 function phaseComplete(phase){return [0,1,2].every(i=>done.has((phase-1)*3+i))}
-function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','9');location.href=url.href}
+function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','10');location.href=url.href}
 const phase2Objects=[{"name":"Kapitala","detail":"metropoliaren irabaziak","src":"./assets/m4-phase2/kapitala.webp"},{"name":"Kolonietako zerga-erregistroa","detail":"ustiapen ekonomikoa","src":"./assets/m4-phase2/zergak.webp"},{"name":"Fabrika","detail":"industriaren hazkundea","src":"./assets/m4-phase2/fabrika.webp"},{"name":"Eskulana","detail":"soldata apala","src":"./assets/m4-phase2/eskulana.webp"},{"name":"Lur agortuak","detail":"gehiegizko ustiapena","src":"./assets/m4-phase2/lur-agortuak.webp"},{"name":"Tokiko tailerra","detail":"herriko industriaren hondamena","src":"./assets/m4-phase2/tailerra.webp"}];
 document.body.dataset.phase=String(activePhase);
 $('exercise-phase').textContent=activePhase===1?'4. MISIOA · 2. ARIKETA · I. FASEA':activePhase===2?'4. MISIOA · 2. ARIKETA · II. FASEA':'4. MISIOA · 2. ARIKETA · III. FASEA';
-$('phase2-instruction').hidden=activePhase!==2;
+// The left instruction panel remains the original artwork, just as in phase I.
 $('phase2-cabinet').hidden=activePhase!==2;
 if(activePhase===2)$('art').alt='Museoko erakusketa · II. fasea · Balantza desorekatua';
 function saveProgress(){try{sessionStorage.setItem(progressKey,JSON.stringify([...done]))}catch{}}
@@ -35,7 +35,7 @@ const names=activePhase===2?phase2Objects.map(o=>o.name):['Kotoia','Mineralak','
 /* Every resource represents one symbolic weight unit, not a historical quantity. */
 // Coordinates measured on the original image at 820 × 615, not on a generic diagram.
 const normalise=([x,y,w,h])=>({x:x/820*100,y:y/615*100,w:w/820*100,h:h/615*100});
-const resourceSlots=(activePhase===2?phase2Objects.map((_,i)=>[91+i*110.5,376,110.5,93]):[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]]).map(normalise);
+const resourceSlots=(activePhase===2?phase2Objects.map((_,i)=>[87+i*111.5,376,111.5,92]):[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]]).map(normalise);
 const spriteSlots=[[99,389,82,59],[199,389,80,59],[290,389,84,59],[385,387,79,61],[476,390,85,58],[574,385,83,63],[665,387,83,60]].map(normalise);
 let placement=names.map(()=>null),picked=null,drag=null,settling=null;
 const sideNames={left:'Metropolia',right:'Kolonia'};
@@ -121,7 +121,57 @@ function makeResourceSprite(art,i){
  ctx.drawImage(art,0,0,820,615);
  return canvas.toDataURL('image/png');
 }
-function prepareSprites(){if(activePhase===2){sprites=phase2Objects.map(o=>o.src);return}const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceMasks.map((_,i)=>{try{return makeResourceSprite(art,i)}catch{return null}});spriteSource=key}
+// Source-derived photographs at 180px wide (2.5× the former 72px thumbnails).
+// Geometric clipping preserves opaque interiors rather than deleting similar colours.
+const phase2Masks=[{"src":"./assets/m4-phase2/kapitala-hd.webp","bounds":[93,704,229,122],"path":"M96 801 L105 789 L112 774 L143 768 L145 754 Q149 746 161 745 L193 745 L193 719 Q195 708 216 709 L239 709 Q253 711 253 724 L277 725 Q293 727 293 741 L293 753 L310 755 L318 762 L318 775 L298 783 L292 796 L299 805 L291 817 L269 824 L241 822 L222 825 L197 822 L181 826 L155 821 L129 823 L106 819 Z"},{"src":"./assets/m4-phase2/zergak-hd.webp","bounds":[331,709,226,116],"path":"M337 811 L348 733 L372 728 L409 724 L444 720 L452 714 Q488 710 526 715 L541 725 L554 812 Q546 821 530 823 L472 822 Q451 819 440 821 L352 824 Q335 823 337 811 Z"},{"src":"./assets/m4-phase2/fabrika-hd.webp","bounds":[577,683,201,138],"path":"M581 807 L586 773 L583 761 Q584 747 598 742 L615 741 L621 733 L635 733 L644 741 L657 741 Q665 711 693 705 Q722 697 739 718 L739 691 L737 687 L754 685 L756 691 L753 697 L753 752 L766 758 L769 802 L777 807 L777 818 L579 818 Z"},{"src":"./assets/m4-phase2/eskulana-hd.webp","bounds":[792,709,214,116],"path":"M799 768 L811 754 L812 746 Q818 728 844 721 L873 716 L895 714 L902 720 L891 726 L928 740 L970 744 L987 753 L994 766 L988 777 L976 781 Q996 792 1001 804 L1003 812 L992 820 L974 823 L952 821 L934 823 L921 817 L900 815 L885 821 L851 818 L828 816 L805 818 L796 806 Z"},{"src":"./assets/m4-phase2/lur-agortuak-hd.webp","bounds":[1016,700,208,125],"path":"M1019 758 L1037 749 L1059 744 L1074 742 L1087 736 L1092 703 L1097 704 L1103 724 L1111 712 L1115 715 L1110 736 L1135 741 L1150 744 L1170 749 L1193 743 L1214 749 L1221 817 L1213 823 L1019 823 Z"},{"src":"./assets/m4-phase2/tailerra-hd.webp","bounds":[1244,684,232,143],"path":"M1246 815 L1253 802 L1259 748 L1249 740 L1276 724 L1294 708 L1318 696 L1350 687 L1383 687 L1397 697 L1411 695 L1428 710 L1440 719 L1457 727 L1454 739 L1459 803 L1473 812 L1471 823 L1248 825 Z"}];
+let phase2Loading=false;
+function decodePhase2Photo(m){
+ return new Promise((resolve,reject)=>{
+  const photo=new Image();photo.onload=()=>{
+   try{const [x,y,w,h]=m.bounds,canvas=document.createElement('canvas');
+    canvas.width=photo.naturalWidth;canvas.height=photo.naturalHeight;
+    const g=canvas.getContext('2d');g.scale(canvas.width/w,canvas.height/h);g.translate(-x,-y);
+    g.clip(new Path2D(m.path),'nonzero');g.drawImage(photo,x,y,w,h);resolve(canvas.toDataURL('image/png'));
+   }catch(e){reject(e)}
+  };photo.onerror=reject;photo.src=m.src
+ })
+}
+function preparePhase2Photos(){
+ if(phase2Loading)return;phase2Loading=true;
+ sprites=phase2Objects.map(o=>o.src);
+ Promise.all(phase2Masks.map((m,i)=>decodePhase2Photo(m).catch(()=>phase2Objects[i].src))).then(results=>{
+  sprites=results;
+  document.querySelectorAll('.phase2-resource').forEach(el=>{const i=Number(el.dataset.resource),img=el.querySelector('img');if(img)img.src=sprites[i]});
+  if(!drag)renderBalance()
+ })
+}
+// Preserve every pixel of the original scene outside the interior of the lower display.
+// Reconstruct six cells using the actual original spotlight strip and a velvet-toned well.
+function paintPhase2Cabinet(){
+ const canvas=$('phase2-cabinet'),art=$('art');if(!art.naturalWidth||activePhase!==2)return;
+ const W=820,H=615,sx=art.naturalWidth/W,sy=art.naturalHeight/H;canvas.width=art.naturalWidth;canvas.height=art.naturalHeight;
+ const g=canvas.getContext('2d');g.scale(sx,sy);
+ const top=375,bottom=468,tL=107,tR=728,bL=79,bR=759,n=6;
+ const poly=(coords)=>{g.beginPath();coords.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()};
+ const at=(a,b,i)=>a+(b-a)*i/n;
+ g.save();poly([[tL,top],[tR,top],[bR,bottom],[bL,bottom]]);g.clip();
+ for(let i=0;i<n;i++){
+  const tl=at(tL,tR,i),tr=at(tL,tR,i+1),bl=at(bL,bR,i),br=at(bL,bR,i+1);
+  g.save();poly([[tl,top],[tr,top],[br,bottom],[bl,bottom]]);g.clip();
+  const bg=g.createLinearGradient(0,top,0,bottom);
+  bg.addColorStop(0,'#672d15');bg.addColorStop(.21,'#2d100c');bg.addColorStop(.7,'#3f0d17');bg.addColorStop(1,'#6b2830');g.fillStyle=bg;g.fillRect(bl-8,top,br-bl+16,bottom-top);
+  const mid=(tl+tr)/2,glow=g.createRadialGradient(mid,top+7,2,mid,top+10,60);
+  glow.addColorStop(0,'#df96486e');glow.addColorStop(.45,'#93381828');glow.addColorStop(1,'#17070a00');g.fillStyle=glow;g.fillRect(bl-10,top,br-bl+20,bottom-top);
+  // Real upper light/wood strip sampled from the centre of phase I.
+  g.drawImage(art,380*sx,375*sy,86*sx,14*sy,tl,top,tr-tl,14);
+  const fade=g.createLinearGradient(0,top+11,0,top+19);fade.addColorStop(0,'#2f101000');fade.addColorStop(1,'#2f1010');g.fillStyle=fade;g.fillRect(bl,top+11,br-bl,8);
+  g.fillStyle='#4b171b';g.fillRect(bl,445,br-bl,23);
+  g.restore();
+  if(i){g.lineJoin='round';g.lineCap='butt';g.beginPath();g.moveTo(tl,top);g.lineTo(bl,bottom);g.strokeStyle='#2e120a';g.lineWidth=7;g.stroke();g.strokeStyle='#a26035';g.lineWidth=2.2;g.stroke();g.strokeStyle='#df9d5a80';g.lineWidth=.7;g.stroke()}
+ }
+ g.restore()
+}
+function prepareSprites(){if(activePhase===2){paintPhase2Cabinet();preparePhase2Photos();return}const art=$('art'),key=art.currentSrc||art.src;if(!art.naturalWidth||key===spriteSource)return;sprites=resourceMasks.map((_,i)=>{try{return makeResourceSprite(art,i)}catch{return null}});spriteSource=key}
 function crop(el,i){const r=spriteSlots[i];if(sprites[i]){el.style.backgroundImage='url('+JSON.stringify(sprites[i])+')';el.classList.add('cutout')}else{el.style.backgroundImage='url('+JSON.stringify($('art').currentSrc||$('art').src)+')';el.style.backgroundSize=(10000/r.w)+'% '+(10000/r.h)+'%';el.style.backgroundPosition=(r.x/(100-r.w)*100)+'% '+(r.y/(100-r.h)*100)+'%';el.classList.add('soft-crop')}}
 function itemLayout(n,i){const rear=n>3?n-3:0,back=i<rear,count=back?rear:n-rear,k=back?i:i-rear,step=count===1?0:count===2?36:count===3?28:22,width=count===1?50:count===2?43:count===3?34:27;return{x:50+(k-(count-1)/2)*step,bottom:back?29+(k%2)*3:2+(k%2)*2,width,height:back?56:n>3?61:78,z:(back?2:8)+k}}
 function selectResource(i){picked=i;syncSelection()}
@@ -136,7 +186,7 @@ function panDisplacement(side,angle){
  return {dx:x*(Math.cos(r)-1)-y*Math.sin(r),dy:x*Math.sin(r)+y*(Math.cos(r)-1)}
 }
 function renderBalance(){
- const t=totals(),angle=(t.right-t.left)*(activePhase===2?1.15:.9),stage=$('live-scale');
+ const t=totals(),angle=(t.right-t.left)*.9,stage=$('live-scale');
  clearTimeout(balanceRestTimer);
  if(angle!==0)stage.classList.add('is-tilted');
  else if(stage.classList.contains('is-tilted'))balanceRestTimer=setTimeout(()=>stage.classList.remove('is-tilted'),650);
@@ -169,7 +219,7 @@ $('scale-reset').onclick=()=>{if(authenticated)resetBalance()};
 
 function makeHotspots(){const el=$('hotspots');el.replaceChildren();const add=(label,x,y,w,h,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.className='hotspot '+cls;b.setAttribute('aria-label',label);b.title=label;Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.onclick=fn;el.append(b)};
  names.forEach((n,i)=>{const r=resourceSlots[i];add(n,r.x,r.y,r.w,r.h,null,'resource');const b=el.lastElementChild;b.dataset.resource=i;
- if(activePhase===2){const item=phase2Objects[i];b.classList.add('phase2-resource');const photo=document.createElement('img');photo.src=item.src;photo.alt='';photo.draggable=false;const label=document.createElement('span');label.className='phase2-label';const title=document.createElement('strong');title.textContent=item.name;const desc=document.createElement('small');desc.textContent='('+item.detail+')';label.append(title,desc);b.append(photo,label)}
+ if(activePhase===2){const item=phase2Objects[i];b.classList.add('phase2-resource');const photo=document.createElement('img');photo.src=sprites[i]||item.src;photo.alt='';photo.draggable=false;const label=document.createElement('span');label.className='phase2-label';const title=document.createElement('strong');title.textContent=item.name;const desc=document.createElement('small');desc.textContent='('+item.detail+')';label.append(title,desc);b.append(photo,label)}
  wireResource(b,i,true)});
  phases.forEach((p,i)=>{
  const phase=i+1,finished=phaseComplete(phase),isCurrent=activePhase===phase;

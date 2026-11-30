@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inperioaren balantza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-balantza.css?v=9"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-balantza.mjs?v=9"></script></head>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inperioaren balantza · 4. misioa</title><link rel="stylesheet" href="./assets/m4-balantza.css?v=10"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script type="module" src="./js/m4-balantza.mjs?v=10"></script></head>
 <body><p id="gate" role="status">Irakaslearen saioa egiaztatzen…</p><main id="room" hidden inert>
 <div id="missing" hidden class="notice"><h1>Inperioaren balantza</h1><p>Museoko jatorrizko irudia falta da. Aukeratu onartutako PNG irudia, aldaketarik gabe erakusteko.</p><label>Jatorrizko irudia <input type="file" id="local-art" accept="image/png,image/webp"></label></div>
 <section id="stage" aria-label="Inperioaren balantza · museoko erakusketa" hidden>
 <img id="art" src="./assets/m4-balantza-original.png" width="1448" height="1086" alt="Museoko erakusketa: brontzezko balantza, metropolia eta kolonia, zazpi objektu eta hiru faseak." draggable="false">
-<div id="phase2-instruction" hidden><p>Aztertu nor aberasten den inperialismoaren ekonomia-sisteman eta nork ordaintzen dituen kostuak.</p><p>Analizatu objektuak. Erlazionatu ondorioekin. Nor irabazten du eta nor galtzen du?</p></div><div id="phase2-cabinet" hidden aria-hidden="true"></div>
+<canvas id="phase2-cabinet" width="1448" height="1086" hidden aria-hidden="true"></canvas>
 <div id="hotspots"></div>
 <div id="live-scale" aria-label="Balantza interaktiboa">
   <img id="scale-backdrop" class="original-scale-layer" src="./assets/m4-scale-original/backdrop.png" alt="" aria-hidden="true" draggable="false">
