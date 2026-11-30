@@ -1,0 +1,55 @@
+// Phase II: approved original artwork with accessible, live controls.
+export const PHASE_TWO_ASSET='./assets/m4-e4-hausturaren-aztarnak-original.png';
+const W=1648,H=928;
+const cards=[
+ ['forced','Muga berriek komunitate batzuk zatitu eta beste batzuk administrazio berean batu zituzten.',[385,192,296,187]],
+ ['rail','Baliabideak ustiatzeko trenbideak eta portuak eraiki zituzten.',[696,192,297,187]],
+ ['border','Potentziek aurreko gizarte-egiturak kontuan hartu gabe ezarri zituzten mugak.',[1003,192,302,187]],
+ ['language','Europako hizkuntzak eta erlijioak hedatu zituzten kolonietan.',[380,392,301,191]],
+ ['risk','Haustura horiek komunitateen arteko gatazkak sor edo larriagotu zitzaketen.',[696,392,301,191]],
+ ['peace','Muga berriek komunitateen arteko gatazkak konpondu zituzten.',[1006,392,303,191]]
+];
+const cases=['Ruanda','Liberia','Aljeria','India'];
+const slots=[[427,691,280,113],[778,691,280,113],[1126,691,279,113]];
+const mem=new WeakMap();
+function model(s){if(!mem.has(s))mem.set(s,{chosen:new Set(s.cause),chain:[s.cause[0]||null,s.cause[1]||null,s.cause[2]||null],focus:null,message:'',kind:''});return mem.get(s)}
+function sync(s,m){s.cause=m.chain.filter(Boolean)}
+function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+function place(n,[x,y,w,h]){Object.assign(n.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});return n}
+export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASSET}){
+ const m=model(s),done=s.passed[1];
+ host.replaceChildren();host.hidden=false;host.className='phase-two-original';
+ host.style.backgroundImage='url("'+asset+'")';
+ const rerender=(id)=>{sync(s,m);redraw();if(id)document.getElementById(id)?.focus({preventScroll:true})};
+ const say=(t,k='')=>{m.message=t;m.kind=k};
+ const patch=(box,txt,cls='')=>{const n=place(node('div','p2-patch '+cls,txt),box);host.append(n);return n};
+ const button=(id,box,label,action,disabled=false)=>{const b=place(node('button','p2-hot'),box);b.type='button';b.id=id;b.title=label;b.setAttribute('aria-label',label);b.disabled=disabled;b.onclick=action;host.append(b);return b};
+ function select(id){if(done)return;if(m.chosen.has(id)){if(m.focus===id){m.chosen.delete(id);m.chain=m.chain.map(x=>x===id?null:x);m.focus=null}else m.focus=id}else{if(m.chosen.size===3){say('Gehienez hiru froga. Kendu bat beste bat hautatzeko.','bad');rerender('p2-card-'+id);return}m.chosen.add(id);m.focus=id}say('');rerender('p2-card-'+id)}
+ function put(id,i){if(done||!cards.some(c=>c[0]===id))return;if(!m.chosen.has(id)){if(m.chosen.size===3){say('Kendu froga bat lehenik.','bad');rerender();return}m.chosen.add(id)}const old=m.chain.indexOf(id),displaced=m.chain[i];if(old>=0)m.chain[old]=displaced===id?null:displaced;m.chain[i]=id;m.focus=null;say('');rerender('p2-slot-'+i)}
+ patch([73,338,252,65],'Hautatu mugek eragindako haustura azaltzen duten 3 frogak.','p2-left');
+ patch([713,133,374,39],'Hautatu haustura azaltzen duten 3 frogak.','p2-top');
+ patch([1102,137,190,30],'Hautatutakoak: '+m.chosen.size+' / 3','p2-count');
+ patch([1372,224,242,86],'Aukeratu apunteetan aipatutako bi kasu historikoak.','p2-right');
+ for(const [id,t,box] of cards){
+   const [x,y,w,h]=box;
+   patch([x+9,y+121,w-18,h-128],t,'p2-caption');
+   const b=button('p2-card-'+id,box,t,()=>select(id),done);
+   b.setAttribute('aria-pressed',String(m.chosen.has(id)));b.draggable=!done;
+   if(m.chosen.has(id)){b.classList.add('p2-selected');b.append(placeWithin(node('span','p2-tick','✓')));if(m.focus===id)b.classList.add('p2-focused')}
+   b.ondragstart=e=>{if(done)return;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'};
+ }
+ for(let i=0;i<3;i++){
+   const id=m.chain[i],b=button('p2-slot-'+i,slots[i],['Kausa','Aldaketa','Ondorioa'][i]+(id?' · '+cards.find(c=>c[0]===id)[1]:''),()=>{if(m.focus){put(m.focus,i)}else if(id){m.chain[i]=null;say('');rerender('p2-slot-'+i)}else{say('Hautatu froga bat eta sakatu hutsunea.');rerender('p2-slot-'+i)}},done);
+   if(id){b.classList.add('p2-filled');b.textContent=cards.find(c=>c[0]===id)[1];b.draggable=!done;b.ondragstart=e=>{e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'}}
+   b.ondragover=e=>{if(!done){e.preventDefault();b.classList.add('p2-hover')}};b.ondragleave=()=>b.classList.remove('p2-hover');b.ondrop=e=>{e.preventDefault();put(e.dataTransfer.getData('text/plain'),i)};
+ }
+ for(let i=0;i<cases.length;i++){const name=cases[i],y=326+i*56;patch([1437,y+6,161,34],name,'p2-case-label');const b=button('p2-case-'+i,[1385,y,223,46],name,()=>{const j=s.cases.indexOf(name);if(j>=0)s.cases.splice(j,1);else if(s.cases.length<2)s.cases.push(name);else{say('Bi kasu baino ez hautatu.','bad');rerender('p2-case-'+i);return}say('');rerender('p2-case-'+i)},done);b.setAttribute('aria-pressed',String(s.cases.includes(name)));if(s.cases.includes(name))b.append(node('span','p2-case-tick','✓'))}
+ button('p2-clear',[1451,704,131,64],'Ordena garbitu',()=>{m.chain=[null,null,null];m.focus=null;say('');rerender('p2-clear')},done);
+ button('p2-notes',[49,855,237,60],'Apunteak ikusi',notes);
+ button('p2-back',[693,851,57,59],'I. fasera itzuli',()=>go(1));
+ button('p2-forward',[900,850,55,59],'III. fasera joan',()=>go(3),!done);
+ const verify=button('p2-check',[1384,852,224,64],done?'Jarraitu':'Egiaztatu',()=>{if(done){go(3);return}if(m.chosen.size!==3||m.chain.some(x=>!x)||s.cases.length!==2){say('Osatu hiru frogak, katea eta bi kasuak.','bad');rerender('p2-check');return}sync(s,m);check();if(s.passed[1])say('Ongi! Hausturaren katea osatu duzu.','good');else say('Berrikusi frogen lotura eta ordena, eta bi kasuak.','bad');rerender('p2-check')});
+ if(done){verify.textContent='Jarraitu →';verify.classList.add('p2-next')}
+ if(m.message){const n=patch([35,678,284,65],m.message,'p2-feedback '+m.kind);n.setAttribute('role','status')}
+}
+function placeWithin(n){return n}
