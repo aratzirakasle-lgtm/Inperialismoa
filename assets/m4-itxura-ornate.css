@@ -1,0 +1,52 @@
+/* III. ariketa — HD illustrations, carved museum plates, original exercise behavior. */
+:root{--m4-plate-gold:#e0ac54;--m4-plate-ink:#3b2013;--m4-plate-paper:#f6dfa9}
+.museum-mast::before{background-image:url('./m4-itxura-explorer-hd.webp');background-size:cover;background-position:center 36%;width:clamp(115px,19%,255px);mask-image:linear-gradient(to right,#000 73%,transparent)}
+.museum-mast::after{background-image:url('./m4-itxura-museum-hd.webp');background-size:cover;background-position:center 34%;width:clamp(90px,15%,210px);mask-image:linear-gradient(to left,#000 73%,transparent)}
+.painting{aspect-ratio:1082/558}
+.painting>img{image-rendering:auto;object-fit:fill}
+.thumb{background-image:url('./m4-itxura-painting-hd.webp');background-size:200% 200%}
+.thumb-coins{background-image:url('./m4-phase2/kapitala-hd.webp');background-size:contain;background-position:center}
+.thumb-rail{background-image:url('./m3-cinema/premium/train.webp');background-size:cover;background-position:center}
+.reference-seal{aspect-ratio:584/638;background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 4px 6px #633a1c88);width:clamp(138px,18vw,220px);flex-basis:clamp(138px,18vw,220px)}
+.reference-seal img{display:block;width:100%;height:auto}
+.frame{border:10px solid transparent;padding:8px;background:linear-gradient(145deg,#5b2f0f,#b07b32 35%,#f7d27b 49%,#916020 73%,#48250c);box-shadow:0 6px 12px #542e16aa}
+.frame::after{inset:-9px;border:26px solid transparent;border-image:url('./m4-itxura-plaque-frame.svg') 44 stretch;box-shadow:none;border-radius:0}
+.frame-flourish{color:#f7d97b;text-shadow:0 1px 2px #4e2507}
+.cabinet{border:3px double #a96d2b;background:radial-gradient(ellipse at 50% 30%,#ffedbc95,#d7a15f66),url('./m3-berlin-akta-paper.webp') center/cover}
+.cabinet-title,.evidence-heading{border:4px double #e6b461;border-radius:6px 23px 6px 23px;background:linear-gradient(#855521,#603411 47%,#472609 52%,#795023);letter-spacing:.015em;text-shadow:0 1px 2px #281509}
+.claims{gap:clamp(13px,1.8vw,25px);padding:10px 4px 3px;align-items:stretch}
+.claim,.evidence,.clue,.source,.option{position:relative;isolation:isolate;color:var(--m4-plate-ink);border:0;border-radius:5px;background:radial-gradient(ellipse at center,#fff4d2a0 15%,#f4d39535 65%,#a65c2940 100%),url('./m3-berlin-akta-paper.webp') center/cover,#f5dba6;box-shadow:0 5px 8px #65401666,inset 0 0 14px #b67a3d60}
+.claim::before,.evidence::before,.clue::before,.source::before,.option::after{content:'';position:absolute;inset:0;pointer-events:none;border:17px solid transparent;border-image:url('./m4-itxura-plaque-frame.svg') 44 stretch;z-index:3}
+.claim{min-height:180px;padding:31px 24px 24px;gap:7px;line-height:1.26;font-family:Georgia,'Times New Roman',serif;font-size:clamp(16px,1.48vw,21px);font-weight:700;font-style:italic;justify-content:center;text-align:center;transition:box-shadow .16s,transform .16s}
+.claim::before{border-width:27px}
+.claim::after{content:'✦';position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#ab7738;font-style:normal;font-size:17px;line-height:1;pointer-events:none;z-index:4}
+.claim-letter{position:absolute;z-index:5;top:-11px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:61px;height:34px;line-height:1;border:3px double #f4d07b;border-radius:7px 21px 7px 21px;background:linear-gradient(#99652e,#6b3b14 48%,#47270d 52%,#805323);box-shadow:0 3px 4px #5e330c88;font:800 21px/1 Georgia,serif;color:#ffefbd;font-style:normal}
+.claim-body{position:relative;z-index:1;max-width:100%;overflow-wrap:break-word}
+.claim[aria-pressed=true],.evidence[aria-pressed=true],.source.linked,.option.linked{border:0;background:radial-gradient(ellipse at center,#fff2b7,#e9c477 80%);box-shadow:0 0 0 2px #e6b85d,0 6px 12px #5f381f66,inset 0 0 13px #b6782866}
+.claim[aria-pressed=true] .claim-letter{background:linear-gradient(#bb822b,#764417)}
+.claim.verified,.evidence.verified,.source.verified,.option.verified{border:0;background:radial-gradient(ellipse at center,#f0f6c7,#cbdf90 80%);box-shadow:0 0 0 2px #668c3b,0 5px 10px #56692b66,inset 0 0 14px #8aa14a70;opacity:1}
+.claim.verified .claim-letter{background:linear-gradient(#4c7334,#214c22);border-color:#f4d87b}
+.claim.verified::after{content:'✓';left:auto;right:9px;top:10px;bottom:auto;transform:none;width:29px;height:29px;border:3px double #f5d67a;border-radius:50%;background:#286334;color:#fff4d5;font:800 18px/23px system-ui;box-shadow:0 2px 3px #385825;z-index:5}
+.claim:hover:not(:disabled),.evidence:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 12px #60411f77;filter:none}
+.claim:disabled:not(.verified),.evidence:disabled:not(.verified),.source:disabled:not(.verified),.option:disabled:not(.verified){opacity:.78}
+.evidence-grid{gap:12px}
+.evidence{min-height:88px;padding:11px 15px;grid-template-columns:clamp(53px,6.1vw,86px) minmax(0,1fr) 24px;line-height:1.16;font-size:clamp(14px,1.35vw,19px);transition:transform .16s}
+.evidence .thumb,.clue .thumb,.source .thumb{border:3px double #ad7936;border-radius:3px;box-shadow:0 2px 3px #7b4e2466;min-width:0}
+.evidence .thumb{height:61px}
+.evidence .mark{display:grid;place-items:center;background:linear-gradient(#fff0cc,#e7c68c);border:1px solid #aa7838;border-radius:4px;width:24px;height:24px;color:#946329;font:800 17px/1 system-ui}
+.evidence[aria-pressed=true] .mark{background:#e8bc5c;color:#5d3d12}
+.evidence.verified .mark{background:#356e2f;color:#fff5cb;border-color:#637b2f}
+.clue{padding:10px;grid-template-rows:clamp(59px,6.6vw,90px) auto;gap:3px;border:0}
+.clue::before{border-width:15px}
+.clue.found{background:radial-gradient(ellipse at center,#fff1cb,#e9cc93 85%);border:0}
+.clue.unknown{background:radial-gradient(ellipse at center,#e9ce9d,#ba9460)}
+.clue.unknown .unknown-icon{background:radial-gradient(ellipse,#d8b27d,#c29758);color:#846232;font-family:Georgia,serif;text-shadow:0 1px #f4d7a7;border:2px solid #a87c40;border-radius:4px}
+.clue .mark{z-index:4;right:7px;top:7px;border:2px double #e4c170;box-shadow:0 2px 4px #5b411d88;padding:3px}
+.source{padding:8px 13px;gap:8px}
+.option{padding:10px 16px}
+.option.linked{padding-right:37px}
+.source .node,.pair-number{position:relative;z-index:4}.pair-number{position:absolute}
+.source::before,.option::after{border-width:13px}
+@media(min-width:1000px) and (max-height:850px){.claim{min-height:164px;padding:28px 19px 22px}.evidence{min-height:76px;padding:8px 12px}.evidence .thumb{height:53px}.clue{grid-template-rows:clamp(45px,5.4vw,70px) auto}}
+@media(max-width:760px){.painting{aspect-ratio:1082/558}.claims{padding:8px 2px 2px;gap:17px}.claim{min-height:105px;display:flex;flex-direction:column;padding:23px 23px 21px;font-size:16px;text-align:center}.claim-letter{position:absolute;flex:auto;width:52px;height:29px;top:-10px;font-size:18px}.claim::before{border-width:22px}.claim::after{bottom:6px;font-size:13px}.claim.verified::after{top:7px;bottom:auto;right:6px;font-size:16px;line-height:21px;width:27px;height:27px}.evidence-grid{gap:9px}.evidence{grid-template-columns:minmax(0,1fr) 22px;padding:10px 9px;min-height:95px;font-size:13px}.evidence .thumb{grid-column:1/-1;height:52px}.evidence .mark{width:22px;height:22px}.clue{grid-template-rows:59px auto;padding:9px}.source{grid-template-columns:minmax(0,1fr) 24px;padding:8px}.option{min-height:58px;padding:8px 10px;font-size:13px}.option.linked{padding-right:30px}.reference-seal{width:150px;flex-basis:auto}}
+@media(prefers-reduced-motion:reduce){.claim,.evidence{transition:none}}
