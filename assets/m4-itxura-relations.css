@@ -70,3 +70,7 @@
 .reference-replica #phase2 .relation-exhibit{background:radial-gradient(ellipse at 48% 40%,#4e321b05,transparent 58%),linear-gradient(90deg,#2c1b10e8 0%,#51382191 24%,#4e331d6e 50%,#51382191 76%,#2c1b10e8 100%),url('./atlas-mapa-cartografico.svg') center/cover no-repeat,#533a26}
 @media(min-width:1051px){.reference-replica[data-current-phase="2"] .cinematic-wall-art{height:100%;object-fit:fill}}
 @media(max-width:760px){.reference-replica #phase2 .source{padding-right:21px}.reference-replica #phase2 .option{padding-left:22px}}
+
+/* Full-colour educational illustrations: no sepia wash; equal prominence for all choices. */
+.reference-replica #phase2 .source .thumb{filter:saturate(1.25) contrast(1.06);border-color:#9c713e}
+.reference-replica #phase2 .option-engraving{opacity:1;color:inherit;filter:saturate(1.1) drop-shadow(0 1px 0 #53351c20)}

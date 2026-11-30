@@ -48,7 +48,7 @@ function assign(source,option){
 }
 function engraving(id){
  const svg=document.createElementNS(SVG_NS,'svg');svg.setAttribute('class','option-engraving');svg.setAttribute('viewBox','0 0 64 44');svg.setAttribute('aria-hidden','true');
- const use=document.createElementNS(SVG_NS,'use');use.setAttribute('href','./assets/m4-itxura-relation-engraving.svg#'+id);svg.append(use);return svg
+ const use=document.createElementNS(SVG_NS,'use');use.setAttribute('href','./assets/m4-itxura-relation-engraving.svg?v=2#'+id);svg.append(use);return svg
 }
 function renderLinks(){
  $('sources').replaceChildren();$('options').replaceChildren();
