@@ -1,8 +1,8 @@
 // Shared mission 4 teacher-preview header. No official student progress is written.
 export const M4_EXERCISES=Object.freeze([
- {number:1,roman:'I',title:'Boterearen makina',href:'./boterearen-makina.html?preview=1&v=22'},
- {number:2,roman:'II',title:'Inperioaren balantza',href:'./inperioaren-balantza.html?preview=1&v=22'},
- {number:3,roman:'III',title:'Itxuraren atzean',href:'./itxuraren-atzean.html?preview=1&v=22'}
+ {number:1,roman:'I',title:'Boterearen makina',href:'./boterearen-makina.html?preview=1&v=23'},
+ {number:2,roman:'II',title:'Inperioaren balantza',href:'./inperioaren-balantza.html?preview=1&v=23'},
+ {number:3,roman:'III',title:'Itxuraren atzean',href:'./itxuraren-atzean.html?preview=1&v=23'}
 ]);
 export function readMission4Progress(storage,userId){
  try{const values=JSON.parse(storage.getItem('m4-preview-completion-v1:'+userId)||'[]');
@@ -16,14 +16,14 @@ export function changeMission4Progress(storage,userId,number,complete){
 }
 export function mission4State(number,current,done){return {complete:done.has(number),current:number===current}}
 let mounted=null;
-function ensureStyle(){if(document.getElementById('m4-mission-header-style'))return;const link=document.createElement('link');link.id='m4-mission-header-style';link.rel='stylesheet';link.href='./assets/m4-mission-header.css?v=22';document.head.append(link)}
+function ensureStyle(){if(document.getElementById('m4-mission-header-style'))return;const link=document.createElement('link');link.id='m4-mission-header-style';link.rel='stylesheet';link.href='./assets/m4-mission-header.css?v=23';document.head.append(link)}
 function element(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node}
 export function mountMission4Header(host,current,userId){
  if(!host||!userId)return null;
  mounted?.destroy();ensureStyle();
  let done=readMission4Progress(sessionStorage,userId);
  const root=element('header','m4-mission-header'),mast=element('div','m4-mission-mast'),title=element('div','m4-mission-heading');
- title.append(element('span','m4-mission-kicker','✦  4. MISIOA  ✦'),element('strong','m4-mission-title','INPERIOEN ITZALAK'));
+ title.append(element('span','m4-mission-kicker','4. MISIOA'),element('strong','m4-mission-title','Inperioen itzalak'));
  const count=element('span','m4-mission-count');count.setAttribute('aria-live','polite');mast.append(title,count);
  if(current){const back=element('a','m4-mission-back','← Misioa');back.href='./index.html?teacherpanel=1#mission4';mast.prepend(back)}
  const nav=element('nav','m4-mission-track');nav.setAttribute('aria-label','4. misioa · Hiru erronka');
@@ -34,14 +34,14 @@ export function mountMission4Header(host,current,userId){
  });
  root.append(mast,nav);host.replaceChildren(root);
  function paint(){
-  count.textContent=done.size+' / 3 gaindituta';
+  count.textContent=done.size+' / 3';count.setAttribute('aria-label',done.size+' / 3 ariketa gaindituta');
   for(const {a,medallion,state,e} of cards){
    const flags=mission4State(e.number,current,done);
    a.classList.toggle('is-current',flags.current);a.classList.toggle('is-complete',flags.complete);
    if(flags.current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
    medallion.textContent=flags.complete?'✓':e.roman;
    state.textContent=flags.complete?(flags.current?'Unekoa · Gaindituta':'Gaindituta'):flags.current?'Uneko erronka':'Egiteko';
-   a.setAttribute('aria-label',e.number+'. ariketa · '+e.title+' · '+state.textContent)
+   a.setAttribute('aria-label',e.number+'. ariketa · '+e.title+' · '+state.textContent);a.title=e.title+' · '+state.textContent
   }
  }
  const refresh=()=>{done=readMission4Progress(sessionStorage,userId);paint()};

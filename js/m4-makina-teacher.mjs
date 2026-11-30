@@ -1,5 +1,5 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
-import {mountMission4Header} from './m4-mission-header.mjs?v=22';
+import {mountMission4Header} from './m4-mission-header.mjs?v=23';
 let missionHeader=null,completionObserver=null;
 const gate=document.getElementById('m4-gate');
 const room=document.getElementById('viewport');
