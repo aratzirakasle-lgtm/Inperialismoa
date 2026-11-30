@@ -1,0 +1,90 @@
+/* III. FASEA — the actual approved artwork, with independently interactive controls.
+   The 1648×885 stage is the original composition minus the navigation strip and
+   example text/evidence. All text, choices and validation remain the live exercise. */
+.reference-replica[data-current-phase="3"] .imperial-exhibition{display:block;min-height:0;background:#22140e}
+.reference-replica[data-current-phase="3"] .historical-wall,.reference-replica[data-current-phase="3"] .museum-mast,.reference-replica[data-current-phase="3"] .replica-floor{display:none}
+.reference-replica[data-current-phase="3"] .exhibition-workspace{display:block;background:none}
+.reference-replica[data-current-phase="3"] #phase3{padding:0;margin:0;min-width:0;background:none}
+.reference-replica #phase3 .verdict-stage{position:relative;isolation:isolate;width:100%;min-width:0}
+.reference-replica #phase3 .verdict-banner{display:none}
+.reference-replica #phase3 .verdict-banner img{display:block;width:100%;height:auto}
+.reference-replica #phase3 .claim,.reference-replica #phase3 .evidence{transition:filter .15s,box-shadow .15s;cursor:pointer}
+.reference-replica #phase3 .claim:disabled,.reference-replica #phase3 .evidence:disabled{cursor:default}
+.reference-replica #phase3 .verdict-tools{display:flex;justify-content:center;align-items:center;gap:12px;padding:7px 12px;border-top:1px solid #976737;background:#2c1b13}
+.reference-replica #phase3 .verdict-tools .notice{margin:0;min-height:0;font:500 13px/1.35 Georgia,serif;color:#f2dcb2;text-align:center}
+.reference-replica #phase3 .verdict-tools .notice.good{color:#d8e9ae}.reference-replica #phase3 .verdict-tools .notice.bad{color:#ffc1a8}
+.reference-replica #phase3 #clear3{min-height:31px;padding:4px 12px;font-size:13px}
+.reference-replica[data-current-phase="3"] .replica-phase-plaques{padding:12px 12px 8px;gap:10px;max-width:640px;margin:auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+.reference-replica[data-current-phase="3"] .replica-phase-plaques button{min-height:40px;padding:7px 12px;background:linear-gradient(#533820,#382316);border:1px solid #ae8348;border-radius:4px;color:#f3d9a8;box-shadow:none}
+.reference-replica[data-current-phase="3"] .replica-phase-plaques button::after{display:none}
+.reference-replica[data-current-phase="3"] .replica-phase-plaques button .phase-medallion{display:none}
+.reference-replica[data-current-phase="3"] .replica-phase-plaques button strong{font-size:14px}
+.reference-replica[data-current-phase="3"] .replica-phase-plaques button small{display:none}
+.reference-replica[data-current-phase="3"] .replica-phase-plaques button[aria-current=step]{background:linear-gradient(#7e3c28,#4f1d13);color:#fff0c1;border-color:#e4b85b}
+.reference-replica[data-current-phase="3"] .replica-phase-plaques button.passed:not([aria-current=step]){background:linear-gradient(#375139,#243821);color:#ecedce}
+@media(min-width:1051px){
+ .reference-replica #phase3 .verdict-stage{aspect-ratio:1648/885;background:url('./m4-itxura-verdict-stage.webp') center/100% 100% no-repeat}
+ .reference-replica #phase3 .section-head,.reference-replica #phase3 .evidence-heading>span:first-child,.reference-replica #phase3 .claim-letter,.reference-replica #phase3 #check3>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;padding:0!important;margin:0!important;border:0!important}
+ .reference-replica #phase3 .plaque-wall,.reference-replica #phase3 .claims,.reference-replica #phase3 .evidence-case,.reference-replica #phase3 .evidence-grid,.reference-replica #phase3 .evidence-heading,.reference-replica #phase3 .verdict-submit{position:absolute;inset:0;display:block;padding:0;margin:0;border:0;background:none;box-shadow:none;pointer-events:none}
+ .reference-replica #phase3 .plaque-wall::before,.reference-replica #phase3 .plaque-wall::after,.reference-replica #phase3 .evidence-case::before,.reference-replica #phase3 .evidence-case::after{content:none;display:none}
+ .reference-replica #phase3 .claim,.reference-replica #phase3 .evidence,.reference-replica #phase3 #check3{position:absolute;pointer-events:auto;min-width:0;min-height:0;max-width:none;transform:none;border:0;box-shadow:none;background:none;isolation:isolate;text-shadow:none}
+ .reference-replica #phase3 .claim{top:28.25%;width:20.15%;height:32.55%;display:block;padding:0;color:#21190f;border-radius:19px;opacity:1}
+ .reference-replica #phase3 .claim[data-claim="a"]{left:19.1%}.reference-replica #phase3 .claim[data-claim="b"]{left:40.1%}.reference-replica #phase3 .claim[data-claim="c"]{left:61.25%}
+ .reference-replica #phase3 .claim::before,.reference-replica #phase3 .claim::after,.reference-replica #phase3 .evidence::before,.reference-replica #phase3 .evidence::after{content:none;display:none}
+ .reference-replica #phase3 .claim-body{position:absolute;top:20.1%;left:10%;width:80%;height:36.4%;display:flex;align-items:center;justify-content:center;max-width:none;overflow-wrap:normal;overflow:hidden;color:#21190f;text-align:center;font:700 clamp(12px,1.27cqw,22px)/1.14 Georgia,'Times New Roman',serif}
+ .reference-replica #phase3 .claim[data-claim="b"] .claim-body{font-size:clamp(11.5px,1.16cqw,20px)}
+ .reference-replica #phase3 .claim:hover:not(:disabled),.reference-replica #phase3 .claim[aria-pressed=true]{filter:none;transform:none;background:none;box-shadow:0 0 0 2px #f7d67a,0 0 17px 5px #f8c75b92}
+ .reference-replica #phase3 .claim.verified{background:none;box-shadow:0 0 0 3px #a9cc7b,0 0 17px 5px #a9d77e9c}
+ .reference-replica #phase3 .claim.verified::after{content:'✓';display:grid;position:absolute;right:4%;top:10%;left:auto;bottom:auto;transform:none;place-items:center;width:clamp(22px,2.4cqw,38px);height:auto;aspect-ratio:1;border:3px double #f2d28d;border-radius:50%;background:#345b32;color:#fff4c9;font:800 clamp(14px,1.5cqw,24px)/1 system-ui;box-shadow:0 2px 6px #0008;z-index:3}
+ .reference-replica #phase3 .evidence-heading #evidence-count{position:absolute;left:54.73%;top:62.1%;width:5.5%;height:3.85%;display:grid;place-items:center;background:none;border:0;padding:0;margin:0;color:#ffefc3;font:700 clamp(13px,1.3cqw,22px)/1 Georgia,serif;text-shadow:0 1px 2px #240a06}
+ .reference-replica #phase3 .evidence{top:68.1%;height:17.2%;width:10.45%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0;border-radius:6px;overflow:visible;color:#271c0c;opacity:1}
+ .reference-replica #phase3 .evidence:nth-child(1){left:16.95%}.reference-replica #phase3 .evidence:nth-child(2){left:28.47%}.reference-replica #phase3 .evidence:nth-child(3){left:39.72%}.reference-replica #phase3 .evidence:nth-child(4){left:51.08%}.reference-replica #phase3 .evidence:nth-child(5){left:62.33%}.reference-replica #phase3 .evidence:nth-child(6){left:73.68%;width:10.7%}
+ .reference-replica #phase3 .evidence .thumb{width:96%;height:66%;min-height:0;max-height:none;flex:none;margin:1.5% 2% 0;border:1px solid #a87a3b;border-radius:3px;box-shadow:inset 0 0 0 1px #ffdb9c;filter:saturate(1.16) contrast(1.035)}
+ .reference-replica #phase3 .evidence>span:not(.thumb):not(.mark){width:94%;height:32%;display:flex;align-items:center;justify-content:center;padding:1% 2%;margin:0;text-align:center;overflow-wrap:anywhere;overflow:hidden;font:700 clamp(11px,1.03cqw,18px)/1.05 Georgia,serif;color:#271c0c}
+ .reference-replica #phase3 .evidence .mark{position:absolute;top:3%;right:3%;width:clamp(18px,1.65cqw,26px);height:auto;aspect-ratio:1;display:grid;place-items:center;background:#f0d498e6;border:1px solid #956629;border-radius:50%;color:#60421c;font:800 clamp(11px,1cqw,15px)/1 system-ui;box-shadow:0 2px 4px #0008}
+ .reference-replica #phase3 .evidence:hover:not(:disabled),.reference-replica #phase3 .evidence[aria-pressed=true]{background:none;border:0;filter:none;transform:none;box-shadow:0 0 0 2px #f5d274,0 0 11px 3px #f9cd7099}
+ .reference-replica #phase3 .evidence[aria-pressed=true] .mark{background:#a86b24;color:#fff3c9;border-color:#f5d38c}
+ .reference-replica #phase3 .evidence.verified{background:none;border:0;box-shadow:0 0 0 2px #a9cc7b,0 0 11px 3px #a9d77e99}
+ .reference-replica #phase3 .evidence.verified .mark{background:#345d36;color:#fff1c8;border-color:#dbe4a9}
+ .reference-replica #phase3 #check3{left:36.2%;top:88.6%;width:27.5%;height:9.55%;border:0;border-radius:20px;padding:0;background:none}
+ .reference-replica #phase3 #check3:disabled{opacity:1;background:#21120c48}
+ .reference-replica #phase3 #check3:not(:disabled):hover{background:#ffca6220;box-shadow:0 0 14px #f7bd66b0;filter:none}
+ .reference-replica #phase3 .claim:focus-visible,.reference-replica #phase3 .evidence:focus-visible,.reference-replica #phase3 #check3:focus-visible{outline:3px solid #fff2aa;outline-offset:3px}
+}
+@media(max-width:1050px){
+ .reference-replica #phase3 .verdict-stage{background:radial-gradient(ellipse at 50% 30%,#523a25,#21190f 70%);padding:0 10px 12px}
+ .reference-replica #phase3 .verdict-banner{display:block;margin:0 -10px 8px}
+ .reference-replica #phase3 .section-head{display:block;text-align:center;margin:8px 0 15px}
+ .reference-replica #phase3 .section-head h2{justify-content:center;font-size:clamp(19px,3.8vw,28px);margin:0 0 7px;color:#fff0c2}
+ .reference-replica #phase3 .section-head p{font-size:14px;color:#f0d7ae}
+ .reference-replica #phase3 .plaque-wall{padding:4px 0 12px;border:0;background:none}
+ .reference-replica #phase3 .claims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0}
+ .reference-replica #phase3 .claim{position:relative;display:block;width:100%;min-height:0;aspect-ratio:338/289;padding:0;background:url('./m4-itxura-verdict-claims.webp') 0 50%/307.1% 100% no-repeat;border:0;box-shadow:none;border-radius:13px}
+ .reference-replica #phase3 .claim[data-claim="b"]{background-position:50% 50%}.reference-replica #phase3 .claim[data-claim="c"]{background-position:100% 50%}
+ .reference-replica #phase3 .claim::before,.reference-replica #phase3 .claim:not(.verified)::after{content:none;display:none}
+ .reference-replica #phase3 .claim-letter{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;clip-path:inset(50%);overflow:hidden}
+ .reference-replica #phase3 .claim-body{position:absolute;left:10%;top:20%;height:35%;width:80%;display:flex;align-items:center;justify-content:center;color:#24190e;text-align:center;font:700 clamp(11px,1.8vw,17px)/1.13 Georgia,serif;overflow:hidden;overflow-wrap:normal}
+ .reference-replica #phase3 .claim[aria-pressed=true]{border:0;box-shadow:0 0 0 2px #f5ce71,0 0 10px #f2c56a90}
+ .reference-replica #phase3 .claim.verified{border:0;box-shadow:0 0 0 2px #a2c478,0 0 10px #a5cc7890}
+ .reference-replica #phase3 .evidence-case{padding:12px 10px;background:radial-gradient(ellipse at 50% 10%,#812d24,#4c1915);border:6px ridge #b58b45;border-radius:4px;box-shadow:0 6px 12px #0009,inset 0 0 12px #211009}
+ .reference-replica #phase3 .evidence-heading{justify-content:center;gap:14px;background:none;border:0;color:#ffedc1;font-size:21px;padding:0 0 7px}
+ .reference-replica #phase3 .evidence-heading #evidence-count{background:#6e2318;border:2px solid #dcb365;padding:3px 12px;border-radius:10px;color:#ffefcb}
+ .reference-replica #phase3 .evidence-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .reference-replica #phase3 .evidence{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;position:relative;min-height:0;padding:7px;background:linear-gradient(#f9e4b2,#e7c68a);border:3px double #b1843b;box-shadow:0 3px 6px #0009;border-radius:4px;line-height:1.12;text-align:center;font-size:clamp(12px,1.8vw,16px)}
+ .reference-replica #phase3 .evidence .thumb{width:100%;height:auto;aspect-ratio:1.5;flex:none;filter:saturate(1.18);border:1px solid #a77940;border-radius:2px}
+ .reference-replica #phase3 .evidence .mark{position:absolute;top:8px;right:8px;background:#edd2a0;border:1px solid #a87a3b;border-radius:50%}
+ .reference-replica #phase3 .evidence[aria-pressed=true]{box-shadow:0 0 0 2px #f4cd74,0 0 9px #f5c46e}
+ .reference-replica #phase3 .evidence.verified{border-color:#b3ca81;box-shadow:0 0 0 2px #a4ca79}
+ .reference-replica #phase3 .verdict-submit{padding:5px 0 0;margin:0;display:flex;justify-content:center}
+ .reference-replica #phase3 #check3{position:relative;width:min(100%,520px);height:auto;aspect-ratio:627/91;padding:0;background:url('./m4-itxura-verdict-submit.webp') center/100% 100% no-repeat;border:0;box-shadow:none;border-radius:0}
+ .reference-replica #phase3 #check3>span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+ .reference-replica #phase3 #check3:disabled{opacity:.62}
+}
+@media(max-width:760px){
+ .reference-replica #phase3 .claims{grid-template-columns:1fr;gap:10px;max-width:440px;margin:auto}
+ .reference-replica #phase3 .claim-body{font-size:clamp(15px,4.2vw,20px);line-height:1.13}
+ .reference-replica #phase3 .evidence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .reference-replica #phase3 .evidence{min-height:125px;font-size:14px}
+ .reference-replica #phase3 .verdict-tools{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.reference-replica #phase3 .claim,.reference-replica #phase3 .evidence{transition:none}}
