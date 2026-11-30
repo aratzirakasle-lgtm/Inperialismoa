@@ -501,7 +501,7 @@ try{
    try{
      await waitVisible(page,'#view');
      assert.equal(await page.locator('.c-museo-home').count(),0,'El panel docente permanece por defecto');
-     await waitVisible(page,'#m3-observations [data-m3-timer]');assert.match(await page.locator('#m3-observations').innerText(),/Posible atasco/);const first=await page.locator('#m3-observations [data-m3-timer]').innerText();await page.waitForTimeout(1200);assert.notEqual(await page.locator('#m3-observations [data-m3-timer]').innerText(),first);
+     await waitVisible(page,'#m3-observations [data-m3-timer]');assert.ok(await page.evaluate(()=>{const sel=document.querySelector('#teacher-class-select'),panel=document.querySelector('#m3-teacher-controls'),obs=document.querySelector('#m3-observations'),control=panel.querySelector('[data-m3-class]');return Boolean(sel.compareDocumentPosition(panel)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(obs.compareDocumentPosition(control)&Node.DOCUMENT_POSITION_FOLLOWING)&&panel.getBoundingClientRect().top<window.innerHeight;}),'El selector y el seguimiento deben estar al principio del panel');assert.match(await page.locator('#m3-observations').innerText(),/Posible atasco/);const first=await page.locator('#m3-observations [data-m3-timer]').innerText();await page.waitForTimeout(1200);assert.notEqual(await page.locator('#m3-observations [data-m3-timer]').innerText(),first);
      await page.locator('[data-view="preview"]').click();
      await waitVisible(page,'.c-museo-home');
      assert.equal(await page.locator('.c-museo-preview-tag').count(),1);
