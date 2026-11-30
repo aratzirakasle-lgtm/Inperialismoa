@@ -21,6 +21,15 @@ function place(n,[x,y,w,h]){Object.assign(n.style,{left:x/W*100+'%',top:y/H*100+
 function crop(n,asset,[x,y,w,h]){Object.assign(n.style,{backgroundImage:'url("'+asset+'")',backgroundSize:W/w*100+'% '+H/h*100+'%',backgroundPosition:x/(W-w)*100+'% '+y/(H-h)*100+'%'});return n}
 function photoRect([x,y,w,h]){return [x+12,y+10,w-80,110]}
 function photo(asset,box){const r=photoRect(box);const p=crop(node('span','p2-photo'),asset,r);p.style.aspectRatio=r[2]+'/'+r[3];p.setAttribute('aria-hidden','true');return p}
+// Compute an aspect-preserving cover crop within the photograph, not the entire atlas.
+function coverRect([x,y,w,h],ratio){
+ const cw=Math.min(w,h*ratio),ch=Math.min(h,w/ratio);
+ return [x+(w-cw)/2,y+(h-ch)/2,cw,ch];
+}
+function slotPhoto(asset,box,slot){
+ const p=crop(node('span','p2-photo'),asset,coverRect(photoRect(box),slot[2]/slot[3]));
+ p.setAttribute('aria-hidden','true');return p;
+}
 function dragPhoto(e,id,p){e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move';if(p?.clientWidth)e.dataTransfer.setDragImage(p,Math.round(p.clientWidth/2),Math.round(p.clientHeight/2))}
 // Erase only the ink in the original instruction area; keep the surrounding parchment.
 function cleanInk(artwork,box){
@@ -61,7 +70,7 @@ export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASS
  }
  for(let i=0;i<3;i++){
    const id=m.chain[i],b=button('p2-slot-'+i,slots[i],['Kausa','Aldaketa','Ondorioa'][i]+(id?' · '+cards.find(c=>c[0]===id)[1]:''),()=>{if(m.focus){put(m.focus,i)}else if(id){m.chain[i]=null;say('');rerender('p2-slot-'+i)}else{say('Hautatu froga bat eta sakatu hutsunea.');rerender('p2-slot-'+i)}},done);
-   if(id){b.classList.add('p2-filled','p2-photo-filled');const p=photo(asset,cards.find(c=>c[0]===id)[2]);b.append(p);b.draggable=!done;b.ondragstart=e=>{if(!done)dragPhoto(e,id,p)}}
+   if(id){b.classList.add('p2-filled','p2-photo-filled');const p=slotPhoto(asset,cards.find(c=>c[0]===id)[2],slots[i]);b.append(p);b.draggable=!done;b.ondragstart=e=>{if(!done)dragPhoto(e,id,p)}}
    b.ondragover=e=>{if(!done){e.preventDefault();b.classList.add('p2-hover')}};b.ondragleave=()=>b.classList.remove('p2-hover');b.ondrop=e=>{e.preventDefault();put(e.dataTransfer.getData('text/plain'),i)};
    if(id){const plate=place(crop(node('span','p2-slot-plate'),asset,slotPlates[i]),slotPlates[i]);plate.setAttribute('aria-hidden','true');host.append(plate);}
  }
