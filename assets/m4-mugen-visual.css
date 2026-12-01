@@ -82,3 +82,7 @@
 .dip-summary-card h3{color:#642d1c;margin:0 0 .5cqw;font-size:1.35cqw}
 .dip-finish{text-align:center;padding:1cqw 2cqw;color:#f3dfb2}
 .dip-finish h3{font-size:1.65cqw;color:#f6dea4}
+
+/* Keep the progress plaque consistent with the three evaluated phases, and feedback out of the exhibit title. */
+.stage[data-phase='3'] #status,.stage[data-phase='4'] #status{top:auto;bottom:13.1%;left:18%;right:18%;font-size:1.13cqw}
+#phase-progress{left:77.55%;width:20.55%;top:92.1%;height:3.1%;border:0;background:linear-gradient(#3d291b,#2f2015);border-radius:.2cqw}
