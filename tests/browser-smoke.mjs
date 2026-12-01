@@ -53,6 +53,7 @@ async function open(role,path,viewport={width:1365,height:900}){
      mission_badges:badges.map(mission_id=>({team_id:'team1',mission_id,completed_at:'2026-11-21T12:00:00Z'})),
      mission_completions:badges.map(mission_id=>({team_id:'team1',mission_id,completed_at:'2026-11-21T12:00:00Z'})),
      mission1_exercise_completions:atlasComplete?Array.from({length:5},(_,i)=>({team_id:'team1',exercise:i+1,completed_at:'2026-11-22T11:00:00Z'})):[...(completedSteps>=3?[{team_id:'team1',exercise:3}]:[]),...(completedSteps>=5?[{team_id:'team1',exercise:5}]:[])],
+     mission4_exercise_completions:[],
      mission3_exercise_completions:Array.from({length:m3Steps},(_,i)=>({team_id:'team1',exercise:i+1,completed_at:'2026-11-29T20:00:00.123Z'})),
      mission2_exercise_completions:atlasComplete?Array.from({length:5},(_,i)=>({team_id:'team1',exercise:i+1,completed_at:'2026-11-23T12:00:00Z'})):[],
      mission1_team_drafts:Array.isArray(previousM1Drafts)?previousM1Drafts:[],
@@ -126,6 +127,9 @@ async function open(role,path,viewport={width:1365,height:900}){
      },
      from:table=>builder(table),
      rpc:async(name,args)=>{
+       if(name==='mission4_access_status')return {data:false,error:null};
+       if(name==='teacher_mission4_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:false,is_open:false}]:[],error:null};
+       if(name==='mission4_class_progress_members'||name==='teacher_mission4_observations')return {data:[],error:null};
        if(name==='mission3_access_status')return {data:m3Open&&atlasComplete,error:null};
        if(name==='teacher_mission3_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:false,is_open:false}]:[],error:null};
        if(name==='teacher_mission3_observations')return role==='teacher'?{data:Array.from({length:6},(_,i)=>({team_id:'team1',class_id:'class1',team_name:'Exploradores',class_name:'4B',exercise:i+1,eligible:true,class_open:true,checks:i===0?5:0,check_errors:i===0?5:0,submissions:0,submission_errors:0,errors_since_progress:i===0?5:0,confirmed_steps:0,minutes_since_progress:i===0?11:null,minutes_since_activity:i===0?1:null,completed:false,elapsed_seconds:i===0?660:null})),error:null}:{data:null,error:{message:'Solo profesorado'}};
