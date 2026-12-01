@@ -20,7 +20,7 @@ async function open(role,path,viewport={width:1365,height:900}){
  const atlasComplete=params.has('smoke_atlas_complete');
  const m3Steps=Math.min(6,Math.max(0,Number(params.get('smoke_m3_steps'))||0)),m3Open=params.has('smoke_m3_open');
  if(m3Steps===6)badges.push(3);
- const m4Steps=Math.min(6,Math.max(0,Number(params.get('smoke_m4_steps'))||0)),m4Open=params.has('smoke_m4_open'),m4Ready=params.has('smoke_m4_ready');
+ const m4Steps=Math.min(6,Math.max(0,Number(params.get('smoke_m4_steps'))||0)),m4Open=params.has('smoke_m4_open'),m4Ready=params.has('smoke_m4_ready'),m4Exception=params.has('smoke_m4_exception');
  if(m4Steps===6)badges.push(4);
  await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,async route=>{
    const url=route.request().url();
@@ -29,7 +29,7 @@ async function open(role,path,viewport={width:1365,height:900}){
  if(!params.has('smoke_m2_closed')){
  await context.route('**/js/mission-release.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:"export const MISSION2_OPEN=true;export const MISSION2_LOCKED_TEXT='Bigarren misioa irakasleak irekiko du.';"}));
  }
- await context.addInitScript(({role,badges,completedSteps,m2Open,atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready})=>{
+ await context.addInitScript(({role,badges,completedSteps,m2Open,atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception})=>{
    const userId=role==='teacher'?'teacher1':'student1';
    const people=[
      {id:'teacher1',display_name:'Profesor de pruebas',role:'teacher',team_id:null,class_id:'class1'},
@@ -129,7 +129,9 @@ async function open(role,path,viewport={width:1365,height:900}){
      },
      from:table=>builder(table),
      rpc:async(name,args)=>{
-       if(name==='mission4_access_status')return {data:role==='student'&&m4Open&&m3Steps===6&&atlasComplete,error:null};
+       if(name==='mission4_access_status')return {data:role==='student'&&m4Open&&(m4Exception||m3Steps===6&&atlasComplete),error:null};
+       if(name==='teacher_mission4_exception_status')return {data:role==='teacher'?[{class_id:'class1',allow_without_m3:m4Exception}]:[],error:null};
+       if(name==='teacher_set_mission4_exception'){if(role!=='teacher'||args.p_class_id!=='class1')return {error:{message:'Access denied'}};m4Exception=args.p_allow;return {data:m4Exception,error:null}}
        if(name==='teacher_mission4_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:m4Ready,is_open:m4Open}]:[],error:null};
        if(name==='teacher_set_mission4_access'){if(role!=='teacher'||args.p_class_id!=='class1'||(args.p_open&&!m4Ready))return {error:{message:'Access denied'}};m4Open=args.p_open;return {data:m4Open,error:null}}
        if(name==='mission4_class_progress_members')return {data:[{team_id:'team1',class_id:'class1',team_name:'Exploradores',...Object.fromEntries(Array.from({length:6},(_,i)=>['exercise_'+(i+1),i<m4Steps])),mission_completed:m4Steps===6}],error:null};
@@ -350,7 +352,7 @@ async function open(role,path,viewport={width:1365,height:900}){
    };
    window.__smokeRpcCalls=[];
    window.supabase={createClient:()=>client};
- },{role,badges,completedSteps,m2Open:!params.has('smoke_m2_closed'),atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready});
+ },{role,badges,completedSteps,m2Open:!params.has('smoke_m2_closed'),atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception});
  const page=await context.newPage();
  const errors=[];
  page.on('pageerror',err=>errors.push(err.message));
@@ -742,13 +744,17 @@ try{
     }finally{await context.close()}
    }
  });
+ await scenario('M4: excepción de clase sin sellos ficticios',async()=>{
+   const {page,context,errors}=await open('student','index.html?smoke_m4_open=1&smoke_m4_exception=1&smoke_m4_steps=2');
+   try{await waitVisible(page,'.c-museo-stage');assert.equal(await page.locator('.c-museo-m4').isEnabled(),true);assert.match(await page.locator('.c-museo-book-progress').innerText(),/0 \/ 4/);await page.locator('.c-museo-globe').click();await page.locator('[data-atlas-continue="4"][data-atlas-step="3"]').waitFor();assert.equal(await page.locator('.atlas-seals .mp-earned').count(),0);assert.deepEqual(errors,[])}finally{await context.close()}
+ });
  await scenario('M4: cuarto sello real en el pasaporte aun con la clase cerrada',async()=>{
    const {page,context,errors}=await open('student','index.html?smoke_m1_steps=5&smoke_badges=1,2&smoke_atlas_complete=1&smoke_m3_steps=6&smoke_m4_steps=6');
    try{await page.locator('.c-museo-book-progress').filter({hasText:'4 / 4'}).waitFor({state:'attached'});assert.equal(await page.locator('.c-museo-m4').isDisabled(),true);await page.locator('.c-museo-globe').click();await page.locator('.atlas-seals .mp-earned').nth(3).waitFor();assert.equal(await page.locator('.atlas-seals time[datetime="2026-12-01T10:00:00.000Z"]').count(),1);assert.equal(await page.locator('[data-atlas-continue="4"]').count(),0);assert.deepEqual(errors,[])}finally{await context.close()}
  });
  await scenario('M4: el docente autorizado abre y cierra su clase y consulta intentos',async()=>{
    const {page,context,errors}=await open('teacher','index.html?smoke_m4_ready=1');
-   try{const control=page.locator('[data-m4-class="class1"]');await control.waitFor();assert.match(await control.innerText(),/Abrir misión 4/);await control.click();await page.getByText('Misión 4 abierta.',{exact:true}).waitFor();assert.match(await control.innerText(),/Cerrar misión 4/);assert.match(await page.locator('#m4-teacher-controls').innerText(),/Intentos y actividad/);assert.match(await page.locator('#m4-teacher-controls').innerText(),/Exploradores/);await control.click();await page.getByText('Misión 4 cerrada.',{exact:true}).waitFor();assert.match(await control.innerText(),/Abrir misión 4/);assert.deepEqual(errors,[])}finally{await context.close()}
+   try{const control=page.locator('[data-m4-class="class1"]');await control.waitFor();assert.match(await control.innerText(),/Abrir misión 4/);const exception=page.locator('[data-m4-exception="class1"]');page.on('dialog',d=>d.accept());await exception.click();await page.getByText('Excepción activada para esta clase.',{exact:true}).waitFor();assert.match(await exception.innerText(),/Restaurar requisito M3/);await exception.click();await page.getByText('Requisito de misión 3 restaurado.',{exact:true}).waitFor();assert.match(await exception.innerText(),/Permitir sin misión 3/);await control.click();await page.getByText('Misión 4 abierta.',{exact:true}).waitFor();assert.match(await control.innerText(),/Cerrar misión 4/);assert.match(await page.locator('#m4-teacher-controls').innerText(),/Intentos y actividad/);assert.match(await page.locator('#m4-teacher-controls').innerText(),/Exploradores/);await control.click();await page.getByText('Misión 4 cerrada.',{exact:true}).waitFor();assert.match(await control.innerText(),/Abrir misión 4/);assert.deepEqual(errors,[])}finally{await context.close()}
  });
  await scenario('Vestíbulo C: la navegación móvil es legible y no desbloquea misiones futuras',async()=>{
    const {page,context,errors}=await open('student','index.html?museo=c&smoke_m1_steps=5&smoke_badges=1',{width:390,height:844});

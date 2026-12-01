@@ -16,8 +16,9 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
  const count=done.size,pct=count*25;
  const canEnter2=mission2Open&&complete1;
  const canEnter3=mission3Open&&complete1&&complete2;
- const canEnter4=mission4Open&&complete1&&complete2&&complete3;
- const nextId=complete1?(complete2?(complete3?(complete4?0:4):3):2):1;
+ // mission4Open is the authoritative access RPC, including the class exception.
+ const canEnter4=mission4Open;
+ const nextId=canEnter4&&!complete4?4:complete1?(complete2?(complete3?(complete4?0:4):3):2):1;
  const activeId=nextId===1?1:nextId===2&&canEnter2?2:nextId===3&&canEnter3?3:nextId===4&&canEnter4?4:0;
  const nextLabel=nextId?nextId+'. Misioa:\n'+display[nextId].title+((nextId===2&&!mission2Open)||(nextId===3&&!mission3Open)||(nextId===4&&!mission4Open)?'\n(Blokeatuta)':''):"Lau misioak osatuta";
  const rawName=String(teamName||"Taldea").trim().slice(0,80)||"Taldea";
@@ -91,7 +92,7 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
  '</div>'+
  '<div class="c-museo-hotspots">'+zones+'</div></div>'+toolbar+
  '<section class="c-museo-mobile-guide" aria-label="Misioen nabigazioa"><h1 class="c-museo-mobile-welcome">Ongi etorri, ikertzaileak</h1><div class="c-museo-mobile-summary"><button type="button" class="c-museo-mobile-atlas" data-c-globe="1" aria-haspopup="dialog">✧ Ikertzailearen atlasa · Pasaportea</button><h2>Taldearen espedientea</h2><strong>'+safeName+'</strong><p>'+count+' / 4 misio osatuta · '+pct+' %</p><div class="c-museo-mobile-progress" role="img" aria-label="'+pct+' % aurrerapena"><span style="width:'+pct+'%"></span></div><p><b>Hurrengo erronka:</b> '+esc(nextLabel).replace(/\n/g,' ')+'</p></div><h2>Misioen aretoak</h2><div class="c-museo-mobile-missions">'+mobileMissions+'</div></section>'+ 
- '<p class="c-museo-footer">Zuen taldearen benetako aurrerapena azaltzen da. 4. misioa prestatzen ari gara.</p>'+
+ '<p class="c-museo-footer">Zuen taldearen benetako aurrerapena azaltzen da. '+(canEnter4?'4. misioa irekita dago.':'4. misioa itxita dago.')+'</p>'+
  '</div>';
 }
 export const C_MUSEO_TITULUAK=Object.freeze(Object.fromEntries(Object.entries(display).map(([id,v])=>[id,v.title])));

@@ -32,7 +32,7 @@ export function expeditionSummary({team,m1=null,m2=null,m1Flags=null,m3=null,m4=
  const completedAt={1:done1?dates.get(1)||one?.get(5)||null:null,2:done2?(dates.get(2)||([...two.values()].every(Boolean)?[...two.values()].sort().at(-1):null)):null};
  if(done3)completedAt[3]=dates.get(3);if(done4)completedAt[4]=dates.get(4);
  const known1=!!own||!!done1,known2=!!two;
- const next=known1&&!done1?1:done1&&known2&&!done2&&mission2Open?2:done1&&done2&&!done3&&mission3Open&&three?3:done3&&!done4&&mission4Open&&four?4:0;
+ const next=mission4Open&&!done4&&four?4:known1&&!done1?1:done1&&known2&&!done2&&mission2Open?2:done1&&done2&&!done3&&mission3Open&&three?3:0;
  return {completedIds,completedAt,steps:[steps1,steps2,three?[...three.keys()].sort((a,b)=>a-b):null,four&&(mission4Open||four.size)?[...four.keys()].sort((a,b)=>a-b):null],known:[known1,known2,!!three&&Array.isArray(missionDates),!!four&&Array.isArray(missionDates)],next};
 }
 export async function readExpedition(client,team,{mission2Open=false,mission3Open=false,mission4Open=false}={}){
