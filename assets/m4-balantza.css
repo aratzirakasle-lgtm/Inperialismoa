@@ -115,3 +115,6 @@ body[data-phase="3"] .hotspot.phase2-resource.on-scale img{opacity:1}
 #balance-feedback{grid-column:1/-1;margin:0;font-size:14px;line-height:1.4}
 #balance-feedback:empty{display:none}#balance-feedback.correct{color:#c4e7a9}#balance-feedback.incorrect{color:#ffcca3}
 @media(max-width:650px){#balance-controls{width:100%;grid-template-columns:1fr}.balance-actions{justify-content:center}}
+
+/* While an object is selected, the entire plate accepts it, including occupied areas. */
+.scale-pan.drop-ready .scale-item{pointer-events:none}

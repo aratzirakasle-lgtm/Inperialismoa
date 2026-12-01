@@ -1,11 +1,12 @@
+import {connectMission4Room,isTeacherPreview,mission4SubmitMessage} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
-let missionHeader=null;
+let missionHeader=null,session=null;
 import {CLUES,OPTIONS,OPTION_PAIRS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=3';
 const $=id=>document.getElementById(id);
 let s=createState(),authorized=false,x=50,y=50,selected=null,drag=null;
 // A teacher-only isolated inspection of phase III. Never record completion from this mode.
-const directPhase3=new URLSearchParams(location.search).get('phase')==='3';
+const directPhase3=isTeacherPreview()&&new URLSearchParams(location.search).get('phase')==='3';
 const button=(text,attrs={})=>{const b=document.createElement('button');b.type='button';b.textContent=text;for(const [k,v] of Object.entries(attrs))b.setAttribute(k,v);return b};
 const icon=(id)=>{const a=document.createElement('span');a.className='thumb thumb-'+id;a.setAttribute('aria-hidden','true');if(id==='coins')a.textContent='◉';if(id==='rail')a.textContent='▤';return a};
 const note=(id,msg,kind='')=>{$(id).textContent=msg;$(id).className='notice '+kind};
@@ -13,7 +14,9 @@ function drawLens(){const p=$('painting');p.style.setProperty('--x',x+'%');p.sty
 function move(a,b){x=Math.max(2,Math.min(98,a));y=Math.max(3,Math.min(97,b));drawLens()}
 function point(e){const r=$('painting').getBoundingClientRect();move((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100)}
 function inspect(){if(!authorized)return;const c=discover(s,x,y);if(c){note('clue-note',c.note,'good');drawClues();drawLens();updateNav();if(s.passed[0])note('clue-note','✓ Lau aztarnak aurkituta!','good')}}
-function drawClues(){
+function project(){return {answers:{found:[...s.found],links:{...s.links},claim:s.claim,evidence:[...s.evidence]},stage:{passed:[...s.passed],phase:s.phase}}}
+function restoreDraft(d,confirmed){const a=d.answers||{},p=d.stage?.passed||[];s=createState();s.found=new Set((Array.isArray(a.found)?a.found:[]).filter(id=>CLUES.some(c=>c.id===id)));s.passed[0]=s.found.size===CLUES.length;for(const [id,v] of Object.entries(a.links||{}))if(OPTION_PAIRS[id]?.includes(v))s.links[id]=v;if(p[1]||confirmed)verifyLinks(s);if(s.passed[1]){chooseClaim(s,a.claim);for(const id of Array.isArray(a.evidence)?a.evidence:[])toggleEvidence(s,id)}if(confirmed)verifyFinal(s);selected=null;drag=null;drawClues();renderLinks();renderFinal();go(confirmed?3:s.passed[1]?3:s.passed[0]?2:1);}
+function drawClues(){session?.save();
  $('clues').replaceChildren();$('markers').replaceChildren();
  for(const c of CLUES){
  const found=s.found.has(c.id),el=document.createElement('div');el.className='clue '+(found?'found':'unknown');
@@ -26,7 +29,7 @@ function updateNav(){
  for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]')){const p=Number(b.dataset.phase||b.dataset.phaseJump);b.disabled=!authorized||(directPhase3&&p!==3)||!canEnter(s,p);b.setAttribute('aria-current',s.phase===p?'step':'false');b.classList.toggle('passed',(!directPhase3||p===3)&&s.passed[p-1]);}
  $('phase-strip-count').textContent=s.phase+' / 3';
 }
-function go(p){if(!authorized||(directPhase3&&p!==3)||!canEnter(s,p))return;s.phase=p;$('room').dataset.currentPhase=String(p);for(let i=1;i<=3;i++)$('phase'+i).hidden=i!==p;$('ceremony').hidden=!(s.passed[2]&&p===3);updateNav();if(p===2)renderLinks();if(p===3)renderFinal();requestAnimationFrame(()=>{$('heading'+p).scrollIntoView({block:'nearest'});if(p===2)drawWires()})}
+function go(p){if(!authorized||(directPhase3&&p!==3)||!canEnter(s,p))return;s.phase=p;session?.save();$('room').dataset.currentPhase=String(p);for(let i=1;i<=3;i++)$('phase'+i).hidden=i!==p;$('ceremony').hidden=!(s.passed[2]&&p===3);updateNav();if(p===2)renderLinks();if(p===3)renderFinal();requestAnimationFrame(()=>{$('heading'+p).scrollIntoView({block:'nearest'});if(p===2)drawWires()})}
 const SVG_NS='http://www.w3.org/2000/svg';
 function drawWires(){
  if($('phase2').hidden)return;
@@ -55,7 +58,7 @@ function engraving(id){
  const svg=document.createElementNS(SVG_NS,'svg');svg.setAttribute('class','option-engraving');svg.setAttribute('viewBox','0 0 64 44');svg.setAttribute('aria-hidden','true');
  const use=document.createElementNS(SVG_NS,'use');use.setAttribute('href','./assets/m4-itxura-relation-engraving.svg?v=2#'+id);svg.append(use);return svg
 }
-function renderLinks(){
+function renderLinks(){session?.save();
  $('sources').replaceChildren();$('options').replaceChildren();
  for(const [idx,c] of CLUES.entries()){
   const b=button('',{'data-source':c.id,'aria-pressed':String(selected===c.id),'aria-label':c.name+(s.links[c.id]?' · '+OPTIONS.find(o=>o[0]===s.links[c.id])[1]:'')});
@@ -79,14 +82,14 @@ function renderLinks(){
  }
  $('linked-count').textContent=Object.keys(s.links).length+' / 4';$('check2').disabled=s.passed[1]||Object.keys(s.links).length!==4;$('clear2').disabled=s.passed[1];$('next2').hidden=!s.passed[1];requestAnimationFrame(drawWires)
 }
-function renderFinal(){
+function renderFinal(){session?.save();
  $('claims').replaceChildren();$('evidence').replaceChildren();
  for(const [id,label] of CLAIMS){const b=button('',{'data-claim':id,'aria-pressed':String(s.claim===id)});b.className='claim'+(s.passed[2]&&s.claim===id?' verified':'');b.append(Object.assign(document.createElement('span'),{className:'claim-letter',textContent:id.toUpperCase()}),Object.assign(document.createElement('span'),{className:'claim-body',textContent:label}));b.disabled=s.passed[2];b.onclick=()=>{chooseClaim(s,id);note('final-note','Hautatu kartela zuzenean justifikatzen duten frogak.');renderFinal();$('claims').querySelector('[data-claim="'+id+'"]')?.focus({preventScroll:true})};$('claims').append(b)}
  for(const [id,label,art] of EVIDENCE){const b=button('',{'data-evidence':id,'aria-pressed':String(s.evidence.has(id))});b.className='evidence'+(s.passed[2]&&s.evidence.has(id)?' verified':'');b.append(icon(art),Object.assign(document.createElement('span'),{textContent:label}),Object.assign(document.createElement('span'),{className:'mark',textContent:s.evidence.has(id)?'✓':'□'}));b.disabled=s.passed[2];b.onclick=()=>{if(!toggleEvidence(s,id)){note('final-note','Hiru froga bakarrik hauta daitezke.');return}note('final-note','Frogak hautatuta: '+s.evidence.size+' / 3');renderFinal();$('evidence').querySelector('[data-evidence="'+id+'"]')?.focus({preventScroll:true})};$('evidence').append(b)}
  $('evidence-count').textContent=s.evidence.size+' / 3';$('check3').disabled=s.passed[2]||!s.claim||s.evidence.size!==3;$('clear3').disabled=s.passed[2];
 }
 function reset(){s=createState();if(directPhase3){s.passed[0]=true;s.passed[1]=true;}selected=null;drag=null;move(50,50);drawClues();renderLinks();renderFinal();note('clue-note','Mugitu lentea koadroaren gainetik.');note('relation-note','Hautatu aztarna bat, ondoren dagokion ondorioa.');note('final-note',directPhase3?'3. fasearen aurrebista · Hautatu kartel bat eta hiru froga.':'Hautatu kartel bat eta hiru froga.');go(directPhase3?3:1)}
-function deny(){missionHeader?.destroy();missionHeader=null;authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
+function deny(){session?.dispose();session=null;missionHeader?.destroy();missionHeader=null;authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
 $('painting').addEventListener('pointermove',e=>{if(authorized&&(e.pointerType==='mouse'||e.buttons))point(e)});
 $('painting').addEventListener('pointerdown',e=>{if(authorized)point(e)});
 $('painting').addEventListener('click',()=>inspect());
@@ -97,9 +100,9 @@ for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]'))b.on
 $('clear2').onclick=()=>{if(authorized&&!s.passed[1]){s.links={};selected=null;note('relation-note','Loturak garbituta.');renderLinks()}};
 $('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
 $('clear3').onclick=()=>{if(authorized&&!s.passed[2]){s.claim=null;s.evidence.clear();note('final-note','Hautatu kartel bat eta hiru froga.');renderFinal()}};
-$('check3').onclick=()=>{
+$('check3').onclick=async()=>{
  if(!authorized||s.passed[2]||!s.claim||s.evidence.size!==3)return;
- const ok=verifyFinal(s),complete=!directPhase3&&ok&&s.passed.every(Boolean);
+ let ok;if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){note('final-note',mission4SubmitMessage(result),'bad');return}ok=verifyFinal(s)}else ok=verifyFinal(s);const complete=!directPhase3&&ok&&s.passed.every(Boolean);
  const result=complete?'✓ III. ariketa gaindituta! · 3 / 3 fase':directPhase3&&ok?'✓ 3. fasea gaindituta! · Aurrebista soilik.':'Oraindik ez duzu ariketa gainditu. Berrikusi kartela eta hautatutako frogak.';
  note('final-note',result,ok?'good':'bad');renderFinal();updateNav();
  if(ok){
@@ -109,7 +112,7 @@ $('check3').onclick=()=>{
   $('ceremony').hidden=false;$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'});
  }
 };
-$('restart').onclick=()=>{if(authorized&&window.confirm('Ariketa berrabiarazi?')){if(!directPhase3)missionHeader?.setComplete(false);reset()}};
+$('restart').onclick=()=>{if(authorized&&!session?.confirmed&&window.confirm('Ariketa berrabiarazi?')){if(!directPhase3)missionHeader?.setComplete(false);reset()}};
 window.addEventListener('resize',drawWires);
-async function init(){try{if(new URLSearchParams(location.search).get('preview')!=='1'||!window.supabase)throw Error('preview only');const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('session');const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('role');db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny()});authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;missionHeader=mountMission4Header($('m4-header-host'),3,user.id);$('direct-phase-return').hidden=!directPhase3;reset()}catch{deny()}}
+async function init(){try{session=await connectMission4Room(3,{project,restore:restoreDraft,onDeny:deny});missionHeader=session.header;authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;$('direct-phase-return').hidden=!directPhase3;if(session.preview)reset();else session.apply()}catch{deny()}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});

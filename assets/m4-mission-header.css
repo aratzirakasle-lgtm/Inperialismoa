@@ -47,3 +47,13 @@
 @media(max-width:480px){.m4-mission-mast{flex-wrap:wrap;gap:5px}.m4-mission-header .m3-class-toggle{margin-left:auto}}
 
 .m4-finale-link{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid #bc995d;border-radius:4px;color:#edce95;background:#352518;text-decoration:none;font:600 12px Georgia,serif}.m4-finale-link.is-ready{background:#31543a;color:#f5e6b5;border-color:#a6bc75;box-shadow:0 0 8px #80ab5255}.m4-finale-link:focus-visible{outline:2px solid #ffe4a0;outline-offset:2px}
+
+/* Shared student synchronization strip: quiet on success, explicit on conflicts. */
+.m4-save-status{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;width:min(100%,1500px);min-height:32px;margin:0 auto 8px;padding:5px 12px;background:#1a302c;color:#e3ddbd;border:1px solid #806c48;font:600 13px/1.35 Georgia,serif;text-align:center}
+.m4-save-status[data-state="confirmed"],.m4-save-status[data-state="completed"]{color:#d7e9be;background:#1c342a;border-color:#789160}
+.m4-save-status[data-state="pending"]{color:#ffe0a2}
+.m4-save-status[data-state="error"],.m4-save-status[data-state="conflict"]{background:#45291c;border-color:#c49c64;color:#ffe1b3}
+.m4-save-status button{font:600 13px/1.25 Georgia,serif;color:#f8e6bf;background:#392a1b;border:1px solid #c4a16e;border-radius:4px;padding:7px 12px;min-height:34px;cursor:pointer}
+.m4-save-status button[hidden]{display:none!important}.m4-save-status button:focus-visible{outline:2px solid #ffdda0;outline-offset:3px}
+.m4-save-status button:hover{background:#65482d}.m4-finale-link[aria-disabled=true]{color:#b5aa92;background:#292722;border-color:#827762;cursor:default}
+@media(max-width:690px){.m4-save-status{font-size:13px;padding:6px 9px}.m4-save-status button{min-height:44px}.m4-mission-header .m4-mission-plaque{min-height:44px}.m4-mission-mast{flex-wrap:wrap}.m4-mission-heading{white-space:normal}}

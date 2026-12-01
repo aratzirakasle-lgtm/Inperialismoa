@@ -86,3 +86,6 @@
 /* Keep the progress plaque consistent with the three evaluated phases, and feedback out of the exhibit title. */
 .stage[data-phase='3'] #status,.stage[data-phase='4'] #status{top:auto;bottom:13.1%;left:18%;right:18%;font-size:1.13cqw}
 #phase-progress{left:77.55%;width:20.55%;top:92.1%;height:3.1%;border:0;background:linear-gradient(#3d291b,#2f2015);border-radius:.2cqw}
+
+/* Preserve the museum artwork at a readable scale on phones; the artwork scrolls, not the page. */
+@media(max-width:690px){.viewport{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}.stage{width:900px;min-width:900px;max-width:none;margin:0}.viewport:focus-visible{outline:2px solid #f5d69b;outline-offset:-2px}}

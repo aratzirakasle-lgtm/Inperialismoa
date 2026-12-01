@@ -1,0 +1,70 @@
+// Student lifecycle for the six existing rooms; preview never writes official data.
+import {openMission4Room,readMission4Completions,loadMission4ClassProgress,M4_HOME,mission4Route} from './m4-access.mjs';
+import {mountMission4Header} from './m4-mission-header.mjs';
+import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
+const $=id=>document.getElementById(id);
+const copy=x=>JSON.parse(JSON.stringify(x));
+export const isTeacherPreview=()=>new URLSearchParams(location.search).get('preview')==='1';
+export async function connectMission4Room(exercise,{project,restore,onDeny,host=$('m4-header-host'),room=$('room')}){
+ if(!window.supabase)throw Error('Supabase ez dago erabilgarri');
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ let storage;try{storage=window.localStorage}catch{}
+ let status,identity,disposed=false,applying=false,busy=false,polling=false,timer,authSubscription;
+ const paint=state=>{
+  if(!status||disposed)return;
+  status.root.dataset.state=state.completedAt?'completed':state.checking?'pending':state.conflicts.length?'conflict':state.status;
+  status.text.textContent=state.completedAt?'✓ Ariketa gaindituta':state.checking?'Erantzunak egiaztatzen…':state.conflicts.length?'Taldekide batek aldaketak egin ditu. Aukeratu zein bertsio mantendu.':state.status==='error'?((!storage||state.storageError)?'Errorea · ezin izan dira aldaketak gailuan gorde.':'Konexio-arazoa · aldaketak gailuan gordeta.') :state.status==='confirmed'?'✓ Taldearen lana gordeta.':'Taldearen lana gordetzen…';
+  if(state.conflicts.length){for(const dialog of document.querySelectorAll('dialog[open]')){dialog.returnValue='';dialog.close()}}
+  status.local.hidden=status.remote.hidden=!state.conflicts.length;
+  status.retry.hidden=state.status!=='error'||state.conflicts.length>0;
+ };
+ identity=await openMission4Room(db,{preview:isTeacherPreview(),exercise,storage,notify:paint});
+ if(host&&!identity.preview)host.hidden=false;
+ const header=mountMission4Header(host,exercise,identity.userId,{preview:identity.preview,teamId:identity.teamId,completed:identity.completed,loadCompleted:()=>readMission4Completions(db,identity.teamId),loadRows:()=>loadMission4ClassProgress(db)});
+ const store=identity.store;
+ const home=identity.preview?'./index.html?teacherpanel=1#mission4':M4_HOME;
+ function apply(){if(!store||disposed)return;applying=true;try{restore(copy(store.state.draft),!!store.state.completedAt)}finally{applying=false}}
+ function save(){if(!store||disposed||applying||store.state.completedAt||store.state.checking||store.state.conflicts.length)return false;return store.edit(project())}
+ async function submit(){
+  if(!store||disposed||busy)return 'unavailable';
+  if(store.state.completedAt)return 'completed';
+  if(store.state.conflicts.length)return 'conflict';
+  if(!save())return 'save-error';
+  busy=true;
+  try{const result=await store.submit();if(result==='completed')await header?.refreshConfirmed();return result}
+  finally{busy=false}
+ }
+ async function refresh(){
+  if(!store||disposed||busy||polling||document.hidden)return;
+  polling=true;
+  try{const before=JSON.stringify(store.state.draft),seal=store.state.completedAt;
+   if(store.state.conflicts.length||!await store.flush()||!await store.load()){try{const access=await db.rpc('mission4_access_status',{});if(!access.error&&access.data===false){dispose();onDeny?.()}}catch{}return}
+   if(!store.state.conflicts.length&&(before!==JSON.stringify(store.state.draft)||seal!==store.state.completedAt))apply();
+   if(store.state.completedAt)await header?.refreshConfirmed();
+  }finally{polling=false}
+ }
+ function guard(e){
+  if(!store||(!busy&&!store.state.conflicts.length))return;
+  if(status?.root.contains(e.target))return;
+  if(room?.contains(e.target)||e.target.closest?.('dialog')){e.preventDefault();e.stopImmediatePropagation()}
+ }
+ function dispose(){if(disposed)return;disposed=true;clearInterval(timer);window.removeEventListener('online',refresh);window.removeEventListener('pagehide',hide);for(const type of ['click','keydown','pointerdown','drop','dragstart'])document.removeEventListener(type,guard,true);authSubscription?.unsubscribe?.();store?.dispose();header?.destroy();status?.root.remove()}
+ function hide(e){if(!e.persisted)dispose()}
+ const auth=db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){dispose();onDeny?.()}});
+ authSubscription=auth?.data?.subscription;
+ if(store){
+  const root=document.createElement('div');root.className='m4-save-status';root.setAttribute('role','status');root.setAttribute('aria-live','polite');
+  const text=document.createElement('span');root.append(text);
+  function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;root.append(b);return b}
+  const local=button('Nire aldaketak mantendu',()=>{if(store.resolve('local')){apply();void store.flush()}});
+  const remote=button('Taldearen bertsioa hartu',()=>{if(store.resolve('remote')){apply();void store.flush()}});
+  const retry=button('Saiatu berriro',()=>void refresh());
+  status={root,text,local,remote,retry};host.append(root);paint(store.state);
+  for(const type of ['click','keydown','pointerdown','drop','dragstart'])document.addEventListener(type,guard,true);
+  window.addEventListener('online',refresh);timer=setInterval(refresh,5000);
+ }
+ window.addEventListener('pagehide',hide);
+ if(!identity.preview){for(const a of document.querySelectorAll('a[href*="teacherpanel"]'))a.href=M4_HOME;}
+ return {preview:identity.preview,userId:identity.userId,header,store,home,route:n=>mission4Route(n,{preview:identity.preview}),apply,save,submit,dispose,get confirmed(){return !!store?.state.completedAt}};
+}
+export function mission4SubmitMessage(status){return status==='rejected'?'Erantzunen bat ez da zuzena. Berrikusi eta saiatu berriro.':status==='conflict'?'Taldearen aldaketak sinkronizatu behar dira.':'Ezin izan da egiaztatu. Saiatu berriro konexioa berreskuratzean.'}
