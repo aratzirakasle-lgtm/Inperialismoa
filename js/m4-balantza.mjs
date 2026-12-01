@@ -329,8 +329,8 @@ async function checkPhase3(){
 }
 if(activePhase===3){
  phase3Claims.forEach((claim,i)=>{const b=document.createElement('button');b.type='button';b.dataset.claim=i;b.title=claim.text;b.setAttribute('aria-label',(i+1)+'. '+claim.text);b.onclick=()=>choosePhase3(i);$('phase3-choices').append(b)});
- $('phase3-true').onclick=()=>{if(authenticated){phase3Verdict=true;syncPhase3()}};
- $('phase3-false').onclick=()=>{if(authenticated){phase3Verdict=false;syncPhase3()}};
+ $('phase3-true').onclick=()=>{if(authenticated&&!session?.confirmed&&(isTeacherPreview()||!done.has(current))){phase3Verdict=true;syncPhase3()}};
+ $('phase3-false').onclick=()=>{if(authenticated&&!session?.confirmed&&(isTeacherPreview()||!done.has(current))){phase3Verdict=false;syncPhase3()}};
  $('phase3-check').onclick=checkPhase3;
  $('phase3-next').onclick=()=>{if(!authenticated)return;const i=phase3Claims.findIndex((_,k)=>!done.has(k+6));if(i>=0)choosePhase3(i);else $('phase3-feedback').textContent=done.size===9?'✓ 4. misioa · 2. ariketa gaindituta! Hiru faseak osatuta.':'✓ III. fasea gaindituta! Aurreko faseak osatu.'};
 }

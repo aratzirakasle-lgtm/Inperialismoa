@@ -37,8 +37,7 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
   if(!store||disposed||busy||polling||document.hidden||store.state.conflicts.length)return;
   polling=true;
   try{const before=JSON.stringify(store.state.draft),seal=store.state.completedAt;
-   if(!await store.flush())return;
-   if(!await store.load()){try{const access=await db.rpc('mission4_access_status',{});if(!access.error&&access.data===false){dispose();onDeny?.()}}catch{}return}
+   if(!await store.flush()||!await store.load()){try{const access=await db.rpc('mission4_access_status',{});if(!access.error&&access.data===false){dispose();onDeny?.()}}catch{}return}
    if(!store.state.conflicts.length&&(before!==JSON.stringify(store.state.draft)||seal!==store.state.completedAt))apply();
    if(store.state.completedAt)await header?.refreshConfirmed();
   }finally{polling=false}
