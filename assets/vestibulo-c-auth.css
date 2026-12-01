@@ -419,3 +419,9 @@
 .c-museo-m3-live{position:absolute;left:60.5%;top:54.1%;width:13%;min-height:4%;z-index:4;display:grid;place-items:center;pointer-events:none;padding:.25em .15em;border:2px solid #e6c579;border-radius:5px;background:linear-gradient(180deg,#315c42,#173b29);color:#fff3cc;font:700 clamp(9px,1vw,17px)/1.15 Georgia,serif;text-align:center;box-shadow:0 0 12px #9bdd8180,0 2px 6px #000b;text-shadow:0 1px 2px #000}
 .c-museo-m3-live.is-waiting{background:linear-gradient(#725020,#493217);box-shadow:0 2px 6px #0009}.c-museo-m3-live.is-complete{box-shadow:0 2px 6px #0009}
 .c-museo-m3-release-notice{display:inline-flex;align-items:center;padding:.5rem .75rem;border:1px solid #cfb36f;border-radius:6px;background:#224832;color:#fff4d3;font-weight:700;font-size:.88rem;text-align:center}.c-museo-mobile-mission.m3-released{border-color:#72a66f}.c-museo-mobile-mission.m3-released .c-museo-mobile-info small{color:inherit;font-weight:800}
+
+/* State of the fourth painted portal must cover its original locked inscription. */
+.c-museo-m4-live{position:absolute;left:73.3%;top:54.1%;width:13%;min-height:4%;z-index:4;display:grid;place-items:center;pointer-events:none;padding:.25em .15em;border:2px solid #e6c579;border-radius:5px;background:linear-gradient(180deg,#315c42,#173b29);color:#fff3cc;font:700 clamp(9px,1vw,17px)/1.15 Georgia,serif;text-align:center;box-shadow:0 0 12px #9bdd8180,0 2px 6px #000b;text-shadow:0 1px 2px #000}
+.c-museo-m4-live.is-complete{box-shadow:0 2px 6px #0009}
+.c-museo-m4-release-notice{display:inline-flex;align-items:center;padding:.5rem .75rem;border:1px solid #cfb36f;border-radius:6px;background:#224832;color:#fff4d3;font-weight:700;font-size:.88rem;text-align:center}
+.c-museo-mobile-mission.m4-released{border-color:#72a66f}.c-museo-mobile-mission.m4-released .c-museo-mobile-info small{color:inherit;font-weight:800}
