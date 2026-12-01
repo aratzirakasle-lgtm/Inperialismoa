@@ -55,3 +55,30 @@
 
 /* Preserve the original causal-chain titles above the full-bleed photos. */
 .p2-slot-plate{position:absolute;z-index:3;pointer-events:none;background-repeat:no-repeat;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%)}
+
+/* M4 IV · third phase: interpret symbolic paintings in a museum triptych. */
+.phase-renamed{position:absolute;display:grid;place-items:center;pointer-events:none;background:linear-gradient(#62472e,#38271b);border:1px solid #ba9a66;border-radius:.28cqw;color:#f0d7aa;font:bold 1.24cqw Georgia,serif;text-align:center;z-index:2}
+.phase-renamed.current{background:linear-gradient(#855127,#56301a);border:.18cqw solid #f4d18c;color:#fff4d8}
+.diplomacy-exhibit,.exhibit-conclusion{background:radial-gradient(ellipse at 50% 20%,#79573a,#332117 82%);color:#f5e4bd;border-color:#c39a61;overflow:auto;gap:.55cqw}
+.diplomacy-exhibit h2,.exhibit-conclusion h2{color:#f6dfa9;border-color:#c29b62;text-align:center;font-size:2cqw;letter-spacing:.025em}
+.dip-instructions{text-align:center;color:#f2e3c2;font-size:1.15cqw}
+.dip-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15cqw}
+.dip-frame{padding:.35cqw;background:linear-gradient(130deg,#d9b677,#815b32 35%,#e0c58b 75%,#7d5830);border:.22cqw double #dcb677;border-radius:.25cqw;box-shadow:0 .25cqw .65cqw #1c100b;color:#382316;text-align:center;cursor:pointer;min-width:0;font:inherit}
+.dip-frame.active{outline:.2cqw solid #f9db9a;outline-offset:.15cqw;box-shadow:0 0 .7cqw #d9b46b}
+.dip-art{height:10.4cqw;border:.12cqw solid #503724;overflow:hidden;background:#a89070}
+.dip-art svg{width:100%;height:100%;display:block}
+.dip-label{display:block;font:bold 1.27cqw Georgia,serif;background:linear-gradient(#f0ddba,#d8bb88);padding:.38cqw .25cqw}
+.dip-inspect{display:block;padding:.28cqw;background:#573e27;color:#fff0cc;font:italic .99cqw Georgia,serif}
+.dip-panel{background:radial-gradient(ellipse,#f1dfb8,#dec092);border:1px solid #c09a5a;border-radius:.25cqw;color:#382316;padding:.65cqw .9cqw}
+.dip-panel h3{margin:0 0 .45cqw;color:#632c1d;font-size:1.26cqw}
+.dip-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6cqw}
+.dip-option{font:600 1.03cqw/1.26 Georgia,serif;background:#f8eaca;border:1px solid #a87d45;color:#382316;border-radius:.28cqw;padding:.55cqw;cursor:pointer;text-align:left;min-height:3.75cqw}
+.dip-option[aria-pressed=true]{background:#68472a;border-color:#d6ac68;color:#fff2d4}
+.dip-option:disabled{cursor:default}
+.dip-frame:focus-visible,.dip-option:focus-visible{outline:2px solid #f7c96d;outline-offset:3px}
+.dip-count{font:italic 1cqw Georgia,serif;text-align:center;color:#e5cc99}
+.dip-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1cqw;margin-top:.7cqw}
+.dip-summary-card{background:linear-gradient(#f2e1bc,#dfc394);border:.24cqw double #c49a5e;border-radius:.35cqw;padding:1.1cqw;color:#3b281a}
+.dip-summary-card h3{color:#642d1c;margin:0 0 .5cqw;font-size:1.35cqw}
+.dip-finish{text-align:center;padding:1cqw 2cqw;color:#f3dfb2}
+.dip-finish h3{font-size:1.65cqw;color:#f6dea4}
