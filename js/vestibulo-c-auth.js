@@ -10,15 +10,16 @@ const display = {
 };
 const hotspot=(css,label,attrs="") =>
  '<button type="button" class="c-museo-hotspot '+css+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" '+attrs+'><span class="c-museo-sr">'+esc(label)+'</span></button>';
-export function renderVestibuloC({teamName,completedIds=[],preview=false,mission2Open=true,mission3Open=false}={}){
- const done=new Set(completedIds.filter(id=>id===1||id===2||id===3));
- const complete1=done.has(1),complete2=done.has(2),complete3=done.has(3);
+export function renderVestibuloC({teamName,completedIds=[],preview=false,mission2Open=true,mission3Open=false,mission4Open=false}={}){
+ const done=new Set(completedIds.filter(id=>id===1||id===2||id===3||id===4));
+ const complete1=done.has(1),complete2=done.has(2),complete3=done.has(3),complete4=done.has(4);
  const count=done.size,pct=count*25;
  const canEnter2=mission2Open&&complete1;
  const canEnter3=mission3Open&&complete1&&complete2;
- const nextId=complete1?(complete2?(complete3?0:3):2):1;
- const activeId=nextId===1?1:nextId===2&&canEnter2?2:nextId===3&&canEnter3?3:0;
- const nextLabel=nextId?nextId+'. Misioa:\n'+display[nextId].title+((nextId===2&&!mission2Open)||(nextId===3&&!mission3Open)?'\n(Blokeatuta)':''):"4. Misioa:\nInperioen itzalak\n(Prestatzen)";
+ const canEnter4=mission4Open&&complete1&&complete2&&complete3;
+ const nextId=complete1?(complete2?(complete3?(complete4?0:4):3):2):1;
+ const activeId=nextId===1?1:nextId===2&&canEnter2?2:nextId===3&&canEnter3?3:nextId===4&&canEnter4?4:0;
+ const nextLabel=nextId?nextId+'. Misioa:\n'+display[nextId].title+((nextId===2&&!mission2Open)||(nextId===3&&!mission3Open)||(nextId===4&&!mission4Open)?'\n(Blokeatuta)':''):"Lau misioak osatuta";
  const rawName=String(teamName||"Taldea").trim().slice(0,80)||"Taldea";
  const safeName=esc(rawName);
  const nameSize=rawName.length>18?"smaller":rawName.length>12?"small":"";
@@ -34,13 +35,13 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
    'data-state="'+(complete2?"complete":canEnter2?"available":"locked")+'" '+(canEnter2?'data-mission="2"':'disabled')),
   hotspot("c-museo-portal c-museo-m3 "+(complete3?"is-complete":canEnter3?"is-available is-next":"is-upcoming"),"3. misioa: "+display[3].title+". "+(complete3?"Osatuta":canEnter3?"Eskuragarri":"Blokeatuta"),
    'data-state="'+(complete3?'complete':canEnter3?'available':'upcoming')+'" '+(canEnter3?'data-mission="3"':'disabled')),
-  hotspot("c-museo-portal c-museo-m4 is-upcoming","4. misioa: "+display[4].title+". Prestatzen",
-   'data-state="upcoming" disabled'),
+  hotspot("c-museo-portal c-museo-m4 "+(complete4?"is-complete":canEnter4?"is-available is-next":"is-upcoming"),"4. misioa: "+display[4].title+". "+(complete4?"Osatuta":canEnter4?"Eskuragarri":"Prestatzen"),
+   'data-state="'+(complete4?"complete":canEnter4?"available":"upcoming")+'" '+(canEnter4?'data-mission="4"':'disabled')),
   hotspot("c-museo-globe","Ikertzailearen atlasa: pasaportea, dominak eta aurrerapena",'data-c-globe="1" aria-haspopup="dialog"'),
   hotspot("c-museo-power","Irten museotik",'data-c-logout="1"'),
   hotspot("c-museo-book1","Taldearen espedientea: "+rawName+", "+count+"/4 misio",'data-c-ledger="1"'),
   hotspot("c-museo-book2",nextId?"Hurrengo erronka: "+display[nextId].title:"Hurrengo bi misioak prestatzen ari gara",
-   nextId&&(nextId===1||nextId===2&&canEnter2||nextId===3&&canEnter3)?'data-mission="'+nextId+'"':'disabled')
+   nextId&&(nextId===1||nextId===2&&canEnter2||nextId===3&&canEnter3||nextId===4&&canEnter4)?'data-mission="'+nextId+'"':'disabled')
  ].join("");
  // Margolanaren jatorrizko zigilua (OSATUTA) benetakoa denean mantendu.
  // Bestela inprimatutako tinta bakarrik kendu, jatorrizko pergamino/metalaren
@@ -59,9 +60,9 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
  }).join('');
  const mobileMissions=[1,2,3,4].map(id=>{
   const doneMission=done.has(id);
-  const published=id<=3;
-  const unlocked=id===1||id===2&&canEnter2||id===3&&canEnter3;
-  const state=!published?'Prestatzen':doneMission?'Osatuta':id===3&&mission3Open?(canEnter3?'IREKITA · HASI':'IREKITA · Amaitu II. misioa'):id===activeId?'HASI':'Blokeatuta';
+  const published=id<=3||mission4Open||complete4;
+  const unlocked=id===1||id===2&&canEnter2||id===3&&canEnter3||id===4&&canEnter4;
+  const state=!published?'Prestatzen':doneMission?'Osatuta':id===3&&mission3Open?(canEnter3?'IREKITA · HASI':'IREKITA · Amaitu II. misioa'):id===4&&canEnter4?'IREKITA · HASI':id===activeId?'HASI':'Blokeatuta';
   return '<button type="button" class="c-museo-mobile-mission'+(id===activeId?' is-next':'')+(id===3&&mission3Open&&!doneMission?' m3-released':'')+'" '+(published&&unlocked?'data-mission="'+id+'"':'disabled')+'><span class="c-museo-mobile-index">'+String(id).padStart(2,'0')+'</span><span class="c-museo-mobile-info"><strong>'+esc(display[id].title)+'</strong><small>'+state+'</small></span><span class="c-museo-mobile-mark" aria-hidden="true">'+(doneMission?'✓':!published||!unlocked?'🔒':'→')+'</span></button>';
  }).join('');
  const toolbar='<div class="c-museo-toolbar"><span class="c-museo-toolbar-brand">✦ MUSEO DIGITALA <span>· 4 MISIO</span></span>'+
