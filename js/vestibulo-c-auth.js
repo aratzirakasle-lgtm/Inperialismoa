@@ -44,11 +44,11 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
   hotspot("c-museo-book2",nextId?"Hurrengo erronka: "+display[nextId].title:"Hurrengo bi misioak prestatzen ari gara",
    nextId&&(nextId===1||nextId===2&&canEnter2||nextId===3&&canEnter3||nextId===4&&canEnter4)?'data-mission="'+nextId+'"':'disabled')
  ].join("");
- // A single illustrated footer and typographic system for every banner and every state.
- // No state-dependent restoration, medallion, ribbon, icon or alternate geometry.
+ // Compact identical status cartouches, with no opaque footer. The original painting stays visible.
+ // Neutralize old baked-in status ink in M1 for every state, not just completed ones.
  const canEnter=[false,true,canEnter2,canEnter3,canEnter4];
  const missionState=id=>done.has(id)?'OSATUTA':!canEnter[id]?'BLOKEATUTA':id===activeId?'HASI':'IREKITA';
- const inscriptions=[1,2,3,4].map(id=>'<div class="c-museo-status-footer" data-banner="'+id+'" aria-hidden="true"><img src="./assets/museo-c-cartela-comun.svg?v=1" alt="" draggable="false"><svg class="c-museo-status-ink" viewBox="0 0 190 130" preserveAspectRatio="none" focusable="false"><text x="95" y="77" text-anchor="middle" dominant-baseline="central">'+missionState(id)+'</text></svg></div>').join('');
+ const inscriptions=[1,2,3,4].map(id=>'<div class="c-museo-status-footer" data-banner="'+id+'" aria-hidden="true"><img src="./assets/museo-c-cartela-comun.svg?v=2" alt="" draggable="false"><svg class="c-museo-status-ink" viewBox="0 0 190 58" preserveAspectRatio="none" focusable="false"><text x="95" y="28" text-anchor="middle" dominant-baseline="central">'+missionState(id)+'</text></svg></div>').join('');
  const lettering=[1,2,3,4].map(id=>{
   const titles={1:'Aurrekarriak\neta oinarriak',2:'Inperialismoaren\nfaktoreak',3:'Inperioen\nbanaketa',4:'Inperioen\nItzalak'};
   return '<div class="c-museo-mission-lettering c-museo-mission-lettering-'+id+'" aria-hidden="true"><span class="c-museo-mission-heading">'+id+'. MISIOA</span><span class="c-museo-mission-title">'+esc(titles[id])+'</span></div>';
@@ -74,6 +74,8 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
  return '<div class="c-museo-home" lang="eu">'+
  '<div class="c-museo-stage" aria-label="Ongi etorri, ikertzaileak. Inperialismoaren garaia. Lau misioko museoa">'+
  '<img class="c-museo-picture" src="./assets/museo-c-vestibulo-original.png" width="1672" height="941" alt="" aria-hidden="true" draggable="false" loading="eager" fetchpriority="high">'+
+ '<img class="c-museo-original-ink-cleanup" src="./assets/museo-c-restauracion-mision1.svg?v=1" alt="" aria-hidden="true" draggable="false">'+
+ '<svg class="c-museo-neutral-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width=".8" opacity=".8"/><path d="M32 6L37 27 58 32 37 37 32 58 27 37 6 32 27 27Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M32 6L37 27 32 32 27 27ZM58 32L37 37 32 32 37 27ZM32 58L27 37 32 32 37 37ZM6 32L27 27 32 32 27 37Z" fill="currentColor" opacity=".72"/><circle cx="32" cy="32" r="3" fill="#d5b16a"/></svg>'+
  inscriptions+lettering+
  '<div class="c-museo-real-data">'+
  '<span class="c-museo-top-team '+nameSize+'" title="'+safeName+'">Taldea: '+safeName+'</span>'+
