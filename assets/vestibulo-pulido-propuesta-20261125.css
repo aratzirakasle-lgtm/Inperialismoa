@@ -245,10 +245,12 @@
  #app-shell.museo-c-enabled .c-museo-toolbar-actions .m1-class-panel{left:0;right:0;margin:auto}
 }
 
-/* Single lower banner assembly. Identical pixels, dimensions and type for all
-   four states; the mission number sets only its horizontal position. */
+/* Compact cartouches at the original painted label line. Recover the actual
+   historical illustrations and the original pointed tips. No extra opaque footer. */
+.c-museo-home .c-museo-original-ink-cleanup{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:2;pointer-events:none;user-select:none}
+.c-museo-home .c-museo-neutral-crest{position:absolute;left:21.86%;top:51.1%;width:2.55%;height:4.54%;transform:translate(-50%,-50%);z-index:2;color:#b79a5b;opacity:.72;pointer-events:none;user-select:none}
 .c-museo-home .c-museo-status-footer{
- position:absolute;z-index:3;top:46.1%;width:11.6%;height:14.6%;
+ position:absolute;z-index:3;top:52.02%;width:11%;height:6.06%;
  transform:translateX(-50%);pointer-events:none;user-select:none;box-sizing:border-box;
 }
 .c-museo-home .c-museo-status-footer[data-banner="1"]{left:21.86%}

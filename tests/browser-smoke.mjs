@@ -363,10 +363,12 @@ async function verifyUniformCartouches(page,expected){
  const footers=page.locator('.c-museo-status-footer');
  assert.equal(await footers.count(),4);await footers.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(im=>im.decode())));
  if(expected)assert.deepEqual(await footers.locator('.c-museo-status-ink').allTextContents(),expected);
+ await page.locator('.c-museo-original-ink-cleanup').evaluate(im=>im.decode());
  const measurements=await footers.evaluateAll(nodes=>nodes.map(el=>{
   const r=el.getBoundingClientRect(),ink=el.querySelector('.c-museo-status-ink'),text=ink.querySelector('text'),style=getComputedStyle(text),b=ink.getBoundingClientRect(),tr=text.getBBox();
-  return {top:r.top,width:r.width,height:r.height,source:el.querySelector('img').getAttribute('src'),font:style.font,color:style.fill,shadow:style.stroke,spacing:style.letterSpacing,inkWidth:b.width,inkHeight:b.height,inkTop:b.top,baseline:text.getAttribute('y'),fit:tr.x>=24&&tr.x+tr.width<=166&&tr.y>=52&&tr.y+tr.height<=102};
+  return {top:r.top,width:r.width,height:r.height,source:el.querySelector('img').getAttribute('src'),font:style.font,color:style.fill,shadow:style.stroke,spacing:style.letterSpacing,inkWidth:b.width,inkHeight:b.height,inkTop:b.top,baseline:text.getAttribute('y'),compact:r.height<=.061*el.parentElement.getBoundingClientRect().height&&r.width<=.111*el.parentElement.getBoundingClientRect().width,fit:tr.x>=24&&tr.x+tr.width<=166&&tr.y>=5&&tr.y+tr.height<=50};
  }));
+ assert.ok(measurements.every(m=>m.compact),'The labels leave the historic paintings visible');
  assert.ok(measurements.every(m=>m.fit),'Every state fits the same cartouche: '+JSON.stringify(measurements));
  for(const m of measurements.slice(1))assert.deepEqual(m,measurements[0],'Exact same image, typography, size and baseline for every mission');
  assert.equal(await page.locator('.c-museo-inscription,.c-museo-engraved-medal,.c-museo-banner-repair').count(),0);

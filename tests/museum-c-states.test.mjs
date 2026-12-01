@@ -96,13 +96,14 @@ test('Lau estandarteen argiztapena egiaztatutako egoeraren araberakoa da',()=>{
 
 test('All four banners always use one single illustrated component, including completed missions',()=>{
  const asset=readFileSync(new URL('../assets/museo-c-cartela-comun.svg',import.meta.url),'utf8');
- assert.match(asset,/viewBox="0 0 190 130"/);assert.doesNotMatch(asset,/<text|BLOKEATUTA|OSATUTA|IREKITA|HASI/);
+ assert.match(asset,/viewBox="0 0 190 58"/);assert.doesNotMatch(asset,/<text|BLOKEATUTA|OSATUTA|IREKITA|HASI/);
  for(const completedIds of [[],[1],[1,2],[1,2,3],[1,2,3,4],[4]])for(const preview of [true,false]){
   const h=renderVestibuloC({completedIds,preview,mission2Open:true,mission3Open:true,mission4Open:true});
   assert.equal((h.match(/class="c-museo-status-footer"/g)||[]).length,4);
   assert.equal((h.match(/museo-c-cartela-comun\.svg/g)||[]).length,4);
   assert.deepEqual(states(h).filter(([,label])=>label==='OSATUTA').map(([id])=>id),completedIds);
-  assert.doesNotMatch(h,/museo-c-restauracion|museo-c-osatuta|c-museo-inscription|c-museo-engraved-medal/);
+  assert.doesNotMatch(h,/museo-c-osatuta|c-museo-inscription|c-museo-engraved-medal/);
+  assert.equal((h.match(/class="c-museo-original-ink-cleanup"/g)||[]).length,1);
  }
 });
 test('Itxiera: lehen misioa amaituta ere bigarrena ezin da ireki',()=>{
@@ -141,3 +142,10 @@ test('M4 follows authoritative authorization; exceptions never award previous mi
 test('Fourth cartouche follows the server and previous earned seals',()=>{const open=renderVestibuloC({mission4Open:true});assert.equal(states(open)[3][1],'HASI');assert.match(open,/c-museo-mobile-mission[^>]*m4-released[^>]*data-mission="4"/);const closed=renderVestibuloC({mission4Open:false});assert.equal(states(closed)[3][1],'BLOKEATUTA');assert.doesNotMatch(closed,/c-museo-m4-release-notice/);const complete=renderVestibuloC({completedIds:[4]});assert.equal(states(complete)[3][1],'OSATUTA');assert.match(complete,/c-museo-m4[^>]*disabled/)});
 
 test('Teacher preview opens every painted portal without awarding seals',()=>{const h=renderVestibuloC({preview:true,completedIds:[],mission2Open:false,mission3Open:false,mission4Open:false});for(const n of [1,2,3,4])assert.match(h,new RegExp('c-museo-m'+n+'[^>]*data-mission="'+n+'"'));assert.match(h,/0 \/ 4 misio osatuta/);assert.match(h,/IRAKASLEAREN AURREBISTA/)});
+
+test('The compact state plaque does not hide the historical scene or the original banner tips',()=>{
+ const css=readFileSync(new URL('../assets/vestibulo-pulido-propuesta-20261125.css',import.meta.url),'utf8');
+ const match=css.match(/\.c-museo-home \.c-museo-status-footer\s*\{[^}]*?top:([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%/);
+ assert.ok(match);const [,top,width,height]=match.map(Number);assert.ok(top>=51.8&&top+height<=58.2);assert.ok(height<=6.1&&width<=11);
+ assert.ok(width*height<=.40*11.6*14.6,'At least 60 percent less covered bounding-box area than the previous footer');
+});
