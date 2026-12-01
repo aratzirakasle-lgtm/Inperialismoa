@@ -38,7 +38,7 @@ async function contextFor(n,{open=true,completedBefore=n-1,empty=false,previousM
 }
 async function waitSaved(p){await p.locator('.m4-save-status').filter({hasText:'Taldearen lana gordeta'}).waitFor()}
 
-async function checkSeal(t,n){await t.page.locator('.m4-mission-plaque.is-current.is-complete').waitFor();assert.equal(t.done.size,n);assert.ok(valid(n,t.draft.answers));assert.deepEqual(t.errors,[])}
+async function checkSeal(t,n){await t.page.locator('.m4-mission-plaque.is-current.is-complete').waitFor();const next=t.page.locator('.m4-continue');await next.waitFor();assert.equal(await next.getAttribute('href'),'./'+(n===6?M4_FINALE:M4_ROOMS[n]));assert.equal(t.done.size,n);assert.ok(valid(n,t.draft.answers));assert.deepEqual(t.errors,[])}
 const shot=(p,n,label)=>p.screenshot({path:'test-output/m4-audit-'+n+'-'+label+'.png',animations:'disabled',fullPage:true});
 const cmd=(p,id)=>p.locator('[data-command="'+id+'"]').click();
 async function finishFromZero(n,t){
@@ -116,7 +116,8 @@ try{
    try{await p.goto(base+M4_ROOMS[n-1]);await p.locator(n===1?'#viewport':'#room').waitFor();
     const status=p.locator('.m4-save-status[data-state="confirmed"]');await status.waitFor();
     const box=await status.boundingBox();assert.ok(box&&box.width<=viewport.width+2&&box.height>=26,'sync strip exceeds viewport');
-    assert.equal(await p.locator('.m4-mission-plaque').count(),6);
+    assert.equal(await p.locator('.m4-mission-plaque').count(),6);assert.equal(await p.locator('.m4-continue').isVisible(),false);
+    if(viewport.width===390&&[1,4].includes(n))assert.equal(await p.locator('.m4-pan-hint').isVisible(),true);
     if(n>1){const note=p.locator('[data-m4-student-note]');assert.equal(await note.count(),1);assert.equal(await note.textContent(),await note.getAttribute('data-m4-student-note'))}
     await shot(p,n,'viewport-'+viewport.width);
     assert.deepEqual(t.errors,[]);

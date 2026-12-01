@@ -57,3 +57,9 @@
 .m4-save-status button[hidden]{display:none!important}.m4-save-status button:focus-visible{outline:2px solid #ffdda0;outline-offset:3px}
 .m4-save-status button:hover{background:#65482d}.m4-finale-link[aria-disabled=true]{color:#b5aa92;background:#292722;border-color:#827762;cursor:default}
 @media(max-width:690px){.m4-save-status{font-size:13px;padding:6px 9px}.m4-save-status button{min-height:44px}.m4-mission-header .m4-mission-plaque{min-height:44px}.m4-mission-mast{flex-wrap:wrap}.m4-mission-heading{white-space:normal}}
+
+/* An explicit continuation, only after the server has confirmed the room. */
+.m4-save-status .m4-continue{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 12px;border:1px solid #c7d495;border-radius:4px;background:linear-gradient(#456f42,#2b4c32);color:#fff3cb;font:700 12px/1.2 Georgia,serif;text-decoration:none;letter-spacing:.025em}
+.m4-save-status .m4-continue[hidden]{display:none!important}.m4-save-status .m4-continue:hover{background:#52794a}.m4-save-status .m4-continue:focus-visible{outline:2px solid #ffdda0;outline-offset:3px}
+.m4-pan-hint{display:none}
+@media(max-width:760px){.m4-pan-hint{display:block;flex-basis:100%;font-size:12px;color:#e5d2ab;font-weight:400}.m4-save-status .m4-continue{min-height:44px}}
