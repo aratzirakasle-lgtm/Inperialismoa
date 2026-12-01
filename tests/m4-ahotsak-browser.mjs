@@ -28,10 +28,10 @@ try{
  const denied=await open('student');await denied.page.locator('#gate').filter({hasText:'Ezin izan da ariketa ireki'}).waitFor();assert.equal(await denied.page.locator('#room').isVisible(),false);await denied.context.close();
  const main=await open('teacher');const p=main.page;await p.locator('#room').waitFor();assert.equal(await p.locator('.m4-mission-plaque').count(),6);
  await shot(p,'01-sarrera');await command(p,'instructions');await shot(p,'02-erronka');await command(p,'gallery');await shot(p,'03-agertokiak');
- await p.locator('[data-context="0"]').click();await p.locator('.context-layout img.art').waitFor();await shot(p,'04-boxerrak');assert.equal(await p.locator('.context-layout img.art').evaluate(im=>im.naturalWidth),575);
- await command(p,'machine');await shot(p,'05-makina1');await machine(p,0);await shot(p,'06-zuzena1');await command(p,'next');
- await shot(p,'07-littlehorn');assert.equal(await p.locator('.context-layout img.art').evaluate(im=>im.naturalWidth),583);
- await command(p,'machine');await shot(p,'08-makina2');await machine(p,1);await shot(p,'09-zuzena2');await command(p,'next');await shot(p,'10-murala');await fillMural(p);await shot(p,'11-murala-osatuta');await command(p,'finish');await shot(p,'12-amaiera');
+ await p.locator('[data-context="0"]').click();await p.locator('.context-layout img.art').waitFor();await shot(p,'04-boxerrak');assert.equal(await p.locator('.context-layout img.art').evaluate(im=>im.naturalWidth),203);
+ await command(p,'machine');await shot(p,'05-makina1');assert.match(await p.locator('.machine-body').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/m4-ahotsak-machine-ref\.avif/);await machine(p,0);await shot(p,'06-zuzena1');await command(p,'next');
+ await shot(p,'07-littlehorn');assert.equal(await p.locator('.context-layout img.art').evaluate(im=>im.naturalWidth),195);
+ await command(p,'machine');await shot(p,'08-makina2');await machine(p,1);await shot(p,'09-zuzena2');await command(p,'next');await shot(p,'10-murala');await fillMural(p);assert.equal(await p.locator('.mural-confirmation .action').isVisible(),true);await shot(p,'11-murala-osatuta');await command(p,'finish');await shot(p,'12-amaiera');
  assert.match(await p.locator('.award-banner').innerText(),/ARIKETA GAINDITUTA/);assert.match(await p.locator('.award-paper .count').innerText(),/1 \/ 6/);
  assert.equal(await p.locator('.m4-mission-plaque.is-complete').count(),1);
  await command(p,'team-progress');await p.locator('.m3-class-dialog[open]').waitFor();await shot(p,'13-taldeak');await p.locator('.m3-class-dialog .m1-class-close').click();
