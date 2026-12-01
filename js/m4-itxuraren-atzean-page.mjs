@@ -89,7 +89,7 @@ function renderFinal(){session?.save();
  $('evidence-count').textContent=s.evidence.size+' / 3';$('check3').disabled=s.passed[2]||!s.claim||s.evidence.size!==3;$('clear3').disabled=s.passed[2];
 }
 function reset(){s=createState();if(directPhase3){s.passed[0]=true;s.passed[1]=true;}selected=null;drag=null;move(50,50);drawClues();renderLinks();renderFinal();note('clue-note','Mugitu lentea koadroaren gainetik.');note('relation-note','Hautatu aztarna bat, ondoren dagokion ondorioa.');note('final-note',directPhase3?'3. fasearen aurrebista · Hautatu kartel bat eta hiru froga.':'Hautatu kartel bat eta hiru froga.');go(directPhase3?3:1)}
-function deny(){session?.dispose();session=null;missionHeader?.destroy();missionHeader=null;authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Irakaslearen saioa behar da. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
+function deny(){session?.dispose();session=null;missionHeader?.destroy();missionHeader=null;authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
 $('painting').addEventListener('pointermove',e=>{if(authorized&&(e.pointerType==='mouse'||e.buttons))point(e)});
 $('painting').addEventListener('pointerdown',e=>{if(authorized)point(e)});
 $('painting').addEventListener('click',()=>inspect());

@@ -16,6 +16,7 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
   status.text.textContent=state.completedAt?'✓ Ariketa gaindituta':state.checking?'Erantzunak egiaztatzen…':state.conflicts.length?'Taldekide batek aldaketak egin ditu. Aukeratu zein bertsio mantendu.':state.status==='error'?((!storage||state.storageError)?'Errorea · ezin izan dira aldaketak gailuan gorde.':'Konexio-arazoa · aldaketak gailuan gordeta.') :state.status==='confirmed'?'✓ Taldearen lana gordeta.':'Taldearen lana gordetzen…';
   if(state.conflicts.length){for(const dialog of document.querySelectorAll('dialog[open]')){dialog.returnValue='';dialog.close()}}
   status.local.hidden=status.remote.hidden=!state.conflicts.length;
+  status.next.hidden=!state.completedAt;
   status.retry.hidden=state.status!=='error'||state.conflicts.length>0;
  };
  identity=await openMission4Room(db,{preview:isTeacherPreview(),exercise,storage,notify:paint});
@@ -59,12 +60,14 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
   const local=button('Nire aldaketak mantendu',()=>{if(store.resolve('local')){apply();void store.flush()}});
   const remote=button('Taldearen bertsioa hartu',()=>{if(store.resolve('remote')){apply();void store.flush()}});
   const retry=button('Saiatu berriro',()=>void refresh());
-  status={root,text,local,remote,retry};host.append(root);paint(store.state);
+  const next=document.createElement('a');next.className='m4-continue';next.href=mission4Route(exercise+1);next.textContent=exercise===6?'IV. ZIGILUA ETA DOMINA ›':'HURRENGO ARETOA ›';next.setAttribute('aria-label',exercise===6?'Ikusi laugarren zigilua eta domina':'Jarraitu '+(exercise+1)+'. ariketara');next.hidden=true;root.append(next);
+  if(exercise===1||exercise===4){const hint=document.createElement('span');hint.className='m4-pan-hint';hint.textContent='↔ Mugitu aretoa alboetara kontrol guztiak ikusteko.';root.append(hint);const viewport=exercise===1?document.getElementById('viewport'):room?.querySelector('.viewport');if(viewport){viewport.tabIndex=0;viewport.setAttribute('aria-label','Erakusketa panoramikoa; mugitu alboetara')}}
+  status={root,text,local,remote,retry,next};host.append(root);paint(store.state);
   for(const type of ['click','keydown','pointerdown','drop','dragstart'])document.addEventListener(type,guard,true);
   window.addEventListener('online',refresh);timer=setInterval(refresh,5000);
  }
  window.addEventListener('pagehide',hide);
- if(!identity.preview){for(const a of document.querySelectorAll('a[href*="teacherpanel"]'))a.href=M4_HOME;}
+ if(!identity.preview){for(const a of document.querySelectorAll('a[href*="teacherpanel"]'))a.href=M4_HOME;for(const note of document.querySelectorAll('[data-m4-student-note]'))note.textContent=note.dataset.m4StudentNote;}
  return {preview:identity.preview,userId:identity.userId,header,store,home,route:n=>mission4Route(n,{preview:identity.preview}),apply,save,submit,dispose,get confirmed(){return !!store?.state.completedAt}};
 }
 export function mission4SubmitMessage(status){return status==='rejected'?'Erantzunen bat ez da zuzena. Berrikusi eta saiatu berriro.':status==='conflict'?'Taldearen aldaketak sinkronizatu behar dira.':'Ezin izan da egiaztatu. Saiatu berriro konexioa berreskuratzean.'}
