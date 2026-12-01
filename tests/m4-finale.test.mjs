@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=readFileSync(new URL('../js/m4-finale.mjs',import.meta.url),'utf8');const fn=new Function(src.slice(src.indexOf('export function finaleState'),src.indexOf('function render()')).replace('export ','')+';return finaleState')();test('final award requires exactly all six completed exercises',()=>{for(let mask=0;mask<64;mask++){const done=new Set(Array.from({length:6},(_,i)=>i+1).filter(n=>mask&(1<<(n-1))));assert.equal(fn(done).complete,mask===63);assert.equal(fn(done).count,done.size)}assert.equal(fn(new Set([1,2,3,4,5,9])).complete,false)});

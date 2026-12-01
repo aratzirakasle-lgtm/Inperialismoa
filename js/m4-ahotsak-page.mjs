@@ -1,5 +1,5 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
-import {mountMission4Header,readMission4Progress} from './m4-mission-header.mjs?v=29';
+import {mountMission4Header,readMission4Progress} from './m4-mission-header.mjs?v=30';
 import {FIELDS,CASES,COLUMNS,CARDS,BANK,fresh,restore,verifyWheels,cycle,findCard,putCard,removeCard,verifyMural,exerciseComplete} from './m4-ahotsak.mjs?v=1';
 const $=id=>document.getElementById(id);
 let s=fresh(),authorized=false,userId=null,header=null,screen='intro',phase=0,selected=null,dragged=null,feedback='',kind='';
@@ -64,7 +64,7 @@ function mural(){
 }
 function finish(){
  const count=readMission4Progress(sessionStorage,userId).size,all=count===6&&exerciseComplete(s);
- return '<section class="panel finish-stage scene"><div class="award-layout"><h2 class="award-heading">6. ISILARAZI GABEKO AHOTSAK</h2><img class="award-medal" src="./assets/m4-ahotsak-award.svg" alt="" width="800" height="800"><div class="award-banner">✓ ARIKETA GAINDITUTA</div><article class="paper award-paper"><p>Inperialismoaren menpeko herriek ez zuten menderatzea erresistentziarik gabe onartu. Antolatu eta aurre egin zioten. Haien ahotsak ez ziren isilarazi.</p><div class="mission-ribbon">'+(all?'4. MISIOA GAINDITUTA':'4. MISIOA')+'</div><p class="count">'+count+' / 6 ariketa gaindituta</p></article><div class="actions award-actions"><a class="action gold" href="./index.html?teacherpanel=1#mission4">NIRE AURRERAPENA</a>'+button('TALDEEN AURRERAPENA','team-progress','gold')+'<a class="action" href="./index.html?teacherpanel=1#mission4">MUSEORA ITZULI ›</a></div></div></section>'
+ return '<section class="panel finish-stage scene"><div class="award-layout"><h2 class="award-heading">6. ISILARAZI GABEKO AHOTSAK</h2><img class="award-medal" src="./assets/m4-ahotsak-award.svg" alt="" width="800" height="800"><div class="award-banner">✓ ARIKETA GAINDITUTA</div><article class="paper award-paper"><p>Inperialismoaren menpeko herriek ez zuten menderatzea erresistentziarik gabe onartu. Antolatu eta aurre egin zioten. Haien ahotsak ez ziren isilarazi.</p><div class="mission-ribbon">'+(all?'4. MISIOA GAINDITUTA':'4. MISIOA')+'</div><p class="count">'+count+' / 6 ariketa gaindituta</p></article><div class="actions award-actions">'+(all?'<a class="action green" href="./inperioen-itzalak-amaiera.html?preview=1&v=1">AMAIERAKO ZEREMONIA ›</a>':'')+'<a class="action gold" href="./index.html?teacherpanel=1#mission4">NIRE AURRERAPENA</a>'+button('TALDEEN AURRERAPENA','team-progress','gold')+'<a class="action" href="./index.html?teacherpanel=1#mission4">MUSEORA ITZULI ›</a></div></div></section>'
 }
 function render(){
  paintNav();const map={intro,instructions,gallery,context,machine,mural,finish};

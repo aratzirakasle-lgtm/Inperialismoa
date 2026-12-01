@@ -6,7 +6,7 @@ export const M4_EXERCISES=Object.freeze([
  {number:3,roman:'III',title:'Itxuraren atzean',href:'./itxuraren-atzean.html?preview=1&v=ahotsak1'},
  {number:4,roman:'IV',title:'Mugen ebakuntza',href:'./mugen-ebakuntza.html?preview=1&v=ahotsak1'},
  {number:5,roman:'V',title:'Naturaren orbainak',href:'./naturaren-orbainak.html?preview=1&v=ahotsak1'},
- {number:6,roman:'VI',title:'Isilarazi gabeko ahotsak',href:'./isilarazi-gabeko-ahotsak.html?preview=1&v=ahotsak3'}
+ {number:6,roman:'VI',title:'Isilarazi gabeko ahotsak',href:'./isilarazi-gabeko-ahotsak.html?preview=1&v=8'}
 ]);
 export function readMission4Progress(storage,userId){
  try{const values=JSON.parse(storage.getItem('m4-preview-completion-v1:'+userId)||'[]');
@@ -21,7 +21,7 @@ export function changeMission4Progress(storage,userId,number,complete){
 export function mission4State(number,current,done){return {complete:done.has(number),current:number===current}}
 let mounted=null;
 function ensureStyle(){
- const sheets=[['m4-mission-header-style','./assets/m4-mission-header.css?v=26'],['m4-classroom-base-style','./assets/m1-classroom-progress.css?v=20261125-emblems2'],['m4-classroom-dialog-style','./assets/m3-classroom-progress.css?v=m4-taldeak1']];
+ const sheets=[['m4-mission-header-style','./assets/m4-mission-header.css?v=30'],['m4-classroom-base-style','./assets/m1-classroom-progress.css?v=20261125-emblems2'],['m4-classroom-dialog-style','./assets/m3-classroom-progress.css?v=m4-taldeak1']];
  for(const [id,href] of sheets){if(document.getElementById(id)||document.querySelector('link[href="'+href+'"]'))continue;const link=document.createElement('link');link.id=id;link.rel='stylesheet';link.href=href;document.head.append(link)}
 }
 function element(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node}
@@ -39,9 +39,11 @@ export function mountMission4Header(host,current,userId,{preview=true,loadRows,t
   const medallion=element('span','m4-mission-medallion',e.roman);medallion.setAttribute('aria-hidden','true');
   const copy=element('span','m4-mission-copy'),name=element('strong','m4-mission-name',e.title),state=element('span','m4-mission-state');copy.append(name,state);a.append(medallion,copy);nav.append(a);return {a,medallion,state,e}
  });
+ const finale=element('a','m4-finale-link','IV · Amaierako zeremonia');finale.href='./inperioen-itzalak-amaiera.html?preview=1&v=1';mast.append(finale);
  root.append(mast,nav);host.replaceChildren(root);
  const disposeClassProgress=mountMission3ClassProgress(mast,{missionId:4,preview,loadRows,teamId,classId});
  function paint(){
+  finale.classList.toggle('is-ready',done.size===6);finale.textContent=done.size===6?'✓ Amaierako zeremonia':'IV · Amaierako aretoa';
   count.textContent=done.size+' / 6';count.setAttribute('aria-label',done.size+' / 6 ariketa gaindituta');
   for(const {a,medallion,state,e} of cards){
    const flags=mission4State(e.number,current,done);
