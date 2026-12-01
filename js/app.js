@@ -4,7 +4,7 @@ import {renderMission3Observations,tickMission3Timers} from './m3-teacher-observ
 import { renderTeacherLiveProgress,indexTeacherActivity } from "./teacher-live-progress.js?v=20261124-atlas2";
 import { startClassAccess, stopClassAccess, renderClassAccessControls } from "./class-access.js?v=20261124-access2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_MODE } from "./config.js";
-import { renderVestibuloC } from "./vestibulo-c-auth.js?v=m4-globe1";
+import { renderVestibuloC } from "./vestibulo-c-auth.js?v=grabatuak2";
 import { renderMission1ClassProgress } from "./classroom-progress.js?v=m3-taldeak1";
 import { renderTeacherRoster } from "./teacher-roster.js?v=20261124-4b1";
 import { mountClassroomProgressPanel, unmountClassroomProgressPanel } from "./classroom-progress-overlay.js?v=20261125-emblems2";
@@ -69,7 +69,7 @@ function closeModal(){atlasRequest++;const atlas=$('#expedition-live');if(atlas)
  if(issuedClassCredentials.length){issuedClassCredentials=[];$("#modal-body").textContent="";}
 }
 function switchScreen(logged){if(!logged){if($('#expedition-live'))closeModal();walletContext(null);stopClassAccess();if($('#m1-class-modal-board')){closeModal();$('#modal-body').textContent='';}issuedClassCredentials=[];classStudentRoster=[];unmountClassroomProgressPanel();$("#view")?.__galleryCleanup?.();teacherPreview=false;teacherPreviewTeamId=null}$("#loading").hidden=true;$("#login-screen").hidden=logged;$("#app-shell").hidden=!logged;$("#demo-banner").hidden=!demo;$("#demo-access").hidden=!demo;$("#mode-badge").hidden=!demo;if(logged)render()}
-function render(){if(!user)return;if(!(currentMission===0&&conceptCHome&&!accountIsTeacher()))unmountClassroomProgressPanel();const showGallery=currentMission===1&&!galleryQuestionsOpen&&!isTeacher();if(!showGallery&&$("#view").__galleryCleanup)$("#view").__galleryCleanup();$("#app-shell").classList.toggle("gallery-active",showGallery);$("#app-shell").classList.toggle("museum-replica-home",!isTeacher()&&currentMission===0&&!conceptCHome);$("#app-shell").classList.toggle("museo-c-enabled",!isTeacher()&&currentMission===0&&conceptCHome&&!!viewTeamId());$("#topbar-user").textContent=displayName();$("#team-summary").innerHTML=isTeacher()?'<div class="team-name">Irakaslearen ikuspegia</div><p class="team-members">Kudeaketa eta jarraipen pribatua</p>':('<div class="team-name">'+esc(mine()?.name||"Taldea")+'</div><div class="team-members">'+(mine()?.members||[]).map(esc).join(" · ")+'</div><div class="team-progress"><span style="width:'+Math.round(100*[1,2,3,4].filter(id=>completed(viewTeamId(),id)).length/4)+'%"></span></div><div class="team-members">'+[1,2,3,4].filter(id=>completed(viewTeamId(),id)).length+' / 4 misio osatuta</div>');$("#mission-count").textContent=isTeacher()?missions.length:4;
+function render(){if(!user)return;if(!(currentMission===0&&conceptCHome&&!accountIsTeacher()))unmountClassroomProgressPanel();const showGallery=currentMission===1&&!galleryQuestionsOpen&&!isTeacher();if(!showGallery&&$("#view").__galleryCleanup)$("#view").__galleryCleanup();$("#app-shell").classList.toggle("gallery-active",showGallery);$("#app-shell").classList.toggle("museum-replica-home",!isTeacher()&&currentMission===0&&!conceptCHome);$("#app-shell").classList.toggle("museo-c-enabled",!isTeacher()&&currentMission===0&&conceptCHome&&(!!viewTeamId()||teacherPreview));$("#topbar-user").textContent=displayName();$("#team-summary").innerHTML=isTeacher()?'<div class="team-name">Irakaslearen ikuspegia</div><p class="team-members">Kudeaketa eta jarraipen pribatua</p>':('<div class="team-name">'+esc(mine()?.name||"Taldea")+'</div><div class="team-members">'+(mine()?.members||[]).map(esc).join(" · ")+'</div><div class="team-progress"><span style="width:'+Math.round(100*[1,2,3,4].filter(id=>completed(viewTeamId(),id)).length/4)+'%"></span></div><div class="team-members">'+[1,2,3,4].filter(id=>completed(viewTeamId(),id)).length+' / 4 misio osatuta</div>');$("#mission-count").textContent=isTeacher()?missions.length:4;
 $("#mission-nav").innerHTML=(isTeacher()?'<button class="nav-mission '+(currentMission===0&&!teacherPreview?'active':'')+'" data-view="teacher"><span class="nav-number">⌂</span><span class="nav-title">Irakaslearen panela</span></button><button class="nav-mission '+(teacherPreview?'active':'')+'" data-view="preview"><span class="nav-number">👁</span><span class="nav-title">Ikaslearen ikuspegia</span></button>':'<button class="nav-mission '+(currentMission===0?'active':'')+'" data-view="home"><span class="nav-number">⌂</span><span class="nav-title">Nire espedizioa</span></button>')+(isTeacher()?missions:missions.filter(m=>m.id>=1&&m.id<=4)).map(m=>{const locked=!available(m.id),done=!isTeacher()&&completed(viewTeamId(),m.id);return '<button class="nav-mission '+(currentMission===m.id?'active ':'')+(done?'done':'')+'" data-mission="'+m.id+'" '+(locked?'disabled':'')+'><span class="nav-number">'+(done?'✓':locked?'🔒':m.id)+'</span><span><span class="nav-title">'+esc(m.title)+'</span><br><span class="nav-sub">'+(done?'Osatuta':m.id===3&&!accountIsTeacher()&&mission3Open?(locked?'IREKITA · Amaitu II. misioa':'IREKITA · HASI'):locked?(m.id>=3?'Prestatzen':'Blokeatuta'):'Eskuragarri')+'</span></span></button>'}).join("");
 paintScoreboard();
 if(isTeacher()&&currentMission===0)renderTeacher();else if(currentMission===0)renderHome();else if(currentMission===6)renderFinal();else renderMission();
@@ -188,7 +188,7 @@ window.addEventListener('online',refreshClassProgressWhenVisible);
 document.addEventListener('visibilitychange',refreshClassProgressWhenVisible);
 function pageHeading(eyebrow,title,desc,pill){return '<div class="page-top"><div><div class="eyebrow">'+esc(eyebrow)+'</div><h1>'+esc(title)+'</h1><p class="page-desc">'+esc(desc)+'</p></div>'+(pill?'<span class="step-pill">'+esc(pill)+'</span>':'')+'</div>'}
 function renderHome(){
- if(conceptCHome && viewTeamId()){
+ if(conceptCHome && (viewTeamId()||teacherPreview)){
   if(!demo&&!accountIsTeacher()&&db&&!document.querySelector('.m1-class-widget'))
     mountClassroomProgressPanel(db,viewTeamId());
   const id=viewTeamId();
@@ -328,7 +328,7 @@ function previewExpedition(team){
  return {completedIds:earned,completedAt:{},steps:[earned.includes(1)?[1,2,3,4,5]:[...m1Pieces(team)],earned.includes(2)?[1,2,3,4,5]:[],null,null],known:[true,true,false,false],next:earned.includes(2)?0:earned.includes(1)?2:1};
 }
 async function openExpedition(mode='atlas'){
- const team=viewTeamId();if(!team||!user)return;
+ const team=viewTeamId();if(!user||(!team&&!teacherPreview))return;
  const request=++atlasRequest,forUser=user.id,preview=teacherPreview,sim=demo;
  const teamName=mine()?.name||'Taldea',open=mission2Open||accountIsTeacher()||demo;
  const ownProfiles=profiles.filter(p=>p.role==='student'&&p.team_id===team).map(p=>p.display_name);
@@ -342,6 +342,7 @@ async function openExpedition(mode='atlas'){
    const photo=new URLSearchParams(location.search).get('atlas')!=='classic'&&matchMedia('(min-width:1100px) and (min-height:620px)').matches;
    const renderAtlas=layout=>renderExpedition({teamName,memberNames,summary,preview,demo:sim,layout});
    node.innerHTML=renderAtlas(photo?'photo':'classic');
+   if(preview&&accountIsTeacher()){const nav=document.createElement('nav');nav.className='atlas-preview-missions';nav.setAttribute('aria-label','Irakaslearen aurrebista: lau misioak');nav.innerHTML=[1,2,3,4].map(n=>'<button type="button" class="btn outline" data-atlas-preview-mission="'+n+'">'+n+'. MISIOA · IREKITA</button>').join('');node.prepend(nav)}
    const art=activateAtlasPhoto(node);
    if(art){const fallback=()=>{if(art.isConnected&&node.isConnected)node.innerHTML=renderAtlas('classic')};art.addEventListener('error',fallback,{once:true});if(art.complete&&!art.naturalWidth)fallback();}
   }
@@ -540,6 +541,7 @@ async function releaseCountry(code){if(!isTeacher())return;try{if(demo){const id
 async function downloadSubmission(id){const sub=submissions.find(s=>String(s.id)===String(id));if(!sub||!isTeacher())return;const {data,error}=await db.storage.from("entregas").createSignedUrl(sub.file_path,60);if(error)return toast(error.message);window.open(data.signedUrl,"_blank","noopener,noreferrer")}
 async function changeMission(id){
  if(!available(id))return toast("Misio hau oraindik blokeatuta dago.");
+ if(id===4&&accountIsTeacher()&&teacherPreview&&!demo){location.assign(mission4Route(1,{preview:true}));return;}
  if(id===4&&!accountIsTeacher()&&!demo){const uid=user?.id,team=viewTeamId();try{const access=await db.rpc('mission4_access_status',{});if(uid!==user?.id||team!==viewTeamId())return;if(access.error)throw access.error;if(access.data!==true){mission4Open=false;render();toast('4. misioa itxita dago. Irakasleari galdetu.');return}const done=await readMission4Completions(db,team);if(uid!==user?.id||team!==viewTeamId())return;if(!mission4Open){toast('4. misioa itxita dago.');return}const next=[1,2,3,4,5,6].find(n=>!done.has(n))||7;location.assign(mission4Route(next))}catch{toast("Ezin izan da taldearen aurrerapena kargatu. Saiatu berriro.")}return;}
  if(id===3){if(accountIsTeacher()){location.assign('./berlingo-areto-sekretua.html?preview=1');return;}const team=viewTeamId(),uid=user?.id;let room=1;try{const result=await db.from('mission3_exercise_completions').select('exercise').eq('team_id',team);if(!result.error){const done=new Set((result.data||[]).map(r=>Number(r.exercise)));room=[1,2,3,4,5,6].find(n=>!done.has(n))||6;}}catch{}if(user?.id!==uid||!mission3Open)return;const stations={2:'fachoda',3:'atlas',4:'enigma',5:'cinema'};location.assign(room===6?'./historiaren-epaimahaia.html':'./berlingo-areto-sekretua.html'+(stations[room]?'?station='+stations[room]:''));return;}
  // A student entering from the museum resumes the first unfinished exercise.
@@ -640,6 +642,7 @@ async function setSession({freshLogin=false}={}){const {data:{user:authUser}}=aw
   const url=new URL(location.href);if(conceptCHome)url.searchParams.delete("museo");url.hash="";
   history.replaceState(null,"",url.pathname+url.search);
  }
+ else if(accountIsTeacher()&&new URLSearchParams(location.search).get('aurrebista')==='1'&&!hash){const selected=teams.find(t=>t.name==='Exploradores')||teams[0];teacherPreviewTeamId=selected?.id||null;teacherPreview=true;currentMission=0;galleryQuestionsOpen=false;conceptCHome=true}
  else if(accountIsTeacher()&&hash==="#mission4"){teacherPreview=false;teacherPreviewTeamId=null;currentMission=4;galleryQuestionsOpen=false}
  else if(accountIsTeacher()&&hash==="#teacherpreviewgallery"){const selected=teams.find(t=>t.name==="Exploradores")||teams[0];teacherPreviewTeamId=selected?.id||null;teacherPreview=true;currentMission=1;galleryQuestionsOpen=false}
  else if(!accountIsTeacher()&&hash==="#mission2"&&available(2)){currentMission=2;galleryQuestionsOpen=false}
@@ -689,6 +692,7 @@ if(b.hasAttribute("data-c-toggle")){
   currentMission=0;render();return;
 }
 if(b.hasAttribute("data-atlas-close")){closeModal();return;}
+if(b.dataset.atlasPreviewMission&&accountIsTeacher()&&teacherPreview){const n=Number(b.dataset.atlasPreviewMission);if([1,2,3,4].includes(n)){closeModal();changeMission(n)}return}
 if(b.dataset.atlasContinue){
  const n=Number(b.dataset.atlasContinue),step=Number(b.dataset.atlasStep);
  if(![1,2,3,4].includes(n))return;

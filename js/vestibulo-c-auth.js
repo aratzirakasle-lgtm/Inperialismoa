@@ -14,13 +14,13 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
  const done=new Set(completedIds.filter(id=>id===1||id===2||id===3||id===4));
  const complete1=done.has(1),complete2=done.has(2),complete3=done.has(3),complete4=done.has(4);
  const count=done.size,pct=count*25;
- const canEnter2=mission2Open&&complete1;
- const canEnter3=mission3Open&&complete1&&complete2;
+ const canEnter2=preview||mission2Open&&complete1;
+ const canEnter3=preview||mission3Open&&complete1&&complete2;
  // mission4Open is the authoritative access RPC, including the class exception.
- const canEnter4=mission4Open;
- const nextId=canEnter4&&!complete4?4:complete1?(complete2?(complete3?(complete4?0:4):3):2):1;
+ const canEnter4=preview||mission4Open;
+ const nextId=preview?([1,2,3,4].find(id=>!done.has(id))||0):canEnter4&&!complete4?4:complete1?(complete2?(complete3?(complete4?0:4):3):2):1;
  const activeId=nextId===1?1:nextId===2&&canEnter2?2:nextId===3&&canEnter3?3:nextId===4&&canEnter4?4:0;
- const nextLabel=nextId?nextId+'. Misioa:\n'+display[nextId].title+((nextId===2&&!mission2Open)||(nextId===3&&!mission3Open)||(nextId===4&&!mission4Open)?'\n(Blokeatuta)':''):"Lau misioak osatuta";
+ const nextLabel=nextId?nextId+'. Misioa:\n'+display[nextId].title+((nextId===2&&!canEnter2)||(nextId===3&&!canEnter3)||(nextId===4&&!canEnter4)?'\n(Blokeatuta)':''):"Lau misioak osatuta";
  const rawName=String(teamName||"Taldea").trim().slice(0,80)||"Taldea";
  const safeName=esc(rawName);
  const nameSize=rawName.length>18?"smaller":rawName.length>12?"small":"";
@@ -54,16 +54,18 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
  // Tinta sobre el material original. Los candados de M3/M4 ya están en la pintura.
  const lock='<svg viewBox="0 0 24 26" fill="none" aria-hidden="true" focusable="false"><path d="M6 11V7a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="2.5"/><rect x="3" y="10" width="18" height="14" rx="2.5" fill="currentColor"/><path d="M12 15v4" stroke="#d4b170" stroke-width="2" stroke-linecap="round"/></svg>';
  const inscription=(id,label,active)=>'<span class="c-museo-inscription c-museo-inscription-'+id+(active?' is-next':' is-locked')+'" aria-hidden="true">'+label+'</span>';
- const inscriptions=(complete1?'':inscription(1,'HASI',true))+(complete2?'':inscription(2,activeId===2?'HASI':lock+'<span>BLOKEATUTA</span>',activeId===2));
+ const compass='<svg class="c-museo-engraved-compass" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width=".8" opacity=".8"/><path d="M32 6L37 27 58 32 37 37 32 58 27 37 6 32 27 27Z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M32 6L37 27 32 32 27 27ZM58 32L37 37 32 32 37 27ZM32 58L27 37 32 32 37 37ZM6 32L27 27 32 32 27 37Z" fill="currentColor" opacity=".72"/><circle cx="32" cy="32" r="3" fill="#d5b16a"/></svg>';
+ const inscriptions=(complete1?'':compass+inscription(1,activeId===1?'HASI':'IREKITA',true))+(complete2?'':inscription(2,canEnter2?(activeId===2?'HASI':'IREKITA'):lock+'<span>BLOKEATUTA</span>',canEnter2));
+ const medal=(id,complete,open)=>'<span class="c-museo-m'+id+'-live c-museo-engraved-medal '+(complete?'is-complete':open?'is-open':'is-locked')+'" aria-hidden="true">'+(complete?'<i>✓</i><b>OSATUTA</b>':open?'<b>IREKITA</b><i>'+(activeId===id?'HASI':'✦')+'</i>':lock+'<b>BLOKEATUTA</b>')+'</span>';
  const lettering=[1,2,3,4].map(id=>{
   const titles={1:'Aurrekarriak\neta oinarriak',2:'Inperialismoaren\nfaktoreak',3:'Inperioen\nbanaketa',4:'Inperioen\nItzalak'};
   return '<div class="c-museo-mission-lettering c-museo-mission-lettering-'+id+'" aria-hidden="true"><span class="c-museo-mission-heading">'+id+'. MISIOA</span><span class="c-museo-mission-title">'+esc(titles[id])+'</span></div>';
  }).join('');
  const mobileMissions=[1,2,3,4].map(id=>{
   const doneMission=done.has(id);
-  const published=id<=3||mission4Open||complete4;
+  const published=id<=3||canEnter4||complete4;
   const unlocked=id===1||id===2&&canEnter2||id===3&&canEnter3||id===4&&canEnter4;
-  const state=!published?'Itxita':doneMission?'Osatuta':id===3&&mission3Open?(canEnter3?'IREKITA · HASI':'IREKITA · Amaitu II. misioa'):id===4&&canEnter4?'IREKITA · HASI':id===activeId?'HASI':'Blokeatuta';
+  const state=doneMission?'Osatuta':unlocked?(id===activeId?'IREKITA · HASI':'IREKITA'):'BLOKEATUTA';
   return '<button type="button" class="c-museo-mobile-mission'+(id===activeId?' is-next':'')+(id===3&&mission3Open&&!doneMission?' m3-released':id===4&&canEnter4&&!doneMission?' m4-released':'')+'" '+(published&&unlocked?'data-mission="'+id+'"':'disabled')+'><span class="c-museo-mobile-index">'+String(id).padStart(2,'0')+'</span><span class="c-museo-mobile-info"><strong>'+esc(display[id].title)+'</strong><small>'+state+'</small></span><span class="c-museo-mobile-mark" aria-hidden="true">'+(doneMission?'✓':!published||!unlocked?'🔒':'→')+'</span></button>';
  }).join('');
  const toolbar='<div class="c-museo-toolbar"><span class="c-museo-toolbar-brand">✦ MUSEO DIGITALA <span>· 4 MISIO</span></span>'+
@@ -80,8 +82,7 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
  return '<div class="c-museo-home" lang="eu">'+
  '<div class="c-museo-stage" aria-label="Ongi etorri, ikertzaileak. Inperialismoaren garaia. Lau misioko museoa">'+
  '<img class="c-museo-picture" src="./assets/museo-c-vestibulo-original.png" width="1672" height="941" alt="" aria-hidden="true" draggable="false" loading="eager" fetchpriority="high">'+
- restoration1+restoration2+inscriptions+lettering+(complete3||mission3Open?'<span class="c-museo-m3-live'+(complete3?' is-complete':canEnter3?' is-open':' is-waiting')+'" aria-hidden="true">'+(complete3?'✓ OSATUTA':canEnter3?'🔓 IREKITA · HASI':'🔓 IREKITA')+'</span>':'')+
- (complete4||canEnter4?'<span class="c-museo-m4-live'+(complete4?' is-complete':' is-open')+'" aria-hidden="true">'+(complete4?'✓ OSATUTA':'🔓 IREKITA · HASI')+'</span>':'')+
+ restoration1+restoration2+inscriptions+lettering+medal(3,complete3,canEnter3)+medal(4,complete4,canEnter4)+
  '<div class="c-museo-real-data">'+
  '<span class="c-museo-top-team '+nameSize+'" title="'+safeName+'">Taldea: '+safeName+'</span>'+
  '<span class="c-museo-book-name '+nameSize+'" title="'+safeName+'">'+safeName+'</span>'+ 
@@ -94,7 +95,7 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
  '</div>'+
  '<div class="c-museo-hotspots">'+zones+'</div></div>'+toolbar+
  '<section class="c-museo-mobile-guide" aria-label="Misioen nabigazioa"><h1 class="c-museo-mobile-welcome">Ongi etorri, ikertzaileak</h1><div class="c-museo-mobile-summary"><button type="button" class="c-museo-mobile-atlas" data-c-globe="1" aria-haspopup="dialog">✧ Ikertzailearen atlasa · Pasaportea</button><h2>Taldearen espedientea</h2><strong>'+safeName+'</strong><p>'+count+' / 4 misio osatuta · '+pct+' %</p><div class="c-museo-mobile-progress" role="img" aria-label="'+pct+' % aurrerapena"><span style="width:'+pct+'%"></span></div><p><b>Hurrengo erronka:</b> '+esc(nextLabel).replace(/\n/g,' ')+'</p></div><h2>Misioen aretoak</h2><div class="c-museo-mobile-missions">'+mobileMissions+'</div></section>'+ 
- '<p class="c-museo-footer">Zuen taldearen benetako aurrerapena azaltzen da. '+(canEnter4?'4. misioa irekita dago.':'4. misioa itxita dago.')+'</p>'+
+ '<p class="c-museo-footer">'+(preview?'Irakaslearen aurrebista · Lau misioak ikus daitezke. Ez da ikasleen aurrerapenik gordetzen.':'Zuen taldearen benetako aurrerapena azaltzen da. '+(canEnter4?'4. misioa irekita dago.':'4. misioa itxita dago.'))+'</p>'+
  '</div>';
 }
 export const C_MUSEO_TITULUAK=Object.freeze(Object.fromEntries(Object.entries(display).map(([id,v])=>[id,v.title])));

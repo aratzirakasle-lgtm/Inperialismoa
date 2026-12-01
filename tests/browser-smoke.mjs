@@ -360,6 +360,7 @@ async function open(role,path,viewport={width:1365,height:900}){
  return {page,context,errors};
 }
 async function scenario(name,fn){
+ if(process.env.SMOKE_ONLY&&!name.includes(process.env.SMOKE_ONLY))return;
  try{await fn();passed++;console.log('✓ '+name)}
  catch(error){failed++;console.error('✗ '+name+'\n'+(error.stack||error))}
 }
@@ -574,7 +575,8 @@ try{
          radius:s.borderRadius,width:r.width,height:r.height,top:r.top};
      }));
      assert.equal(plaqueStyles.length,2);
-     assert.deepEqual(plaqueStyles[0],plaqueStyles[1],'HASI y BLOKEATUTA usan cartelas gemelas');
+     for(const plaque of plaqueStyles){assert.equal(plaque.background,'none');assert.match(plaque.border,/^0px none/);assert.equal(plaque.radius,'0px');assert.ok(plaque.width<170&&plaque.height<38,'Inscripción limitada a la cartela original')}
+     assert.ok(plaqueStyles[0].width<plaqueStyles[1].width,'Cada inscripción respeta su soporte original');
      assert.equal(await page.locator('.c-museo-m2').isDisabled(),true);
      for(const id of [2,3,4]){
        const state=await page.locator('.c-museo-m'+id).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,shade:Number(getComputedStyle(el,'::before').opacity)}));
@@ -742,6 +744,22 @@ try{
       if(enabled){await page.locator('.c-museo-globe').click();await page.locator('[data-atlas-continue="4"][data-atlas-step="3"]').waitFor();assert.equal(await page.locator('.atlas-mission.is-active .atlas-steps .sealed').count(),2);await page.route('**/itxuraren-atzean.html',r=>r.fulfill({contentType:'text/html',body:'<p>room III destination</p>'}));await page.locator('[data-atlas-continue="4"]').click();await page.waitForURL('**/itxuraren-atzean.html')}
       assert.deepEqual(errors,[]);
     }finally{await context.close()}
+   }
+ });
+ await scenario('Vestíbulo grabado: cuatro misiones docentes y estados reales',async()=>{
+   await mkdir('test-output',{recursive:true});
+   const target={1:null,2:'inperialismoaren-faktoreak.html',3:'berlingo-areto-sekretua.html',4:'boterearen-makina.html'};
+   for(const n of [1,2,3,4]){
+    const {page,context,errors}=await open('teacher','index.html?aurrebista=1&smoke_m2_closed=1',{width:1540,height:960});
+    try{await waitVisible(page,'.c-museo-stage');assert.match(await page.locator('.c-museo-preview-tag').innerText(),/IRAKASLEAREN AURREBISTA/);assert.equal(await page.locator('.c-museo-portal:enabled').count(),4);await page.locator('.c-museo-picture').evaluate(im=>im.decode());
+     if(n===1){await page.screenshot({path:'test-output/c-museo-grabado-docente.png',fullPage:true,animations:'disabled'});await page.locator('.c-museo-m1').click();await page.locator('.gallery-active').waitFor()}
+     else{await page.route('**/'+target[n]+'?*',r=>r.fulfill({contentType:'text/html',body:'<p>Preview destination</p>'}));await page.locator('.c-museo-m'+n).click();await page.waitForURL(u=>u.pathname.endsWith(target[n])&&u.searchParams.get('preview')==='1')}
+     assert.deepEqual(errors,[]);
+    }finally{await context.close()}
+   }
+   for(const [suffix,params] of [['cerrado',''],['abierto','&smoke_m4_open=1&smoke_m4_exception=1'],['completo','&smoke_m1_steps=5&smoke_badges=1,2&smoke_atlas_complete=1&smoke_m3_steps=6&smoke_m4_steps=6']]){
+    const {page,context,errors}=await open('student','index.html?aurrebista=1'+params,{width:1540,height:960});
+    try{await waitVisible(page,'.c-museo-stage');assert.equal(await page.locator('.c-museo-preview-tag').count(),0);assert.equal(await page.locator('.c-museo-m4').isEnabled(),suffix==='abierto');await page.locator('.c-museo-picture').evaluate(im=>im.decode());await page.screenshot({path:'test-output/c-museo-grabado-'+suffix+'.png',fullPage:true,animations:'disabled'});assert.deepEqual(errors,[])}finally{await context.close()}
    }
  });
  await scenario('M4: estandarte visible del vestíbulo del globo, inicio y reanudación',async()=>{

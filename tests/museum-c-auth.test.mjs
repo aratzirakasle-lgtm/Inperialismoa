@@ -10,9 +10,9 @@ const read=file=>readFileSync(resolve(root,file),'utf8');
 test('El museo C es la vista principal del alumno autenticado; el profesor conserva su panel',()=>{
  const app=read('js/app.js');
  const page=read('index.html');
- assert.match(app,/import \{ renderVestibuloC \} from "\.\/vestibulo-c-auth\.js\?v=m4-globe1"/);
+ assert.match(app,/import \{ renderVestibuloC \} from "\.\/vestibulo-c-auth\.js\?v=grabatuak2"/);
  assert.match(app,/new URLSearchParams\(location\.search\)\.get\("museo"\)!=="anterior"/);
- assert.match(app,/if\(conceptCHome && viewTeamId\(\)\)/);
+ assert.match(app,/if\(conceptCHome && \(viewTeamId\(\)\|\|teacherPreview\)\)/);
  assert.match(app,/completedIds=\[1,2,3,4\]\.filter\(missionId=>completed\(id,missionId\)\)/);
  assert.match(app,/classList\.toggle\("museo-c-enabled",!isTeacher\(\)&&currentMission===0&&conceptCHome/);
  assert.match(page,/assets\/vestibulo-c-auth\.css/);
