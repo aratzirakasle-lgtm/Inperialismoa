@@ -12,3 +12,16 @@
 .receipt-status button{font:inherit;margin:5px 10px;padding:8px 14px;min-height:44px;background:#57391c;color:#ffe4ad;border:1px solid #cba260}
 @media(max-width:480px){.passport-reward .mp-spread{grid-template-columns:1fr}.passport-reward .mp-stamp.mp-ceremony-ink{width:min(100%,90px)}.actions a,.actions button{min-height:44px}.passport-reward .mp-medals>div{flex:0 1 80px}}
 @media(prefers-reduced-motion:reduce){.passport-reward .mp-imprint .mp-stamp{animation:none}}
+
+/* Place the verified reward next to the certificate on school laptops, not below the fold. */
+.ceremony-layout{margin:18px auto;max-width:1160px}
+.complete .ceremony-layout{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(10px,2vw,24px);align-items:center}
+.complete .ceremony-layout .award,.complete .ceremony-layout .passport-reward{margin:0;max-width:none;min-width:0}
+.complete .ceremony-layout .medal{width:clamp(108px,12vw,166px);min-width:0}
+.complete .ceremony-layout .paper{margin:0;padding:14px}
+.complete .ceremony-layout .ribbon{font-size:clamp(16px,1.8vw,23px)}
+.complete .ceremony-layout .paper h2{font-size:clamp(19px,2vw,27px)}
+.complete .ceremony-layout .paper p{font-size:clamp(13px,1.2vw,16px)}
+.complete .ceremony-layout .paper .note{font-size:12px}
+@media(min-width:850px){.complete .hall{padding:14px clamp(14px,2vw,26px)}.complete .mast{padding:7px 14px;margin-bottom:12px}.complete .mast h1{font-size:clamp(25px,3vw,42px);margin:3px 0}.complete .exhibit{padding:6px;gap:3px}.complete .exhibit img{width:min(100%,66px)}.complete .exhibit strong{font-size:clamp(12px,1vw,15px)}.complete .exhibit span{font-size:11px}}
+@media(max-width:849px){.complete .ceremony-layout{display:flex;flex-direction:column;align-items:stretch}.complete .ceremony-layout .passport-reward{order:-1}.complete .ceremony-layout .award{margin:12px auto;width:100%}}

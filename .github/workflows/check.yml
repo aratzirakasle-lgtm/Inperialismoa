@@ -232,3 +232,9 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/m4-student.log 2>&1 &
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/index.html >/dev/null
           node tests/m4-student-flow-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m4-auditoria-visual-seis-salas-y-pasaporte
+          path: test-output/m4-audit-*.png
+          if-no-files-found: warn
