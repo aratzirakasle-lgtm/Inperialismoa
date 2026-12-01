@@ -359,6 +359,18 @@ async function open(role,path,viewport={width:1365,height:900}){
  await page.goto(new URL(path,BASE).href,{waitUntil:'domcontentloaded'});
  return {page,context,errors};
 }
+async function verifyUniformCartouches(page,expected){
+ const footers=page.locator('.c-museo-status-footer');
+ assert.equal(await footers.count(),4);await footers.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(im=>im.decode())));
+ if(expected)assert.deepEqual(await footers.locator('.c-museo-status-ink').allTextContents(),expected);
+ const measurements=await footers.evaluateAll(nodes=>nodes.map(el=>{
+  const r=el.getBoundingClientRect(),ink=el.querySelector('.c-museo-status-ink'),style=getComputedStyle(ink),b=ink.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(ink);const tr=range.getBoundingClientRect();
+  return {top:r.top,width:r.width,height:r.height,source:el.querySelector('img').getAttribute('src'),font:style.font,color:style.color,shadow:style.textShadow,spacing:style.letterSpacing,inkWidth:b.width,inkHeight:b.height,inkTop:b.top,fit:tr.width<=b.width+1};
+ }));
+ assert.ok(measurements.every(m=>m.fit),'Every state fits the same cartouche');
+ for(const m of measurements.slice(1))assert.deepEqual(m,measurements[0],'Exact same image, typography, size and baseline for every mission');
+ assert.equal(await page.locator('.c-museo-inscription,.c-museo-engraved-medal,.c-museo-banner-repair').count(),0);
+}
 async function scenario(name,fn){
  if(process.env.SMOKE_ONLY&&!name.includes(process.env.SMOKE_ONLY))return;
  try{await fn();passed++;console.log('✓ '+name)}
@@ -563,20 +575,7 @@ try{
        'La pintura original no debe tener medallones superpuestos');
      assert.equal(await page.locator('.c-museo-banner-retouch').count(),0,
        'No se utiliza el parche panorámico que se veía postizo');
-     assert.equal(await page.locator('.c-museo-banner-repair').count(),2,
-       'Se restauran solo el escudo y la cartela con texto incompatible');
-     await page.locator('.c-museo-banner-repair').evaluateAll(
-       imgs=>Promise.all(imgs.map(img=>img.decode())));
-     assert.equal(await page.locator('.c-museo-inscription-1.is-next').innerText(),'HASI');
-     assert.equal(await page.locator('.c-museo-inscription-2.is-locked svg').count(),1);
-     const plaqueStyles=await page.locator('.c-museo-inscription').evaluateAll(nodes=>nodes.map(el=>{
-       const s=getComputedStyle(el),r=el.getBoundingClientRect();
-       return {font:s.font,color:s.color,background:s.backgroundImage,border:s.border,
-         radius:s.borderRadius,width:r.width,height:r.height,top:r.top};
-     }));
-     assert.equal(plaqueStyles.length,2);
-     for(const plaque of plaqueStyles){assert.equal(plaque.background,'none');assert.match(plaque.border,/^0px none/);assert.equal(plaque.radius,'0px');assert.ok(plaque.width<170&&plaque.height<38,'Inscripción limitada a la cartela original')}
-     assert.ok(plaqueStyles[0].width<plaqueStyles[1].width,'Cada inscripción respeta su soporte original');
+     await verifyUniformCartouches(page,['HASI','BLOKEATUTA','BLOKEATUTA','BLOKEATUTA']);
      assert.equal(await page.locator('.c-museo-m2').isDisabled(),true);
      for(const id of [2,3,4]){
        const state=await page.locator('.c-museo-m'+id).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,shade:Number(getComputedStyle(el,'::before').opacity)}));
@@ -616,14 +615,14 @@ try{
      if(expected===25){
        assert.equal(await page.locator('.c-museo-banner-repair').count(),1,
         '1/4 conserva OSATUTA en M1 y sustituye JARRAITU por HASI en M2');
-       assert.equal(await page.locator('.c-museo-inscription-2.is-next').innerText(),'HASI');
-       assert.equal(await page.locator('.c-museo-inscription-1').count(),0);
+       assert.equal(await page.locator('[data-banner="2"] .c-museo-status-ink').innerText(),'HASI');
+       assert.equal(await page.locator('[data-banner="1"] .c-museo-status-ink').innerText(),'OSATUTA');
        assert.equal(await page.locator('.c-museo-book-progress').innerText(),'1 / 4',
         'El dato real se imprime una sola vez en el pergamino restaurado');
      }else{
        assert.equal(await page.locator('.c-museo-banner-repair').count(),1,
         '2/4 conserva el estandarte original primero y adapta solo la inscripción del segundo');
-       assert.equal(await page.locator('.c-museo-inscription.is-next').count(),0);
+       assert.equal(await page.locator('.c-museo-status-ink').filter({hasText:/^HASI$/}).count(),0);
        const image=page.locator('.c-museo-banner-repair');
        assert.match(await image.getAttribute('src'),/museo-c-osatuta-mision2\.svg/);
        await image.evaluate(img=>img.decode());
@@ -751,7 +750,7 @@ try{
    const target={1:null,2:'inperialismoaren-faktoreak.html',3:'berlingo-areto-sekretua.html',4:'boterearen-makina.html'};
    for(const n of [1,2,3,4]){
     const {page,context,errors}=await open('teacher','index.html?aurrebista=1&smoke_m2_closed=1',{width:1540,height:960});
-    try{await waitVisible(page,'.c-museo-stage');assert.match(await page.locator('.c-museo-preview-tag').innerText(),/IRAKASLEAREN AURREBISTA/);assert.equal(await page.locator('.c-museo-portal:enabled').count(),4);await page.locator('.c-museo-picture').evaluate(im=>im.decode());
+    try{await waitVisible(page,'.c-museo-stage');assert.match(await page.locator('.c-museo-preview-tag').innerText(),/IRAKASLEAREN AURREBISTA/);assert.equal(await page.locator('.c-museo-portal:enabled').count(),4);await page.locator('.c-museo-picture').evaluate(im=>im.decode());await verifyUniformCartouches(page,['HASI','IREKITA','IREKITA','IREKITA']);
      if(n===1){await page.screenshot({path:'test-output/c-museo-grabado-docente.png',fullPage:true,animations:'disabled'});await page.locator('.c-museo-m1').click();await page.locator('.gallery-active').waitFor()}
      else{await page.route('**/'+target[n]+'?*',r=>r.fulfill({contentType:'text/html',body:'<p>Preview destination</p>'}));await page.locator('.c-museo-m'+n).click();await page.waitForURL(u=>u.pathname.endsWith(target[n])&&u.searchParams.get('preview')==='1')}
      assert.deepEqual(errors,[]);
@@ -759,13 +758,17 @@ try{
    }
    for(const [suffix,params] of [['cerrado',''],['abierto','&smoke_m4_open=1&smoke_m4_exception=1'],['completo','&smoke_m1_steps=5&smoke_badges=1,2&smoke_atlas_complete=1&smoke_m3_steps=6&smoke_m4_steps=6']]){
     const {page,context,errors}=await open('student','index.html?aurrebista=1'+params,{width:1540,height:960});
-    try{await waitVisible(page,'.c-museo-stage');assert.equal(await page.locator('.c-museo-preview-tag').count(),0);assert.equal(await page.locator('.c-museo-m4').isEnabled(),suffix==='abierto');await page.locator('.c-museo-picture').evaluate(im=>im.decode());await page.screenshot({path:'test-output/c-museo-grabado-'+suffix+'.png',fullPage:true,animations:'disabled'});assert.deepEqual(errors,[])}finally{await context.close()}
+    try{await waitVisible(page,'.c-museo-stage');assert.equal(await page.locator('.c-museo-preview-tag').count(),0);assert.equal(await page.locator('.c-museo-m4').isEnabled(),suffix==='abierto');await page.locator('.c-museo-picture').evaluate(im=>im.decode());await verifyUniformCartouches(page,suffix==='abierto'?['IREKITA','BLOKEATUTA','BLOKEATUTA','HASI']:suffix==='completo'?['OSATUTA','OSATUTA','OSATUTA','OSATUTA']:['HASI','BLOKEATUTA','BLOKEATUTA','BLOKEATUTA']);await page.screenshot({path:'test-output/c-museo-grabado-'+suffix+'.png',fullPage:true,animations:'disabled'});assert.deepEqual(errors,[])}finally{await context.close()}
    }
+ });
+ await scenario('Vestíbulo grabado: cuatro cartelas idénticas con estados distintos y móvil',async()=>{
+   const {page,context,errors}=await open('student','index.html?smoke_m1_steps=5&smoke_badges=1&smoke_m4_open=1&smoke_m4_exception=1',{width:1540,height:960});
+   try{await waitVisible(page,'.c-museo-stage');await verifyUniformCartouches(page,['OSATUTA','IREKITA','BLOKEATUTA','HASI']);await page.mouse.move(1,1);await page.screenshot({path:'test-output/c-museo-grabado-cuatro-estados.png',fullPage:true,animations:'disabled'});await page.setViewportSize({width:1024,height:768});await verifyUniformCartouches(page,['OSATUTA','IREKITA','BLOKEATUTA','HASI']);await page.setViewportSize({width:390,height:844});await waitVisible(page,'.c-museo-mobile-missions');assert.deepEqual(await page.locator('.c-museo-mobile-info small').allTextContents(),['OSATUTA','IREKITA','BLOKEATUTA','HASI']);await page.screenshot({path:'test-output/c-museo-grabado-movil.png',fullPage:true,animations:'disabled'});assert.deepEqual(errors,[])}finally{await context.close()}
  });
  await scenario('M4: estandarte visible del vestíbulo del globo, inicio y reanudación',async()=>{
    for(const [steps,target,viewport] of [[0,'boterearen-makina.html',{width:1366,height:768}],[2,'itxuraren-atzean.html',{width:390,height:844}],[6,'inperioen-itzalak-amaiera.html',{width:1366,height:768}]]){
     const {page,context,errors}=await open('student','index.html?smoke_m4_open=1&smoke_m4_exception=1&smoke_m4_steps='+steps);
-    try{await page.setViewportSize(viewport);await page.locator('.c-museo-m4-live.'+(steps===6?'is-complete':'is-open')).waitFor({state:'attached'});const portal=page.locator(viewport.width<500?'.c-museo-mobile-mission[data-mission="4"]':'.c-museo-m4');await portal.waitFor();assert.equal(await portal.isEnabled(),true);await page.route('**/'+target,r=>r.fulfill({contentType:'text/html',body:'<p>Correct mission IV destination</p>'}));await portal.click();await page.waitForURL('**/'+target);assert.deepEqual(errors,[])}finally{await context.close()}
+    try{await page.setViewportSize(viewport);await page.locator('[data-banner="4"] .c-museo-status-ink').filter({hasText:steps===6?'OSATUTA':'HASI'}).waitFor({state:'attached'});const portal=page.locator(viewport.width<500?'.c-museo-mobile-mission[data-mission="4"]':'.c-museo-m4');await portal.waitFor();assert.equal(await portal.isEnabled(),true);await page.route('**/'+target,r=>r.fulfill({contentType:'text/html',body:'<p>Correct mission IV destination</p>'}));await portal.click();await page.waitForURL('**/'+target);assert.deepEqual(errors,[])}finally{await context.close()}
    }
  });
  await scenario('M4: excepción de clase sin sellos ficticios',async()=>{

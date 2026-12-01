@@ -245,35 +245,23 @@
  #app-shell.museo-c-enabled .c-museo-toolbar-actions .m1-class-panel{left:0;right:0;margin:auto}
 }
 
-/* Inscriptions printed on the restored material; retain the original ornament. */
-.c-museo-home .c-museo-inscription,
-.c-museo-home .c-museo-inscription.is-locked{
- top:53.55%;height:3.18%;transform:translateX(-50%);padding:0;
- background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;
- font:700 .94cqw/1 Georgia,'Times New Roman',serif;letter-spacing:.025em;
- color:#40250d;text-shadow:0 .055cqw #ffe0a888;gap:.12cqw;
+/* Single lower banner assembly. Identical pixels, dimensions and type for all
+   four states; the mission number sets only its horizontal position. */
+.c-museo-home .c-museo-status-footer{
+ position:absolute;z-index:3;top:46.1%;width:11.6%;height:14.6%;
+ transform:translateX(-50%);pointer-events:none;user-select:none;box-sizing:border-box;
 }
-.c-museo-home .c-museo-inscription-1{left:21.72%;width:6.25%;top:54.3%}
-.c-museo-home .c-museo-engraved-compass{position:absolute;z-index:3;left:21.86%;top:51.1%;width:2.55%;height:4.54%;transform:translate(-50%,-50%);color:#bf994c;opacity:.87;filter:drop-shadow(0 1px 0 #16110b);pointer-events:none}
-.c-museo-home .c-museo-inscription-2{left:34.95%;width:8.2%}
-.c-museo-home .c-museo-inscription.is-locked{font-size:.77cqw;letter-spacing:.005em;color:#493520}
-.c-museo-home .c-museo-inscription.is-locked svg{width:.68cqw;height:.77cqw}
-/* Replace only the inner face of the painted lock medallions. */
-.c-museo-home .c-museo-engraved-medal{
- position:absolute;z-index:3;top:51.45%;width:4.15%;height:6.85%;min-height:0;
- transform:translateX(-50%);display:flex;flex-direction:column;justify-content:center;align-items:center;
- gap:.18cqw;box-sizing:border-box;padding:.15cqw 0;border:0;border-radius:50%;
- background:repeating-linear-gradient(117deg,#fbd68b08 0 1px,transparent 1px 3px),radial-gradient(ellipse at 42% 26%,#6b563d,#463725 51%,#2c2218 86%,#33261b);
- color:#f0d7a4;font:700 .79cqw/1 Georgia,'Times New Roman',serif;text-align:center;
- box-shadow:inset 0 0 .28cqw #120e09ab,inset 0 0 0 .07cqw #bb95615c;text-shadow:0 .075cqw #20160a,0 -.035cqw #a77e4b;
- pointer-events:none;user-select:none;white-space:nowrap;
+.c-museo-home .c-museo-status-footer[data-banner="1"]{left:21.86%}
+.c-museo-home .c-museo-status-footer[data-banner="2"]{left:34.72%}
+.c-museo-home .c-museo-status-footer[data-banner="3"]{left:66.86%}
+.c-museo-home .c-museo-status-footer[data-banner="4"]{left:79.68%}
+.c-museo-home .c-museo-status-footer img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill}
+.c-museo-home .c-museo-status-ink{
+ position:absolute;inset:40% 14% 21.5385%;display:grid;place-items:center;
+ font:700 1.02cqw/1 Georgia,'Times New Roman',serif;letter-spacing:.015em;
+ color:#38230c;text-shadow:0 .045cqw #ffe2ac;text-align:center;white-space:nowrap;
 }
-.c-museo-home .c-museo-m3-live{left:66.86%}
-.c-museo-home .c-museo-m4-live{left:79.68%}
-.c-museo-home .c-museo-engraved-medal b{font:inherit;letter-spacing:.012em}
-.c-museo-home .c-museo-engraved-medal i{font:700 .92cqw/1 Georgia,serif;font-style:normal}
-.c-museo-home .c-museo-engraved-medal svg{width:1.04cqw;height:1.14cqw;flex:none;color:#c5ab7c}
-.c-museo-home .c-museo-engraved-medal.is-locked b{font-size:.60cqw;letter-spacing:-.02em;color:#e3c9a0}
-.c-museo-home .c-museo-engraved-medal.is-open{background:repeating-linear-gradient(117deg,#e6d5aa09 0 1px,transparent 1px 3px),radial-gradient(ellipse at 42% 26%,#596545,#354531 57%,#252f23 89%);color:#f5dfa4;box-shadow:inset 0 0 .28cqw #0d160aab,inset 0 0 0 .07cqw #c8a56288}
-.c-museo-home .c-museo-engraved-medal.is-complete{background:radial-gradient(ellipse at 42% 26%,#775b38,#4f3922 58%,#302013);color:#f9dd91;box-shadow:inset 0 0 .28cqw #25160aab,inset 0 0 0 .07cqw #d0a76e88}
-.c-museo-home .c-museo-engraved-medal.is-complete b{font-size:.69cqw}
+/* Dim the painted illustration only, not the state cartouche: four identical
+   cartouches remain equally legible. The complete portal remains clickable. */
+.c-museo-home .c-museo-hotspots .c-museo-portal:is(.is-locked,.is-upcoming):disabled::before{inset:1% 3% 35%}
+.c-museo-home .c-museo-hotspots .c-museo-portal:enabled:hover::before{inset:1% 3% 35%}
