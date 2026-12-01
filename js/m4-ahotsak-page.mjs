@@ -1,13 +1,16 @@
+import {connectMission4Room,isTeacherPreview,mission4SubmitMessage} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header,readMission4Progress} from './m4-mission-header.mjs?v=30';
 import {FIELDS,CASES,COLUMNS,CARDS,BANK,fresh,restore,verifyWheels,cycle,findCard,putCard,removeCard,verifyMural,exerciseComplete} from './m4-ahotsak.mjs?v=1';
 const $=id=>document.getElementById(id);
-let s=fresh(),authorized=false,userId=null,header=null,screen='intro',phase=0,selected=null,dragged=null,feedback='',kind='';
+let session=null,s=fresh(),authorized=false,userId=null,header=null,screen='intro',phase=0,selected=null,dragged=null,feedback='',kind='';
 const requested=Number(new URLSearchParams(location.search).get('phase'));
-const direct=[1,2,3].includes(requested)?requested-1:null;
+const direct=isTeacherPreview()&&[1,2,3].includes(requested)?requested-1:null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function read(){try{return restore(JSON.parse(sessionStorage.getItem('m4-ahotsak-v1:'+userId)||'null'))}catch{return fresh()}}
-function save(){try{sessionStorage.setItem('m4-ahotsak-v1:'+userId,JSON.stringify(s))}catch{}}
+function project(){return {answers:{wheels:s.wheels.map(w=>[...w]),slots:s.slots.map(w=>[...w])},stage:{passed:[...s.passed]}}}
+function restoreDraft(d,confirmed){s=restore({...d.answers,passed:[!!d.stage?.passed?.[0]||confirmed,!!d.stage?.passed?.[1]||confirmed,confirmed]});selected=null;dragged=null;resume()}
+function save(){if(session&&!session.preview){session.save();return}try{sessionStorage.setItem('m4-ahotsak-v1:'+userId,JSON.stringify(s))}catch{}}
 function button(label,command,extra=''){return '<button type="button" class="action '+extra+'" data-command="'+command+'">'+label+'</button>'}
 function art(type,caption=''){
  const china=type==='china',source=china?'m4-ahotsak-china-ref.avif':'m4-ahotsak-america-ref.avif';
@@ -63,8 +66,8 @@ function mural(){
  return '<section class="mural scene mural-modern mural-gallery '+(verified?'mural-complete':'')+'"><div class="mural-hero"><img class="mural-hero-art left" src="./assets/m4-ahotsak-china-ref.avif" alt="" draggable="false"><img class="mural-hero-art right" src="./assets/m4-ahotsak-america-ref.avif" alt="" draggable="false"><div class="mural-heading"><span class="kicker">3. FASEA · ALDERAKETA</span><h2>Erresistentziarako bultzada bera</h2><p>Osatu alderaketa-murala, kartel bakoitza dagokion lekura arrastatuz.</p></div></div><div class="mural-progress"><span><strong>'+placed+' / 8</strong> '+(verified?'kartel egiaztatuta':'kartel kokatuta')+'</span><div class="mural-progress-track" role="progressbar" aria-label="Kokatutako kartelak" aria-valuemin="0" aria-valuemax="8" aria-valuenow="'+placed+'"><span style="width:'+(placed/8*100)+'%"></span></div></div><div class="mural-columns">'+columnMarkup+'</div>'+bank+(verified?'<div class="mural-confirmation">'+noteMarkup()+'<div class="actions">'+button('AMAITU ›','finish','gold')+'</div></div>':noteMarkup()+'<div class="actions">'+button('GARBITU','clear-mural','gold')+button('EGIAZTATU ✓','check-mural')+'</div>')+'</section>'
 }
 function finish(){
- const count=readMission4Progress(sessionStorage,userId).size,all=count===6&&exerciseComplete(s);
- return '<section class="panel finish-stage scene"><div class="award-layout"><h2 class="award-heading">6. ISILARAZI GABEKO AHOTSAK</h2><img class="award-medal" src="./assets/m4-ahotsak-award.svg" alt="" width="800" height="800"><div class="award-banner">✓ ARIKETA GAINDITUTA</div><article class="paper award-paper"><p>Inperialismoaren menpeko herriek ez zuten menderatzea erresistentziarik gabe onartu. Antolatu eta aurre egin zioten. Haien ahotsak ez ziren isilarazi.</p><div class="mission-ribbon">'+(all?'4. MISIOA GAINDITUTA':'4. MISIOA')+'</div><p class="count">'+count+' / 6 ariketa gaindituta</p></article><div class="actions award-actions">'+(all?'<a class="action green" href="./inperioen-itzalak-amaiera.html?preview=1&v=1">AMAIERAKO ZEREMONIA ›</a>':'')+'<a class="action gold" href="./index.html?teacherpanel=1#mission4">NIRE AURRERAPENA</a>'+button('TALDEEN AURRERAPENA','team-progress','gold')+'<a class="action" href="./index.html?teacherpanel=1#mission4">MUSEORA ITZULI ›</a></div></div></section>'
+ const count=session&&!session.preview?6:readMission4Progress(sessionStorage,userId).size,all=count===6&&exerciseComplete(s)&&(session?.preview||session?.confirmed);
+ return '<section class="panel finish-stage scene"><div class="award-layout"><h2 class="award-heading">6. ISILARAZI GABEKO AHOTSAK</h2><img class="award-medal" src="./assets/m4-ahotsak-award.svg" alt="" width="800" height="800"><div class="award-banner">✓ ARIKETA GAINDITUTA</div><article class="paper award-paper"><p>Inperialismoaren menpeko herriek ez zuten menderatzea erresistentziarik gabe onartu. Antolatu eta aurre egin zioten. Haien ahotsak ez ziren isilarazi.</p><div class="mission-ribbon">'+(all?'4. MISIOA GAINDITUTA':'4. MISIOA')+'</div><p class="count">'+count+' / 6 ariketa gaindituta</p></article><div class="actions award-actions">'+(all?'<a class="action green" href="'+(session?.route(7)||'./inperioen-itzalak-amaiera.html?preview=1&v=1')+'">AMAIERAKO ZEREMONIA ›</a>':'')+'<a class="action gold" href="'+(session?.home||'./index.html?teacherpanel=1#mission4')+'">NIRE AURRERAPENA</a>'+button('TALDEEN AURRERAPENA','team-progress','gold')+'<a class="action" href="'+(session?.home||'./index.html?teacherpanel=1#mission4')+'">MUSEORA ITZULI ›</a></div></div></section>'
 }
 function render(){
  paintNav();const map={intro,instructions,gallery,context,machine,mural,finish};
@@ -78,8 +81,9 @@ function checkWheel(){
  s.passed[phase]=true;save();if(exerciseComplete(s))header?.setComplete(true);
  feedback='';kind='';render()
 }
-function checkMural(){
+async function checkMural(){
  if(s.passed[2])return;if(s.slots.flat().some(v=>v===null)){setNote('Jarri zortzi kartelak dagokien tokian.','bad');return}
+ if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){setNote(mission4SubmitMessage(result),'bad');return}}
  if(!verifyMural(s.slots)){setNote('Kartelen bat ez dago dagokion zutabean. Berrikusi bi diapositibak.','bad');return}
  s.passed[2]=true;selected=null;save();if(exerciseComplete(s))header?.setComplete(true);render()
 }
@@ -111,17 +115,7 @@ $('screen').addEventListener('dragleave',e=>e.target.closest('[data-slot]')?.cla
 $('screen').addEventListener('drop',e=>{if(!dragged||s.passed[2])return;const slot=e.target.closest('[data-slot]'),bank=e.target.closest('.card-bank');if(!slot&&!bank)return;e.preventDefault();const id=dragged;dragged=null;if(slot)place(id,+slot.dataset.column,+slot.dataset.slot);else if(removeCard(s,id)){selected=null;save();render()}});
 $('screen').addEventListener('dragend',()=>{dragged=null;for(const el of $('screen').querySelectorAll('.drag-over'))el.classList.remove('drag-over')});
 $('screen').addEventListener('keydown',e=>{if(e.key==='Delete'&&screen==='mural'&&!s.passed[2]){const id=e.target.closest('[data-slot]')?.dataset.card;if(id&&removeCard(s,id)){e.preventDefault();selected=null;save();render()}}});
-$('restart').addEventListener('click',()=>{if(!authorized||!window.confirm('Ariketa berrabiarazi?'))return;s=fresh();save();header?.setComplete(false);go('intro',0)});
-function deny(message='Irakaslearen saioa behar da.'){authorized=false;header?.destroy();header=null;$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent=message+' ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli · Saioa hasi';$('gate').append(a)}
-async function init(){
- try{
- if(new URLSearchParams(location.search).get('preview')!=='1'||!window.supabase)throw Error('preview only');
- const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('session');
- const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',user.id).single();if(pe||profile?.role!=='teacher')throw Error('role');
- userId=user.id;s=read();authorized=true;db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny()});
- header=mountMission4Header($('m4-header-host'),6,userId);if(exerciseComplete(s))header?.setComplete(true);
- $('gate').hidden=true;$('room').hidden=false;$('room').inert=false;
- if(direct!==null)go(direct===2?'mural':'context',direct);else if(s.passed.some(Boolean)||s.wheels.some(w=>w.some(v=>v>=0))||s.slots.flat().some(Boolean))go('gallery');else render();
- }catch(e){console.error('Ahotsak preview:',e);deny('Ezin izan da ariketa ireki. Egiaztatu irakaslearen saioa.')}
-}
+$('restart').addEventListener('click',()=>{if(!authorized||session?.confirmed||!window.confirm('Ariketa berrabiarazi?'))return;s=fresh();save();header?.setComplete(false);go('intro',0)});
+function deny(message='Irakaslearen saioa behar da.'){session?.dispose();session=null;authorized=false;header?.destroy();header=null;$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent=message+' ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli · Saioa hasi';$('gate').append(a)}
+async function init(){try{session=await connectMission4Room(6,{project,restore:restoreDraft,onDeny:deny});userId=session.userId;header=session.header;authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;if(!session.preview){session.apply();return}s=read();if(exerciseComplete(s))header?.setComplete(true);if(direct!==null)go(direct===2?'mural':'context',direct);else if(s.passed.some(Boolean)||s.wheels.some(w=>w.some(v=>v>=0))||s.slots.flat().some(Boolean))go('gallery');else render()}catch(e){console.error('Ahotsak:',e);deny('Ezin izan da ariketa ireki. Egiaztatu saioa.')}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
