@@ -15,8 +15,8 @@ const valid=(n,a)=>{try{return n===2?same(a.balances,keys[n].balances)&&a.claims
 const stamp='2026-12-01T18:00:00Z',base='http://127.0.0.1:8765/';
 const browser=await chromium.launch({channel:process.env.SMOKE_USE_CHROME==='1'?'chrome':undefined,headless:true,args:['--no-sandbox']});
 function fixture(n){const answers=clone(keys[n]);let stage={};if(n===1){answers.cases[11].values[4]='';stage={index:11,passed:Array.from({length:11},(_,i)=>i)}}if(n===2){answers.claims[2].verdict=null;stage={phase:3,current:8,done:[0,1,2,3,4,5,6,7]}}if(n===3){answers.claim=null;stage={phase:3,passed:[true,true,false]}}if(n===4){answers.diplomacy[2]=null;stage={phase:3,passed:[true,true,false],map:'a',exhibitScene:2}}if(n===5){answers.final=null;stage={passed:{a:true,b:true,c:true}}}if(n===6){answers.slots[2][2]=null;stage={screen:'mural',phase:2,passed:[true,true,false]}}return {answers,stage}}
-async function contextFor(n,{open=true,completedBefore=n-1,empty=false}={}){
- const ctx=await browser.newContext({viewport:{width:1440,height:1000}}),done=new Set(Array.from({length:completedBefore},(_,i)=>i+1));let draft=empty?{}:fixture(n),revision=empty?0:1,submits=0,online=true,rejected=0;
+async function contextFor(n,{open=true,completedBefore=n-1,empty=false,viewport={width:1440,height:1000}}={}){
+ const ctx=await browser.newContext({viewport,reducedMotion:'reduce'}),done=new Set(Array.from({length:completedBefore},(_,i)=>i+1));let draft=empty?{}:fixture(n),revision=empty?0:1,submits=0,online=true,rejected=0;
  const snapshot=status=>({status:done.has(n)?'completed':status,draft:clone(draft),revision,completedAt:done.has(n)?stamp:null,missionCompletedAt:done.size===6?stamp:null});
  await ctx.exposeBinding('m4MockRpc',(_,name,p={})=>{
   if(!online)return {error:{message:'Offline'}};
@@ -98,4 +98,17 @@ try{
  }
  for(let n=1;n<=6;n++){const t=await contextFor(n,{empty:true});try{await finishFromZero(n,t)}finally{await t.ctx.close()}}
  await resilience();
+ for(const viewport of [{width:1366,height:768},{width:820,height:1180},{width:390,height:844}]){
+  for(let n=1;n<=6;n++){
+   const t=await contextFor(n,{empty:true,viewport}),p=t.page;
+   try{await p.goto(base+M4_ROOMS[n-1]);await p.locator(n===1?'#viewport':'#room').waitFor();
+    const status=p.locator('.m4-save-status');await status.waitFor();assert.equal(await status.getAttribute('data-state'),'confirmed');
+    const box=await status.boundingBox();assert.ok(box&&box.width<=viewport.width+2&&box.height>=26,'sync strip exceeds viewport');
+    assert.equal(await p.locator('.m4-mission-plaque').count(),6);
+    assert.deepEqual(t.errors,[]);
+    if(viewport.width===390&&n===4){const widths=await p.locator('.viewport').evaluate(e=>[e.clientWidth,e.scrollWidth]);assert.ok(widths[1]>widths[0]&&widths[0]<=390,'panoramic region must scroll internally')}
+   }finally{await t.ctx.close()}
+  }
+  console.log('M4 visual structure · six rooms at '+viewport.width+'×'+viewport.height+' passed');
+ }
 }finally{await browser.close()}

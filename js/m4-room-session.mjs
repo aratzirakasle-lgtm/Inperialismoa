@@ -12,6 +12,7 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
  let status,identity,disposed=false,applying=false,busy=false,polling=false,timer,authSubscription;
  const paint=state=>{
   if(!status||disposed)return;
+  status.root.dataset.state=state.completedAt?'completed':state.checking?'pending':state.conflicts.length?'conflict':state.status;
   status.text.textContent=state.completedAt?'✓ Ariketa gaindituta':state.checking?'Erantzunak egiaztatzen…':state.conflicts.length?'Taldekide batek aldaketak egin ditu. Aukeratu zein bertsio mantendu.':state.status==='error'?((!storage||state.storageError)?'Errorea · ezin izan dira aldaketak gailuan gorde.':'Konexio-arazoa · aldaketak gailuan gordeta.') :state.status==='confirmed'?'✓ Taldearen lana gordeta.':'Taldearen lana gordetzen…';
   if(state.conflicts.length){for(const dialog of document.querySelectorAll('dialog[open]')){dialog.returnValue='';dialog.close()}}
   status.local.hidden=status.remote.hidden=!state.conflicts.length;

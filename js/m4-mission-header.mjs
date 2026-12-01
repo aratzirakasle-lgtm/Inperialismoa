@@ -22,7 +22,7 @@ export function changeMission4Progress(storage,userId,number,complete){
 export function mission4State(number,current,done){return {complete:done.has(number),current:number===current}}
 let mounted=null;
 function ensureStyle(){
- const sheets=[['m4-mission-header-style','./assets/m4-mission-header.css?v=30'],['m4-classroom-base-style','./assets/m1-classroom-progress.css?v=20261125-emblems2'],['m4-classroom-dialog-style','./assets/m3-classroom-progress.css?v=m4-taldeak1']];
+ const sheets=[['m4-mission-header-style','./assets/m4-mission-header.css?v=31'],['m4-classroom-base-style','./assets/m1-classroom-progress.css?v=20261125-emblems2'],['m4-classroom-dialog-style','./assets/m3-classroom-progress.css?v=m4-taldeak1']];
  for(const [id,href] of sheets){if(document.getElementById(id)||document.querySelector('link[href="'+href+'"]'))continue;const link=document.createElement('link');link.id=id;link.rel='stylesheet';link.href=href;document.head.append(link)}
 }
 function element(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node}
