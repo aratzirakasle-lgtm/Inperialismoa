@@ -16,8 +16,9 @@ const valid=(n,a)=>{try{return n===2?same(a.balances,keys[n].balances)&&a.claims
 const stamp='2026-12-01T18:00:00Z',base='http://127.0.0.1:8765/';
 const browser=await chromium.launch({channel:process.env.SMOKE_USE_CHROME==='1'?'chrome':undefined,headless:true,args:['--no-sandbox']});
 function fixture(n){const answers=clone(keys[n]);let stage={};if(n===1){answers.cases[11].values[4]='';stage={index:11,passed:Array.from({length:11},(_,i)=>i)}}if(n===2){answers.claims[2].verdict=null;stage={phase:3,current:8,done:[0,1,2,3,4,5,6,7]}}if(n===3){answers.claim=null;stage={phase:3,passed:[true,true,false]}}if(n===4){answers.diplomacy[2]=null;stage={phase:3,passed:[true,true,false],map:'a',exhibitScene:2}}if(n===5){answers.final=null;stage={passed:{a:true,b:true,c:true}}}if(n===6){answers.slots[2][2]=null;stage={screen:'mural',phase:2,passed:[true,true,false]}}return {answers,stage}}
-async function contextFor(n,{open=true,completedBefore=n-1,empty=false,previousMissions=[1,2,3],missingReceipt=false,viewport={width:1440,height:1000}}={}){
+async function contextFor(n,{open=true,completedBefore=n-1,empty=false,storageBlocked=false,previousMissions=[1,2,3],missingReceipt=false,viewport={width:1440,height:1000}}={}){
  const ctx=await browser.newContext({viewport,reducedMotion:'reduce'}),done=new Set(Array.from({length:completedBefore},(_,i)=>i+1));let draft=empty?{}:fixture(n),revision=empty?0:1,submits=0,online=true,rejected=0;
+ if(storageBlocked)await ctx.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('m4:pending:'))throw new DOMException('Quota','QuotaExceededError');return original.call(this,key,value)}});
  const snapshot=status=>({status:done.has(n)?'completed':status,draft:clone(draft),revision,completedAt:done.has(n)?stamp:null,missionCompletedAt:done.size===6?stamp:null});
  await ctx.exposeBinding('m4MockRpc',(_,name,p={})=>{
   if(!online)return {error:{message:'Offline'}};
@@ -78,7 +79,7 @@ async function resilience(){
 }
 
 try{
- const denied=await contextFor(1,{open:false});await denied.page.goto(base+M4_ROOMS[0]);await denied.page.locator('#m4-gate').filter({hasText:'Ezin izan da ariketa ireki'}).waitFor();assert.equal(await denied.page.locator('#viewport').isVisible(),false);await denied.ctx.close();
+ const denied=await contextFor(1,{open:false});await denied.page.goto(base+M4_ROOMS[0]);await denied.page.locator('#m4-gate').filter({hasText:'Ezin izan da ariketa ireki'}).waitFor();assert.equal(await denied.page.locator('#viewport').isVisible(),false);assert.equal(await denied.page.getByRole('button',{name:'Saiatu berriro'}).isVisible(),true);await denied.ctx.close();
  const locked=await contextFor(3,{completedBefore:1});await locked.page.goto(base+M4_ROOMS[2]);await locked.page.locator('#gate').filter({hasText:'Ezin izan da ariketa ireki'}).waitFor();assert.equal(await locked.page.locator('#room').isVisible(),false);await locked.ctx.close();
  for(let n=1;n<=6;n++){
   const t=await contextFor(n),p=t.page;
@@ -101,6 +102,17 @@ try{
  }
  for(let n=1;n<=6;n++){const t=await contextFor(n,{empty:true});try{await finishFromZero(n,t)}finally{await t.ctx.close()}}
  await resilience();
+ const q=await contextFor(5,{empty:true,storageBlocked:true});
+ try{const p=q.page;await p.goto(base+M4_ROOMS[4]);await p.locator('#room').waitFor();await waitSaved(p);q.online(false);await p.locator('[data-option="wood"]').click();await p.locator('.m4-save-status').filter({hasText:'ezin izan dira aldaketak gailuan gorde'}).waitFor();
+  assert.equal(await p.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented}),true);
+  q.online(true);await p.getByRole('button',{name:'Saiatu berriro'}).click();await waitSaved(p);assert.equal(await p.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented}),false);
+  assert.deepEqual(q.errors,[]);
+ }finally{await q.ctx.close()}
+ console.log('M4 blocked local storage: explicit warning and successful retry passed');
+ const peerTest=await contextFor(5);
+ try{const p=peerTest.page;await p.goto(base+M4_ROOMS[4]);await p.locator('#room').waitFor();await p.locator('#check-all').click();await p.locator('#final-dialog[open]').waitFor();const peer=await peerTest.ctx.newPage();await peer.goto(base+M4_ROOMS[4]);await peer.locator('#room').waitFor();await peer.locator('#check-all').click();await peer.locator('[data-final="'+keys[5].final+'"]').click();await peer.locator('#verify-final').click();await peer.locator('#ceremony').waitFor();await p.bringToFront();await p.locator('#ceremony').waitFor({timeout:15000});assert.equal(await p.locator('#final-dialog').evaluate(e=>e.open),false);assert.equal(await p.locator('.m4-continue').isVisible(),true);assert.deepEqual(peerTest.errors,[]);
+ }finally{await peerTest.ctx.close()}
+ console.log('M4 teammate completion closes stale dialog and enables continuation');
  for(const missingReceipt of [false,true]){
   const t=await contextFor(6,{completedBefore:6,previousMissions:[],missingReceipt,viewport:{width:390,height:844}});
   try{await t.page.goto(base+M4_FINALE);

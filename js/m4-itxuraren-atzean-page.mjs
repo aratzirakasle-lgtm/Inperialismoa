@@ -1,4 +1,4 @@
-import {connectMission4Room,isTeacherPreview,mission4SubmitMessage} from './m4-room-session.mjs';
+import {connectMission4Room,isTeacherPreview,mission4SubmitMessage,mission4GateActions} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
 let missionHeader=null,session=null;
@@ -15,7 +15,7 @@ function move(a,b){x=Math.max(2,Math.min(98,a));y=Math.max(3,Math.min(97,b));dra
 function point(e){const r=$('painting').getBoundingClientRect();move((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100)}
 function inspect(){if(!authorized)return;const c=discover(s,x,y);if(c){note('clue-note',c.note,'good');drawClues();drawLens();updateNav();if(s.passed[0])note('clue-note','✓ Lau aztarnak aurkituta!','good')}}
 function project(){return {answers:{found:[...s.found],links:{...s.links},claim:s.claim,evidence:[...s.evidence]},stage:{passed:[...s.passed],phase:s.phase}}}
-function restoreDraft(d,confirmed){const a=d.answers||{},p=d.stage?.passed||[];s=createState();s.found=new Set((Array.isArray(a.found)?a.found:[]).filter(id=>CLUES.some(c=>c.id===id)));s.passed[0]=s.found.size===CLUES.length;for(const [id,v] of Object.entries(a.links||{}))if(OPTION_PAIRS[id]?.includes(v))s.links[id]=v;if(p[1]||confirmed)verifyLinks(s);if(s.passed[1]){chooseClaim(s,a.claim);for(const id of Array.isArray(a.evidence)?a.evidence:[])toggleEvidence(s,id)}if(confirmed)verifyFinal(s);selected=null;drag=null;drawClues();renderLinks();renderFinal();go(confirmed?3:s.passed[1]?3:s.passed[0]?2:1);}
+function restoreDraft(d,confirmed){const a=d.answers||{},p=d.stage?.passed||[];s=createState();s.found=new Set((Array.isArray(a.found)?a.found:[]).filter(id=>CLUES.some(c=>c.id===id)));s.passed[0]=s.found.size===CLUES.length;for(const [id,v] of Object.entries(a.links||{}))if(OPTION_PAIRS[id]?.includes(v))s.links[id]=v;if(p[1]||confirmed)verifyLinks(s);if(s.passed[1]){chooseClaim(s,a.claim);for(const id of Array.isArray(a.evidence)?a.evidence:[])toggleEvidence(s,id)}if(confirmed)verifyFinal(s);selected=null;drag=null;drawClues();renderLinks();renderFinal();const savedPhase=Number(d.stage?.phase);go(confirmed?3:Number.isInteger(savedPhase)&&canEnter(s,savedPhase)?savedPhase:s.passed[1]?3:s.passed[0]?2:1);}
 function drawClues(){session?.save();
  $('clues').replaceChildren();$('markers').replaceChildren();
  for(const c of CLUES){
@@ -89,7 +89,7 @@ function renderFinal(){session?.save();
  $('evidence-count').textContent=s.evidence.size+' / 3';$('check3').disabled=s.passed[2]||!s.claim||s.evidence.size!==3;$('clear3').disabled=s.passed[2];
 }
 function reset(){s=createState();if(directPhase3){s.passed[0]=true;s.passed[1]=true;}selected=null;drag=null;move(50,50);drawClues();renderLinks();renderFinal();note('clue-note','Mugitu lentea koadroaren gainetik.');note('relation-note','Hautatu aztarna bat, ondoren dagokion ondorioa.');note('final-note',directPhase3?'3. fasearen aurrebista · Hautatu kartel bat eta hiru froga.':'Hautatu kartel bat eta hiru froga.');go(directPhase3?3:1)}
-function deny(){session?.dispose();session=null;missionHeader?.destroy();missionHeader=null;authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a)}
+function deny(){session?.dispose();session=null;missionHeader?.destroy();missionHeader=null;authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a);mission4GateActions($('gate'))}
 $('painting').addEventListener('pointermove',e=>{if(authorized&&(e.pointerType==='mouse'||e.buttons))point(e)});
 $('painting').addEventListener('pointerdown',e=>{if(authorized)point(e)});
 $('painting').addEventListener('click',()=>inspect());

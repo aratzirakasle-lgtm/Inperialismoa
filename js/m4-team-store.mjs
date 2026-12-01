@@ -142,5 +142,5 @@ export function createMission4RoomStore({transport,teamId,userId,exercise,storag
   })().finally(()=>{submitting=undefined;});
   return submitting;
  }
- return {state,load,edit,flush,resolve,submit,dispose(){disposed=true;clearTimeout(timer);persist();}};
+ return {state,load,edit,flush,resolve,submit,needsNavigationWarning:()=>!state.completedAt&&(dirty()||state.conflicts.length>0)&&(!storage||state.storageError),dispose(){disposed=true;clearTimeout(timer);persist();}};
 }

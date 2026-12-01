@@ -59,3 +59,11 @@ test('simultaneous flush calls after a shared in-flight load send a single write
  try{await a.load();a.edit({x:1});block=true;const l=a.load();await readyLoad;const one=a.flush(),two=a.flush();releaseLoad();await readySave;await l;await Promise.resolve();assert.equal(writes,1);releaseSave();assert.deepEqual(await Promise.all([one,two]),[true,true]);assert.equal(writes,1);assert.deepEqual((await db.load()).draft,{x:1});}
  finally{releaseLoad();releaseSave();a.dispose();}
 });
+
+test('navigation warning only when unconfirmed changes lack a durable local backup',async()=>{
+ const db=mock(),broken={getItem:()=>null,setItem:()=>{throw Error('quota')},removeItem:()=>{}};
+ for(const cache of [undefined,broken,storage()]){
+  const a=room(db,cache);try{await a.load();assert.equal(a.needsNavigationWarning(),false);db.setOnline(false);a.edit({field:cache===undefined?'first':cache===broken?'second':'third'});assert.equal(a.needsNavigationWarning(),cache===undefined||cache===broken);assert.equal(await a.flush(),false);assert.equal(a.needsNavigationWarning(),cache===undefined||cache===broken);db.setOnline(true);assert.equal(await a.flush(),true);assert.equal(a.needsNavigationWarning(),false);}
+  finally{a.dispose();db.setOnline(true)}
+ }
+});
