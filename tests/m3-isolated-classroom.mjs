@@ -28,6 +28,9 @@ const allowed=new Map([
  ['mission3_class_progress_members',[]],
  ['teacher_mission3_observations',[]],
  ['mission3_start_observation',['p_exercise']],
+ ['mission3_hint_access',['p_exercise','p_level','p_stage']],
+ ['teacher_mission3_hint_status',[]],
+ ['teacher_set_mission3_hints',['p_class_id','p_enabled']],
  ['museum_own_mission_dates',[]],
  ['teacher_set_mission3_access',['p_class_id','p_open']]
 ]);
@@ -69,7 +72,8 @@ async function setup(){
   'supabase/mission3_cinema_decision_proposal.sql',
   'supabase/mission3_enigma_proposal.sql',
   'supabase/mission3_berlin_proposal.sql',
-  'supabase/mission3_observations_proposal.sql'])await pool.query(await readFile(p,'utf8'));
+  'supabase/mission3_observations_proposal.sql',
+  'supabase/mission3_hints_proposal.sql'])await pool.query(await readFile(p,'utf8'));
  await pool.query('INSERT INTO public.profiles(id,display_name,role) VALUES($1,$2,$3),($4,$5,$3)',[teacher,'QA Teacher','teacher',other,'QA Other']);
  await pool.query('INSERT INTO public.classes(id,name,teacher_id) VALUES($1,$2,$3),($4,$5,$6)',[classId,'QA Aula',teacher,otherClass,'QA Other',other]);
  for(let t=0;t<11;t++)await pool.query('INSERT INTO public.teams VALUES($1,$2,$3)',[uuid(101+t),'QA Team '+(t+1),t===10?otherClass:classId]);
@@ -125,6 +129,36 @@ async function setup(){
  await pool.query('UPDATE private.mission3_release_config SET ready=true');
  eq(await call(teacher,'teacher_set_mission3_access',{p_class_id:classId,p_open:true}),true);
  assert.equal((await rpc(other,'teacher_set_mission3_access',{p_class_id:classId,p_open:false})).error.code,'42501');
+ // Pistas: timing and authorization, synthetic teams only.
+ const hint=(uid,e,n,stage)=>call(uid,'mission3_hint_access',{p_exercise:e,p_level:n,p_stage:stage});
+ const student=roster[0],teammate=roster[1],secondTeam=roster[3];
+ eq(await hint(student.uid,1,1,'room'),{available:0,granted:false});
+ assert.equal((await rpc(other,'teacher_set_mission3_hints',{p_class_id:classId,p_enabled:true})).error.code,'42501');
+ assert.equal((await rpc(student.uid,'teacher_mission3_hint_status')).error.code,'42501');
+ eq(await call(teacher,'teacher_set_mission3_hints',{p_class_id:classId,p_enabled:true}),true);
+ eq(await hint(student.uid,1,1,'room'),{available:0,granted:false});
+ const boundaries=[[450,660,900],[240,360,540],[300,450,660],[360,540,750],[600,840,1140],[540,750,1050]],stages=['act','axes','territories','open','intro','archive'];
+ for(let e=1;e<=6;e++){
+  eq(await call(student.uid,'mission3_start_observation',{p_exercise:e}),true);
+  for(let n=1;n<=3;n++){
+   await pool.query("UPDATE private.mission3_observations SET first_activity=clock_timestamp()-make_interval(secs=>$3) WHERE team_id=$1 AND exercise=$2",[student.team,e,boundaries[e-1][n-1]-2]);
+   eq(await hint(student.uid,e,n,stages[e-1]),{available:n-1,granted:false});
+   await pool.query("UPDATE private.mission3_observations SET first_activity=clock_timestamp()-make_interval(secs=>$3) WHERE team_id=$1 AND exercise=$2",[student.team,e,boundaries[e-1][n-1]+1]);
+   eq(await hint(student.uid,e,0,stages[e-1]),{available:n,granted:false});
+   eq(await hint(student.uid,e,n,stages[e-1]),{available:n,granted:true});
+   eq(await hint(teammate.uid,e,n,stages[e-1]),{available:n,granted:true});
+  }
+  await pool.query('INSERT INTO public.mission3_exercise_completions(team_id,exercise,completed_by) VALUES($1,$2,$3)',[student.team,e,student.uid]);
+  eq(await hint(student.uid,e,3,stages[e-1]),{available:0,granted:false});
+ }
+ eq(await hint(secondTeam.uid,1,1,'room'),{available:0,granted:false});
+ const hintReport=await call(teacher,'teacher_mission3_hint_status');
+ eq(hintReport.usage.length,6);assert.ok(hintReport.usage.every(r=>r.hint_count===3&&r.max_level===3&&r.team_id===student.team));
+ eq((await call(other,'teacher_mission3_hint_status')).usage,[]);
+ eq(await call(teacher,'teacher_set_mission3_hints',{p_class_id:classId,p_enabled:false}),false);
+ await pool.query('DELETE FROM private.mission3_hint_usage; DELETE FROM private.mission3_observations; DELETE FROM public.mission3_exercise_completions');
+ eq(await hint(student.uid,1,1,'room'),{available:0,granted:false});
+ console.log('Hints: 18 thresholds, team deduplication, completed rooms and teacher/class authorization verified.');
  // A burst by two accounts of one team shares the same budget. Another team is unaffected.
  for(let n=0;n<12;n++)eq((await call(roster[n%3].uid,'mission3_check_berlin',{p_stage:'act',p_draft:{}})).approved,false);
  assert.equal((await rpc(roster[1].uid,'mission3_check_berlin',{p_stage:'act',p_draft:{}})).error.code,'P0001');
@@ -217,6 +251,11 @@ async function browserClass(){
   // All 30 sessions independently enter the actual page. Use an explicit barrier
   // so later entries do not skip story due to another member's draft.
   await Promise.all(participants.map(r=>action(r.page,'enter')));
+  // Only test helpers alter the synthetic clock. No production data is used.
+  eq(await call(teacher,'teacher_set_mission3_hints',{p_class_id:classId,p_enabled:true}),true);
+  await pool.query("UPDATE private.mission3_observations SET first_activity=clock_timestamp()-interval '10 minutes' WHERE exercise=6 AND team_id=$1",[participants[0].team]);
+  const hintPage=participants[0].page,help=hintPage.locator('.m3-hint-button');await help.waitFor({state:'visible',timeout:45000});
+  assert.match(await help.innerText(),/1\/3/);await help.click();const hintDialog=hintPage.locator('.m3-hint-dialog');await hintDialog.waitFor();eq(await hintDialog.locator('.m3-hint-answer').innerText(),'');await hintDialog.getByRole('button',{name:'1. pista',exact:true}).click();await hintDialog.locator('.m3-hint-answer').filter({hasText:'Ireki espediente'}).waitFor();await hintDialog.getByRole('button',{name:'Itxi',exact:true}).click();
   await Promise.all(participants.map(async r=>{if(await r.page.locator('.jury-scene [data-jury="instructions"]').count())await action(r.page,'instructions');if(await r.page.locator('.jury-scene [data-jury="archive"]').count()&&!await r.page.locator('.jury-scene [data-jury="case"]').count())await action(r.page,'archive');await r.page.locator('.jury-scene [data-jury="case"]').first().waitFor();}));
   // Each pupil contributes two distinct cases. Ten lose save connectivity.
   for(const r of participants.filter(x=>x.m===2))offline.add(r.uid);
