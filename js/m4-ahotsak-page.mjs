@@ -8,8 +8,8 @@ const requested=Number(new URLSearchParams(location.search).get('phase'));
 const direct=isTeacherPreview()&&[1,2,3].includes(requested)?requested-1:null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function read(){try{return restore(JSON.parse(sessionStorage.getItem('m4-ahotsak-v1:'+userId)||'null'))}catch{return fresh()}}
-function project(){return {answers:{wheels:s.wheels.map(w=>[...w]),slots:s.slots.map(w=>[...w])},stage:{passed:[...s.passed]}}}
-function restoreDraft(d,confirmed){s=restore({...d.answers,passed:[!!d.stage?.passed?.[0]||confirmed,!!d.stage?.passed?.[1]||confirmed,confirmed]});selected=null;dragged=null;resume()}
+function project(){return {answers:{wheels:s.wheels.map(w=>[...w]),slots:s.slots.map(w=>[...w])},stage:{passed:[...s.passed],screen,phase}}}
+function restoreDraft(d,confirmed){s=restore({...d.answers,passed:[!!d.stage?.passed?.[0]||confirmed,!!d.stage?.passed?.[1]||confirmed,confirmed]});selected=null;dragged=null;if(confirmed){go('finish',2);return}const view=d.stage?.screen,p=d.stage?.phase;if(['intro','instructions','gallery'].includes(view)){go(view,0);return}if(['context','machine','mural'].includes(view)&&Number.isInteger(p)&&p>=0&&p<=2&&allowed(p)){go(view,p);return}if(!d.answers){go('intro',0);return}resume()}
 function save(){if(session&&!session.preview){session.save();return}try{sessionStorage.setItem('m4-ahotsak-v1:'+userId,JSON.stringify(s))}catch{}}
 function button(label,command,extra=''){return '<button type="button" class="action '+extra+'" data-command="'+command+'">'+label+'</button>'}
 function art(type,caption=''){
@@ -20,7 +20,7 @@ function setNote(text='',type=''){feedback=text;kind=type;const node=$('feedback
 function allowed(p){return p===0||direct===p||(p===1&&s.passed[0])||(p===2&&s.passed[0]&&s.passed[1])}
 function go(next,p=phase){
  if(!authorized)return;if(['context','machine','mural'].includes(next)&&!allowed(p))return;
- screen=next;phase=p;selected=null;dragged=null;feedback='';kind='';render();window.scrollTo({top:0,behavior:'instant'})
+ screen=next;phase=p;selected=null;dragged=null;feedback='';kind='';if(session&&!session.preview)session.save();render();window.scrollTo({top:0,behavior:'instant'})
 }
 function paintNav(){
  const visible=['gallery','context','machine','mural','finish'].includes(screen);$('phase-nav').hidden=!visible;

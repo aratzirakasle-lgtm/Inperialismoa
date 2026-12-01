@@ -12,7 +12,8 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
  let status,identity,disposed=false,applying=false,busy=false,polling=false,timer,authSubscription;
  const paint=state=>{
   if(!status||disposed)return;
-  status.text.textContent=state.completedAt?'✓ Ariketa gaindituta':state.checking?'Erantzunak egiaztatzen…':state.conflicts.length?'Taldekide batek aldaketak egin ditu. Aukeratu zein bertsio mantendu.':state.status==='error'?(state.storageError?'Errorea · ezin izan dira aldaketak gailuan gorde.':'Konexio-arazoa · aldaketak gailuan gordeta.') :state.status==='confirmed'?'✓ Taldearen lana gordeta.':'Taldearen lana gordetzen…';
+  status.text.textContent=state.completedAt?'✓ Ariketa gaindituta':state.checking?'Erantzunak egiaztatzen…':state.conflicts.length?'Taldekide batek aldaketak egin ditu. Aukeratu zein bertsio mantendu.':state.status==='error'?((!storage||state.storageError)?'Errorea · ezin izan dira aldaketak gailuan gorde.':'Konexio-arazoa · aldaketak gailuan gordeta.') :state.status==='confirmed'?'✓ Taldearen lana gordeta.':'Taldearen lana gordetzen…';
+  if(state.conflicts.length){for(const dialog of document.querySelectorAll('dialog[open]')){dialog.returnValue='';dialog.close()}}
   status.local.hidden=status.remote.hidden=!state.conflicts.length;
   status.retry.hidden=state.status!=='error'||state.conflicts.length>0;
  };
@@ -36,7 +37,7 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
   polling=true;
   try{const before=JSON.stringify(store.state.draft),seal=store.state.completedAt;
    if(!await store.flush())return;
-   if(!await store.load())return;
+   if(!await store.load()){try{const access=await db.rpc('mission4_access_status',{});if(!access.error&&access.data===false){dispose();onDeny?.()}}catch{}return}
    if(!store.state.conflicts.length&&(before!==JSON.stringify(store.state.draft)||seal!==store.state.completedAt))apply();
    if(store.state.completedAt)await header?.refreshConfirmed();
   }finally{polling=false}

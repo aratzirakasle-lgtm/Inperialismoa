@@ -214,3 +214,21 @@ jobs:
           name: m4-ahotsak-capturas-hd
           path: test-output/m4-ahotsak-*.png
           if-no-files-found: warn
+
+
+  m4-student-flow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - name: Comprobar alumno, borradores y sellos de las seis salas
+        env:
+          SMOKE_USE_CHROME: '1'
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/m4-student.log 2>&1 &
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8765/index.html >/dev/null
+          node tests/m4-student-flow-browser.mjs
