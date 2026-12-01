@@ -15,12 +15,13 @@ const valid=(n,a)=>{try{return n===2?same(a.balances,keys[n].balances)&&a.claims
 const stamp='2026-12-01T18:00:00Z',base='http://127.0.0.1:8765/';
 const browser=await chromium.launch({channel:process.env.SMOKE_USE_CHROME==='1'?'chrome':undefined,headless:true,args:['--no-sandbox']});
 function fixture(n){const answers=clone(keys[n]);let stage={};if(n===1){answers.cases[11].values[4]='';stage={index:11,passed:Array.from({length:11},(_,i)=>i)}}if(n===2){answers.claims[2].verdict=null;stage={phase:3,current:8,done:[0,1,2,3,4,5,6,7]}}if(n===3){answers.claim=null;stage={phase:3,passed:[true,true,false]}}if(n===4){answers.diplomacy[2]=null;stage={phase:3,passed:[true,true,false],map:'a',exhibitScene:2}}if(n===5){answers.final=null;stage={passed:{a:true,b:true,c:true}}}if(n===6){answers.slots[2][2]=null;stage={screen:'mural',phase:2,passed:[true,true,false]}}return {answers,stage}}
-async function contextFor(n,{open=true,completedBefore=n-1,empty=false,viewport={width:1440,height:1000}}={}){
+async function contextFor(n,{open=true,completedBefore=n-1,empty=false,previousMissions=[1,2,3],missingReceipt=false,viewport={width:1440,height:1000}}={}){
  const ctx=await browser.newContext({viewport,reducedMotion:'reduce'}),done=new Set(Array.from({length:completedBefore},(_,i)=>i+1));let draft=empty?{}:fixture(n),revision=empty?0:1,submits=0,online=true,rejected=0;
  const snapshot=status=>({status:done.has(n)?'completed':status,draft:clone(draft),revision,completedAt:done.has(n)?stamp:null,missionCompletedAt:done.size===6?stamp:null});
  await ctx.exposeBinding('m4MockRpc',(_,name,p={})=>{
   if(!online)return {error:{message:'Offline'}};
   if(name==='mission4_access_status')return {data:open};
+  if(name==='museum_own_mission_dates')return {data:[...previousMissions,...(done.size===6&&!missingReceipt?[4]:[])].map(mission_id=>({mission_id,completed_at:stamp}))};
   if(name==='mission4_class_progress_members')return {data:[{team_id:'team',class_id:'class',team_name:'Test',...Object.fromEntries([...done].map(x=>['exercise_'+x,true])),mission_completed:done.size===6}]};
   if(!open||p.p_exercise!==n)return {error:{message:'Unauthorized'}};
   if(name==='mission4_load_draft')return {data:snapshot('loaded')};
@@ -29,7 +30,7 @@ async function contextFor(n,{open=true,completedBefore=n-1,empty=false,viewport=
   throw Error('Unexpected RPC '+name)
  });
  await ctx.exposeBinding('m4MockUser',({page})=>page===firstPage?'student-test':'student-peer');let firstPage;
- await ctx.exposeBinding('m4MockRead',(_,table)=>({data:table==='profiles'?{role:'student',team_id:'team'}:[...done].map(exercise=>({exercise,completed_at:stamp}))}));
+ await ctx.exposeBinding('m4MockRead',(_,table)=>({data:table==='profiles'?{role:'student',team_id:'team'}:table==='teams'?{name:'Test'}:[...done].map(exercise=>({exercise,completed_at:stamp}))}));
  await ctx.route('https://cdn.jsdelivr.net/**',route=>route.fulfill({contentType:'application/javascript',body:"window.supabase={createClient:()=>({auth:{getUser:async()=>({data:{user:{id:await window.m4MockUser()}},error:null}),onAuthStateChange:()=>{}},rpc:(name,p)=>window.m4MockRpc(name,p),from:table=>({select:()=>({eq:()=>{const result=window.m4MockRead(table);result.single=()=>result;return result}})})})};"}));
  const page=await ctx.newPage(),errors=[];firstPage=page;page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(12000);
  return {ctx,page,done,errors,get submits(){return submits},get rejected(){return rejected},get draft(){return clone(draft)},online:v=>online=v,setOpen:v=>open=v};
@@ -91,13 +92,22 @@ try{
    if(n===5){await p.locator('#check-all').click();await p.locator('[data-final="a"]').click();await p.locator('#verify-final').click();await p.locator('#final-feedback').filter({hasText:'Erantzunen bat'}).waitFor();assert.equal(t.rejected,1);await p.locator('[data-final="'+keys[n].final+'"]').click();await p.locator('#verify-final').click();await p.locator('#ceremony').waitFor()}
    if(n===6){await p.locator('[data-bank="'+keys[n].slots[2][2]+'"]').click();await p.locator('[data-column="2"][data-slot="2"]').click();await p.locator('[data-command="check-mural"]').click();await p.locator('.mural-confirmation .action').waitFor();await p.locator('[data-command="finish"]').click();await p.locator('.award-banner').waitFor()}
    await p.locator('.m4-mission-plaque.is-current.is-complete').waitFor();assert.equal(t.done.size,n);assert.ok(t.submits>=1);assert.ok(valid(n,t.draft.answers));
-   if(n===6){await p.goto(base+M4_FINALE);await p.locator('#room.complete').waitFor();assert.match(await p.locator('#count').innerText(),/6 \/ 6/)}
+   if(n===6){await p.locator('a[href*="inperioen-itzalak-amaiera.html"]').last().click();await p.locator('#room.complete').waitFor();assert.match(await p.locator('#count').innerText(),/6 \/ 6/);assert.equal(await p.locator('#passport .mp-earned').count(),4);assert.equal(await p.locator('#passport .mp-slot').nth(3).locator('time[datetime="2026-12-01T18:00:00.000Z"]').count(),1);await p.reload();await p.locator('#room.complete').waitFor();assert.equal(await p.locator('#passport .mp-slot').nth(3).locator('time').getAttribute('datetime'),'2026-12-01T18:00:00.000Z')}
    else{await p.reload();await p.locator(n===1?'#viewport':'#room').waitFor();assert.equal(await p.locator('.m4-mission-plaque.is-current.is-complete').count(),1)}
    assert.deepEqual(t.errors,[]);console.log('M4 student exercise '+n+' · restored draft, confirmed seal, reload/finale passed');
   }finally{await t.ctx.close()}
  }
  for(let n=1;n<=6;n++){const t=await contextFor(n,{empty:true});try{await finishFromZero(n,t)}finally{await t.ctx.close()}}
  await resilience();
+ for(const missingReceipt of [false,true]){
+  const t=await contextFor(6,{completedBefore:6,previousMissions:[],missingReceipt,viewport:{width:390,height:844}});
+  try{await t.page.goto(base+M4_FINALE);
+   if(missingReceipt){await t.page.locator('#receipt-retry').waitFor();assert.equal(await t.page.locator('#passport-reward').isVisible(),false);assert.equal(await t.page.locator('#room.complete').count(),0)}
+   else{await t.page.locator('#room.complete').waitFor();assert.equal(await t.page.locator('#passport .mp-earned').count(),1);assert.equal(await t.page.locator('#passport .mp-slot').nth(3).locator('time').getAttribute('datetime'),'2026-12-01T18:00:00.000Z');assert.equal(await t.page.locator('#passport .mp-earned').first().locator('svg[aria-label="4. MISIOA · OSATUTA"]').count(),1)}
+   assert.deepEqual(t.errors,[])
+  }finally{await t.ctx.close()}
+ }
+ console.log('M4 official fourth seal, exception-only passport and missing receipt fail closed passed');
  for(const viewport of [{width:1366,height:768},{width:820,height:1180},{width:390,height:844}]){
   for(let n=1;n<=6;n++){
    const t=await contextFor(n,{empty:true,viewport}),p=t.page;
