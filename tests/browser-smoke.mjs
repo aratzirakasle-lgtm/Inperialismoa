@@ -612,34 +612,10 @@ try{
      const summary=await page.locator('.c-museo-mobile-summary').textContent();
      assert.match(summary,new RegExp((expected/25)+' / 4 misio osatuta'));
      assert.match(summary,new RegExp(expected+' %'));
-     if(expected===25){
-       assert.equal(await page.locator('.c-museo-banner-repair').count(),1,
-        '1/4 conserva OSATUTA en M1 y sustituye JARRAITU por HASI en M2');
-       assert.equal(await page.locator('[data-banner="2"] .c-museo-status-ink').innerText(),'HASI');
-       assert.equal(await page.locator('[data-banner="1"] .c-museo-status-ink').innerText(),'OSATUTA');
-       assert.equal(await page.locator('.c-museo-book-progress').innerText(),'1 / 4',
-        'El dato real se imprime una sola vez en el pergamino restaurado');
-     }else{
-       assert.equal(await page.locator('.c-museo-banner-repair').count(),1,
-        '2/4 conserva el estandarte original primero y adapta solo la inscripción del segundo');
-       assert.equal(await page.locator('.c-museo-status-ink').filter({hasText:/^HASI$/}).count(),0);
-       const image=page.locator('.c-museo-banner-repair');
-       assert.match(await image.getAttribute('src'),/museo-c-osatuta-mision2\.svg/);
-       await image.evaluate(img=>img.decode());
-       const imageTransparency=await image.evaluate(img=>{
-         const canvas=document.createElement('canvas');
-         canvas.width=1672;canvas.height=941;
-         const ctx=canvas.getContext('2d',{willReadFrequently:true});
-         ctx.drawImage(img,0,0,1672,941);
-         return [ctx.getImageData(635,513,1,1).data[3],
-                 ctx.getImageData(516,499,1,1).data[3]];
-       });
-       assert.deepEqual(imageTransparency,[0,0],
-        'La flecha y los bordes de la cartela original deben permanecer completamente intactos');
-       assert.equal(await page.locator('.c-museo-flag-pin,.c-museo-brass').count(),0);
-       assert.equal(await page.locator('.c-museo-book-progress').innerText(),'2 / 4');
-       assert.equal(await page.locator('.c-museo-book-percent').innerText(),'50 %');
-     }
+     await verifyUniformCartouches(page,expected===25?['OSATUTA','HASI','BLOKEATUTA','BLOKEATUTA']:['OSATUTA','OSATUTA','BLOKEATUTA','BLOKEATUTA']);
+     assert.equal(await page.locator('.c-museo-book-progress').innerText(),(expected/25)+' / 4');
+     assert.equal(await page.locator('.c-museo-book-percent').innerText(),expected+' %');
+     assert.equal(await page.locator('.c-museo-flag-pin,.c-museo-brass').count(),0);
      await mkdir('test-output',{recursive:true});
      await page.screenshot({path:'test-output/c-museo-progreso-'+expected+'.png',animations:'disabled',fullPage:true});
      assert.deepEqual(await page.evaluate(()=>window.__smokeRpcCalls),[]);
