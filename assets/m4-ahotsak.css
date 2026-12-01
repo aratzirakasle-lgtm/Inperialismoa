@@ -318,3 +318,22 @@ body{background-color:#1d120b;background-image:radial-gradient(ellipse at 50% 25
 .mural-gallery .actions .action.gold{background:linear-gradient(#f7e6be,#d5b77b);color:#50391f;border-color:#9e7943}
 @media(max-width:850px){.mural-gallery .mural-column-heading{grid-template-columns:25px minmax(0,1fr);grid-template-rows:1fr auto auto;gap:3px;min-height:130px;padding:8px 9px 10px}.mural-gallery .column-index{width:24px;height:24px;grid-row:2}.mural-gallery .mural-column h3{grid-row:2;font-size:15px}.mural-gallery .column-count{grid-row:3;grid-column:2}.mural-gallery .mural-slot.filled,.mural-gallery .cartela{padding:7px;gap:5px}.mural-gallery .artifact-icon{width:26px}.mural-gallery .card-grip{display:none}}
 @media(max-width:560px){.mural-gallery .mural-column-heading{grid-template-columns:29px minmax(0,1fr) auto;grid-template-rows:1fr auto;min-height:112px;padding:9px 12px}.mural-gallery .column-count{grid-column:3;grid-row:2}.mural-gallery .mural-column h3{font-size:17px}.mural-gallery .mural-slot.filled,.mural-gallery .cartela{min-height:58px}.mural-gallery .plaque-text{font-size:13px}.mural-gallery .artifact-icon{width:30px}.mural-gallery .mural-heading .kicker{letter-spacing:.1em;gap:5px}.mural-gallery .mural-heading .kicker:before,.mural-gallery .mural-heading .kicker:after{width:15px}}
+
+/* V7: transparent individually illustrated objects; the original V4 portraits flank the title. */
+.mural-gallery .mural-hero{position:relative;isolation:isolate;display:grid;place-items:center;min-height:clamp(115px,15cqw,170px);overflow:hidden;margin:-4px -4px 10px;padding:12px 0 15px;border-bottom:1px solid #bba17888}
+.mural-gallery .mural-hero-art{position:absolute;top:0;width:25%;height:100%;object-fit:cover;pointer-events:none;z-index:-1;filter:saturate(.91) sepia(.06)}
+.mural-gallery .mural-hero-art.left{left:0;object-position:30% 31%;mask-image:linear-gradient(100deg,#000 22%,#000c 42%,transparent 87%)}
+.mural-gallery .mural-hero-art.right{right:0;object-position:38% 23%;mask-image:linear-gradient(260deg,#000 22%,#000c 42%,transparent 87%)}
+.mural-gallery .mural-hero .mural-heading{position:relative;width:65%;max-width:65%;margin:0 auto;padding:0 10px}
+.mural-gallery .mural-hero .mural-heading h2{font-size:clamp(22px,3.15cqw,38px)}
+.mural-gallery .mural-hero .mural-heading p{font-size:clamp(12px,1.35cqw,16px)}
+.mural-gallery .artifact-icon,.mural-gallery .mural-slot.verified .artifact-icon{display:flex;align-items:center;justify-content:center;flex:0 0 clamp(58px,7cqw,88px);width:clamp(58px,7cqw,88px);height:clamp(47px,5.9cqw,74px);aspect-ratio:auto;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:inherit}
+.mural-gallery .artifact-image{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 1px #58391f28);user-select:none;pointer-events:none}
+.mural-gallery .mural-slot.filled,.mural-gallery .cartela{gap:7px;min-height:clamp(77px,8.2cqw,98px);padding:7px 10px}
+.mural-gallery .mural-slot.empty{min-height:clamp(77px,8.2cqw,98px)}
+.mural-gallery .mural-column .mural-slots{grid-template-rows:repeat(3,minmax(77px,1fr))}
+.mural-gallery .mural-column.common .mural-slots{grid-template-rows:repeat(2,minmax(77px,1fr))}
+.mural-gallery .plaque-text{font-size:clamp(12px,1.4cqw,17px);line-height:1.16}
+.mural-gallery .card-grip{flex:0 0 9px}
+@media(max-width:850px){.mural-gallery .mural-hero{min-height:112px}.mural-gallery .mural-hero .mural-heading{width:73%;max-width:73%}.mural-gallery .mural-hero-art{width:25%;opacity:.85}.mural-gallery .artifact-icon,.mural-gallery .mural-slot.verified .artifact-icon{width:51px;height:47px;flex-basis:51px}.mural-gallery .mural-slot.filled,.mural-gallery .cartela{padding:7px;gap:5px}}
+@media(max-width:560px){.mural-gallery .mural-hero{min-height:124px}.mural-gallery .mural-hero-art{width:29%;opacity:.64}.mural-gallery .mural-hero .mural-heading{width:84%;max-width:84%;padding:0 5px}.mural-gallery .mural-hero .mural-heading h2{font-size:22px;text-shadow:0 1px 5px #fff3d4}.mural-gallery .mural-hero .mural-heading p{font-size:11px;text-shadow:0 1px 3px #fff3d4}.mural-gallery .mural-column .mural-slots,.mural-gallery .mural-column.common .mural-slots{grid-template-rows:none;grid-auto-rows:minmax(74px,auto)}.mural-gallery .artifact-icon,.mural-gallery .mural-slot.verified .artifact-icon{width:48px;height:43px;flex-basis:48px}.mural-gallery .mural-slot.filled,.mural-gallery .cartela{min-height:74px}.mural-gallery .plaque-text{font-size:13px}}

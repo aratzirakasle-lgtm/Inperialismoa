@@ -25,13 +25,19 @@ async function fillMural(p){
  assert.equal(await p.locator('.mural-illustration').count(),3);
  await p.locator('.mural-illustration').evaluateAll(async imgs=>{await Promise.all(imgs.map(img=>img.decode()));if(imgs.some(img=>!img.naturalWidth))throw Error('Missing mural illustration')});
  assert.equal(await p.locator('.cartela .artifact-icon').count(),8);
+ assert.equal(await p.locator('.mural-hero-art').count(),2);
+ assert.deepEqual(await p.locator('.mural-hero-art').evaluateAll(imgs=>imgs.map(im=>im.getAttribute('src').split('/').pop())),['m4-ahotsak-china-ref.avif','m4-ahotsak-america-ref.avif']);
+ await p.locator('.mural-hero-art, .cartela .artifact-image').evaluateAll(async imgs=>{await Promise.all(imgs.map(img=>img.decode()));if(imgs.some(img=>!img.naturalWidth))throw Error('Missing transparent card artwork')});
+ assert.equal(await p.locator('.cartela .artifact-image').count(),8);
+ assert.equal(await p.locator('.cartela .artifact-image').first().evaluate(img=>img.naturalWidth),640);
+ assert.equal(await p.locator('.cartela .artifact-icon').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
  await command(p,'check-mural');assert.match(await p.locator('#feedback').innerText(),/zortzi kartelak/);
  const first=CARDS.find(a=>a.column===COLUMNS[0].id);
  await p.locator('[data-bank="'+first.id+'"]').dragTo(p.locator('[data-column="0"][data-slot="0"]'));
  assert.equal(await p.locator('.mural-progress-track').getAttribute('aria-valuenow'),'1');
  for(let c=0;c<3;c++){const cards=CARDS.filter(a=>a.column===COLUMNS[c].id);for(let i=0;i<cards.length;i++){if(c===0&&i===0)continue;await p.locator('[data-bank="'+cards[i].id+'"]').click();await p.locator('[data-column="'+c+'"][data-slot="'+i+'"]').click()}}
  assert.equal(await p.locator('.mural-progress-track').getAttribute('aria-valuenow'),'8');
- await command(p,'check-mural');assert.equal(await p.locator('.mural-slot.verified').count(),8);assert.equal(await p.locator('.slot-tick').count(),8);assert.equal(await p.locator('.mural-slot.verified .artifact-icon').count(),8);assert.equal(await p.locator('.mural-tray').isVisible(),false)
+ await command(p,'check-mural');assert.equal(await p.locator('.mural-slot.verified').count(),8);assert.equal(await p.locator('.slot-tick').count(),8);assert.equal(await p.locator('.mural-slot.verified .artifact-icon').count(),8);assert.equal(await p.locator('.mural-slot.verified .artifact-image').count(),8);assert.equal(await p.locator('.mural-tray').isVisible(),false)
 }
 try{
  await mkdir('test-output',{recursive:true});

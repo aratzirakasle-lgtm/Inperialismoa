@@ -49,17 +49,7 @@ function mural(){
  const verified=s.passed[2],placed=s.slots.flat().filter(Boolean).length;
  const marks=['I','II','III'];
  const artSources=['m4-ahotsak-boxerrak.avif','m4-ahotsak-connection.svg','m4-ahotsak-littlehorn.avif'];
- const icons={
-  pekin:'<path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/>',
-  year:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 3h3"/>',
-  expel:'<path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/>',
-  resist:'<path d="M12 3 3.5 6v6c0 4 3.4 7 8.5 9 5.1-2 8.5-5 8.5-9V6Z"/><path d="M8 12l3 3 5-6"/>',
-  organise:'<circle cx="12" cy="6" r="3"/><circle cx="5" cy="11" r="2.4"/><circle cx="19" cy="11" r="2.4"/><path d="M7 21v-3a5 5 0 0 1 10 0v3M2 19v-2a3 3 0 0 1 3-3m17 5v-2a3 3 0 0 0-3-3"/>',
-  coalition:'<circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 20v-3a6 6 0 0 1 12 0v3m-2-8a6 6 0 0 1 10 5v3"/>',
-  land:'<path d="m2 19 7-12 5 8 3-5 5 9ZM9 7l2 3M3 21h18"/><circle cx="18" cy="5" r="2"/>',
-  result:'<path d="M4 21h16M8 21v-6m8 6v-6M5 3h14v5a7 7 0 0 1-14 0ZM5 5H2v2a4 4 0 0 0 4 4m13-6h3v2a4 4 0 0 1-4 4"/>'
- };
- const cardIcon=card=>'<span class="artifact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">'+icons[card.id]+'</svg></span>';
+ const cardIcon=card=>'<span class="artifact-icon" aria-hidden="true"><img class="artifact-image" src="./assets/m4-ahotsak-cards/'+card.id+'.svg" width="640" height="480" alt="" draggable="false" decoding="async"></span>';
 
  const grip='<span class="card-grip" aria-hidden="true">⠿</span>';
  const columnMarkup=COLUMNS.map((c,ci)=>{
@@ -70,7 +60,7 @@ function mural(){
   }).join('')+'</div></article>'
  }).join('');
  const bank='<div class="mural-tray" '+(verified?'hidden':'')+'><div class="tray-heading"><div><strong>ERAKUSKETAKO KARTELAK</strong><small>Arrastatu edo hautatu kartel bat eta sakatu dagokion hutsunea.</small></div><span class="tray-remaining">'+(8-placed)+' / 8 gelditzen dira</span></div><div class="card-bank">'+BANK.map(id=>{const card=CARDS.find(c=>c.id===id),used=!!findCard(s,id);return '<button type="button" class="cartela '+(used?'used':'')+'" data-bank="'+id+'" data-card="'+id+'" draggable="'+String(!used)+'" aria-pressed="'+String(selected===id)+'" '+(used?'disabled aria-hidden="true"':'')+'>'+cardIcon(card)+'<span class="plaque-text">'+esc(card.text)+'</span>'+grip+'</button>'}).join('')+'</div></div>';
- return '<section class="mural scene mural-modern mural-gallery '+(verified?'mural-complete':'')+'"><div class="mural-heading"><span class="kicker">3. FASEA · ALDERAKETA</span><h2>Erresistentziarako bultzada bera</h2><p>Osatu alderaketa-murala, kartel bakoitza dagokion lekura arrastatuz.</p></div><div class="mural-progress"><span><strong>'+placed+' / 8</strong> '+(verified?'kartel egiaztatuta':'kartel kokatuta')+'</span><div class="mural-progress-track" role="progressbar" aria-label="Kokatutako kartelak" aria-valuemin="0" aria-valuemax="8" aria-valuenow="'+placed+'"><span style="width:'+(placed/8*100)+'%"></span></div></div><div class="mural-columns">'+columnMarkup+'</div>'+bank+(verified?'<div class="mural-confirmation">'+noteMarkup()+'<div class="actions">'+button('AMAITU ›','finish','gold')+'</div></div>':noteMarkup()+'<div class="actions">'+button('GARBITU','clear-mural','gold')+button('EGIAZTATU ✓','check-mural')+'</div>')+'</section>'
+ return '<section class="mural scene mural-modern mural-gallery '+(verified?'mural-complete':'')+'"><div class="mural-hero"><img class="mural-hero-art left" src="./assets/m4-ahotsak-china-ref.avif" alt="" draggable="false"><img class="mural-hero-art right" src="./assets/m4-ahotsak-america-ref.avif" alt="" draggable="false"><div class="mural-heading"><span class="kicker">3. FASEA · ALDERAKETA</span><h2>Erresistentziarako bultzada bera</h2><p>Osatu alderaketa-murala, kartel bakoitza dagokion lekura arrastatuz.</p></div></div><div class="mural-progress"><span><strong>'+placed+' / 8</strong> '+(verified?'kartel egiaztatuta':'kartel kokatuta')+'</span><div class="mural-progress-track" role="progressbar" aria-label="Kokatutako kartelak" aria-valuemin="0" aria-valuemax="8" aria-valuenow="'+placed+'"><span style="width:'+(placed/8*100)+'%"></span></div></div><div class="mural-columns">'+columnMarkup+'</div>'+bank+(verified?'<div class="mural-confirmation">'+noteMarkup()+'<div class="actions">'+button('AMAITU ›','finish','gold')+'</div></div>':noteMarkup()+'<div class="actions">'+button('GARBITU','clear-mural','gold')+button('EGIAZTATU ✓','check-mural')+'</div>')+'</section>'
 }
 function finish(){
  const count=readMission4Progress(sessionStorage,userId).size,all=count===6&&exerciseComplete(s);
