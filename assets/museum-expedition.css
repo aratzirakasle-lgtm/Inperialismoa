@@ -872,3 +872,5 @@ body:has(#modal:not([hidden]) .atlas-concept-one) .m1-class-widget{visibility:hi
 .atlas-concept-one .atlas-totals meter::-webkit-meter-bar{box-shadow:none;border:0;outline:1px solid #9c7c4e}
 .atlas-concept-one .atlas-totals meter::-webkit-meter-optimum-value{box-shadow:none;border:0;background:linear-gradient(#68bd68,#3da950 43%,#288443)}
 .atlas-concept-one .atlas-totals meter::-moz-meter-bar{box-shadow:none;border:0}
+
+.atlas-preview-missions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px;background:#1a3027;border-bottom:1px solid #aa8750}.atlas-preview-missions .btn{min-height:44px;color:#f4dfb6;font-family:Georgia,serif}
