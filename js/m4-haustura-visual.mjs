@@ -14,8 +14,8 @@ const slots=[[427,691,280,113],[778,691,280,113],[1126,691,279,113]];
 // Exact original gold nameplates: redraw over the photo, never over the drop target.
 const slotPlates=[[470,664,195,45],[820,664,200,45],[1167,664,200,45]];
 const mem=new WeakMap();
-function model(s){if(!mem.has(s))mem.set(s,{chosen:new Set(s.cause),chain:[s.cause[0]||null,s.cause[1]||null,s.cause[2]||null],focus:null,message:'',kind:''});return mem.get(s)}
-function sync(s,m){s.cause=m.chain.filter(Boolean)}
+function model(s){if(!mem.has(s))mem.set(s,{chosen:new Set(s.phaseTwoSelection||s.cause),chain:Array.isArray(s.phaseTwoSlots)?[...s.phaseTwoSlots]:[s.cause[0]||null,s.cause[1]||null,s.cause[2]||null],focus:null,message:'',kind:''});return mem.get(s)}
+function sync(s,m){s.cause=m.chain.filter(Boolean);s.phaseTwoSelection=[...m.chosen];s.phaseTwoSlots=[...m.chain]}
 function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
 function place(n,[x,y,w,h]){Object.assign(n.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});return n}
 function crop(n,asset,[x,y,w,h]){Object.assign(n.style,{backgroundImage:'url("'+asset+'")',backgroundSize:W/w*100+'% '+H/h*100+'%',backgroundPosition:x/(W-w)*100+'% '+y/(H-h)*100+'%'});return n}

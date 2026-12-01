@@ -1,17 +1,18 @@
+import {connectMission4Room,isTeacherPreview,mission4SubmitMessage} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
-let missionHeader=null;
+let missionHeader=null,session=null;
 const $=id=>document.getElementById(id);
 const phases=['Aberastasunaren ibilbidea','Balantza desorekatua','Museoko gezurrak'];
 // New placement-based assessment: earlier quiz results are not carried over.
-const progressKey='m4-balantza-progress-v2';
+let progressKey='m4-balantza-progress-v2';
 function readProgress(){try{return JSON.parse(sessionStorage.getItem(progressKey)||'[]').filter(i=>Number.isInteger(i)&&i>=0&&i<9)}catch{return []}}
 const requestedPhase=Number(new URLSearchParams(location.search).get('phase'));
 const activePhase=[2,3].includes(requestedPhase)?requestedPhase:1;
-let done=new Set(readProgress()),current=[6,7,8].find(i=>!done.has(i))??6,authenticated=false,localUrl=null;
+let done=new Set(isTeacherPreview()?readProgress():[]),current=[6,7,8].find(i=>!done.has(i))??6,authenticated=false,localUrl=null;
 let balanceVerified=false;
 function phaseComplete(phase){return [0,1,2].every(i=>done.has((phase-1)*3+i))}
-function navigatePhase(phase){saveProgress();const url=new URL(location.href);url.searchParams.set('phase',String(phase));url.searchParams.set('preview','1');url.searchParams.set('v','ahotsak1');location.href=url.href}
+async function navigatePhase(phase){saveProgress();if(session&&!session.preview&&!await session.store.flush()){const f=activePhase===3?$('phase3-feedback'):$('balance-feedback');f.textContent='Gorde aldaketak eta saiatu berriro.';return}const url=new URL(location.href);url.searchParams.set('phase',String(phase));if(isTeacherPreview())url.searchParams.set('preview','1');else url.searchParams.delete('preview');url.searchParams.set('v','ahotsak1');location.href=url.href}
 const phase2Objects=[{"name":"Kapitala","detail":"metropoliaren irabaziak","src":"./assets/m4-phase2/kapitala.webp"},{"name":"Kolonietako zerga-erregistroa","detail":"ustiapen ekonomikoa","src":"./assets/m4-phase2/zergak.webp"},{"name":"Fabrika","detail":"industriaren hazkundea","src":"./assets/m4-phase2/fabrika.webp"},{"name":"Eskulana","detail":"soldata apala","src":"./assets/m4-phase2/eskulana.webp"},{"name":"Lur agortuak","detail":"gehiegizko ustiapena","src":"./assets/m4-phase2/lur-agortuak.webp"},{"name":"Tokiko tailerra","detail":"herriko industriaren hondamena","src":"./assets/m4-phase2/tailerra.webp"}];
 const phase3Objects=[{"name":"Prentsa zentsuratua","detail":"benetako arazoak ezkutatzen ditu","src":"./assets/m4-phase3/prentsa.webp","explanation":"Prentsak kolonialismoaren aldeko ikuspegia eskaintzen du; ez du berez biztanle guztien ongizatea frogatzen."},{"name":"Propaganda ofiziala","detail":"kolonialismoa justifikatzeko","src":"./assets/m4-phase3/propaganda.webp","explanation":"Propagandak kolonialismoa justifikatzen du; ez da ondorio ekonomikoen froga independentea."},{"name":"Kontratu koloniala","detail":"lan-baldintza ezberdinak","src":"./assets/m4-phase3/kontratua.webp","explanation":"Kontratuaren adibide didaktikoak eskulan merkea eta lan-baldintza desberdinak azaltzen ditu."},{"name":"Langile baten testigantza","detail":"bertakoen esperientzia","src":"./assets/m4-phase3/testigantza.webp","explanation":"Testigantza simulatuak lanaldi luzeak eta soldata apalak adierazten ditu."},{"name":"Merkataritza-estatistikak","detail":"aberastasunaren banaketa","src":"./assets/m4-phase3/estatistikak.webp","explanation":"Grafiko didaktikoak metropoliaren irabaziak eta kolonien ustiapena bereizten ditu; ez dira benetako neurketak."},{"name":"Eskuliburu eskolarra","detail":"gezurrak eta zuzenketak","src":"./assets/m4-phase3/eskuliburua.webp","explanation":"Eskuliburuaren zuzenketak ustiapena eta desberdintasuna azpimarratzen ditu."}];
 const phase3Claims=[
@@ -26,7 +27,7 @@ $('exercise-phase').textContent=activePhase===1?'4. MISIOA · 2. ARIKETA · I. F
 // The left instruction panel remains the original artwork, just as in phase I.
 $('phase2-cabinet').hidden=activePhase===1;$('phase3-controls').hidden=activePhase!==3;$('balance-controls').hidden=activePhase===3;if(activePhase===3)$('art').alt='Museoko erakusketa · III. fasea · Museoko gezurrak';
 if(activePhase===2)$('art').alt='Museoko erakusketa · II. fasea · Balantza desorekatua';
-function saveProgress(){try{sessionStorage.setItem(progressKey,JSON.stringify([...done]))}catch{}}
+function saveProgress(){if(session&&!session.preview){session.save();return}try{sessionStorage.setItem(progressKey,JSON.stringify([...done]))}catch{}}
 function requestPhase(phase){
  if(!authenticated||phase===activePhase)return;
  const missing=Array.from({length:phase-1},(_,i)=>i+1).find(p=>!phaseComplete(p));
@@ -42,6 +43,11 @@ const normalise=([x,y,w,h])=>({x:x/820*100,y:y/615*100,w:w/820*100,h:h/615*100})
 const resourceSlots=(activePhase===3?displayObjects.map((_,i)=>[87+i*111.5,376,111.5,92]):activePhase===2?displayObjects.map((_,i)=>[87+i*111.5,376,111.5,92]):[[93,378,90,90],[187,378,94,90],[283,378,93,90],[378,378,90,90],[470,378,95,90],[568,378,94,90],[663,378,92,90]]).map(normalise);
 const spriteSlots=[[99,389,82,59],[199,389,80,59],[290,389,84,59],[385,387,79,61],[476,390,85,58],[574,385,83,63],[665,387,83,60]].map(normalise);
 let placement=names.map(()=>null),picked=null,drag=null,settling=null;
+let balances=[Array(7).fill(null),Array(6).fill(null)],claims=Array.from({length:3},()=>({verdict:null,evidence:[]}));
+function remember(){if(activePhase===3)claims[current-6]={verdict:phase3Verdict,evidence:placedEvidence(placement)};else balances[activePhase-1]=[...placement]}
+function project(){remember();return {answers:{balances:balances.map(x=>[...x]),claims:claims.map(x=>({verdict:x.verdict,evidence:[...x.evidence]}))},stage:{done:[...done],phase:activePhase,current}}}
+function restoreDraft(d,confirmed){const a=d.answers||{},st=d.stage||{};balances=[7,6].map((n,i)=>Array.from({length:n},(_,j)=>['left','right'].includes(a.balances?.[i]?.[j])?a.balances[i][j]:null));claims=Array.from({length:3},(_,i)=>({verdict:typeof a.claims?.[i]?.verdict==='boolean'?a.claims[i].verdict:null,evidence:[...new Set((Array.isArray(a.claims?.[i]?.evidence)?a.claims[i].evidence:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<6))]}));done=new Set();for(let i=0;i<2;i++)if((confirmed||[0,1,2].every(j=>st.done?.includes(i*3+j)))&&evaluateBalance(i+1,balances[i])==='correct')for(let j=0;j<3;j++)done.add(i*3+j);for(let i=0;i<3;i++)if((confirmed||st.done?.includes(i+6))&&evaluateEvidence(phase3Claims[i],claims[i].evidence,claims[i].verdict))done.add(i+6);const missing=Array.from({length:activePhase-1},(_,i)=>i+1).find(p=>!phaseComplete(p));if(missing){const url=new URL(location.href);url.searchParams.set('phase',String(missing));location.replace(url.href);return}current=Number.isInteger(st.current)&&st.current>=6&&st.current<=8?st.current:[6,7,8].find(i=>!done.has(i))??6;if(activePhase===3){phase3Verdict=claims[current-6].verdict;placement=names.map((_,i)=>claims[current-6].evidence.includes(i)?'left':null)}else{placement=[...balances[activePhase-1]];balanceVerified=phaseComplete(activePhase)}picked=null;cancelDrag();update()}
+
 // Each listed raw material chiefly enriched the imperial metropole in this exercise.
 const balanceAnswers={1:['left','left','left','left','left','left','left'],2:['left','right','left','right','right','right']};
 function evaluateBalance(phase,positions){
@@ -210,7 +216,7 @@ function panDisplacement(side,angle){
  const g=balanceGeometry,p=g[side],r=angle*Math.PI/180,x=p.x-g.pivotX,y=p.y-g.pivotY;
  return {dx:x*(Math.cos(r)-1)-y*Math.sin(r),dy:x*Math.sin(r)+y*(Math.cos(r)-1)}
 }
-function renderBalance(){
+function renderBalance(){session?.save();
  const t=totals(),angle=(t.right-t.left)*.9,stage=$('live-scale');
  clearTimeout(balanceRestTimer);
  if(angle!==0)stage.classList.add('is-tilted');
@@ -227,8 +233,8 @@ function renderBalance(){
  $('scale-status').textContent='Metropolia: '+t.left+' · Kolonia: '+t.right+' · '+(t.left===t.right?'Orekatuta':t.left>t.right?'Metropolia astunagoa':'Kolonia astunagoa');
  syncSelection();if(activePhase===3)syncPhase3();else syncBalanceControls();
 }
-function place(i,side){if(!authenticated||!Number.isInteger(i)||i<0||i>=names.length||![null,'left','right'].includes(side))return;if(activePhase===3){phase3Verdict=null;$('phase3-feedback').textContent=''}else{balanceVerified=false;$('balance-feedback').textContent='';$('balance-feedback').className=''}placement[i]=side;picked=null;settling=side?i:null;renderBalance();settling=null}
-function resetBalance(){if(activePhase===3){phase3Verdict=null;$('phase3-feedback').textContent=''}else{balanceVerified=false;$('balance-feedback').textContent='';$('balance-feedback').className=''}placement=names.map(()=>null);picked=null;cancelDrag();renderBalance()}
+function place(i,side){if(!authenticated||session?.confirmed||!Number.isInteger(i)||i<0||i>=names.length||![null,'left','right'].includes(side))return;if(activePhase===3){phase3Verdict=null;$('phase3-feedback').textContent=''}else{balanceVerified=false;$('balance-feedback').textContent='';$('balance-feedback').className=''}placement[i]=side;picked=null;settling=side?i:null;renderBalance();settling=null}
+function resetBalance(){if(session?.confirmed)return;if(activePhase===3){phase3Verdict=null;$('phase3-feedback').textContent=''}else{balanceVerified=false;$('balance-feedback').textContent='';$('balance-feedback').className=''}placement=names.map(()=>null);picked=null;cancelDrag();renderBalance()}
 function activateResource(i,fromSource){if(!authenticated)return;if(fromSource&&placement[i]!==null&&picked===i)place(i,null);else selectResource(i)}
 function wireResource(el,i,fromSource){
  el.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0)activateResource(i,fromSource)});
@@ -262,8 +268,8 @@ function makeHotspots(){const el=$('hotspots');el.replaceChildren();const add=(l
 }
 function update(){
  const complete=[1,2,3].filter(phaseComplete).length;
- if(complete===3)missionHeader?.setComplete(true);
- $('progress').textContent=complete+' / 3 fase'+(complete===3?' · 2. ariketa gaindituta ✓':'');
+ if(complete===3&&(!session||session.preview||session.confirmed))missionHeader?.setComplete(true);
+ $('progress').textContent=complete+' / 3 fase'+(complete===3&&(!session||session.preview||session.confirmed)?' · 2. ariketa gaindituta ✓':'');
  makeHotspots();renderBalance();
 }
 function syncBalanceControls(){
@@ -293,10 +299,10 @@ $('balance-next').onclick=()=>requestPhase(activePhase+1);
 // The exhibit documents are illustrative teaching reconstructions, not archival sources.
 function choosePhase3(i){
  if(!authenticated||activePhase!==3||!phase3Claims[i])return;
- current=6+i;phase3Verdict=null;placement.fill(null);picked=null;cancelDrag();
+ remember();current=6+i;phase3Verdict=session&&!session.preview?claims[i].verdict:null;placement=names.map((_,j)=>session&&!session.preview&&claims[i].evidence.includes(j)?'left':null);picked=null;cancelDrag();
  $('phase3-feedback').textContent='';renderBalance();
 }
-function syncPhase3(){
+function syncPhase3(){session?.save();
  const idx=current-6,claim=phase3Claims[idx]||phase3Claims[0],evidence=placedEvidence(placement);
  $('phase3-claim-text').textContent=claim.text;
  $('phase3-evidence-detail').textContent=evidence.length===0?'Arrastatu froga egoki bat edo gehiago edozein plateretara.':evidence.map(i=>phase3Objects[i].name+': '+phase3Objects[i].explanation).join(' · ');
@@ -312,14 +318,14 @@ function syncPhase3(){
 }
 function placedEvidence(positions){return positions.map((side,i)=>side==='left'||side==='right'?i:-1).filter(i=>i>=0)}
 function evaluateEvidence(claim,evidence,verdict){return evidence.length>0&&evidence.every(i=>claim.evidence.includes(i))&&verdict===claim.truth}
-function checkPhase3(){
+async function checkPhase3(){
  if(!authenticated||activePhase!==3||done.has(current))return;
  const claim=phase3Claims[current-6],evidence=placedEvidence(placement);
  if(evidence.length===0||phase3Verdict===null)return;
  const valid=evaluateEvidence(claim,evidence,phase3Verdict);
  $('phase3-feedback').textContent=valid?'✓ '+claim.explanation:phase3Verdict!==claim.truth?'Berrikusi baieztapena: egiazkoa ala gezurra?':'Hautatutako froga guztiek baieztapenarekin lotura zuzena izan behar dute. Berrikusi dokumentuak.';
  $('phase3-feedback').className=valid?'correct':'incorrect';
- if(valid){done.add(current);saveProgress();update()}else syncPhase3();
+ if(valid){if(session&&!session.preview&&[6,7,8].filter(n=>n!==current).every(n=>done.has(n))){const result=await session.submit();if(result!=='completed'){$('phase3-feedback').textContent=mission4SubmitMessage(result);$('phase3-feedback').className='incorrect';return}}done.add(current);saveProgress();update()}else syncPhase3();
 }
 if(activePhase===3){
  phase3Claims.forEach((claim,i)=>{const b=document.createElement('button');b.type='button';b.dataset.claim=i;b.title=claim.text;b.setAttribute('aria-label',(i+1)+'. '+claim.text);b.onclick=()=>choosePhase3(i);$('phase3-choices').append(b)});
@@ -331,30 +337,13 @@ if(activePhase===3){
 
 function assetState(){const ok=$('art').complete&&$('art').naturalWidth>0;$('missing').hidden=ok;$('stage').hidden=!ok;if(ok){prepareSprites();renderBalance()}}
 $('art').addEventListener('load',assetState);$('art').addEventListener('error',assetState);$('local-art').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);$('art').src=localUrl});
-$('reset').onclick=()=>{if(!authenticated)return;done.clear();missionHeader?.setComplete(false);saveProgress();if(activePhase!==1){navigatePhase(1);return}resetBalance();update()};
+$('reset').onclick=()=>{if(!authenticated||session?.confirmed)return;balances=[Array(7).fill(null),Array(6).fill(null)];claims=Array.from({length:3},()=>({verdict:null,evidence:[]}));placement.fill(null);phase3Verdict=null;done.clear();missionHeader?.setComplete(false);saveProgress();if(activePhase!==1){navigatePhase(1);return}resetBalance();update()};
 function deny(message='Irakaslearen saioa behar da.'){
- missionHeader?.destroy();missionHeader=null;cancelDrag();authenticated=false;$('room').hidden=true;$('room').inert=true;
+ session?.dispose();session=null;missionHeader?.destroy();missionHeader=null;cancelDrag();authenticated=false;$('room').hidden=true;$('room').inert=true;
  const gate=$('gate');gate.hidden=false;gate.replaceChildren();
  const msg=document.createElement('span');msg.textContent=message+' ';gate.append(msg);
  const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli · Saioa hasi';gate.append(a);
  const retry=document.createElement('button');retry.type='button';retry.textContent='Saiatu berriro';retry.style.margin='12px';retry.onclick=()=>location.reload();gate.append(retry)
 }
-async function init(){
- if(new URLSearchParams(location.search).get('preview')!=='1'){deny('Irakaslearen aurrebista behar da.');return}
- if(!window.supabase){deny('Ezin izan da saioa egiaztatzeko zerbitzua kargatu. Egiaztatu konexioa.');return}
- let db,teacherId;
- try{
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  const {data,error}=await db.auth.getUser();
-  if(error||!data?.user){deny('Irakaslearen saioa ez dago aktibo. Hasi saioa museoan.');return}
-  const {data:profile,error:pe}=await db.from('profiles').select('role').eq('id',data.user.id).single();
-  if(pe){deny('Ezin izan da irakaslearen profila egiaztatu.');return}
-  if(profile?.role!=='teacher'){deny('Aurrebista irakasleentzat bakarrik dago erabilgarri.');return}
-  teacherId=data.user.id;
- }catch(e){console.error('Balance preview authentication:',e);deny('Ezin izan da saioa egiaztatu. Egiaztatu konexioa.');return}
- try{
-  authenticated=true;db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')deny('Saioa amaitu da. Hasi saioa berriro.')});
-  $('gate').hidden=true;$('room').hidden=false;$('room').inert=false;missionHeader=mountMission4Header($('m4-header-host'),2,teacherId);assetState();update()
- }catch(e){console.error('Balance preview initialization:',e);deny('Ariketa kargatzean errore bat gertatu da. Saiatu berriro.')}
-}
+async function init(){try{session=await connectMission4Room(2,{project,restore:restoreDraft,onDeny:deny});missionHeader=session.header;authenticated=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;if(!session.preview){session.apply();$('room').querySelectorAll('a[href*="teacherpanel"]').forEach(a=>a.href=session.home)}else{progressKey+=':'+session.userId;done=new Set(readProgress());current=[6,7,8].find(i=>!done.has(i))??6}assetState();update()}catch(e){console.error('Balance:',e);deny('Ezin izan da ariketa ireki. Egiaztatu saioa eta konexioa.')}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
