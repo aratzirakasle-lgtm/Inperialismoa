@@ -102,7 +102,7 @@ try{
   for(let n=1;n<=6;n++){
    const t=await contextFor(n,{empty:true,viewport}),p=t.page;
    try{await p.goto(base+M4_ROOMS[n-1]);await p.locator(n===1?'#viewport':'#room').waitFor();
-    const status=p.locator('.m4-save-status');await status.waitFor();assert.equal(await status.getAttribute('data-state'),'confirmed');
+    const status=p.locator('.m4-save-status[data-state="confirmed"]');await status.waitFor();
     const box=await status.boundingBox();assert.ok(box&&box.width<=viewport.width+2&&box.height>=26,'sync strip exceeds viewport');
     assert.equal(await p.locator('.m4-mission-plaque').count(),6);
     assert.deepEqual(t.errors,[]);
