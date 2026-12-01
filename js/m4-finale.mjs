@@ -1,6 +1,7 @@
 import {authorizeMission4,readMission4Completions,loadMission4ClassProgress,mission4Route,M4_HOME} from './m4-access.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {M4_EXERCISES,readMission4Progress,mountMission4Header} from './m4-mission-header.mjs?v=31';
+import {mission4GateActions} from './m4-room-session.mjs';
 import {renderMuseumPassport,confirmedStamp} from './museum-passport.js?v=hirugarren-zigilua1';
 const $=id=>document.getElementById(id);
 let userId,header,identity,db,receipt=null,animated=false,denied=false,reading=false;
@@ -19,7 +20,7 @@ function render(){
   $('passport-caption').textContent=preview?'Simulazioa · Ez da ikasleen aurrerapenik gordetzen.':'Zuen taldearen laugarren zigilua pasaportean gordeta dago.';
  }
 }
-function deny(){denied=true;header?.destroy();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Ezin izan da amaierako aretoa ireki. ';const a=document.createElement('a');a.href='./index.html';a.textContent='Museora itzuli';$('gate').append(a)}
+function deny(){denied=true;header?.destroy();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Ezin izan da amaierako aretoa ireki. ';const a=document.createElement('a');a.href='./index.html';a.textContent='Museora itzuli';$('gate').append(a);mission4GateActions($('gate'))}
 async function loadReceipt(){
  if(denied||reading||identity.preview)return;
  reading=true;receipt=null;$('receipt-status').hidden=false;$('receipt-status-text').textContent='Zigilu ofiziala egiaztatzen…';$('receipt-retry').hidden=true;render();

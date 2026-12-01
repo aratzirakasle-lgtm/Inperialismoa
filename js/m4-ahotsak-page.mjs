@@ -1,4 +1,4 @@
-import {connectMission4Room,isTeacherPreview,mission4SubmitMessage} from './m4-room-session.mjs';
+import {connectMission4Room,isTeacherPreview,mission4SubmitMessage,mission4GateActions} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header,readMission4Progress} from './m4-mission-header.mjs?v=30';
 import {FIELDS,CASES,COLUMNS,CARDS,BANK,fresh,restore,verifyWheels,cycle,findCard,putCard,removeCard,verifyMural,exerciseComplete} from './m4-ahotsak.mjs?v=1';
@@ -116,6 +116,6 @@ $('screen').addEventListener('drop',e=>{if(!dragged||s.passed[2])return;const sl
 $('screen').addEventListener('dragend',()=>{dragged=null;for(const el of $('screen').querySelectorAll('.drag-over'))el.classList.remove('drag-over')});
 $('screen').addEventListener('keydown',e=>{if(e.key==='Delete'&&screen==='mural'&&!s.passed[2]){const id=e.target.closest('[data-slot]')?.dataset.card;if(id&&removeCard(s,id)){e.preventDefault();selected=null;save();render()}}});
 $('restart').addEventListener('click',()=>{if(!authorized||session?.confirmed||!window.confirm('Ariketa berrabiarazi?'))return;s=fresh();save();header?.setComplete(false);go('intro',0)});
-function deny(message='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena.'){session?.dispose();session=null;authorized=false;header?.destroy();header=null;$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent=message+' ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli · Saioa hasi';$('gate').append(a)}
+function deny(message='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena.'){session?.dispose();session=null;authorized=false;header?.destroy();header=null;$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent=message+' ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli · Saioa hasi';$('gate').append(a);mission4GateActions($('gate'))}
 async function init(){try{session=await connectMission4Room(6,{project,restore:restoreDraft,onDeny:deny});userId=session.userId;header=session.header;authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;if(!session.preview){session.apply();return}s=read();if(exerciseComplete(s))header?.setComplete(true);if(direct!==null)go(direct===2?'mural':'context',direct);else if(s.passed.some(Boolean)||s.wheels.some(w=>w.some(v=>v>=0))||s.slots.flat().some(Boolean))go('gallery');else render()}catch(e){console.error('Ahotsak:',e);deny('Ezin izan da ariketa ireki. Egiaztatu saioa.')}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
