@@ -261,3 +261,7 @@
 }
 .c-museo-home .c-museo-inscription-1{left:21.86%}
 .c-museo-home .c-museo-inscription-2{left:34.55%}
+
+/* M3 joins the exact same engraved cartela, without green overlay or different geometry. */
+.c-museo-home .c-museo-inscription-3{left:66.9%}
+.c-museo-home .c-museo-mobile-info small{color:inherit;font-weight:700}

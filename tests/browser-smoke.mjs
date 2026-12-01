@@ -116,7 +116,7 @@ async function open(role,path,viewport={width:1365,height:900}){
        then(ok,fail){return Promise.resolve({data:rows,error:null}).then(ok,fail)}
      };return obj
    };
-   let authSubscriber=null;
+   let authSubscriber=null,teacherM3Open=false;
    const client={
      auth:{
        getSession:async()=>({data:{session:{user:{id:userId}}},error:null}),
@@ -127,7 +127,8 @@ async function open(role,path,viewport={width:1365,height:900}){
      from:table=>builder(table),
      rpc:async(name,args)=>{
        if(name==='mission3_access_status')return {data:m3Open&&atlasComplete,error:null};
-       if(name==='teacher_mission3_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:false,is_open:false}]:[],error:null};
+       if(name==='teacher_mission3_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:true,is_open:teacherM3Open}]:[],error:null};
+       if(name==='teacher_set_mission3_access'){if(role!=='teacher'||args.p_class_id!=='class1')return {data:null,error:{message:'No autorizado'}};teacherM3Open=args.p_open;return {data:teacherM3Open,error:null};}
        if(name==='teacher_mission3_observations')return role==='teacher'?{data:Array.from({length:6},(_,i)=>({team_id:'team1',class_id:'class1',team_name:'Exploradores',class_name:'4B',exercise:i+1,eligible:true,class_open:true,checks:i===0?5:0,check_errors:i===0?5:0,submissions:0,submission_errors:0,errors_since_progress:i===0?5:0,confirmed_steps:0,minutes_since_progress:i===0?11:null,minutes_since_activity:i===0?1:null,completed:false,elapsed_seconds:i===0?660:null})),error:null}:{data:null,error:{message:'Solo profesorado'}};
        if(name==='mission3_start_observation')return {data:role==='student',error:null};
        if(name==='mission3_class_progress_members')return {data:[{team_id:'team1',class_id:'class1',team_name:'Exploradores',...Object.fromEntries(Array.from({length:6},(_,i)=>['exercise_'+(i+1),i<m3Steps])),mission_completed:m3Steps===6}],error:null};
@@ -501,13 +502,16 @@ try{
    try{
      await waitVisible(page,'#view');
      assert.equal(await page.locator('.c-museo-home').count(),0,'El panel docente permanece por defecto');
-     await waitVisible(page,'#m3-observations [data-m3-timer]');assert.ok(await page.evaluate(()=>{const sel=document.querySelector('#teacher-class-select'),panel=document.querySelector('#m3-teacher-controls'),obs=document.querySelector('#m3-observations'),control=panel.querySelector('[data-m3-class]');return Boolean(sel.compareDocumentPosition(panel)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(obs.compareDocumentPosition(control)&Node.DOCUMENT_POSITION_FOLLOWING)&&panel.getBoundingClientRect().top<window.innerHeight;}),'El selector y el seguimiento deben estar al principio del panel');assert.match(await page.locator('#m3-observations').innerText(),/Posible atasco/);const first=await page.locator('#m3-observations [data-m3-timer]').innerText();await page.waitForTimeout(1200);assert.notEqual(await page.locator('#m3-observations [data-m3-timer]').innerText(),first);
+     await waitVisible(page,'#m3-observations [data-m3-timer]');assert.ok(await page.evaluate(()=>{const sel=document.querySelector('#teacher-class-select'),panel=document.querySelector('#m3-teacher-controls'),obs=document.querySelector('#m3-observations'),control=panel.querySelector('[data-m3-class]');return Boolean(sel.compareDocumentPosition(panel)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(control.compareDocumentPosition(obs)&Node.DOCUMENT_POSITION_FOLLOWING)&&panel.getBoundingClientRect().top<window.innerHeight;}),'El selector y el seguimiento deben estar al principio del panel');assert.match(await page.locator('#m3-observations').innerText(),/Posible atasco/);const first=await page.locator('#m3-observations [data-m3-timer]').innerText();await page.waitForTimeout(1200);assert.notEqual(await page.locator('#m3-observations [data-m3-timer]').innerText(),first);
      await page.locator('[data-view="preview"]').click();
      await waitVisible(page,'.c-museo-home');
      assert.equal(await page.locator('.c-museo-preview-tag').count(),1);
+     assert.equal(await page.locator('.c-museo-m3').isDisabled(),false,'La vista docente entra a M3 sin completar M2');
      assert.equal(await page.locator('.c-museo-book-progress').innerText(),'0 / 4');
      await page.locator('.c-museo-return').click();
      assert.equal(await page.locator('.c-museo-home').count(),0);
+     const m3=page.locator('[data-m3-class="class1"]');await m3.click();await page.locator('#m3-access-result').filter({hasText:'Misión 3 abierta para esta clase.'}).waitFor();assert.match(await m3.innerText(),/Cerrar/);
+     await m3.click();await page.locator('#m3-access-result').filter({hasText:'Misión 3 cerrada para esta clase.'}).waitFor();assert.match(await m3.innerText(),/Abrir/);
      assert.deepEqual(await page.evaluate(()=>window.__smokeRpcCalls),[]);
      assert.deepEqual(errors,[]);
    }finally{await context.close()}
@@ -563,8 +567,9 @@ try{
        return {font:s.font,color:s.color,background:s.backgroundImage,border:s.border,
          radius:s.borderRadius,width:r.width,height:r.height,top:r.top};
      }));
-     assert.equal(plaqueStyles.length,2);
+     assert.equal(plaqueStyles.length,3);
      assert.deepEqual(plaqueStyles[0],plaqueStyles[1],'HASI y BLOKEATUTA usan cartelas gemelas');
+     assert.deepEqual(plaqueStyles[0],plaqueStyles[2],'M3 usa la misma cartela');
      assert.equal(await page.locator('.c-museo-m2').isDisabled(),true);
      for(const id of [2,3,4]){
        const state=await page.locator('.c-museo-m'+id).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,shade:Number(getComputedStyle(el,'::before').opacity)}));

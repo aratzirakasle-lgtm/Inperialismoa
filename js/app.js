@@ -3,7 +3,7 @@ import {renderMission3Observations,tickMission3Timers} from './m3-teacher-observ
 import { renderTeacherLiveProgress,indexTeacherActivity } from "./teacher-live-progress.js?v=20261124-atlas2";
 import { startClassAccess, stopClassAccess, renderClassAccessControls } from "./class-access.js?v=20261124-access2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_MODE } from "./config.js";
-import { renderVestibuloC } from "./vestibulo-c-auth.js?v=m3-irekita1";
+import { renderVestibuloC } from "./vestibulo-c-auth.js?v=m3-cartelas2";
 import { renderMission1ClassProgress } from "./classroom-progress.js?v=m3-taldeak1";
 import { renderTeacherRoster } from "./teacher-roster.js?v=20261124-4b1";
 import { mountClassroomProgressPanel, unmountClassroomProgressPanel } from "./classroom-progress-overlay.js?v=20261125-emblems2";
@@ -37,6 +37,7 @@ const key = "inperialismoa-demo-v1";
 let conceptCHome=new URLSearchParams(location.search).get("museo")!=="anterior";
 let demoData; let db=null; let demo=false; let user=null; let teams=[],missions=[],progress=[],claims=[],submissions=[],profiles=[],attempts=[],answerDetails=[],assessments=[],classes=[],mission1FifthStates=[];let teacherClassId="";let teacherPreview=false;let teacherPreviewTeamId=null;let currentMission=0,teacherTab="overview",continent="Africa",selectedCountry=null;let galleryQuestionsOpen=false;let galleryStates=[];let galleryTeamDrafts=[];let galleryHistory=[];let biSistemaStates=[];let biSistemaTeamDrafts=[];let biSistemaAttempts=[];let empireDossierStates=[];let empireDossierAttempts=[];let responses={},checkFeedback=null;let realtimeChannel=null;let realtimeRefreshing=false,realtimeDirty=false;
 let mission2Open=false,m2Rows=[],m2Error=false;
+let m3ReleaseError=false,m3AccessBusy=false;
 let mission3Open=false,m3Release=[],m3Rows=[],m3Error=false,m3Observations=[],m3ObservationError=true,m3ObservationAnchor=0,m3TimerTicker=null;
 let teacherActivity=new Map(),teacherActivityError=true,teacherLastSync=null,teacherActivityRequest=null,teacherMissionDates=new Map(),teacherDatesError=true;
 let classProgressRows=[],classProgressError=false,classProgressTicker=null;
@@ -143,8 +144,8 @@ async function syncMission3Status(forUser=user?.id,{paint=true}={}){
  if(accountIsTeacher()){
   const [release,board,observation]=await Promise.all([db.rpc('teacher_mission3_release_status',{}),db.rpc('mission3_class_progress_members',{}),db.rpc('teacher_mission3_observations',{})].map(x=>Promise.resolve(x).catch(error=>({error}))));
   if(user?.id!==forUser)return;
-  m3Release=release.error?[]:release.data||[];m3Rows=board.error?[]:board.data||[];m3Error=!!board.error;m3Observations=Array.isArray(observation.data)?observation.data:[];m3ObservationError=!!observation.error;m3ObservationAnchor=Date.now();
-  const target=$('#m3-teacher-controls');if(paint&&target&&!target.contains(document.activeElement))target.innerHTML=mission3TeacherControls();else if(paint&&$('#m3-observations'))$('#m3-observations').innerHTML=renderMission3Observations(m3Observations,{classId:teacherClassId||null,error:m3ObservationError,anchor:m3ObservationAnchor});
+  m3ReleaseError=!!release.error||!Array.isArray(release.data);if(!m3ReleaseError)m3Release=release.data;m3Rows=board.error?[]:board.data||[];m3Error=!!board.error;m3Observations=Array.isArray(observation.data)?observation.data:[];m3ObservationError=!!observation.error;m3ObservationAnchor=Date.now();
+  const target=$('#m3-teacher-controls');if(paint&&target&&!m3AccessBusy&&!target.contains(document.activeElement))target.innerHTML=mission3TeacherControls();else if(paint&&$('#m3-observations'))$('#m3-observations').innerHTML=renderMission3Observations(m3Observations,{classId:teacherClassId||null,error:m3ObservationError,anchor:m3ObservationAnchor});
  }else{
   let next=false;try{const r=await db.rpc('mission3_access_status',{});next=!r.error&&r.data===true;}catch{}
   if(user?.id!==forUser)return;
@@ -431,8 +432,12 @@ async function syncTeacherActivity(forUser=user?.id){
  }finally{if(teacherActivityRequest===forUser)teacherActivityRequest=null;}
 }
 function mission3TeacherControls(){
- const rows=classes.map(c=>{const r=m3Release.find(x=>String(x.class_id)===String(c.id));const open=r?.is_open===true;return '<tr><td>'+esc(c.name)+'</td><td>'+(!r?'Estado no confirmado':!r.ready?'En pruebas · Cerrada':open?'IREKITA · Abierta':'ITXITA · Cerrada')+'</td><td><button class="btn '+(open?'outline':'primary')+'" data-m3-class="'+esc(c.id)+'" data-m3-open="'+(!open)+'" '+(!r||!r.ready&&!open?'disabled':'')+'>'+(open?'Cerrar misión 3':'Abrir misión 3')+'</button></td></tr>'}).join('');
- return '<div class="m3-priority-heading"><div><h3>Misión 3 · Seguimiento en directo</h3><p class="card-sub">Consulta intentos, dificultades y cronómetros sin salir del panel.</p></div><span class="m3-live-label">Actualización cada 15 s</span></div>'+'<section id="m3-observations" aria-label="Seguimiento formativo">'+renderMission3Observations(m3Observations,{classId:teacherClassId||null,error:m3ObservationError,anchor:m3ObservationAnchor})+'</section>'+'<div class="m3-priority-controls">'+'<h3>3. misioa · Control de apertura por clase</h3><p class="card-sub">La apertura requiere autorización global y que el equipo haya superado la segunda misión.</p><div class="table-scroll"><table><thead><tr><th>Clase</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+rows+'</tbody></table></div><p id="m3-access-result" role="status"></p><h4>Taldeen aurrerapena · 6 ariketa</h4>'+renderMission1ClassProgress(m3Rows,{classId:teacherClassId||null,missionId:3,error:m3Error})+'</div>';
+ const rows=classes.map(c=>{const r=m3Release.find(x=>String(x.class_id)===String(c.id));const open=r?.is_open===true;
+ const state=m3ReleaseError?'Sin conexión · último estado no confirmado':!r?'Estado no confirmado':!r.ready?'En pruebas · Cerrada':open?'IREKITA · Abierta':'ITXITA · Cerrada';
+ return '<tr><td>'+esc(c.name)+'</td><td>'+state+'</td><td><button class="btn '+(open?'outline':'primary')+'" data-m3-class="'+esc(c.id)+'" data-m3-open="'+(!open)+'" '+(m3ReleaseError||!r||!r.ready&&!open?'disabled':'')+'>'+(open?'Cerrar misión 3':'Abrir misión 3')+'</button></td></tr>';}).join('');
+ return '<div class="m3-priority-heading"><div><h3>Misión 3 · Inperioen banaketa</h3><p class="card-sub">Acceso del alumnado y vista previa del profesor: son controles independientes.</p></div><span class="m3-live-label">Actualización cada 15 s</span></div>'+
+ '<div class="m3-priority-controls m3-access-first"><h4>Acceso del alumnado por clase</h4><p class="card-sub">El equipo debe haber terminado la misión 2. La vista previa docente no depende de este requisito.</p><div class="table-scroll"><table><thead><tr><th>Clase</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="m3-access-actions"><a class="btn primary" href="./berlingo-areto-sekretua.html?preview=1">Entrar en la misión 3 · Vista previa docente →</a> <button type="button" class="btn outline" data-m3-refresh>Actualizar estado</button></div><p id="m3-access-result" role="status">'+(m3ReleaseError?'No se ha podido confirmar la apertura. Actualiza el estado.':'')+'</p></div>'+
+ '<section id="m3-observations" aria-label="Seguimiento formativo">'+renderMission3Observations(m3Observations,{classId:teacherClassId||null,error:m3ObservationError,anchor:m3ObservationAnchor})+'</section><h4>Taldeen aurrerapena · 6 ariketa</h4>'+renderMission1ClassProgress(m3Rows,{classId:teacherClassId||null,missionId:3,error:m3Error});
 }
 function mission2TeacherControls(){
  const rows=classes.map(c=>{const known=typeof c.mission2_open==='boolean',open=c.mission2_open===true;return '<tr><td>'+esc(c.name)+'</td><td>'+(!known?'Estado no confirmado':open?'IREKITA · Abierta':'ITXITA · Cerrada')+'</td><td><button class="btn '+(open?'outline':'primary')+'" data-m2-class="'+esc(c.id)+'" data-m2-open="'+(!open)+'" '+(known?'':'disabled')+'>'+(open?'🔒 Cerrar misión 2':'🔓 Abrir misión 2')+'</button></td></tr>'}).join('');
@@ -599,7 +604,7 @@ async function refreshFromRealtime(){
  }catch(error){console.error("Actualización en tiempo real",error)}
  finally{realtimeRefreshing=false}
 }
-async function setSession({freshLogin=false}={}){const {data:{user:authUser}}=await db.auth.getUser();if(!authUser){user=null;switchScreen(false);return}const {data:p,error}=await db.from("profiles").select("*").eq("id",authUser.id).single();if(error||!p)throw Error("El usuario no tiene un perfil asignado.");if(user?.id!==p.id){classProgressRows=[];classProgressError=false;m2Rows=[];m2Error=false;mission3Open=false;m3Release=[];m3Rows=[];m3Error=false;m3Observations=[];m3ObservationError=true;teacherActivity=new Map();teacherActivityError=true;teacherLastSync=null;teacherActivityRequest=null;teacherMissionDates=new Map();teacherDatesError=true;}
+async function setSession({freshLogin=false}={}){const {data:{user:authUser}}=await db.auth.getUser();if(!authUser){user=null;switchScreen(false);return}const {data:p,error}=await db.from("profiles").select("*").eq("id",authUser.id).single();if(error||!p)throw Error("El usuario no tiene un perfil asignado.");if(user?.id!==p.id){classProgressRows=[];classProgressError=false;m2Rows=[];m2Error=false;mission3Open=false;m3Release=[];m3ReleaseError=false;m3Rows=[];m3Error=false;m3Observations=[];m3ObservationError=true;teacherActivity=new Map();teacherActivityError=true;teacherLastSync=null;teacherActivityRequest=null;teacherMissionDates=new Map();teacherDatesError=true;}
  user={id:p.id,name:p.display_name,team_id:p.team_id,role:p.role};
  if(p.role==="student"&&!(await startClassAccess(db)))return;
  await refreshData();
@@ -623,12 +628,30 @@ async function setSession({freshLogin=false}={}){const {data:{user:authUser}}=aw
  else{currentMission=0;galleryQuestionsOpen=false}
  if(!studentLanding&&(hash.startsWith("#mission")||hash.startsWith("#teacherpreview")))history.replaceState(null,"",location.pathname+location.search);
  switchScreen(true);if(studentLanding)window.scrollTo({top:0,left:0,behavior:"instant"});startClassProgressPolling();if(isTeacher()&&teacherTab==='overview')void syncTeacherActivity();if(realtimeChannel)await db.removeChannel(realtimeChannel);realtimeChannel=db.channel("class-progress").on("postgres_changes",{event:"*",schema:"public",table:"mission_badges"},()=>void refreshFromRealtime()).on("postgres_changes",{event:"*",schema:"public",table:"territory_claims"},()=>void refreshFromRealtime()).on("postgres_changes",{event:"*",schema:"public",table:"territory_markers"},()=>void refreshFromRealtime()).on("postgres_changes",{event:"*",schema:"public",table:"submissions"},()=>void refreshFromRealtime()).on("postgres_changes",{event:"*",schema:"public",table:"gallery_team_drafts"},()=>{if(accountIsTeacher())void refreshFromRealtime()}).on("postgres_changes",{event:"*",schema:"public",table:"bi_sistema_team_drafts"},()=>{if(accountIsTeacher())void refreshFromRealtime()}).on("postgres_changes",{event:"*",schema:"public",table:"mission1_exercise_completions"},()=>void refreshFromRealtime()).subscribe()}
-async function start(){demo=DEMO_MODE||!SUPABASE_URL||!SUPABASE_ANON_KEY;if(!demo){try{if(!window.supabase)throw Error("No se cargó la biblioteca Supabase");db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){user=null;stopClassProgressPolling();classProgressRows=[];classProgressError=false;m2Rows=[];m2Error=false;mission3Open=false;m3Release=[];m3Rows=[];m3Error=false;m3Observations=[];m3ObservationError=true;teacherActivity=new Map();teacherActivityError=true;teacherLastSync=null;teacherActivityRequest=null;teacherMissionDates=new Map();teacherDatesError=true;if(realtimeChannel){void db.removeChannel(realtimeChannel);realtimeChannel=null}switchScreen(false)}});const {data:{session}}=await db.auth.getSession();if(session)await setSession();else switchScreen(false)}catch(e){console.error(e);$("#loading").textContent="Error de conexión a Supabase. Revisa la configuración del proyecto."}}else{initDemo();switchScreen(false)}}
+async function start(){demo=DEMO_MODE||!SUPABASE_URL||!SUPABASE_ANON_KEY;if(!demo){try{if(!window.supabase)throw Error("No se cargó la biblioteca Supabase");db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){user=null;stopClassProgressPolling();classProgressRows=[];classProgressError=false;m2Rows=[];m2Error=false;mission3Open=false;m3Release=[];m3ReleaseError=false;m3Rows=[];m3Error=false;m3Observations=[];m3ObservationError=true;teacherActivity=new Map();teacherActivityError=true;teacherLastSync=null;teacherActivityRequest=null;teacherMissionDates=new Map();teacherDatesError=true;if(realtimeChannel){void db.removeChannel(realtimeChannel);realtimeChannel=null}switchScreen(false)}});const {data:{session}}=await db.auth.getSession();if(session)await setSession();else switchScreen(false)}catch(e){console.error(e);$("#loading").textContent="Error de conexión a Supabase. Revisa la configuración del proyecto."}}else{initDemo();switchScreen(false)}}
 document.addEventListener("click",async e=>{const svgCountry=e.target.closest("svg [data-country]");if(svgCountry){chooseCountry(svgCountry.dataset.country);return}const b=e.target.closest("button");if(!b)return;
+if(b.hasAttribute("data-m3-refresh")){
+ if(demo||!isTeacher()||m3AccessBusy)return;
+ m3AccessBusy=true;b.disabled=true;
+ try{await syncMission3Status(user.id,{paint:false});if(isTeacher())renderTeacher();}
+ finally{m3AccessBusy=false;b.disabled=false;}return;
+ }
 if(b.hasAttribute("data-m3-class")){
- if(demo||!isTeacher()||b.disabled)return;
- const id=b.dataset.m3Class,open=b.dataset.m3Open==='true';b.disabled=true;
- try{const r=await db.rpc('teacher_set_mission3_access',{p_class_id:id,p_open:open});if(r.error||r.data!==open)throw Error('No confirmado');await syncMission3Status(user.id,{paint:false});renderTeacher();$('#m3-access-result').textContent=open?'Misión 3 abierta.':'Misión 3 cerrada.';}catch{const el=$('#m3-access-result');if(el)el.textContent='No se pudo cambiar el estado. La misión debe estar autorizada.';}finally{b.disabled=false;}return;
+ if(demo||!isTeacher()||b.disabled||m3AccessBusy)return;
+ const id=b.dataset.m3Class,open=b.dataset.m3Open==='true',uid=user.id;
+ m3AccessBusy=true;b.disabled=true;
+ const status=$('#m3-access-result');if(status)status.textContent='Confirmando el cambio…';
+ try{
+  const r=await db.rpc('teacher_set_mission3_access',{p_class_id:id,p_open:open});
+  if(r.error)throw r.error;if(r.data!==open)throw Error('El servidor no ha confirmado el cambio.');
+  if(user?.id!==uid||!isTeacher())return;
+  await syncMission3Status(uid,{paint:false});
+  if(user?.id!==uid||!isTeacher())return;
+  const confirmed=m3Release.find(x=>String(x.class_id)===String(id));
+  renderTeacher();const el=$('#m3-access-result');
+  if(el)el.textContent=!m3ReleaseError&&confirmed?.is_open===open?(open?'Misión 3 abierta para esta clase.':'Misión 3 cerrada para esta clase.'):'Cambio recibido, pero no se ha podido confirmar el estado. Pulsa Actualizar estado.';
+ }catch(error){const el=$('#m3-access-result');if(el&&user?.id===uid)el.textContent='No se pudo cambiar el estado: '+(error?.message||'Error de conexión')+'.';}
+ finally{m3AccessBusy=false;b.disabled=false;}return;
  }
  if(b.hasAttribute("data-m2-class")){
  if(demo||!isTeacher()||b.disabled)return;
