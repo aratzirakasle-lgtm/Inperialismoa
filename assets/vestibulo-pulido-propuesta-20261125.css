@@ -257,8 +257,8 @@
 .c-museo-home .c-museo-status-footer[data-banner="4"]{left:79.68%}
 .c-museo-home .c-museo-status-footer img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill}
 .c-museo-home .c-museo-status-ink{
- position:absolute;inset:40% 14% 21.5385%;display:grid;place-items:center;
- font:700 1.02cqw/1 Georgia,'Times New Roman',serif;letter-spacing:.015em;
+ position:absolute;inset:40% 8% 21.5385%;display:grid;place-items:center;
+ font:700 .96cqw/1 Georgia,'Times New Roman',serif;letter-spacing:.01em;
  color:#38230c;text-shadow:0 .045cqw #ffe2ac;text-align:center;white-space:nowrap;
 }
 /* Dim the painted illustration only, not the state cartouche: four identical

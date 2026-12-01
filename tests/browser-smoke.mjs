@@ -367,7 +367,7 @@ async function verifyUniformCartouches(page,expected){
   const r=el.getBoundingClientRect(),ink=el.querySelector('.c-museo-status-ink'),style=getComputedStyle(ink),b=ink.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(ink);const tr=range.getBoundingClientRect();
   return {top:r.top,width:r.width,height:r.height,source:el.querySelector('img').getAttribute('src'),font:style.font,color:style.color,shadow:style.textShadow,spacing:style.letterSpacing,inkWidth:b.width,inkHeight:b.height,inkTop:b.top,fit:tr.width<=b.width+1};
  }));
- assert.ok(measurements.every(m=>m.fit),'Every state fits the same cartouche');
+ assert.ok(measurements.every(m=>m.fit),'Every state fits the same cartouche: '+JSON.stringify(measurements));
  for(const m of measurements.slice(1))assert.deepEqual(m,measurements[0],'Exact same image, typography, size and baseline for every mission');
  assert.equal(await page.locator('.c-museo-inscription,.c-museo-engraved-medal,.c-museo-banner-repair').count(),0);
 }
@@ -763,7 +763,7 @@ try{
  });
  await scenario('Vestíbulo grabado: cuatro cartelas idénticas con estados distintos y móvil',async()=>{
    const {page,context,errors}=await open('student','index.html?smoke_m1_steps=5&smoke_badges=1&smoke_m4_open=1&smoke_m4_exception=1',{width:1540,height:960});
-   try{await waitVisible(page,'.c-museo-stage');await verifyUniformCartouches(page,['OSATUTA','IREKITA','BLOKEATUTA','HASI']);await page.mouse.move(1,1);await page.screenshot({path:'test-output/c-museo-grabado-cuatro-estados.png',fullPage:true,animations:'disabled'});await page.setViewportSize({width:1024,height:768});await verifyUniformCartouches(page,['OSATUTA','IREKITA','BLOKEATUTA','HASI']);await page.setViewportSize({width:390,height:844});await waitVisible(page,'.c-museo-mobile-missions');assert.deepEqual(await page.locator('.c-museo-mobile-info small').allTextContents(),['OSATUTA','IREKITA','BLOKEATUTA','HASI']);await page.screenshot({path:'test-output/c-museo-grabado-movil.png',fullPage:true,animations:'disabled'});assert.deepEqual(errors,[])}finally{await context.close()}
+   try{await waitVisible(page,'.c-museo-stage');await verifyUniformCartouches(page,['OSATUTA','IREKITA','BLOKEATUTA','HASI']);await page.mouse.move(1,1);await page.screenshot({path:'test-output/c-museo-grabado-cuatro-estados.png',fullPage:true,animations:'disabled'});await page.setViewportSize({width:1024,height:768});await page.waitForFunction(()=>document.querySelector('.c-museo-stage').getBoundingClientRect().width<=1024);await verifyUniformCartouches(page,['OSATUTA','IREKITA','BLOKEATUTA','HASI']);await page.setViewportSize({width:390,height:844});await waitVisible(page,'.c-museo-mobile-missions');assert.deepEqual(await page.locator('.c-museo-mobile-info small').allTextContents(),['OSATUTA','IREKITA','BLOKEATUTA','HASI']);await page.screenshot({path:'test-output/c-museo-grabado-movil.png',fullPage:true,animations:'disabled'});assert.deepEqual(errors,[])}finally{await context.close()}
  });
  await scenario('M4: estandarte visible del vestíbulo del globo, inicio y reanudación',async()=>{
    for(const [steps,target,viewport] of [[0,'boterearen-makina.html',{width:1366,height:768}],[2,'itxuraren-atzean.html',{width:390,height:844}],[6,'inperioen-itzalak-amaiera.html',{width:1366,height:768}]]){
