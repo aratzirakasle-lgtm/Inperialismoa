@@ -22,13 +22,16 @@ async function fillMural(p){
  assert.equal(await p.locator('.mural-modern .mural-column-heading').count(),3);
  assert.equal(await p.locator('.mural-progress-track').getAttribute('aria-valuenow'),'0');
  assert.equal(await p.locator('.slot-plus').count(),8);
+ assert.equal(await p.locator('.mural-illustration').count(),3);
+ await p.locator('.mural-illustration').evaluateAll(async imgs=>{await Promise.all(imgs.map(img=>img.decode()));if(imgs.some(img=>!img.naturalWidth))throw Error('Missing mural illustration')});
+ assert.equal(await p.locator('.cartela .artifact-icon').count(),8);
  await command(p,'check-mural');assert.match(await p.locator('#feedback').innerText(),/zortzi kartelak/);
  const first=CARDS.find(a=>a.column===COLUMNS[0].id);
  await p.locator('[data-bank="'+first.id+'"]').dragTo(p.locator('[data-column="0"][data-slot="0"]'));
  assert.equal(await p.locator('.mural-progress-track').getAttribute('aria-valuenow'),'1');
  for(let c=0;c<3;c++){const cards=CARDS.filter(a=>a.column===COLUMNS[c].id);for(let i=0;i<cards.length;i++){if(c===0&&i===0)continue;await p.locator('[data-bank="'+cards[i].id+'"]').click();await p.locator('[data-column="'+c+'"][data-slot="'+i+'"]').click()}}
  assert.equal(await p.locator('.mural-progress-track').getAttribute('aria-valuenow'),'8');
- await command(p,'check-mural');assert.equal(await p.locator('.mural-slot.verified').count(),8);assert.equal(await p.locator('.slot-tick').count(),8);assert.equal(await p.locator('.mural-tray').isVisible(),false)
+ await command(p,'check-mural');assert.equal(await p.locator('.mural-slot.verified').count(),8);assert.equal(await p.locator('.slot-tick').count(),8);assert.equal(await p.locator('.mural-slot.verified .artifact-icon').count(),8);assert.equal(await p.locator('.mural-tray').isVisible(),false)
 }
 try{
  await mkdir('test-output',{recursive:true});

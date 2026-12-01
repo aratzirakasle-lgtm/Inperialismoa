@@ -268,3 +268,53 @@ body{background-color:#1d120b;background-image:radial-gradient(ellipse at 50% 25
 @media(max-width:850px){.mural-modern .mural-column-heading{grid-template-columns:20px minmax(0,1fr);gap:6px;padding:9px}.mural-modern .column-index{width:20px;height:20px;font-size:10px}.mural-modern .column-count{grid-column:2;justify-self:start;padding:3px 6px}.mural-modern .mural-slot,.mural-modern .cartela{padding:9px;gap:5px}.mural-modern .mural-column h3{font-size:15px}}
 @media(max-width:560px){.mural.mural-modern{padding:12px}.mural-modern .mural-heading{max-width:94%}.mural-modern .mural-heading h2{font-size:24px}.mural-modern .mural-columns{grid-template-columns:1fr;gap:10px}.mural-modern .mural-column-heading{grid-template-columns:25px minmax(0,1fr) auto;min-height:58px}.mural-modern .column-count{grid-column:auto}.mural-modern .mural-column .mural-slots,.mural-modern .mural-column.common .mural-slots{grid-template-rows:none;grid-auto-rows:minmax(56px,auto);padding:9px;gap:6px}.mural-modern .mural-slot.empty{flex-direction:row;gap:8px}.mural-modern .mural-slot,.mural-modern .cartela{font-size:14px;min-height:56px}.mural-modern .card-bank{grid-template-columns:repeat(2,minmax(0,1fr))}.mural-modern .tray-heading{flex-wrap:wrap}.mural-modern .tray-remaining{margin-left:auto}.mural-modern .mural-confirmation{flex-wrap:wrap;padding:12px}.mural-modern .mural-confirmation .feedback.good{font-size:14px}.mural-modern .mural-confirmation .actions{margin-left:auto}.mural-modern .mural-progress{font-size:11px}.mural-modern:before,.mural-modern:after{opacity:.25;height:12%}}
 @media(prefers-reduced-motion:reduce){.mural-modern *{transition:none!important}}
+
+/* V6: illustrated exhibition. Native slide images, engraved vector emblems and brass-mounted
+   labels. Identical neutral card treatment until verified, so the graphics do not encode answers. */
+.mural.mural-gallery{background:radial-gradient(ellipse at 50% 4%,#fff5de 0,#e9dbc0db 54%,#b49a7090 100%),url('./m3-jury/textura-papel.webp') center/620px;box-shadow:inset 0 0 0 3px #ab8b5955,inset 0 0 40px #76522b35;padding:clamp(12px,1.8cqw,22px)}
+.mural-gallery:before,.mural-gallery:after{display:none}
+.mural-gallery .mural-heading{max-width:92%;margin-bottom:10px}
+.mural-gallery .mural-heading .kicker{border:0;letter-spacing:.21em;color:#846238;display:inline-flex;align-items:center;gap:12px}
+.mural-gallery .mural-heading .kicker:before,.mural-gallery .mural-heading .kicker:after{content:"";width:32px;height:7px;background:linear-gradient(transparent 2px,#b18a4a 2px 3px,transparent 3px 4px,#c7a77b 4px 5px,transparent 5px)}
+.mural-gallery .mural-heading h2{color:#3f2a1b;text-shadow:0 1px #fff8e4}
+.mural-gallery .mural-progress{margin-bottom:12px}
+.mural-gallery .mural-progress-track{height:7px;background:#cdbb9c;box-shadow:inset 0 1px 3px #6b4c3038;border:1px solid #bca37d}
+.mural-gallery .mural-progress-track>span{background:linear-gradient(90deg,#9a702c,#e3be70)}
+.mural-gallery.mural-complete .mural-progress-track>span{background:linear-gradient(90deg,#3b6b47,#91bd70)}
+.mural-gallery .mural-columns{gap:clamp(7px,1.2cqw,15px)}
+.mural-gallery .mural-column{border:1px solid #926b35;border-radius:8px;box-shadow:0 6px 12px #50351e38,inset 0 0 0 2px #d9b677;overflow:hidden;background:#e8d6b7}
+.mural-gallery .mural-column-heading{display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-rows:1fr auto;align-content:end;align-items:center;gap:7px;isolation:isolate;min-height:clamp(120px,13.2cqw,168px);padding:10px 11px 13px;border-top:0;border-bottom:4px double #cda45e;background:var(--column-dark);overflow:hidden}
+.mural-gallery .mural-illustration{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:-3;filter:sepia(.26) saturate(.9) contrast(1.05);pointer-events:none}
+.mural-gallery .common .mural-illustration{object-position:center;filter:none}
+.mural-gallery .mural-engraving{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,transparent 0%,#1d151626 28%,var(--column-dark) 92%),linear-gradient(90deg,#25180d36,transparent 25%,transparent 75%,#25180d36);pointer-events:none}
+.mural-gallery .mural-column-heading:after{content:"";position:absolute;inset:5px;border:1px solid #e6c58d88;box-shadow:0 0 0 1px #28180b40;pointer-events:none;z-index:-1}
+.mural-gallery .column-index,.mural-gallery .mural-column h3,.mural-gallery .column-count{grid-row:2}
+.mural-gallery .column-index{width:29px;height:29px;border:2px solid #dcb875;background:radial-gradient(circle at 34% 22%,#c8a05a,#765323 68%,#4c3019);color:#fff3cc;box-shadow:0 2px 3px #0008,inset 0 0 0 1px #e6c17b;font-weight:bold}
+.mural-gallery .mural-column h3{font-size:clamp(15px,1.9cqw,23px);text-shadow:0 2px 3px #1e130d}
+.mural-gallery .mural-column h3 small{font-size:clamp(10px,1.1cqw,13px);color:#f3e5cb;text-shadow:0 1px 2px #1e130d}
+.mural-gallery .column-count{background:#211b14a6;border:1px solid #d8b576a8;color:#ffe7b0;box-shadow:inset 0 1px #e6c17b30}
+.mural-gallery .mural-column .mural-slots{background:linear-gradient(180deg,#b79a6820,#fff7e278),url('./m3-jury/textura-papel.webp') center/540px;gap:7px;padding:10px}
+.mural-gallery .mural-slot.empty{min-height:clamp(59px,6.6cqw,76px);border:1px dashed #aa8c60;background:linear-gradient(#c9ae8218,#ffefd333);box-shadow:inset 0 1px 4px #6245271c;border-radius:5px;color:#846b4b}
+.mural-gallery .slot-plus{border:1px solid #b09261;box-shadow:inset 0 0 0 2px #f4e8d0;background:#e3cda9;width:25px;height:25px;color:#866333}
+.mural-gallery .mural-slot.empty.drop-ready,.mural-gallery .mural-slot.empty.drag-over,.mural-gallery .mural-slot.empty:hover:not(:disabled),.mural-gallery .mural-slot.empty:focus-visible{border-color:#9c6e2b;background:#ffedc1;box-shadow:inset 0 0 0 2px #d7b16b50,0 0 8px #d7b16b44}
+.mural-gallery .mural-slot.filled,.mural-gallery .cartela{position:relative;min-height:clamp(60px,6.5cqw,78px);border:1px solid #a68a58;border-radius:5px;background:linear-gradient(160deg,#fff9e8,#ecdbb8);box-shadow:0 2px 0 #9e794e50,0 4px 7px #62442424,inset 0 0 0 2px #fdf2d8,inset 0 0 0 3px #c5aa7980;gap:8px;padding:9px 10px;color:#3b2a1b}
+.mural-gallery .artifact-icon{display:grid;place-items:center;flex:none;width:clamp(26px,3.8cqw,43px);aspect-ratio:1;border:1px solid #b89a61;border-radius:50%;background:radial-gradient(circle at 33% 24%,#fff0c8,#d4b377 65%,#ad854c);color:#684b29;box-shadow:inset 0 0 0 2px #f2deac,inset 0 0 0 3px #a37a4477,0 1px 2px #67401c25}
+.mural-gallery .artifact-icon svg{width:62%;height:62%}
+.mural-gallery .card-grip{font-size:17px;width:9px;color:#a38b65;margin-left:auto}
+.mural-gallery .plaque-text{font-size:clamp(12px,1.48cqw,18px);line-height:1.17}
+.mural-gallery .mural-slot.filled[aria-pressed=true],.mural-gallery .cartela[aria-pressed=true]{background:#fff4d2;border-color:#a67b36;outline:2px solid #cfa75c;box-shadow:0 3px 12px #80562b55}
+.mural-gallery .mural-slot.verified{background:linear-gradient(#f9faed,#dce9d0);border-color:#83a16d;color:#32442b;box-shadow:0 2px 3px #425a3330,inset 0 0 0 2px #edf4df,inset 0 0 0 3px #afc298}
+.mural-gallery .mural-slot.verified .artifact-icon{background:radial-gradient(circle at 33% 24%,#edf6d9,#b6cda0 70%,#8fa97b);color:#486641;border-color:#86a66d;box-shadow:inset 0 0 0 2px #e4efd3}
+.mural-gallery .slot-tick{width:19px;height:19px;font-size:12px;box-shadow:0 0 0 2px #f0f7e4;margin-left:auto}
+.mural-gallery.mural-complete .mural-column{border-color:#91ad78;box-shadow:0 0 0 1px #b4c898,0 4px 12px #416e3830}
+.mural-gallery .mural-tray{border:4px double #ae8a50;border-radius:7px;background:linear-gradient(135deg,#59422d,#35271b);box-shadow:inset 0 1px 5px #1c120d99,0 5px 10px #65482d33;margin-top:12px;padding:11px}
+.mural-gallery .tray-heading{color:#f4dfb7;border-bottom:1px solid #c6a67450;padding-bottom:8px}
+.mural-gallery .tray-heading small{color:#d9c6a4}
+.mural-gallery .tray-remaining{background:#241c13;border-color:#a58a56;color:#ecd5a4}
+.mural-gallery .card-bank{gap:9px}
+.mural-gallery .cartela{min-height:clamp(62px,6.7cqw,80px)}
+.mural-gallery .mural-confirmation{border:4px double #d6bc7e;background:linear-gradient(125deg,#476d43,#254532);box-shadow:0 4px 12px #3e593c44,inset 0 1px #dce5b52b;border-radius:7px}
+.mural-gallery .actions .action{border-radius:5px;border:3px double #c5a36c;background:linear-gradient(#78483b,#513026);color:#fff1d2;box-shadow:0 2px 4px #66482e33}
+.mural-gallery .actions .action.gold{background:linear-gradient(#f7e6be,#d5b77b);color:#50391f;border-color:#9e7943}
+@media(max-width:850px){.mural-gallery .mural-column-heading{grid-template-columns:25px minmax(0,1fr);grid-template-rows:1fr auto auto;gap:3px;min-height:130px;padding:8px 9px 10px}.mural-gallery .column-index{width:24px;height:24px;grid-row:2}.mural-gallery .mural-column h3{grid-row:2;font-size:15px}.mural-gallery .column-count{grid-row:3;grid-column:2}.mural-gallery .mural-slot.filled,.mural-gallery .cartela{padding:7px;gap:5px}.mural-gallery .artifact-icon{width:26px}.mural-gallery .card-grip{display:none}}
+@media(max-width:560px){.mural-gallery .mural-column-heading{grid-template-columns:29px minmax(0,1fr) auto;grid-template-rows:1fr auto;min-height:112px;padding:9px 12px}.mural-gallery .column-count{grid-column:3;grid-row:2}.mural-gallery .mural-column h3{font-size:17px}.mural-gallery .mural-slot.filled,.mural-gallery .cartela{min-height:58px}.mural-gallery .plaque-text{font-size:13px}.mural-gallery .artifact-icon{width:30px}.mural-gallery .mural-heading .kicker{letter-spacing:.1em;gap:5px}.mural-gallery .mural-heading .kicker:before,.mural-gallery .mural-heading .kicker:after{width:15px}}
