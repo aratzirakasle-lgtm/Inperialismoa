@@ -1,0 +1,16 @@
+name: Original vestibule reference
+on:
+  push:
+    branches: [museum-slim-cartouches]
+    paths: ['.github/workflows/vestibule-reference.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vestibule-original-reference
+          path: assets/museo-c-vestibulo-original.png
