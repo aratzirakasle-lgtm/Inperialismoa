@@ -127,6 +127,7 @@ async function open(role,path,viewport={width:1365,height:900}){
      from:table=>builder(table),
      rpc:async(name,args)=>{
        if(name==='mission3_access_status')return {data:m3Open&&atlasComplete,error:null};
+       if(name==='teacher_mission3_hint_status')return role==='teacher'?{data:{classes:[{class_id:'class1',enabled:true}],usage:[]},error:null}:{data:null,error:{message:'Solo profesorado'}};
        if(name==='teacher_mission3_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:false,is_open:false}]:[],error:null};
        if(name==='teacher_mission3_observations')return role==='teacher'?{data:Array.from({length:6},(_,i)=>({team_id:'team1',class_id:'class1',team_name:'Exploradores',class_name:'4B',exercise:i+1,eligible:true,class_open:true,checks:i===0?5:0,check_errors:i===0?5:0,submissions:0,submission_errors:0,errors_since_progress:i===0?5:0,confirmed_steps:0,minutes_since_progress:i===0?11:null,minutes_since_activity:i===0?1:null,completed:false,elapsed_seconds:i===0?660:null})),error:null}:{data:null,error:{message:'Solo profesorado'}};
        if(name==='mission3_start_observation')return {data:role==='student',error:null};
