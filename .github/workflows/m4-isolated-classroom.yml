@@ -1,0 +1,38 @@
+name: Misión 4 · Concurrencia PostgreSQL aislada
+on:
+  push:
+    branches: [main, m4-student-integration]
+    paths:
+      - 'tests/m4-isolated-classroom.mjs'
+      - 'supabase/mission4_foundation_closed.sql'
+      - 'supabase/migrations/*mission4*.sql'
+      - '.github/workflows/m4-isolated-classroom.yml'
+  workflow_dispatch:
+jobs:
+  isolated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qa
+          POSTGRES_PASSWORD: qa-local-only
+          POSTGRES_DB: m4qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qa -d m4qa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts pg@8.16.3
+      - name: Treinta conexiones independientes con excepción pedagógica
+        env:
+          M4_QA_DATABASE_URL: postgresql://qa:qa-local-only@127.0.0.1:5432/m4qa
+        run: node tests/m4-isolated-classroom.mjs
