@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 130" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2=".12"><stop stop-color="#734017"/><stop offset=".035" stop-color="#f3bb64"/><stop offset=".075" stop-color="#a2642d"/><stop offset=".48" stop-color="#f4c884"/><stop offset=".94" stop-color="#9e602a"/><stop offset=".975" stop-color="#f9cc7c"/><stop offset="1" stop-color="#6c3e1a"/></linearGradient>
+  <linearGradient id="cloth" x1="0" y1="0" x2="0.16" y2="1"><stop stop-color="#8b3e22"/><stop offset=".19" stop-color="#6b2b1c"/><stop offset=".58" stop-color="#4b2017"/><stop offset="1" stop-color="#2e180f"/></linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="0.10" y2="1"><stop stop-color="#c89243"/><stop offset=".13" stop-color="#f5cb84"/><stop offset=".38" stop-color="#f8e0a9"/><stop offset=".77" stop-color="#eec381"/><stop offset="1" stop-color="#b77a34"/></linearGradient>
+  <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5H4M.5 0V4" stroke="#e9b679" stroke-opacity=".055" stroke-width=".7"/></pattern>
+  <pattern id="grain" width="19" height="13" patternUnits="userSpaceOnUse"><path d="M1 3h4m9 7h3m-8-7h1M5 11h2" stroke="#a56b31" stroke-width=".55" opacity=".15"/><path d="M5 1h2m4 7h5" stroke="#fff0c8" stroke-width=".7" opacity=".22"/></pattern>
+ </defs>
+ <!-- One shared opaque embroidered lower panel conceals all old state art. -->
+ <path d="M1 0H189L187 73 95 129 3 73Z" fill="#3e2616"/>
+ <path d="M3 0H187L185 72 95 126 5 72Z" fill="url(#edge)"/>
+ <path d="M8 3H182L180 70 95 120 10 70Z" fill="url(#cloth)"/>
+ <path d="M8 3H182L180 70 95 120 10 70Z" fill="url(#weave)"/>
+ <path d="M13 5H177L175 68 95 114 15 68Z" fill="none" stroke="#d5a362" stroke-opacity=".45" stroke-width=".8"/>
+ <path d="M7 3H183" stroke="#f8cb84" stroke-width="1.7"/>
+ <path d="M10 7H180" stroke="#28150b" stroke-width="1.5" stroke-dasharray="3 2" opacity=".7"/>
+ <path d="M95 15l8 9-8 9-8-9Z M70 24h11m28 0h11" fill="none" stroke="#d5a362" stroke-width=".9" opacity=".8"/>
+ <!-- The exact same parchment cartouche: covers the former ribbon edges as well. -->
+ <path d="M7 55Q17 55 20 48H170Q173 55 183 55V101Q173 101 170 108H20Q17 101 7 101Z" fill="#21130d" opacity=".85" transform="translate(0 2)"/>
+ <path d="M6 54Q17 54 20 47H170Q173 54 184 54V100Q173 100 170 107H20Q17 100 6 100Z" fill="url(#edge)" stroke="#75401a" stroke-width="1.1"/>
+ <path d="M12 57Q21 57 24 52H166Q169 57 178 57V97Q169 97 166 102H24Q21 97 12 97Z" fill="url(#paper)" stroke="#f5d090" stroke-width="1.3"/>
+ <path d="M12 57Q21 57 24 52H166Q169 57 178 57V97Q169 97 166 102H24Q21 97 12 97Z" fill="url(#grain)"/>
+ <path d="M25 54H165M25 100H165" stroke="#9c5e28" stroke-width=".7" opacity=".55"/>
+ <circle cx="18" cy="77" r="2" fill="#7e481d" stroke="#f2cb85" stroke-width=".7"/><circle cx="172" cy="77" r="2" fill="#7e481d" stroke="#f2cb85" stroke-width=".7"/>
+ <path d="M95 113l3 3-3 3-3-3Z M85 116h6m8 0h6" fill="none" stroke="#d3a364" stroke-width="1.1" opacity=".8"/>
+</svg>
