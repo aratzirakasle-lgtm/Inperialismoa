@@ -79,7 +79,7 @@ async function resilience(){
 
 try{
  const denied=await contextFor(1,{open:false});await denied.page.goto(base+M4_ROOMS[0]);await denied.page.locator('#m4-gate').filter({hasText:'Ezin izan da ariketa ireki'}).waitFor();assert.equal(await denied.page.locator('#viewport').isVisible(),false);await denied.ctx.close();
- const locked=await contextFor(3,{completedBefore:1});await locked.page.goto(base+M4_ROOMS[2]);await locked.page.locator('#gate').filter({hasText:'Irakaslearen saioa behar da'}).waitFor();assert.equal(await locked.page.locator('#room').isVisible(),false);await locked.ctx.close();
+ const locked=await contextFor(3,{completedBefore:1});await locked.page.goto(base+M4_ROOMS[2]);await locked.page.locator('#gate').filter({hasText:'Ezin izan da ariketa ireki'}).waitFor();assert.equal(await locked.page.locator('#room').isVisible(),false);await locked.ctx.close();
  for(let n=1;n<=6;n++){
   const t=await contextFor(n),p=t.page;
   try{
@@ -117,6 +117,7 @@ try{
     const status=p.locator('.m4-save-status[data-state="confirmed"]');await status.waitFor();
     const box=await status.boundingBox();assert.ok(box&&box.width<=viewport.width+2&&box.height>=26,'sync strip exceeds viewport');
     assert.equal(await p.locator('.m4-mission-plaque').count(),6);
+    if(n>1){const note=p.locator('[data-m4-student-note]');assert.equal(await note.count(),1);assert.equal(await note.textContent(),await note.getAttribute('data-m4-student-note'))}
     await shot(p,n,'viewport-'+viewport.width);
     assert.deepEqual(t.errors,[]);
     if(viewport.width===390&&n===4){const widths=await p.locator('.viewport').evaluate(e=>[e.clientWidth,e.scrollWidth]);assert.ok(widths[1]>widths[0]&&widths[0]<=390,'panoramic region must scroll internally')}

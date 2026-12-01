@@ -64,7 +64,7 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
   window.addEventListener('online',refresh);timer=setInterval(refresh,5000);
  }
  window.addEventListener('pagehide',hide);
- if(!identity.preview){for(const a of document.querySelectorAll('a[href*="teacherpanel"]'))a.href=M4_HOME;}
+ if(!identity.preview){for(const a of document.querySelectorAll('a[href*="teacherpanel"]'))a.href=M4_HOME;for(const note of document.querySelectorAll('[data-m4-student-note]'))note.textContent=note.dataset.m4StudentNote;}
  return {preview:identity.preview,userId:identity.userId,header,store,home,route:n=>mission4Route(n,{preview:identity.preview}),apply,save,submit,dispose,get confirmed(){return !!store?.state.completedAt}};
 }
 export function mission4SubmitMessage(status){return status==='rejected'?'Erantzunen bat ez da zuzena. Berrikusi eta saiatu berriro.':status==='conflict'?'Taldearen aldaketak sinkronizatu behar dira.':'Ezin izan da egiaztatu. Saiatu berriro konexioa berreskuratzean.'}

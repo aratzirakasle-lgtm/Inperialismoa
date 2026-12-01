@@ -338,7 +338,7 @@ if(activePhase===3){
 function assetState(){const ok=$('art').complete&&$('art').naturalWidth>0;$('missing').hidden=ok;$('stage').hidden=!ok;if(ok){prepareSprites();renderBalance()}}
 $('art').addEventListener('load',assetState);$('art').addEventListener('error',assetState);$('local-art').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);$('art').src=localUrl});
 $('reset').onclick=()=>{if(!authenticated||session?.confirmed)return;balances=[Array(7).fill(null),Array(6).fill(null)];claims=Array.from({length:3},()=>({verdict:null,evidence:[]}));placement.fill(null);phase3Verdict=null;done.clear();missionHeader?.setComplete(false);saveProgress();if(activePhase!==1){navigatePhase(1);return}resetBalance();update()};
-function deny(message='Irakaslearen saioa behar da.'){
+function deny(message='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena.'){
  session?.dispose();session=null;missionHeader?.destroy();missionHeader=null;cancelDrag();authenticated=false;$('room').hidden=true;$('room').inert=true;
  const gate=$('gate');gate.hidden=false;gate.replaceChildren();
  const msg=document.createElement('span');msg.textContent=message+' ';gate.append(msg);
