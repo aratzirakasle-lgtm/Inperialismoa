@@ -1,3 +1,4 @@
+import {mountMission3Hints} from './m3-hints.mjs?v=m3-hints1';
 import {createRoomEntryRecorder} from './m3-observation-entry.mjs?v=phase7-2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { ARROWS, createAudit, changeScope, reverseArrow, swapLegend, score, seal, complete, snapshotAudit, restoreAudit } from './m3-map-audit.mjs?v=m3-fase6-neutral1';
@@ -405,6 +406,17 @@ async function init(){try{
   const boardOptions={preview:false,teamId:profile.team_id,loadRows:async()=>{const r=await db.rpc('mission3_class_progress_members',{});if(r.error)throw r.error;return r.data;}};mountMission3ClassProgress($('#berlin .toolbar'),boardOptions);mountMission3ClassProgress($('#station .dialog-foot'),boardOptions);
   $('#gate').hidden=true;$('#berlin').hidden=false;
   if(!berlinStore.state.completedAt)recordRoomEntry(1);
+  const disposeHints=mountMission3Hints({db,context:()=>{
+   if(!studentAuthorized||!berlinStore)return null;
+   const modal=$('#station').open,exercise=modal?currentExercise:1,host=modal?$('#station .dialog-foot'):$('#berlin .toolbar');
+   let stage='room';
+   if(exercise===1&&modal){const el=$('#station');stage=el.classList.contains('act-station')?'act':el.classList.contains('map-station')?'map':el.classList.contains('karik-station')?'cartoon':null;}
+   if(exercise===2)stage=['axes','region','result'][fachoda.phase];
+   if(exercise===3)stage=Object.keys(atlas.territories).length<10?'territories':Object.keys(atlas.strategies).length<3?'strategies':'rivalry';
+   if(exercise===4)stage=['open','read','identify','territories','check'][Number($('#station-body [data-enigma-step][data-state="current"]')?.dataset.enigmaStep)-1]||'check';
+   if(exercise===5)stage=$('#station-body [data-flow-step][aria-current="step"]')?.dataset.flowStep||'intro';
+   return {exercise,stage,host,completed:!!(modal?activeStore():berlinStore)?.state.completedAt};
+  }});window.addEventListener('pagehide',disposeHints,{once:true});
   window.addEventListener('online',refreshStudent);window.addEventListener('focus',refreshStudent);document.addEventListener('visibilitychange',refreshStudent);
   studentPoll=setInterval(refreshStudent,10000);
   window.addEventListener('pagehide',()=>{clearInterval(studentPoll);studentAuthorized=false;berlinStore?.dispose();fachodaStore?.dispose();atlasStore?.dispose();enigmaStore?.dispose();cinemaStore?.dispose();},{once:true});
