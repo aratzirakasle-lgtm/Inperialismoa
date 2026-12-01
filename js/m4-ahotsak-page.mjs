@@ -48,13 +48,13 @@ function machine(){
 function mural(){
  const verified=s.passed[2],placed=s.slots.flat().filter(Boolean).length;
  const marks=['I','II','III'];
- const artSources=['m4-ahotsak-boxerrak.avif','m4-ahotsak-connection.svg','m4-ahotsak-littlehorn.avif'];
+ const artSources=['m4-ahotsak-boxerrak.avif','m4-ahotsak-estampa-imperialista.avif','m4-ahotsak-littlehorn.avif'];
  const cardIcon=card=>'<span class="artifact-icon" aria-hidden="true"><img class="artifact-image" src="./assets/m4-ahotsak-cards/'+card.id+'.svg" width="640" height="480" alt="" draggable="false" decoding="async"></span>';
 
  const grip='<span class="card-grip" aria-hidden="true">⠿</span>';
  const columnMarkup=COLUMNS.map((c,ci)=>{
   const occupied=s.slots[ci].filter(Boolean).length;
-  return '<article class="mural-column '+c.id+'"><header class="mural-column-heading"><img class="mural-illustration" src="./assets/'+artSources[ci]+'" alt="" decoding="async" draggable="false"><span class="mural-engraving" aria-hidden="true"></span><span class="column-index" aria-hidden="true">'+marks[ci]+'</span><h3>'+esc(c.title)+'<small>'+esc(c.subtitle)+'</small></h3><span class="column-count" aria-label="'+occupied+' / '+c.capacity+' kartel">'+(verified?'✓':occupied+' / '+c.capacity)+'</span></header><div class="mural-slots">'+s.slots[ci].map((id,si)=>{
+  return '<article class="mural-column '+c.id+'"><header class="mural-column-heading"><img class="mural-illustration" src="./assets/'+artSources[ci]+'" alt="'+(ci===1?'Inperialismoaren botere politiko eta ekonomikoaren irudikapen didaktikoa, adimen artifizialez sortua':'')+'" decoding="async" draggable="false"><span class="mural-engraving" aria-hidden="true"></span><span class="column-index" aria-hidden="true">'+marks[ci]+'</span><h3>'+esc(c.title)+'<small>'+esc(c.subtitle)+'</small></h3><span class="column-count" aria-label="'+occupied+' / '+c.capacity+' kartel">'+(verified?'✓':occupied+' / '+c.capacity)+'</span></header><div class="mural-slots">'+s.slots[ci].map((id,si)=>{
    const card=CARDS.find(x=>x.id===id);
    return '<button type="button" class="mural-slot '+(card?'filled':'empty')+(verified?' verified':'')+(!card&&selected?' drop-ready':'')+'" data-column="'+ci+'" data-slot="'+si+'" '+(card?'data-card="'+id+'" draggable="'+String(!verified)+'"':'')+' aria-label="'+esc(c.title+' · '+(si+1)+'. tokia · '+(card?card.text:'Hutsik'))+'" aria-pressed="'+String(!!card&&selected===id)+'" '+(verified?'disabled':'')+'>'+(card?cardIcon(card)+'<span class="plaque-text">'+esc(card.text)+'</span>'+(verified?'<span class="slot-tick" aria-hidden="true">✓</span>':grip):'<span class="slot-plus" aria-hidden="true">+</span><span class="slot-label">Jarri kartela</span>')+'</button>'
   }).join('')+'</div></article>'

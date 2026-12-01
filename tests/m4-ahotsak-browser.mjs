@@ -23,6 +23,12 @@ async function fillMural(p){
  assert.equal(await p.locator('.mural-progress-track').getAttribute('aria-valuenow'),'0');
  assert.equal(await p.locator('.slot-plus').count(),8);
  assert.equal(await p.locator('.mural-illustration').count(),3);
+ const imperial=p.locator('.mural-column.common .mural-illustration');
+ assert.match(await imperial.getAttribute('src'),/m4-ahotsak-estampa-imperialista\.avif$/);
+ await imperial.evaluate(img=>img.decode());
+ assert.equal(await imperial.evaluate(img=>img.naturalWidth),900);
+ assert.equal(await imperial.evaluate(img=>img.naturalHeight),300);
+ assert.match(await p.locator('.cartela').first().evaluate(el=>getComputedStyle(el,'::before').clipPath),/^polygon\(/);
  await p.locator('.mural-illustration').evaluateAll(async imgs=>{await Promise.all(imgs.map(img=>img.decode()));if(imgs.some(img=>!img.naturalWidth))throw Error('Missing mural illustration')});
  assert.equal(await p.locator('.cartela .artifact-icon').count(),8);
  assert.equal(await p.locator('.mural-hero-art').count(),2);

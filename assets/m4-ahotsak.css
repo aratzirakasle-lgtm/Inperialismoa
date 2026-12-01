@@ -337,3 +337,33 @@ body{background-color:#1d120b;background-image:radial-gradient(ellipse at 50% 25
 .mural-gallery .card-grip{flex:0 0 9px}
 @media(max-width:850px){.mural-gallery .mural-hero{min-height:112px}.mural-gallery .mural-hero .mural-heading{width:73%;max-width:73%}.mural-gallery .mural-hero-art{width:25%;opacity:.85}.mural-gallery .artifact-icon,.mural-gallery .mural-slot.verified .artifact-icon{width:51px;height:47px;flex-basis:51px}.mural-gallery .mural-slot.filled,.mural-gallery .cartela{padding:7px;gap:5px}}
 @media(max-width:560px){.mural-gallery .mural-hero{min-height:124px}.mural-gallery .mural-hero-art{width:29%;opacity:.64}.mural-gallery .mural-hero .mural-heading{width:84%;max-width:84%;padding:0 5px}.mural-gallery .mural-hero .mural-heading h2{font-size:22px;text-shadow:0 1px 5px #fff3d4}.mural-gallery .mural-hero .mural-heading p{font-size:11px;text-shadow:0 1px 3px #fff3d4}.mural-gallery .mural-column .mural-slots,.mural-gallery .mural-column.common .mural-slots{grid-template-rows:none;grid-auto-rows:minmax(74px,auto)}.mural-gallery .artifact-icon,.mural-gallery .mural-slot.verified .artifact-icon{width:48px;height:43px;flex-basis:48px}.mural-gallery .mural-slot.filled,.mural-gallery .cartela{min-height:74px}.mural-gallery .plaque-text{font-size:13px}}
+
+/* V8 — contemporary cut-edge exhibition plaques, with the panoramic imperialism
+   illustration in the central panel. The historical side portraits and transparent
+   object illustrations from V7 are preserved. */
+.mural-gallery .mural-column.common .mural-column-heading{background:linear-gradient(180deg,#55452c,#30291e);border-bottom-color:#cfad6f}
+.mural-gallery .mural-column.common .mural-illustration{top:0;left:0;right:0;width:100%;height:auto;max-height:76%;object-fit:contain;object-position:top center;filter:saturate(.98) contrast(1.04)}
+.mural-gallery .mural-column.common .mural-engraving{background:linear-gradient(180deg,transparent 0%,transparent 42%,#362c1e44 63%,#30291e 88%)}
+.mural-gallery .mural-slot.filled,.mural-gallery .cartela{
+ --plaque-cut:polygon(0 11px,11px 0,calc(100% - 23px) 0,100% 23px,100% calc(100% - 11px),calc(100% - 11px) 100%,23px 100%,0 calc(100% - 23px));
+ --plaque-rim:#a98c5d;--plaque-face:linear-gradient(145deg,#fffdf7 0%,#f8eed9 55%,#ebd8b3 100%);
+ position:relative;isolation:isolate;border:0;border-radius:0;background:transparent;
+ box-shadow:none;text-shadow:none;outline-offset:3px;padding:10px 15px 10px 11px;
+ gap:8px;filter:drop-shadow(0 2px 2px #50391f35);
+ transition:transform .16s,filter .16s;
+}
+.mural-gallery .mural-slot.filled:before,.mural-gallery .cartela:before{
+ content:"";position:absolute;inset:0;clip-path:var(--plaque-cut);background:var(--plaque-rim);z-index:-2;pointer-events:none
+}
+.mural-gallery .mural-slot.filled:after,.mural-gallery .cartela:after{
+ content:"";position:absolute;inset:1.5px;clip-path:var(--plaque-cut);background:var(--plaque-face);z-index:-1;pointer-events:none;display:block
+}
+.mural-gallery .cartela .plaque-text,.mural-gallery .mural-slot.filled .plaque-text{font:650 clamp(12px,1.35cqw,17px)/1.22 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.02em;color:inherit}
+.mural-gallery .cartela .card-grip,.mural-gallery .mural-slot.filled .card-grip{font-size:15px;opacity:.72}
+.mural-gallery .cartela:hover:not(:disabled),.mural-gallery .mural-slot.filled:hover:not(:disabled){transform:translateY(-2px);filter:drop-shadow(0 4px 4px #50391f45);box-shadow:none;background:transparent}
+.mural-gallery .cartela[aria-pressed=true],.mural-gallery .mural-slot.filled[aria-pressed=true]{--plaque-rim:#c39139;--plaque-face:linear-gradient(145deg,#fffdf2,#ffedc5);background:transparent;outline:2px solid #c39139;outline-offset:2px;box-shadow:none;filter:drop-shadow(0 2px 4px #c3913955)}
+.mural-gallery .mural-slot.filled.verified{--plaque-rim:#789768;--plaque-face:linear-gradient(145deg,#f9fdf3,#e0edd7);background:transparent;box-shadow:none;color:#30462d}
+.mural-gallery .mural-slot.filled.verified:after{display:block;position:absolute;inset:1.5px;content:"";background:var(--plaque-face);clip-path:var(--plaque-cut)}
+.mural-gallery .cartela:focus-visible,.mural-gallery .mural-slot.filled:focus-visible{outline:2px solid #ad7b31;outline-offset:2px}
+@media(max-width:850px){.mural-gallery .mural-slot.filled,.mural-gallery .cartela{padding:9px 10px;gap:5px}}
+@media(max-width:560px){.mural-gallery .mural-column.common .mural-illustration{height:100%;max-height:100%;object-fit:cover;object-position:center}.mural-gallery .mural-slot.filled,.mural-gallery .cartela{--plaque-cut:polygon(0 8px,8px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 8px),calc(100% - 8px) 100%,15px 100%,0 calc(100% - 15px));padding:8px 10px}.mural-gallery .cartela .plaque-text,.mural-gallery .mural-slot.filled .plaque-text{font-size:13px}}
