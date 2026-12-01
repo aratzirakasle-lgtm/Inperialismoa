@@ -178,3 +178,5 @@ test('M3 is enabled only after M2 and server authorization; completed third stam
  assert.doesNotMatch(renderVestibuloC({completedIds:[1],mission3Open:true}),/data-mission="3"/);
  const closed=renderVestibuloC({completedIds:[1,2,3],mission3Open:false});assert.match(closed,/3 \/ 4 misio osatuta · 75 %/);assert.match(closed,/c-museo-m3[^>]*data-state="complete" disabled/);assert.match(closed,/c-museo-m4[^>]*disabled/);
 });
+
+test('M3 class release visible in the menu without bypassing M2 prerequisite',()=>{const open=renderVestibuloC({completedIds:[1,2],mission3Open:true});assert.match(open,/c-museo-m3-live is-open[^>]*>🔓 IREKITA · HASI/);assert.match(open,/c-museo-m3[^>]*data-mission="3"/);const waiting=renderVestibuloC({completedIds:[1],mission3Open:true});assert.match(waiting,/c-museo-m3-live is-waiting[^>]*>🔓 IREKITA/);assert.doesNotMatch(waiting,/data-mission="3"/);const closed=renderVestibuloC({completedIds:[1,2],mission3Open:false});assert.doesNotMatch(closed,/c-museo-m3-live is-open|c-museo-m3-release-notice/);});
