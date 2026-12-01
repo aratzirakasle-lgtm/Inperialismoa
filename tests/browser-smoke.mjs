@@ -744,6 +744,12 @@ try{
     }finally{await context.close()}
    }
  });
+ await scenario('M4: estandarte visible del vestíbulo del globo, inicio y reanudación',async()=>{
+   for(const [steps,target,viewport] of [[0,'boterearen-makina.html',{width:1366,height:768}],[2,'itxuraren-atzean.html',{width:390,height:844}],[6,'inperioen-itzalak-amaiera.html',{width:1366,height:768}]]){
+    const {page,context,errors}=await open('student','index.html?smoke_m4_open=1&smoke_m4_exception=1&smoke_m4_steps='+steps);
+    try{await page.setViewportSize(viewport);await page.locator('.c-museo-m4-live.'+(steps===6?'is-complete':'is-open')).waitFor({state:'attached'});const portal=page.locator(viewport.width<500?'.c-museo-mobile-mission[data-mission="4"]':'.c-museo-m4');await portal.waitFor();assert.equal(await portal.isEnabled(),true);await page.route('**/'+target,r=>r.fulfill({contentType:'text/html',body:'<p>Correct mission IV destination</p>'}));await portal.click();await page.waitForURL('**/'+target);assert.deepEqual(errors,[])}finally{await context.close()}
+   }
+ });
  await scenario('M4: excepción de clase sin sellos ficticios',async()=>{
    const {page,context,errors}=await open('student','index.html?smoke_m4_open=1&smoke_m4_exception=1&smoke_m4_steps=2');
    try{await waitVisible(page,'.c-museo-stage');assert.equal(await page.locator('.c-museo-m4').isEnabled(),true);assert.match(await page.locator('.c-museo-book-progress').innerText(),/0 \/ 4/);await page.locator('.c-museo-globe').click();await page.locator('[data-atlas-continue="4"][data-atlas-step="3"]').waitFor();assert.equal(await page.locator('.atlas-seals .mp-earned').count(),0);assert.deepEqual(errors,[])}finally{await context.close()}
