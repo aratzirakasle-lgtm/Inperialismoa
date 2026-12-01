@@ -18,6 +18,7 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
   status.retry.hidden=state.status!=='error'||state.conflicts.length>0;
  };
  identity=await openMission4Room(db,{preview:isTeacherPreview(),exercise,storage,notify:paint});
+ if(host&&!identity.preview)host.hidden=false;
  const header=mountMission4Header(host,exercise,identity.userId,{preview:identity.preview,teamId:identity.teamId,completed:identity.completed,loadCompleted:()=>readMission4Completions(db,identity.teamId),loadRows:()=>loadMission4ClassProgress(db)});
  const store=identity.store;
  const home=identity.preview?'./index.html?teacherpanel=1#mission4':M4_HOME;
