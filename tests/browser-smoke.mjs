@@ -575,7 +575,8 @@ try{
          radius:s.borderRadius,width:r.width,height:r.height,top:r.top};
      }));
      assert.equal(plaqueStyles.length,2);
-     assert.deepEqual(plaqueStyles[0],plaqueStyles[1],'HASI y BLOKEATUTA usan cartelas gemelas');
+     for(const plaque of plaqueStyles){assert.equal(plaque.background,'none');assert.match(plaque.border,/^0px none/);assert.equal(plaque.radius,'0px');assert.ok(plaque.width<170&&plaque.height<38,'Inscripción limitada a la cartela original')}
+     assert.ok(plaqueStyles[0].width<plaqueStyles[1].width,'Cada inscripción respeta su soporte original');
      assert.equal(await page.locator('.c-museo-m2').isDisabled(),true);
      for(const id of [2,3,4]){
        const state=await page.locator('.c-museo-m'+id).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,shade:Number(getComputedStyle(el,'::before').opacity)}));

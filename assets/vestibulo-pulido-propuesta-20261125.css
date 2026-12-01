@@ -253,7 +253,8 @@
  font:700 .94cqw/1 Georgia,'Times New Roman',serif;letter-spacing:.025em;
  color:#40250d;text-shadow:0 .055cqw #ffe0a888;gap:.12cqw;
 }
-.c-museo-home .c-museo-inscription-1{left:21.72%;width:6.25%}
+.c-museo-home .c-museo-inscription-1{left:21.72%;width:6.25%;top:54.3%}
+.c-museo-home .c-museo-engraved-compass{position:absolute;z-index:3;left:21.86%;top:51.1%;width:2.55%;height:4.54%;transform:translate(-50%,-50%);color:#bf994c;opacity:.87;filter:drop-shadow(0 1px 0 #16110b);pointer-events:none}
 .c-museo-home .c-museo-inscription-2{left:34.95%;width:8.2%}
 .c-museo-home .c-museo-inscription.is-locked{font-size:.77cqw;letter-spacing:.005em;color:#493520}
 .c-museo-home .c-museo-inscription.is-locked svg{width:.68cqw;height:.77cqw}
@@ -272,7 +273,7 @@
 .c-museo-home .c-museo-engraved-medal b{font:inherit;letter-spacing:.012em}
 .c-museo-home .c-museo-engraved-medal i{font:700 .92cqw/1 Georgia,serif;font-style:normal}
 .c-museo-home .c-museo-engraved-medal svg{width:1.04cqw;height:1.14cqw;flex:none;color:#c5ab7c}
-.c-museo-home .c-museo-engraved-medal.is-locked b{font-size:.56cqw;letter-spacing:0;color:#e3c9a0}
+.c-museo-home .c-museo-engraved-medal.is-locked b{font-size:.60cqw;letter-spacing:-.02em;color:#e3c9a0}
 .c-museo-home .c-museo-engraved-medal.is-open{background:repeating-linear-gradient(117deg,#e6d5aa09 0 1px,transparent 1px 3px),radial-gradient(ellipse at 42% 26%,#596545,#354531 57%,#252f23 89%);color:#f5dfa4;box-shadow:inset 0 0 .28cqw #0d160aab,inset 0 0 0 .07cqw #c8a56288}
 .c-museo-home .c-museo-engraved-medal.is-complete{background:radial-gradient(ellipse at 42% 26%,#775b38,#4f3922 58%,#302013);color:#f9dd91;box-shadow:inset 0 0 .28cqw #25160aab,inset 0 0 0 .07cqw #d0a76e88}
 .c-museo-home .c-museo-engraved-medal.is-complete b{font-size:.69cqw}

@@ -91,7 +91,7 @@ test('Lau estandarteen argiztapena egiaztatutako egoeraren araberakoa da',()=>{
  assert.match(css,/\.c-museo-portal\.is-available:enabled::before/);
  assert.match(module,/museo-c-restauracion-mision1\.svg/);
  assert.match(module,/museo-c-restauracion-mision2\.svg/);
- assert.doesNotMatch(module,/>OSATUTA|c-museo-brass/);
+ assert.doesNotMatch(module,/c-museo-brass/); // M3/M4 now use engraved OSATUTA, M1/M2 retain original photographic lettering.
  assert.match(css,/\.c-museo-hotspots \.c-museo-portal\.is-next:enabled::before/);
  assert.match(css,/\.c-museo-hotspots \.c-museo-portal:is\(\.is-locked,\.is-upcoming\):disabled::before/);
  assert.match(css,/prefers-reduced-motion:reduce/);
