@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {renderVestibuloC} from '../js/vestibulo-c-auth.js';
-const states=html=>[...html.matchAll(/class="c-museo-status-footer" data-banner="([1-4])"[^>]*><img[^>]*><span class="c-museo-status-ink">([A-Z]+)<\/span>/g)].map(m=>[Number(m[1]),m[2]]);
+const states=html=>[...html.matchAll(/class="c-museo-status-footer" data-banner="([1-4])"[^>]*><img[^>]*><svg class="c-museo-status-ink"[^>]*><text[^>]*>([A-Z]+)<\/text><\/svg>/g)].map(m=>[Number(m[1]),m[2]]);
 
 
 test('Egoera 0/4: lehen misioa erabilgarri, bigarrena itxita',()=>{

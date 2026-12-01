@@ -48,7 +48,7 @@ export function renderVestibuloC({teamName,completedIds=[],preview=false,mission
  // No state-dependent restoration, medallion, ribbon, icon or alternate geometry.
  const canEnter=[false,true,canEnter2,canEnter3,canEnter4];
  const missionState=id=>done.has(id)?'OSATUTA':!canEnter[id]?'BLOKEATUTA':id===activeId?'HASI':'IREKITA';
- const inscriptions=[1,2,3,4].map(id=>'<div class="c-museo-status-footer" data-banner="'+id+'" aria-hidden="true"><img src="./assets/museo-c-cartela-comun.svg?v=1" alt="" draggable="false"><span class="c-museo-status-ink">'+missionState(id)+'</span></div>').join('');
+ const inscriptions=[1,2,3,4].map(id=>'<div class="c-museo-status-footer" data-banner="'+id+'" aria-hidden="true"><img src="./assets/museo-c-cartela-comun.svg?v=1" alt="" draggable="false"><svg class="c-museo-status-ink" viewBox="0 0 190 130" preserveAspectRatio="none" focusable="false"><text x="95" y="77" text-anchor="middle" dominant-baseline="central">'+missionState(id)+'</text></svg></div>').join('');
  const lettering=[1,2,3,4].map(id=>{
   const titles={1:'Aurrekarriak\neta oinarriak',2:'Inperialismoaren\nfaktoreak',3:'Inperioen\nbanaketa',4:'Inperioen\nItzalak'};
   return '<div class="c-museo-mission-lettering c-museo-mission-lettering-'+id+'" aria-hidden="true"><span class="c-museo-mission-heading">'+id+'. MISIOA</span><span class="c-museo-mission-title">'+esc(titles[id])+'</span></div>';

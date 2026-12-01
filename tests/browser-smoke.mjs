@@ -364,8 +364,8 @@ async function verifyUniformCartouches(page,expected){
  assert.equal(await footers.count(),4);await footers.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(im=>im.decode())));
  if(expected)assert.deepEqual(await footers.locator('.c-museo-status-ink').allTextContents(),expected);
  const measurements=await footers.evaluateAll(nodes=>nodes.map(el=>{
-  const r=el.getBoundingClientRect(),ink=el.querySelector('.c-museo-status-ink'),style=getComputedStyle(ink),b=ink.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(ink);const tr=range.getBoundingClientRect();
-  return {top:r.top,width:r.width,height:r.height,source:el.querySelector('img').getAttribute('src'),font:style.font,color:style.color,shadow:style.textShadow,spacing:style.letterSpacing,inkWidth:b.width,inkHeight:b.height,inkTop:b.top,fit:tr.width<=b.width+1};
+  const r=el.getBoundingClientRect(),ink=el.querySelector('.c-museo-status-ink'),text=ink.querySelector('text'),style=getComputedStyle(text),b=ink.getBoundingClientRect(),tr=text.getBBox();
+  return {top:r.top,width:r.width,height:r.height,source:el.querySelector('img').getAttribute('src'),font:style.font,color:style.fill,shadow:style.stroke,spacing:style.letterSpacing,inkWidth:b.width,inkHeight:b.height,inkTop:b.top,baseline:text.getAttribute('y'),fit:tr.x>=24&&tr.x+tr.width<=166&&tr.y>=52&&tr.y+tr.height<=102};
  }));
  assert.ok(measurements.every(m=>m.fit),'Every state fits the same cartouche: '+JSON.stringify(measurements));
  for(const m of measurements.slice(1))assert.deepEqual(m,measurements[0],'Exact same image, typography, size and baseline for every mission');
