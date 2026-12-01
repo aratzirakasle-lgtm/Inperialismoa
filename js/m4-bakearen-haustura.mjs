@@ -15,7 +15,7 @@ export const SCENES=[
  ['factor','Lehia koloniala eta tentsio diplomatikoak gerraren pizgarrietako bat izan ziren.']],answer:'factor'}
 ];
 export const readyDiplomacy=s=>SCENES.every((q,i)=>q.options.some(o=>o[0]===s.diplomacy?.[i]));
-export const exhibitComplete=s=>s.passed.slice(0,3).length===3&&s.passed.slice(0,3).every(Boolean);
+export const exhibitComplete=s=>Array.isArray(s.passed)&&s.passed.length===3&&s.passed.every(Boolean);
 export function verifyDiplomacy(s){if(!s.passed[0]||!s.passed[1]||!readyDiplomacy(s))return false;const ok=SCENES.every((q,i)=>s.diplomacy[i]===q.answer);if(ok)s.passed[2]=true;return ok}
 const illustrations=[
  '<svg viewBox="0 0 360 160" aria-hidden="true"><rect width="360" height="160" fill="#b9a17c"/><path d="M0 25H360M0 65H360M0 105H360M0 145H360M45 0V160M115 0V160M185 0V160M255 0V160M325 0V160" stroke="#7b6546" opacity=".23"/><path d="M142 19L199 16 226 39 252 47 240 65 215 79 208 102 192 137 174 148 157 128 156 99 135 86 119 58 128 35Z" fill="#e1c79b" stroke="#6b4c32" stroke-width="2"/><path d="M130 36L191 42 204 17M191 42L185 90 215 79M185 90L156 99M185 90L192 137M130 67L191 42" stroke="#a26749" stroke-width="2" fill="none" stroke-dasharray="5 3"/><g stroke="#743e2b" stroke-width="5" fill="#743e2b"><path d="M25 42L128 58"/><path d="M116 47L136 60 113 68Z"/><path d="M337 33L232 59"/><path d="M246 46L224 61 250 66Z"/><path d="M297 144L214 104"/><path d="M228 101L207 100 219 119Z"/></g><circle cx="45" cy="122" r="22" fill="none" stroke="#715338" stroke-width="2"/><path d="M45 97V147M20 122H70M45 105L50 122 45 140 40 122Z" fill="#715338"/></svg>',

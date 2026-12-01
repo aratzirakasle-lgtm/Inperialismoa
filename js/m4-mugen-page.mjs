@@ -1,6 +1,6 @@
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=26';
-import {GROUPS,VILLAGES,MAPS,MARKS,fresh,canEnter,ready,verify,toggleMark} from './m4-mugen-logic.mjs?v=1';
+import {GROUPS,VILLAGES,MAPS,MARKS,fresh,canEnter,ready,verify,toggleMark} from './m4-mugen-legacy-logic.mjs?v=1';
 const $=id=>document.getElementById(id);
 let s=fresh(),authorized=false,header=null;
 const labels={split:'⚡ Segregazioa',join:'⛓ Batasun behartua',same:'＝ Aldaketarik ez'};
