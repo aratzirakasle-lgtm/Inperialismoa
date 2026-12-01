@@ -1,3 +1,4 @@
+import {mountMission3Hints} from './m3-hints.mjs?v=m3-hints1';
 import {createRoomEntryRecorder} from './m3-observation-entry.mjs?v=phase7-2';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {createJuryTeamSession} from './m3-jury-team-session.mjs?v=m3-audit-sync1';
@@ -33,9 +34,10 @@ async function init(){
    header.addEventListener('click',event=>{const button=event.target.closest('[data-m3-room]');if(!button||button.disabled)return;const room=Number(button.dataset.m3Room);if(Object.hasOwn(stations,room))location.assign('./berlingo-areto-sekretua.html'+(stations[room]?'?station='+stations[room]:''));});
    mountMission3ClassProgress(previewHeader,{preview:false,teamId,classId:team.data.class_id,loadRows:async()=>{const r=await db.rpc('mission3_class_progress_members',{});if(r.error)throw r.error;return r.data;}});
    attachJury(root,session,{museumUrl:'./index.html'});station.hidden=false;gate.hidden=true;if(!session.state.receipt)createRoomEntryRecorder(db)(6);
+   const disposeHints=mountMission3Hints({db,context:()=>({exercise:6,stage:root.querySelector('.jury-case')?'case':'archive',host:document.querySelector('#jury-mission-bar'),completed:!!session.state.receipt||station.hidden})});
    const refresh=()=>{if(!document.hidden&&!session.state.checking)void session.load();};
    const timer=setInterval(refresh,10000);window.addEventListener('online',refresh);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
-   const dispose=()=>{clearInterval(timer);unsub();detachJury(root);session.dispose();window.removeEventListener('online',refresh);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+   const dispose=()=>{disposeHints();clearInterval(timer);unsub();detachJury(root);session.dispose();window.removeEventListener('online',refresh);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
    window.addEventListener('pagehide',dispose,{once:true});db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){dispose();station.hidden=true;location.replace('./index.html');}});return;
   }
   if(!preview||profile.role!=='teacher')throw Error('Unauthorized');
