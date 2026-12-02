@@ -21,7 +21,7 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
   if(state.conflicts.length)closeDialogs();
   status.local.hidden=status.remote.hidden=!state.conflicts.length;
   if(state.conflicts.length&&!wasConflict)status.remote.focus({preventScroll:true});
-  status.next.hidden=!state.completedAt;
+  status.next.hidden=!state.completedAt;status.next.style.display=state.completedAt?'inline-flex':'none';
   status.retry.hidden=state.status!=='error'||state.conflicts.length>0;
  };
  identity=await openMission4Room(db,{preview:isTeacherPreview(),exercise,storage,notify:paint});
@@ -51,10 +51,10 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
  }
  function guard(e){
   if(!store||(!busy&&!store.state.conflicts.length))return;
-  if(status?.root.contains(e.target)||e.type==='keydown'&&['Tab','Escape'].includes(e.key))return;
+  if(status?.root.contains(e.target)||status?.next.contains(e.target)||e.type==='keydown'&&['Tab','Escape'].includes(e.key))return;
   if(room?.contains(e.target)||e.target.closest?.('dialog')){e.preventDefault();e.stopImmediatePropagation()}
  }
- function dispose(){if(disposed)return;disposed=true;clearInterval(timer);window.removeEventListener('online',refresh);window.removeEventListener('pageshow',resumeVisible);document.removeEventListener('visibilitychange',resumeVisible);window.removeEventListener('beforeunload',warnNavigation);window.removeEventListener('pagehide',hide);for(const type of ['click','keydown','pointerdown','drop','dragstart'])document.removeEventListener(type,guard,true);authSubscription?.unsubscribe?.();store?.dispose();header?.destroy();status?.root.remove()}
+ function dispose(){if(disposed)return;disposed=true;clearInterval(timer);window.removeEventListener('online',refresh);window.removeEventListener('pageshow',resumeVisible);document.removeEventListener('visibilitychange',resumeVisible);window.removeEventListener('beforeunload',warnNavigation);window.removeEventListener('pagehide',hide);for(const type of ['click','keydown','pointerdown','drop','dragstart'])document.removeEventListener(type,guard,true);authSubscription?.unsubscribe?.();store?.dispose();header?.destroy();status?.root.remove();status?.next.remove()}
  function hide(e){if(!e.persisted)dispose()}
  function resumeVisible(){if(!document.hidden)void refresh()}
  const auth=db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){dispose();onDeny?.()}});
@@ -66,7 +66,11 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
   const local=button('Nire aldaketak mantendu',()=>{if(store.resolve('local')){apply();void store.flush()}});
   const remote=button('Taldearen bertsioa hartu',()=>{if(store.resolve('remote')){apply();void store.flush()}});
   const retry=button('Saiatu berriro',()=>void refresh());
-  const next=document.createElement('a');next.className='m4-continue';next.href=mission4Route(exercise+1);next.textContent=exercise===6?'IV. ZIGILUA ETA DOMINA ›':'HURRENGO ARETOA ›';next.setAttribute('aria-label',exercise===6?'Ikusi laugarren zigilua eta domina':'Jarraitu '+(exercise+1)+'. ariketara');next.hidden=true;root.append(next);
+  const next=document.createElement('a');next.className='m4-continue';next.href=mission4Route(exercise+1);next.textContent=exercise===6?'IV. ZIGILUA ETA DOMINA ›':'HURRENGO ARIKETA · '+(exercise+1)+'. ARIKETA ›';next.setAttribute('aria-label',exercise===6?'Ikusi laugarren zigilua eta domina':'Jarraitu '+(exercise+1)+'. ariketara');next.hidden=true;
+  // Keep the continuation outside the panorama, award overlay and scrolling room.
+  // The server-confirmed completion remains its only visibility condition.
+  next.style.cssText='position:fixed;z-index:10000;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;max-width:calc(100vw - 24px);min-height:48px;padding:13px 20px;border:2px solid #d5d69c;border-radius:8px;background:linear-gradient(#456f42,#234b35);color:#fff3cb;font:700 15px/1.3 Georgia,serif;text-decoration:none;text-align:center;box-shadow:0 3px 14px #0009;white-space:normal';
+  document.body.append(next);
   if(exercise===1||exercise===4){const hint=document.createElement('span');hint.className='m4-pan-hint';hint.textContent='↔ Mugitu aretoa alboetara kontrol guztiak ikusteko.';root.append(hint);const viewport=exercise===1?document.getElementById('viewport'):room?.querySelector('.viewport');if(viewport){viewport.tabIndex=0;viewport.setAttribute('aria-label','Erakusketa panoramikoa; mugitu alboetara')}}
   status={root,text,local,remote,retry,next};host.append(root);paint(store.state);
   for(const type of ['click','keydown','pointerdown','drop','dragstart'])document.addEventListener(type,guard,true);
