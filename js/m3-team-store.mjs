@@ -35,7 +35,9 @@ export function createMission3RoomStore({transport,teamId,userId,exercise,storag
  if(!teamId||!userId||!Number.isInteger(exercise)||exercise<1||exercise>6)throw Error('Missing authorized identity or room');
  const key='m3:pending:v1:'+encodeURIComponent(teamId)+':'+encodeURIComponent(userId)+':'+exercise;
  let base={},revision=0,loaded=false,cached=false,timer,writing,loading,submitting,disposed=false;
- const state={draft:{},status:'pending',conflicts:[],completedAt:null,missionCompletedAt:null,storageError:false,checking:false};
+ const state={draft:{},status:'pending',conflicts:[],completedAt:null,missionCompletedAt:null,storageError:false,checking:false,feedback:{}};
+ let checkedDraft={};
+ function pruneFeedback(){for(const k of Object.keys(state.feedback))if(!same(state.draft[k],checkedDraft[k]))delete state.feedback[k]}
  const emit=()=>{if(!disposed)notify(state);};
  const dirty=()=>!same(base,state.draft);
  function persist(){
@@ -59,7 +61,7 @@ export function createMission3RoomStore({transport,teamId,userId,exercise,storag
    if(!stamp(s.completedAt))throw Error('Missing confirmed time');
    state.completedAt=s.completedAt;
    state.missionCompletedAt=stamp(s.missionCompletedAt)?s.missionCompletedAt:null;
-   base=copy(s.draft);revision=s.revision;state.draft=copy(s.draft);state.conflicts=[];state.status='completed';
+   base=copy(s.draft);revision=s.revision;state.draft=copy(s.draft);state.conflicts=[];state.status='completed';state.feedback={};checkedDraft={};
    persist();return;
   }
   if(s.revision<revision&&loaded)throw Error('Stale server response');
@@ -68,7 +70,7 @@ export function createMission3RoomStore({transport,teamId,userId,exercise,storag
   state.conflicts=[...new Set([...state.conflicts,...merged.conflicts])].filter(k=>!same(merged.draft[k],s.draft[k]));
   base=copy(s.draft);revision=s.revision;state.draft=merged.draft;
   state.status=state.conflicts.length?'conflict':dirty()?'pending':'confirmed';
-  persist();
+  pruneFeedback();persist();
  }
  function load(){
   if(disposed)return Promise.resolve(false);
@@ -84,7 +86,7 @@ export function createMission3RoomStore({transport,teamId,userId,exercise,storag
  function edit(draft){
   if(disposed||(!loaded&&!cached)||state.completedAt||state.checking||state.conflicts.length||!validDraft(draft))return false;
   if(same(state.draft,draft))return true;
-  state.draft=copy(draft);state.status='pending';persist();emit();schedule();return true;
+  state.draft=copy(draft);pruneFeedback();state.status='pending';persist();emit();schedule();return true;
  }
  async function flush(){
   clearTimeout(timer);
@@ -124,7 +126,7 @@ export function createMission3RoomStore({transport,teamId,userId,exercise,storag
    for(const k of state.conflicts){if(Object.hasOwn(base,k))Object.defineProperty(next,k,{value:copy(base[k]),enumerable:true,writable:true,configurable:true});else delete next[k];}
    state.draft=next;
   }
-  state.conflicts=[];state.status=dirty()?'pending':'confirmed';persist();emit();schedule();return true;
+  state.conflicts=[];pruneFeedback();state.status=dirty()?'pending':'confirmed';persist();emit();schedule();return true;
  }
  function submit(){
   if(submitting)return submitting;
@@ -136,7 +138,9 @@ export function createMission3RoomStore({transport,teamId,userId,exercise,storag
     if(state.completedAt)return 'completed';
     const s=await transport.submit(revision);
     if(!['completed','conflict','rejected','incomplete'].includes(s.status))throw Error('Invalid verification status');
-    accept(s);return s.status;
+    accept(s);
+    if(exercise===6&&s.status==='rejected'&&Array.isArray(s.incorrectFields)&&s.incorrectFields.every(k=>typeof k==='string'&&/^j[1-6]_(verdict|evidence|argument)$/.test(k))){checkedDraft=copy(s.draft);state.feedback=Object.fromEntries(Object.keys(checkedDraft).filter(k=>/^j[1-6]_(verdict|evidence|argument)$/.test(k)).map(k=>[k,s.incorrectFields.includes(k)?'incorrect':'correct']));pruneFeedback()}
+    return s.status;
    }catch{state.status='error';persist();return 'unavailable';}
    finally{state.checking=false;emit();}
   })().finally(()=>{submitting=undefined;});
