@@ -23,6 +23,7 @@ async function contextFor(n,{open=true,completedBefore=n-1,empty=false,storageBl
  await ctx.exposeBinding('m4MockRpc',(_,name,p={})=>{
   if(!online)return {error:{message:'Offline'}};
   if(name==='mission4_access_status')return {data:open};
+  if(name==='mission4_observe')return {data:open&&p.p_exercise===n};
   if(name==='museum_own_mission_dates')return {data:[...previousMissions,...(done.size===6&&!missingReceipt?[4]:[])].map(mission_id=>({mission_id,completed_at:stamp}))};
   if(name==='mission4_class_progress_members')return {data:[{team_id:'team',class_id:'class',team_name:'Test',...Object.fromEntries([...done].map(x=>['exercise_'+x,true])),mission_completed:done.size===6}]};
   if(!open||p.p_exercise!==n)return {error:{message:'Unauthorized'}};
