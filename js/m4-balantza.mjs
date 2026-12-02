@@ -289,6 +289,7 @@ function checkBalance(){
  const result=evaluateBalance(activePhase,placement),feedback=$('balance-feedback');
  feedback.className=result==='correct'?'correct':'incorrect';
  if(result==='incomplete'){feedback.textContent='Jarri objektu guztiak balantzan eta egiaztatu berriro.';return}
+ session?.observeCheck?.(result==='correct');
  if(result!=='correct'){feedback.textContent='Ez da zuzena. Berrikusi objektuen kokapena eta saiatu berriro.';return}
  balanceVerified=true;
  for(let i=0;i<3;i++)done.add((activePhase-1)*3+i);
@@ -327,6 +328,7 @@ async function checkPhase3(){
  const claim=phase3Claims[current-6],evidence=placedEvidence(placement);
  if(evidence.length===0||phase3Verdict===null)return;
  const valid=evaluateEvidence(claim,evidence,phase3Verdict);
+ if(!valid||![6,7,8].filter(n=>n!==current).every(n=>done.has(n)))session?.observeCheck?.(valid);
  $('phase3-feedback').textContent=valid?'✓ '+claim.explanation:phase3Verdict!==claim.truth?'Berrikusi baieztapena: egiazkoa ala gezurra?':'Hautatutako froga guztiek baieztapenarekin lotura zuzena izan behar dute. Berrikusi dokumentuak.';
  $('phase3-feedback').className=valid?'correct':'incorrect';
  if(valid){if(session&&!session.preview&&[6,7,8].filter(n=>n!==current).every(n=>done.has(n))){const result=await session.submit();if(result!=='completed'){$('phase3-feedback').textContent=mission4SubmitMessage(result);$('phase3-feedback').className='incorrect';return}}done.add(current);saveProgress();update()}else syncPhase3();
