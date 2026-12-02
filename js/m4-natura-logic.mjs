@@ -16,7 +16,7 @@ export function ready(s,id){const t=STATIONS.find(t=>t.id===id);return !!t&&s.ch
 export function checkStation(s,id){const t=STATIONS.find(t=>t.id===id);if(!t||!ready(s,id))return false;
  const a=s.choices[id];const ok=t.ordered?t.key.every((v,i)=>a[i]===v):t.key.every(v=>a.includes(v));if(ok)s.passed[id]=true;return ok}
 export const allStations=s=>STATIONS.every(t=>s.passed[t.id]);
-export function chooseFinal(s,id){if(!allStations(s)||s.complete||!FINAL_OPTIONS.some(c=>c[0]===id))return false;s.final=id;return true}
-export function checkFinal(s){if(allStations(s)&&s.final==='b')s.complete=true;return s.complete}
+export function chooseFinal(s,id,preview=false){if((!preview&&!allStations(s))||s.complete||!FINAL_OPTIONS.some(c=>c[0]===id))return false;s.final=id;return true}
+export function checkFinal(s,preview=false){if((preview||allStations(s))&&s.final==='b')s.complete=true;return s.complete}
 
 export function clearStation(s,id){if(!STATIONS.some(t=>t.id===id)||s.passed[id]||s.complete)return false;s.choices[id]=[];return true}
