@@ -1,8 +1,9 @@
+import {showReview,clearReview,wrongIndexes} from './m4-feedback.mjs?v=1';
 import {connectMission4Room,isTeacherPreview,mission4SubmitMessage,mission4GateActions} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
 let missionHeader=null,session=null;
-import {CLUES,OPTIONS,OPTION_PAIRS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=3';
+import {CLUES,OPTIONS,OPTION_PAIRS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter,wrongLinks,wrongEvidence,wrongClaim} from './m4-itxuraren-atzean.mjs?v=feedback1';
 const $=id=>document.getElementById(id);
 let s=createState(),authorized=false,x=50,y=50,selected=null,drag=null;
 // A teacher-only isolated inspection of phase III. Never record completion from this mode.
@@ -58,7 +59,7 @@ function engraving(id){
  const svg=document.createElementNS(SVG_NS,'svg');svg.setAttribute('class','option-engraving');svg.setAttribute('viewBox','0 0 64 44');svg.setAttribute('aria-hidden','true');
  const use=document.createElementNS(SVG_NS,'use');use.setAttribute('href','./assets/m4-itxura-relation-engraving.svg?v=2#'+id);svg.append(use);return svg
 }
-function renderLinks(){session?.save();
+function renderLinks(){clearReview();session?.save();
  $('sources').replaceChildren();$('options').replaceChildren();
  for(const [idx,c] of CLUES.entries()){
   const b=button('',{'data-source':c.id,'aria-pressed':String(selected===c.id),'aria-label':c.name+(s.links[c.id]?' · '+OPTIONS.find(o=>o[0]===s.links[c.id])[1]:'')});
@@ -82,7 +83,7 @@ function renderLinks(){session?.save();
  }
  $('linked-count').textContent=Object.keys(s.links).length+' / 4';$('check2').disabled=s.passed[1]||Object.keys(s.links).length!==4;$('clear2').disabled=s.passed[1];$('next2').hidden=!s.passed[1];requestAnimationFrame(drawWires)
 }
-function renderFinal(){session?.save();
+function renderFinal(){clearReview();session?.save();
  $('claims').replaceChildren();$('evidence').replaceChildren();
  for(const [id,label] of CLAIMS){const b=button('',{'data-claim':id,'aria-pressed':String(s.claim===id)});b.className='claim'+(s.passed[2]&&s.claim===id?' verified':'');b.append(Object.assign(document.createElement('span'),{className:'claim-letter',textContent:id.toUpperCase()}),Object.assign(document.createElement('span'),{className:'claim-body',textContent:label}));b.disabled=s.passed[2];b.onclick=()=>{chooseClaim(s,id);note('final-note','Hautatu kartela zuzenean justifikatzen duten frogak.');renderFinal();$('claims').querySelector('[data-claim="'+id+'"]')?.focus({preventScroll:true})};$('claims').append(b)}
  for(const [id,label,art] of EVIDENCE){const b=button('',{'data-evidence':id,'aria-pressed':String(s.evidence.has(id))});b.className='evidence'+(s.passed[2]&&s.evidence.has(id)?' verified':'');b.append(icon(art),Object.assign(document.createElement('span'),{textContent:label}),Object.assign(document.createElement('span'),{className:'mark',textContent:s.evidence.has(id)?'✓':'□'}));b.disabled=s.passed[2];b.onclick=()=>{if(!toggleEvidence(s,id)){note('final-note','Hiru froga bakarrik hauta daitezke.');return}note('final-note','Frogak hautatuta: '+s.evidence.size+' / 3');renderFinal();$('evidence').querySelector('[data-evidence="'+id+'"]')?.focus({preventScroll:true})};$('evidence').append(b)}
@@ -98,13 +99,14 @@ for(const b of document.querySelectorAll('[data-move]'))b.onclick=()=>{const dir
 $('inspect').onclick=inspect;$('next1').onclick=()=>go(2);$('next2').onclick=()=>go(3);
 for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]'))b.onclick=()=>go(Number(b.dataset.phase||b.dataset.phaseJump));
 $('clear2').onclick=()=>{if(authorized&&!s.passed[1]){s.links={};selected=null;note('relation-note','Loturak garbituta.');renderLinks()}};
-$('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
+$('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav();if(!ok)showReview(wrongLinks(s).map(c=>({label:c.name,selector:'[data-source="'+c.id+'"], [data-option="'+s.links[c.id]+'"]'})))};
 $('clear3').onclick=()=>{if(authorized&&!s.passed[2]){s.claim=null;s.evidence.clear();note('final-note','Hautatu kartel bat eta hiru froga.');renderFinal()}};
+function reviewFinal(){const entries=wrongEvidence(s).map(id=>({label:EVIDENCE.find(e=>e[0]===id)[1],selector:'[data-evidence="'+id+'"]'}));if(wrongClaim(s))entries.push({label:'Hautatutako kartela ('+s.claim.toUpperCase()+')',selector:'[data-claim="'+s.claim+'"]'});showReview(entries)}
 $('check3').onclick=async()=>{
  if(!authorized||s.passed[2]||!s.claim||s.evidence.size!==3)return;
- let ok;if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){note('final-note',mission4SubmitMessage(result),'bad');return}ok=verifyFinal(s)}else ok=verifyFinal(s);const complete=!directPhase3&&ok&&s.passed.every(Boolean);
+ let ok;if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){note('final-note',mission4SubmitMessage(result),'bad');if(result==='rejected')reviewFinal();return}ok=verifyFinal(s)}else ok=verifyFinal(s);const complete=!directPhase3&&ok&&s.passed.every(Boolean);
  const result=complete?'✓ III. ariketa gaindituta! · 3 / 3 fase':directPhase3&&ok?'✓ 3. fasea gaindituta! · Aurrebista soilik.':'Oraindik ez duzu ariketa gainditu. Berrikusi kartela eta hautatutako frogak.';
- note('final-note',result,ok?'good':'bad');renderFinal();updateNav();
+ note('final-note',result,ok?'good':'bad');renderFinal();updateNav();if(!ok)reviewFinal();
  if(ok){
   if(complete)missionHeader?.setComplete(true);
   $('completion-title').textContent=complete?'III. ariketa gaindituta!':'3. fasea gaindituta!';

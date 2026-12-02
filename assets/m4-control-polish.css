@@ -43,3 +43,11 @@ body[data-m4-polish="6"] .mural-gallery .mural-slot.filled,body[data-m4-polish="
 body[data-m4-polish="6"] .mural-gallery .mural-slot.filled[aria-pressed=true],body[data-m4-polish="6"] .mural-gallery .cartela[aria-pressed=true]{--plaque-face:#e5eedc;--plaque-rim:#739865;outline:2px solid #6e915c;outline-offset:2px;filter:none}
 body[data-m4-polish="6"] .mural-gallery .mural-slot.filled.verified{--plaque-face:#e0edd7;--plaque-rim:#83a06c;filter:none}
 @media(prefers-reduced-motion:reduce){body[data-m4-polish] .rail,body[data-m4-polish] .dip-frame,body[data-m4-polish] .cartela{transition:none!important;animation:none!important}}
+
+/* Localized post-check feedback: no new overlays over the museum artwork. */
+[data-m4-review="wrong"]{outline:3px solid #e26553!important;outline-offset:-3px!important;box-shadow:inset 0 0 0 2px #fff0d6,0 0 0 1px #813225!important}
+[data-m4-review="wrong"]:focus-visible{outline:3px dashed #ffbf78!important}
+.m4-review-feedback{box-sizing:border-box;max-width:1600px;margin:6px auto;padding:9px 14px;border:1px solid #d88a75;border-left:5px solid #c65a46;border-radius:4px;background:#fff0df;color:#59271d;font:600 14px/1.35 system-ui,sans-serif;overflow-wrap:anywhere}
+.m4-review-feedback strong{display:block;font-size:13px;letter-spacing:.045em}
+.m4-review-feedback p{margin:3px 0}
+.m4-review-feedback p:last-child{font-weight:400;font-size:12px}

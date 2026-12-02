@@ -27,7 +27,11 @@ export const createState=()=>({found:new Set(),links:{},claim:null,evidence:new 
 export function clueAt(x,y){return CLUES.find(c=>Math.hypot((c.x-x)*1.5,c.y-y)<=12)||null}
 export function discover(s,x,y){const c=clueAt(x,y);if(!c||s.passed[0])return null;s.found.add(c.id);if(s.found.size===CLUES.length)s.passed[0]=true;return c}
 export function setLink(s,source,option){if(s.passed[1]||!s.passed[0]||!OPTION_PAIRS[source]?.includes(option))return false;for(const k of Object.keys(s.links))if(s.links[k]===option)delete s.links[k];s.links[source]=option;return true}
-export function verifyLinks(s){if(!s.passed[0])return false;const key={a:'k1',b:'k2',c:'k3',d:'k4'};const ok=CLUES.every(c=>s.links[c.id]===key[c.id]);if(ok)s.passed[1]=true;return ok}
+const LINK_KEY=Object.freeze({a:'k1',b:'k2',c:'k3',d:'k4'});
+export const wrongLinks=s=>CLUES.filter(c=>s.links[c.id]!==LINK_KEY[c.id]);
+export const wrongEvidence=s=>[...s.evidence].filter(id=>!['e1','e2','e3'].includes(id));
+export const wrongClaim=s=>s.claim!=='b';
+export function verifyLinks(s){if(!s.passed[0])return false;const ok=wrongLinks(s).length===0;if(ok)s.passed[1]=true;return ok}
 export function chooseClaim(s,id){if(!s.passed[1]||s.passed[2]||!CLAIMS.some(c=>c[0]===id))return false;s.claim=id;return true}
 export function toggleEvidence(s,id){if(!s.passed[1]||s.passed[2]||!EVIDENCE.some(e=>e[0]===id))return false;if(s.evidence.has(id))s.evidence.delete(id);else if(s.evidence.size<3)s.evidence.add(id);else return false;return true}
 export function verifyFinal(s){if(!s.passed[1])return false;const ok=s.claim==='b'&&s.evidence.size===3&&['e1','e2','e3'].every(id=>s.evidence.has(id));if(ok)s.passed[2]=true;return ok}

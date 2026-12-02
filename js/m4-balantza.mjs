@@ -1,3 +1,4 @@
+import {showReview,clearReview,wrongIndexes} from './m4-feedback.mjs?v=1';
 import {connectMission4Room,isTeacherPreview,mission4SubmitMessage,mission4GateActions} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
@@ -216,7 +217,7 @@ function panDisplacement(side,angle){
  const g=balanceGeometry,p=g[side],r=angle*Math.PI/180,x=p.x-g.pivotX,y=p.y-g.pivotY;
  return {dx:x*(Math.cos(r)-1)-y*Math.sin(r),dy:x*Math.sin(r)+y*(Math.cos(r)-1)}
 }
-function renderBalance(){session?.save();
+function renderBalance(){clearReview();session?.save();
  const t=totals(),angle=(t.right-t.left)*.9,stage=$('live-scale');
  clearTimeout(balanceRestTimer);
  if(angle!==0)stage.classList.add('is-tilted');
@@ -285,8 +286,8 @@ function checkBalance(){
  if(!authenticated||activePhase===3)return;
  const result=evaluateBalance(activePhase,placement),feedback=$('balance-feedback');
  feedback.className=result==='correct'?'correct':'incorrect';
- if(result==='incomplete'){feedback.textContent='Jarri objektu guztiak balantzan eta egiaztatu berriro.';return}
- if(result!=='correct'){feedback.textContent='Ez da zuzena. Berrikusi objektuen kokapena eta saiatu berriro.';return}
+ if(result==='incomplete'){feedback.textContent='Jarri objektu guztiak balantzan eta egiaztatu berriro.';showReview(placement.flatMap((side,i)=>side===null?[{label:names[i]+' · jarri balantzan',selector:'.hotspot.resource[data-resource="'+i+'"]'}]:[]));return}
+ if(result!=='correct'){feedback.textContent='Ez da zuzena. Berrikusi markatutako objektuak.';showReview(wrongIndexes(placement,balanceAnswers[activePhase]).map(i=>({label:names[i],selector:'[data-resource="'+i+'"]'})));return}
  balanceVerified=true;
  for(let i=0;i<3;i++)done.add((activePhase-1)*3+i);
  saveProgress();update();
@@ -302,7 +303,7 @@ function choosePhase3(i){
  remember();current=6+i;phase3Verdict=session&&!session.preview?claims[i].verdict:null;placement=names.map((_,j)=>session&&!session.preview&&claims[i].evidence.includes(j)?'left':null);picked=null;cancelDrag();
  $('phase3-feedback').textContent='';renderBalance();
 }
-function syncPhase3(){session?.save();
+function syncPhase3(){clearReview();session?.save();
  const idx=current-6,claim=phase3Claims[idx]||phase3Claims[0],evidence=placedEvidence(placement);
  $('phase3-claim-text').textContent=claim.text;
  $('phase3-evidence-detail').textContent=evidence.length===0?'Arrastatu froga egoki bat edo gehiago edozein plateretara.':evidence.map(i=>phase3Objects[i].name+': '+phase3Objects[i].explanation).join(' · ');
@@ -325,7 +326,7 @@ async function checkPhase3(){
  const valid=evaluateEvidence(claim,evidence,phase3Verdict);
  $('phase3-feedback').textContent=valid?'✓ '+claim.explanation:phase3Verdict!==claim.truth?'Berrikusi baieztapena: egiazkoa ala gezurra?':'Hautatutako froga guztiek baieztapenarekin lotura zuzena izan behar dute. Berrikusi dokumentuak.';
  $('phase3-feedback').className=valid?'correct':'incorrect';
- if(valid){if(session&&!session.preview&&[6,7,8].filter(n=>n!==current).every(n=>done.has(n))){const result=await session.submit();if(result!=='completed'){$('phase3-feedback').textContent=mission4SubmitMessage(result);$('phase3-feedback').className='incorrect';return}}done.add(current);saveProgress();update()}else syncPhase3();
+ if(valid){if(session&&!session.preview&&[6,7,8].filter(n=>n!==current).every(n=>done.has(n))){const result=await session.submit();if(result!=='completed'){$('phase3-feedback').textContent=mission4SubmitMessage(result);$('phase3-feedback').className='incorrect';return}}done.add(current);saveProgress();update()}else{syncPhase3();const entries=evidence.filter(i=>!claim.evidence.includes(i)).map(i=>({label:names[i],selector:'[data-resource="'+i+'"]'}));if(phase3Verdict!==claim.truth)entries.push({label:'Baieztapenaren balorazioa',selector:phase3Verdict?'#phase3-true':'#phase3-false'});showReview(entries)}
 }
 if(activePhase===3){
  phase3Claims.forEach((claim,i)=>{const b=document.createElement('button');b.type='button';b.dataset.claim=i;b.title=claim.text;b.setAttribute('aria-label',(i+1)+'. '+claim.text);b.onclick=()=>choosePhase3(i);$('phase3-choices').append(b)});

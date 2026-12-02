@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {wrongIndexes} from '../js/m4-feedback.mjs';import {createState,wrongLinks,wrongClaim,wrongEvidence} from '../js/m4-itxuraren-atzean.mjs';
+test('Feedback identifies only incorrect positions, without returning expected answers',()=>{assert.deepEqual(wrongIndexes(['a','x','c','y'],['a','b','c','d']),[1,3]);assert.deepEqual(wrongIndexes([1,2],[1,2]),[])});
+test('Relation and final guidance identify the selected mistake, not its replacement',()=>{const s=createState();s.links={a:'k1',b:'k8',c:'k3',d:'k4'};s.claim='a';s.evidence=new Set(['e1','e5','e3']);assert.deepEqual(wrongLinks(s).map(c=>c.id),['b']);assert.equal(wrongClaim(s),true);assert.deepEqual(wrongEvidence(s),['e5'])});

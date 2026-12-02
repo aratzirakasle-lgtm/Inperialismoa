@@ -1,3 +1,5 @@
+import {showReview,clearReview,wrongIndexes} from './m4-feedback.mjs?v=1';
+import {CAUSE,CASES} from './m4-mugen-logic.mjs?v=2';
 // Phase II: approved original artwork with accessible, live controls.
 export const PHASE_TWO_ASSET='./assets/m4-e4-hausturaren-aztarnak-original.png';
 const W=1648,H=928;
@@ -79,7 +81,7 @@ export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASS
  button('p2-notes',[49,855,237,60],'Apunteak ikusi',notes);
  button('p2-back',[693,851,57,59],'I. fasera itzuli',()=>go(1));
  button('p2-forward',[900,850,55,59],'III. fasera joan',()=>go(3),!done);
- const verify=button('p2-check',[1384,852,224,64],done?'Jarraitu':'Egiaztatu',()=>{if(done){go(3);return}if(m.chosen.size!==3||m.chain.some(x=>!x)||s.cases.length!==2){say('Osatu hiru frogak, katea eta bi kasuak.','bad');rerender('p2-check');return}sync(s,m);check();if(s.passed[1])say('Ongi! Hausturaren katea osatu duzu.','good');else say('Berrikusi frogen lotura eta ordena, eta bi kasuak.','bad');rerender('p2-check')});
+ const verify=button('p2-check',[1384,852,224,64],done?'Jarraitu':'Egiaztatu',()=>{if(done){go(3);return}if(m.chosen.size!==3||m.chain.some(x=>!x)||s.cases.length!==2){say('Osatu hiru frogak, katea eta bi kasuak.','bad');rerender('p2-check');return}sync(s,m);check();if(s.passed[1])say('Ongi! Hausturaren katea osatu duzu.','good');else say('Berrikusi markatutako frogak eta kasuak.','bad');rerender('p2-check');if(!s.passed[1])showReview([...wrongIndexes(m.chain,CAUSE).map(i=>({label:['Kausa','Aldaketa','Ondorioa'][i],selector:'#p2-slot-'+i})),...s.cases.filter(c=>!CASES.includes(c)).map(c=>({label:c,selector:'#p2-case-'+cases.indexOf(c)}))])});
  if(done){verify.textContent='Jarraitu →';verify.classList.add('p2-next')}
  if(m.message){const n=patch([35,678,284,65],m.message,'p2-feedback '+m.kind);n.setAttribute('role','status')}
 }
