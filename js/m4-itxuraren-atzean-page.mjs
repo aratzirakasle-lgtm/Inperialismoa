@@ -15,7 +15,7 @@ const note=(id,msg,kind='')=>{$(id).textContent=msg;$(id).className='notice '+ki
 function drawLens(){const p=$('painting');p.style.setProperty('--x',x+'%');p.style.setProperty('--y',y+'%');const c=clueAt(x,y);$('lens').classList.toggle('near',!!c);const glass=$('lens').querySelector('.lens-glass');glass.dataset.detail=c?.id||'';$('inspect').disabled=!authorized||s.passed[0]||!c||s.found.has(c.id)}
 function move(a,b){x=Math.max(2,Math.min(98,a));y=Math.max(3,Math.min(97,b));drawLens()}
 function point(e){const r=$('painting').getBoundingClientRect();move((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100)}
-function inspect(){if(!authorized)return;const c=discover(s,x,y);if(c){note('clue-note',c.note,'good');drawClues();drawLens();updateNav();if(s.passed[0])note('clue-note','✓ Lau aztarnak aurkituta!','good')}}
+function inspect(){if(!authorized)return;const c=discover(s,x,y);if(c){note('clue-note',c.note,'good');drawClues();drawLens();updateNav();if(s.passed[0]){session?.observeCheck?.(true);note('clue-note','✓ Lau aztarnak aurkituta!','good')}}}
 function project(){return {answers:{found:[...s.found],links:{...s.links},claim:s.claim,evidence:[...s.evidence]},stage:{passed:[...s.passed],phase:s.phase}}}
 function restoreDraft(d,confirmed){const a=d.answers||{},p=d.stage?.passed||[];s=createState();s.found=new Set((Array.isArray(a.found)?a.found:[]).filter(id=>CLUES.some(c=>c.id===id)));s.passed[0]=s.found.size===CLUES.length;for(const [id,v] of Object.entries(a.links||{}))if(OPTION_PAIRS[id]?.includes(v))s.links[id]=v;if(p[1]||confirmed)verifyLinks(s);if(s.passed[1]){chooseClaim(s,a.claim);for(const id of Array.isArray(a.evidence)?a.evidence:[])toggleEvidence(s,id)}if(confirmed)verifyFinal(s);selected=null;drag=null;drawClues();renderLinks();renderFinal();const savedPhase=Number(d.stage?.phase);go(confirmed?3:Number.isInteger(savedPhase)&&canEnter(s,savedPhase)?savedPhase:s.passed[1]?3:s.passed[0]?2:1);}
 function drawClues(){session?.save();
@@ -100,7 +100,7 @@ for(const b of document.querySelectorAll('[data-move]'))b.onclick=()=>{const dir
 $('inspect').onclick=inspect;$('next1').onclick=()=>go(2);$('next2').onclick=()=>go(3);
 for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]'))b.onclick=()=>go(Number(b.dataset.phase||b.dataset.phaseJump));
 $('clear2').onclick=()=>{if(authorized&&!s.passed[1]){s.links={};selected=null;note('relation-note','Loturak garbituta.');renderLinks()}};
-$('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s,!!session?.preview);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
+$('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s,!!session?.preview);session?.observeCheck?.(ok);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
 $('clear3').onclick=()=>{if(authorized&&!s.passed[2]){s.claim=null;s.evidence.clear();note('final-note','Hautatu kartel bat eta hiru froga.');renderFinal()}};
 $('check3').onclick=async()=>{
  if(!authorized||s.passed[2]||!s.claim||s.evidence.size!==3)return;
