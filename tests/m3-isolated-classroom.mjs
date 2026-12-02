@@ -69,7 +69,8 @@ async function setup(){
   'supabase/mission3_cinema_decision_proposal.sql',
   'supabase/mission3_enigma_proposal.sql',
   'supabase/mission3_berlin_proposal.sql',
-  'supabase/mission3_observations_proposal.sql'])await pool.query(await readFile(p,'utf8'));
+  'supabase/mission3_observations_proposal.sql',
+  'supabase/mission3_formative_feedback_all_rooms.sql'])await pool.query(await readFile(p,'utf8'));
  await pool.query('INSERT INTO public.profiles(id,display_name,role) VALUES($1,$2,$3),($4,$5,$3)',[teacher,'QA Teacher','teacher',other,'QA Other']);
  await pool.query('INSERT INTO public.classes(id,name,teacher_id) VALUES($1,$2,$3),($4,$5,$6)',[classId,'QA Aula',teacher,otherClass,'QA Other',other]);
  for(let t=0;t<11;t++)await pool.query('INSERT INTO public.teams VALUES($1,$2,$3)',[uuid(101+t),'QA Team '+(t+1),t===10?otherClass:classId]);
@@ -126,15 +127,15 @@ async function setup(){
  eq(await call(teacher,'teacher_set_mission3_access',{p_class_id:classId,p_open:true}),true);
  assert.equal((await rpc(other,'teacher_set_mission3_access',{p_class_id:classId,p_open:false})).error.code,'42501');
  // A burst by two accounts of one team shares the same budget. Another team is unaffected.
- for(let n=0;n<12;n++)eq((await call(roster[n%3].uid,'mission3_check_berlin',{p_stage:'act',p_draft:{}})).approved,false);
+ for(let n=0;n<60;n++)eq((await call(roster[n%3].uid,'mission3_check_berlin',{p_stage:'act',p_draft:{}})).approved,false);
  assert.equal((await rpc(roster[1].uid,'mission3_check_berlin',{p_stage:'act',p_draft:{}})).error.code,'P0001');
  eq((await call(roster[3].uid,'mission3_check_berlin',{p_stage:'act',p_draft:{}})).approved,false);
  const wrong=await save(roster[0].uid,1,0,{wrong:true});
- for(let n=0;n<8;n++)eq((await submit(roster[n%3].uid,1,wrong.revision)).status,'rejected');
+ for(let n=0;n<30;n++)eq((await submit(roster[n%3].uid,1,wrong.revision)).status,'rejected');
  assert.equal((await rpc(roster[1].uid,'mission3_submit_exercise',{p_exercise:1,p_revision:wrong.revision})).error.code,'P0001');
  const observation=await call(teacher,'teacher_mission3_observations');
  eq(observation.length,60);const row=observation.find(r=>r.team_id===roster[0].team&&r.exercise===1);
- eq([row.checks,row.check_errors,row.submissions,row.submission_errors,row.errors_since_progress],[12,12,8,8,20]);
+ eq([row.checks,row.check_errors,row.submissions,row.submission_errors,row.errors_since_progress],[60,60,30,30,90]);
  eq((await call(other,'teacher_mission3_observations')).length,6);
  assert.equal((await rpc(roster[0].uid,'teacher_mission3_observations')).error.code,'42501');
  eq((await pool.query("SELECT has_table_privilege('authenticated','private.mission3_observations','SELECT') AS allowed")).rows[0].allowed,false);
