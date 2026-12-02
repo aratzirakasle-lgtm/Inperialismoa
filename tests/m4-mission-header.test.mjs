@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {M4_EXERCISES,readMission4Progress,changeMission4Progress,mission4State} from '../js/m4-mission-header.mjs';
+import {M4_EXERCISES,M4_PHASES,previewPhaseRoute,readMission4Progress,changeMission4Progress,mission4State} from '../js/m4-mission-header.mjs';
 function memory(){const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}}
 test('six official exercise slots',()=>{assert.deepEqual(M4_EXERCISES.map(e=>e.number),[1,2,3,4,5,6]);assert.deepEqual(M4_EXERCISES.map(e=>e.title),['Boterearen makina','Inperioaren balantza','Itxuraren atzean','Mugen ebakuntza','Naturaren orbainak','Isilarazi gabeko ahotsak']);assert.match(M4_EXERCISES[4].href,/naturaren-orbainak\.html\?preview=1/);assert.match(M4_EXERCISES[5].href,/isilarazi-gabeko-ahotsak\.html\?preview=1/)});
 test('completion accumulates by teacher and survives navigation',()=>{const store=memory();changeMission4Progress(store,'a',1,true);changeMission4Progress(store,'a',2,true);assert.deepEqual([...readMission4Progress(store,'a')],[1,2]);assert.equal(readMission4Progress(store,'b').size,0);assert.deepEqual(mission4State(2,2,readMission4Progress(store,'a')),{current:true,complete:true});changeMission4Progress(store,'a',1,false);assert.deepEqual([...readMission4Progress(store,'a')],[2])});
 test('invalid saved values ignored',()=>{const store=memory();store.setItem('m4-preview-completion-v1:a','[1,1,7,"2",null]');assert.deepEqual([...readMission4Progress(store,'a')],[1]);store.setItem('m4-preview-completion-v1:a','{}');assert.equal(readMission4Progress(store,'a').size,0)});
+
+test('all twenty teacher destinations have explicit preview and valid phase',()=>{assert.equal(M4_PHASES.flat().length,20);for(let n=1;n<=6;n++)for(let p=1;p<=M4_PHASES[n-1].length;p++){const url=new URL(previewPhaseRoute(n,p),'https://example.test/');assert.equal(url.searchParams.get('preview'),'1');assert.equal(url.searchParams.get('phase'),String(p));assert.equal(url.pathname,M4_EXERCISES[n-1].href.split('?')[0].replace('./','/'));}assert.throws(()=>previewPhaseRoute(1,4));assert.throws(()=>previewPhaseRoute(7,1));});
