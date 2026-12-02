@@ -1,3 +1,5 @@
+import {feedbackChoice,feedbackText} from './m4-feedback.mjs?v=1';
+import {CAUSE,CASES} from './m4-mugen-logic.mjs?v=2';
 // Phase II: approved original artwork with accessible, live controls.
 export const PHASE_TWO_ASSET='./assets/m4-e4-hausturaren-aztarnak-original.png';
 const W=1648,H=928;
@@ -56,8 +58,8 @@ export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASS
  const instruction=(box,txt)=>{const n=patch(box,txt,'p2-left p2-ink-integrated');const clean=cleanInk(artwork,box);if(clean)n.prepend(clean);return n};
  instruction([72,334,265,66],'Hautatu muga kolonialek\neragindako haustura azaltzen\nduten hiru frogak.');
  patch([701,133,393,39],'Hautatu haustura azaltzen duten 3 frogak.','p2-top');
- instruction([72,460,265,88],'Arrastatu hautatutako\nargazkiak eta osatu katea:\nkausa → aldaketa → ondorioa.');
- patch([758,611,794,32],'Arrastatu hautatutako hiru argazkiak eta jarri ordenan.','p2-top');
+ instruction([72,460,265,88],'Hautatu argazkia eta\nsakatu hutsunea (edo arrastatu):\nkausa → aldaketa → ondorioa.');
+ patch([758,611,794,32],'Hautatu argazkia eta sakatu hutsunea, edo arrastatu.','p2-top');
  patch([1102,137,190,30],'Hautatutakoak: '+m.chosen.size+' / 3','p2-count');
  patch([1368,221,264,91],'Aukeratu apunteetan aipatutako bi kasu historikoak.','p2-right');
  for(const [id,t,box] of cards){
@@ -65,16 +67,16 @@ export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASS
    patch([x+9,y+121,w-18,h-128],t,'p2-caption');
    const b=button('p2-card-'+id,box,t,()=>select(id),done);
    b.setAttribute('aria-pressed',String(m.chosen.has(id)));b.draggable=!done;const p=photo(asset,box);const r=photoRect(box);p.classList.add('p2-source-photo');Object.assign(p.style,{left:(r[0]-x)/w*100+'%',top:(r[1]-y)/h*100+'%',width:r[2]/w*100+'%',height:r[3]/h*100+'%'});b.append(p);
-   if(m.chosen.has(id)){b.classList.add('p2-selected');b.append(placeWithin(node('span','p2-tick','✓')));if(m.focus===id)b.classList.add('p2-focused')}
+   if(m.chosen.has(id)){b.classList.add('p2-selected');feedbackChoice(b,CAUSE.includes(id),{label:t});b.append(placeWithin(node('span','p2-tick',CAUSE.includes(id)?'✓':'✗')));if(m.focus===id)b.classList.add('p2-focused')}
    b.ondragstart=e=>{if(!done)dragPhoto(e,id,p)};
  }
  for(let i=0;i<3;i++){
    const id=m.chain[i],b=button('p2-slot-'+i,slots[i],['Kausa','Aldaketa','Ondorioa'][i]+(id?' · '+cards.find(c=>c[0]===id)[1]:''),()=>{if(m.focus){put(m.focus,i)}else if(id){m.chain[i]=null;say('');rerender('p2-slot-'+i)}else{say('Hautatu froga bat eta sakatu hutsunea.');rerender('p2-slot-'+i)}},done);
-   if(id){b.classList.add('p2-filled','p2-photo-filled');const p=slotPhoto(asset,cards.find(c=>c[0]===id)[2],slots[i]);b.append(p);b.draggable=!done;b.ondragstart=e=>{if(!done)dragPhoto(e,id,p)}}
+   if(id){feedbackChoice(b,CAUSE[i]===id);b.classList.add('p2-filled','p2-photo-filled');const p=slotPhoto(asset,cards.find(c=>c[0]===id)[2],slots[i]);b.append(p);b.draggable=!done;b.ondragstart=e=>{if(!done)dragPhoto(e,id,p)}}
    b.ondragover=e=>{if(!done){e.preventDefault();b.classList.add('p2-hover')}};b.ondragleave=()=>b.classList.remove('p2-hover');b.ondrop=e=>{e.preventDefault();put(e.dataTransfer.getData('text/plain'),i)};
    if(id){const plate=place(crop(node('span','p2-slot-plate'),asset,slotPlates[i]),slotPlates[i]);plate.setAttribute('aria-hidden','true');host.append(plate);}
  }
- for(let i=0;i<cases.length;i++){const name=cases[i],y=326+i*56;if(i===1||i===2)patch([1437,y+6,161,34],name,'p2-case-label');const b=button('p2-case-'+i,[1385,y,223,46],name,()=>{const j=s.cases.indexOf(name);if(j>=0)s.cases.splice(j,1);else if(s.cases.length<2)s.cases.push(name);else{say('Bi kasu baino ez hautatu.','bad');rerender('p2-case-'+i);return}say('');rerender('p2-case-'+i)},done);b.setAttribute('aria-pressed',String(s.cases.includes(name)));if(s.cases.includes(name))b.append(node('span','p2-case-tick','✓'))}
+ for(let i=0;i<cases.length;i++){const name=cases[i],y=326+i*56;if(i===1||i===2)patch([1437,y+6,161,34],name,'p2-case-label');const b=button('p2-case-'+i,[1385,y,223,46],name,()=>{const j=s.cases.indexOf(name);if(j>=0)s.cases.splice(j,1);else if(s.cases.length<2)s.cases.push(name);else{say('Bi kasu baino ez hautatu.','bad');rerender('p2-case-'+i);return}say('');rerender('p2-case-'+i)},done);b.setAttribute('aria-pressed',String(s.cases.includes(name)));if(s.cases.includes(name)){feedbackChoice(b,CASES.includes(name),{label:name});b.append(node('span','p2-case-tick',CASES.includes(name)?'✓':'✗'))}}
  button('p2-clear',[1451,704,131,64],'Ordena garbitu',()=>{m.chain=[null,null,null];m.focus=null;say('');rerender('p2-clear')},done);
  button('p2-notes',[49,855,237,60],'Apunteak ikusi',notes);
  button('p2-back',[693,851,57,59],'I. fasera itzuli',()=>go(1));
