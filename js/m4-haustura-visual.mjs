@@ -45,7 +45,7 @@ function cleanInk(artwork,box){
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!wide[y*w+x])continue;let r=0,g=0,b=0,n=0;for(let dy=-9;dy<=9;dy+=2)for(let dx=-9;dx<=9;dx+=2){const xx=x+dx,yy=y+dy;if(xx<0||xx>=w||yy<0||yy>=h||wide[yy*w+xx])continue;const k=(yy*w+xx)*4;r+=src[k];g+=src[k+1];b+=src[k+2];n++}const k=(y*w+x)*4;if(n){d.data[k]=r/n;d.data[k+1]=g/n;d.data[k+2]=b/n}else{d.data[k]=237;d.data[k+1]=213;d.data[k+2]=173}}
  ctx.putImageData(d,0,0);cv.setAttribute('aria-hidden','true');return cv;
 }
-export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASSET,artwork}){
+export function renderPhaseTwo(host,s,{redraw,check,notes,go,preview=false,asset=PHASE_TWO_ASSET,artwork}){
  const m=model(s),done=s.passed[1];
  host.replaceChildren();host.hidden=false;host.className='phase-two-original';
  host.style.backgroundImage='url("'+asset+'")';
@@ -80,7 +80,7 @@ export function renderPhaseTwo(host,s,{redraw,check,notes,go,asset=PHASE_TWO_ASS
  button('p2-clear',[1451,704,131,64],'Ordena garbitu',()=>{m.chain=[null,null,null];m.focus=null;say('');rerender('p2-clear')},done);
  button('p2-notes',[49,855,237,60],'Apunteak ikusi',notes);
  button('p2-back',[693,851,57,59],'I. fasera itzuli',()=>go(1));
- button('p2-forward',[900,850,55,59],'III. fasera joan',()=>go(3),!done);
+ button('p2-forward',[900,850,55,59],'III. fasera joan',()=>go(3),!done&&!preview);
  const verify=button('p2-check',[1384,852,224,64],done?'Jarraitu':'Egiaztatu',()=>{if(done){go(3);return}if(m.chosen.size!==3||m.chain.some(x=>!x)||s.cases.length!==2){say('Osatu hiru frogak, katea eta bi kasuak.','bad');rerender('p2-check');return}sync(s,m);check();if(s.passed[1])say('Ongi! Hausturaren katea osatu duzu.','good');else say('Berrikusi frogen lotura eta ordena, eta bi kasuak.','bad');rerender('p2-check')});
  if(done){verify.textContent='Jarraitu →';verify.classList.add('p2-next')}
  if(m.message){const n=patch([35,678,284,65],m.message,'p2-feedback '+m.kind);n.setAttribute('role','status')}
