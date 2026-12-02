@@ -28,6 +28,10 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
  if(host)host.hidden=false;
  const header=mountMission4Header(host,exercise,identity.userId,{preview:identity.preview,teamId:identity.teamId,completed:identity.completed,loadCompleted:()=>readMission4Completions(db,identity.teamId),loadRows:()=>loadMission4ClassProgress(db)});
  const store=identity.store;
+ // Formative observations are optional, never block saving, awarding or preview.
+ let observationQueue=Promise.resolve();
+ function observeCheck(correct=null){if(!store||disposed||store.state.completedAt||typeof correct!=='boolean'&&correct!==null)return;observationQueue=observationQueue.then(()=>db.rpc('mission4_observe',{p_exercise:exercise,p_correct:correct})).catch(()=>{});}
+ if(store)observeCheck();
  const home=identity.preview?'./index.html?teacherpanel=1#mission4':M4_HOME;
  function apply(){if(!store||disposed)return;applying=true;try{restore(copy(store.state.draft),!!store.state.completedAt)}finally{applying=false}}
  function save(){if(!store||disposed||applying||store.state.completedAt||store.state.checking||store.state.conflicts.length)return false;return store.edit(project())}
@@ -78,7 +82,7 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
  }
  window.addEventListener('pagehide',hide);
  if(!identity.preview){for(const a of document.querySelectorAll('a[href*="teacherpanel"]'))a.href=M4_HOME;for(const note of document.querySelectorAll('[data-m4-student-note]'))note.textContent=note.dataset.m4StudentNote;}
- return {preview:identity.preview,userId:identity.userId,header,store,home,route:n=>mission4Route(n,{preview:identity.preview}),apply,save,submit,dispose,get confirmed(){return !!store?.state.completedAt}};
+ return {preview:identity.preview,userId:identity.userId,header,store,home,route:n=>mission4Route(n,{preview:identity.preview}),apply,save,submit,observeCheck,dispose,get confirmed(){return !!store?.state.completedAt}};
 }
 export function mission4SubmitMessage(status){return status==='rejected'?'Erantzunen bat ez da zuzena. Berrikusi eta saiatu berriro.':status==='conflict'?'Taldearen aldaketak sinkronizatu behar dira.':'Ezin izan da egiaztatu. Saiatu berriro konexioa berreskuratzean.'}
 
