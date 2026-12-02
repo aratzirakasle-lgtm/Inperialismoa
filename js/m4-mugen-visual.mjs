@@ -35,7 +35,8 @@ async function complete(){if(!editable())return;
 if(s.phase===1&&!s.seen.includes('original')){feedback('Ikusi jatorrizko mapa ere egiaztatu aurretik.','bad');return}
 if(!ready(s,s.phase)){feedback(s.phase===1?'Osatu A eta B mapetako hiru taldeen diagnostikoak.':s.phase===2?'Hautatu eta ordenatu hiru dokumentu eta aukeratu bi adibide.':'Hautatu hiru eszenetako interpretazioak.','bad');return}
 if(s.phase===3&&session&&!session.preview){const result=await session.submit();if(result!=='completed'){feedback(mission4SubmitMessage(result),'bad');return}}
-if(!verify(s,s.phase,!!session?.preview)){feedback('Erantzunen bat ez da zuzena. Berrikusi 27. diapositiba.','bad');return}
+const ok=verify(s,s.phase,!!session?.preview);if(s.phase<3)session?.observeCheck?.(ok);
+if(!ok){feedback('Erantzunen bat ez da zuzena. Berrikusi 27. diapositiba.','bad');return}
 selected=null;if(canShowSummary(s)){header?.setComplete(true);s.phase=4;draw();feedback('✓ Ariketa osatuta!','good')}else{draw();feedback('✓ Fasea gaindituta!','good');focusId('check')}
 }
 // The unaltered image is shown in its original A-map state. Other states use a temporary canvas overlay only.
