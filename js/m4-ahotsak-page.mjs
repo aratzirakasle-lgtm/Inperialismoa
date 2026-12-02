@@ -18,7 +18,7 @@ function art(type,caption=''){
  return '<div class="frame historical-frame"><img class="art '+type+'" src="./assets/'+source+'" width="'+(china?203:195)+'" height="'+252+'" alt="'+esc(china?'Boxerren matxinadaren irudikapen didaktikoa':'Ipar Amerikako herri indigenen erresistentziaren irudikapen didaktikoa')+'" decoding="async">'+caption+'</div>'
 }
 function setNote(text='',type=''){feedback=text;kind=type;const node=$('feedback');if(node){node.textContent=text;node.className='feedback '+type}}
-function allowed(p){return p===0||direct===p||(p===1&&s.passed[0])||(p===2&&s.passed[0]&&s.passed[1])}
+function allowed(p){return [0,1,2].includes(p)&&(session?.preview||p===0||(p===1&&s.passed[0])||(p===2&&s.passed[0]&&s.passed[1]))}
 function go(next,p=phase){
  if(!authorized)return;if(['context','machine','mural'].includes(next)&&!allowed(p))return;
  screen=next;phase=p;selected=null;dragged=null;feedback='';kind='';if(session&&!session.preview)session.save();render();window.scrollTo({top:0,behavior:'instant'})
@@ -106,7 +106,7 @@ $('screen').addEventListener('click',e=>{
  }
  switch(b.dataset.command){
   case 'instructions':go('instructions');break;case 'gallery':go('gallery');break;case 'resume':resume();break;case 'machine':go('machine');break;
-  case 'check-wheel':checkWheel();break;case 'next':if(phase===0)go('context',1);else if(s.passed[0]&&s.passed[1])go('mural',2);else go('context',0);break;
+  case 'check-wheel':checkWheel();break;case 'next':if(phase===0)go('context',1);else if(session?.preview||s.passed[0]&&s.passed[1])go('mural',2);else go('context',0);break;
   case 'clear-mural':s.slots=fresh().slots;selected=null;save();feedback='';kind='';render();break;case 'check-mural':checkMural();break;
   case 'finish':if(exerciseComplete(s))go('finish',2);else resume();break;
   case 'team-progress':document.querySelector('.m4-mission-header .m3-class-toggle')?.click();break;
@@ -120,5 +120,5 @@ $('screen').addEventListener('dragend',()=>{dragged=null;for(const el of $('scre
 $('screen').addEventListener('keydown',e=>{if(e.key==='Delete'&&screen==='mural'&&!s.passed[2]){const id=e.target.closest('[data-slot]')?.dataset.card;if(id&&removeCard(s,id)){e.preventDefault();selected=null;save();render()}}});
 $('restart').addEventListener('click',()=>{if(!authorized||session?.confirmed||!window.confirm('Ariketa berrabiarazi?'))return;s=fresh();save();header?.setComplete(false);go('intro',0)});
 function deny(message='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena.'){session?.dispose();session=null;authorized=false;header?.destroy();header=null;$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent=message+' ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli · Saioa hasi';$('gate').append(a);mission4GateActions($('gate'))}
-async function init(){try{session=await connectMission4Room(6,{project,restore:restoreDraft,onDeny:deny});userId=session.userId;header=session.header;authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;feedbackGuide($('m4-header-host'),'29–30. diapositibak · Doitu gurpilak geziekin. Muralean hautatu kartela eta sakatu dagokion hutsunea.');if(!session.preview){session.apply();return}s=read();if(exerciseComplete(s))header?.setComplete(true);if(direct!==null)go(direct===2?'mural':'context',direct);else if(s.passed.some(Boolean)||s.wheels.some(w=>w.some(v=>v>=0))||s.slots.flat().some(Boolean))go('gallery');else render()}catch(e){console.error('Ahotsak:',e);deny('Ezin izan da ariketa ireki. Egiaztatu saioa.')}}
+async function init(){try{session=await connectMission4Room(6,{project,restore:restoreDraft,onDeny:deny});userId=session.userId;header=session.header;authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;feedbackGuide($('m4-header-host'),'29–30. diapositibak · Doitu gurpilak geziekin. Muralean hautatu kartela eta sakatu dagokion hutsunea.');if(!session.preview){session.apply();return}s=read();if(exerciseComplete(s))header?.setComplete(true);if(direct!==null)go(direct===2?'mural':'machine',direct);else if(s.passed.some(Boolean)||s.wheels.some(w=>w.some(v=>v>=0))||s.slots.flat().some(Boolean))go('gallery');else render()}catch(e){console.error('Ahotsak:',e);deny('Ezin izan da ariketa ireki. Egiaztatu saioa.')}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
