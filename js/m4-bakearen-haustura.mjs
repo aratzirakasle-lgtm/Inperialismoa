@@ -17,7 +17,7 @@ export const SCENES=[
 ];
 export const readyDiplomacy=s=>SCENES.every((q,i)=>q.options.some(o=>o[0]===s.diplomacy?.[i]));
 export const exhibitComplete=s=>Array.isArray(s.passed)&&s.passed.length===3&&s.passed.every(Boolean);
-export function verifyDiplomacy(s){if(!s.passed[0]||!s.passed[1]||!readyDiplomacy(s))return false;const ok=SCENES.every((q,i)=>s.diplomacy[i]===q.answer);if(ok)s.passed[2]=true;return ok}
+export function verifyDiplomacy(s,preview=false){if((!preview&&(!s.passed[0]||!s.passed[1]))||!readyDiplomacy(s))return false;const ok=SCENES.every((q,i)=>s.diplomacy[i]===q.answer);if(ok)s.passed[2]=true;return ok}
 export const DIPLOMACY_ART=Object.freeze(['kolonien-kontrola','potentzien-harremanak','bakearen-haustura'].map(name=>'./assets/m4-diplomazia/'+name+'.svg'));
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
 export function renderDiplomacy(host,s,{redraw,focus}){
