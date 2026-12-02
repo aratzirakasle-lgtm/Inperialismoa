@@ -31,6 +31,7 @@ if(activePhase===2)$('art').alt='Museoko erakusketa · II. fasea · Balantza des
 function saveProgress(){if(session&&!session.preview){session.save();return}try{sessionStorage.setItem(progressKey,JSON.stringify([...done]))}catch{}}
 function requestPhase(phase){
  if(!authenticated||phase===activePhase)return;
+ if(session?.preview){navigatePhase(phase);return}
  const missing=Array.from({length:phase-1},(_,i)=>i+1).find(p=>!phaseComplete(p));
  if(missing){const msg='Lehenik '+missing+'. fasea gainditu behar duzu.';
   const feedback=activePhase===3?$('phase3-feedback'):$('balance-feedback');feedback.textContent=msg;feedback.className='incorrect';return}
