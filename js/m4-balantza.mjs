@@ -1,3 +1,4 @@
+import {feedbackChoice,feedbackGuide} from './m4-feedback.mjs?v=1';
 import {connectMission4Room,isTeacherPreview,mission4SubmitMessage,mission4GateActions} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
@@ -206,8 +207,9 @@ function prepareSprites(){if(activePhase===3){paintPhase2Cabinet();preparePhase3
 function crop(el,i){const r=spriteSlots[i];if(sprites[i]){el.style.backgroundImage='url('+JSON.stringify(sprites[i])+')';el.classList.add('cutout')}else{el.style.backgroundImage='url('+JSON.stringify($('art').currentSrc||$('art').src)+')';el.style.backgroundSize=(10000/r.w)+'% '+(10000/r.h)+'%';el.style.backgroundPosition=(r.x/(100-r.w)*100)+'% '+(r.y/(100-r.h)*100)+'%';el.classList.add('soft-crop')}}
 function itemLayout(n,i){const rear=n>3?n-3:0,back=i<rear,count=back?rear:n-rear,k=back?i:i-rear,step=count===1?0:count===2?36:count===3?28:22,width=count===1?50:count===2?43:count===3?34:27;return{x:50+(k-(count-1)/2)*step,bottom:back?29+(k%2)*3:2+(k%2)*2,width,height:back?56:n>3?61:78,z:(back?2:8)+k}}
 function selectResource(i){picked=i;syncSelection()}
+function resourceCorrect(i){if(!placement[i])return null;return activePhase===3?phase3Claims[current-6].evidence.includes(i):placement[i]===balanceAnswers[activePhase][i]}
 function syncSelection(){
- document.querySelectorAll('[data-resource]').forEach(el=>{const i=Number(el.dataset.resource);el.setAttribute('aria-pressed',String(picked===i));if(el.classList.contains('resource')){el.classList.toggle('on-scale',placement[i]!==null);el.setAttribute('aria-label',names[i]+(placement[i]?' · '+sideNames[placement[i]]+' · itzultzeko hautatu':' · arrastatu edo hautatu'))}});
+ document.querySelectorAll('[data-resource]').forEach(el=>{const i=Number(el.dataset.resource);el.setAttribute('aria-pressed',String(picked===i));if(el.classList.contains('resource')){el.classList.toggle('on-scale',placement[i]!==null);el.setAttribute('aria-label',names[i]+(placement[i]?' · '+sideNames[placement[i]]+' · itzultzeko hautatu':' · arrastatu edo hautatu'))}feedbackChoice(el,resourceCorrect(i),{label:names[i]+(placement[i]?' · '+sideNames[placement[i]]:'')})});
  Object.values(panEls).forEach(el=>el.classList.toggle('drop-ready',picked!==null));
 }
 let balanceRestTimer=0;
@@ -233,7 +235,7 @@ function renderBalance(){session?.save();
  $('scale-status').textContent='Metropolia: '+t.left+' · Kolonia: '+t.right+' · '+(t.left===t.right?'Orekatuta':t.left>t.right?'Metropolia astunagoa':'Kolonia astunagoa');
  syncSelection();if(activePhase===3)syncPhase3();else syncBalanceControls();
 }
-function place(i,side){if(!authenticated||session?.confirmed||(!isTeacherPreview()&&(activePhase===3?done.has(current):phaseComplete(activePhase)))||!Number.isInteger(i)||i<0||i>=names.length||![null,'left','right'].includes(side))return;if(activePhase===3){phase3Verdict=null;$('phase3-feedback').textContent=''}else{balanceVerified=false;$('balance-feedback').textContent='';$('balance-feedback').className=''}placement[i]=side;picked=null;settling=side?i:null;renderBalance();settling=null}
+function place(i,side){if(!authenticated||session?.confirmed||(!isTeacherPreview()&&(activePhase===3?done.has(current):phaseComplete(activePhase)))||!Number.isInteger(i)||i<0||i>=names.length||![null,'left','right'].includes(side))return;if(activePhase===3){if(side&&!placement[i]&&placedEvidence(placement).length>=2){$('phase3-feedback').textContent='Bi froga gehienez. Kendu bat beste bat hautatzeko.';$('phase3-feedback').className='incorrect';return}$('phase3-feedback').textContent=''}else{balanceVerified=false;$('balance-feedback').textContent='';$('balance-feedback').className=''}placement[i]=side;picked=null;settling=side?i:null;renderBalance();settling=null}
 function resetBalance(){if(session?.confirmed||(!isTeacherPreview()&&(activePhase===3?done.has(current):phaseComplete(activePhase))))return;if(activePhase===3){phase3Verdict=null;$('phase3-feedback').textContent=''}else{balanceVerified=false;$('balance-feedback').textContent='';$('balance-feedback').className=''}placement=names.map(()=>null);picked=null;cancelDrag();renderBalance()}
 function activateResource(i,fromSource){if(!authenticated)return;if(fromSource&&placement[i]!==null&&picked===i)place(i,null);else selectResource(i)}
 function wireResource(el,i,fromSource){
@@ -276,7 +278,7 @@ function syncBalanceControls(){
  if(activePhase===3)return;
  const count=placement.filter(Boolean).length;
  $('balance-count').textContent=count+' / '+names.length+' objektu';
- $('balance-instruction').textContent=activePhase===1?'Aztertu lehengai bakoitza eta jarri onura nagusia jasotzen duen aldean.':'Bereizi metropoliaren onurak eta koloniaren kostuak. Jarri sei objektuak dagokien platerean.';
+ $('balance-instruction').textContent=activePhase===1?'Hautatu lehengai bat eta sakatu dagokion platera (edo arrastatu). Nork jasotzen du onura?':'Hautatu objektua eta sakatu platera (edo arrastatu): metropoliaren onura ala koloniaren kostua?';
  $('balance-check').disabled=!authenticated||!count||balanceVerified;
  $('balance-next').hidden=!phaseComplete(activePhase);
  $('balance-next').textContent=activePhase===1?'II. fasera →':'III. fasera →';
@@ -305,13 +307,14 @@ function choosePhase3(i){
 function syncPhase3(){session?.save();
  const idx=current-6,claim=phase3Claims[idx]||phase3Claims[0],evidence=placedEvidence(placement);
  $('phase3-claim-text').textContent=claim.text;
- $('phase3-evidence-detail').textContent=evidence.length===0?'Arrastatu froga egoki bat edo gehiago edozein plateretara.':evidence.map(i=>phase3Objects[i].name+': '+phase3Objects[i].explanation).join(' · ');
+ $('phase3-evidence-detail').textContent=evidence.length===0?'Hautatu froga bat edo bi eta sakatu edozein plater (edo arrastatu). Ondoren, aukeratu egia ala gezurra.':evidence.map(i=>phase3Objects[i].name+': '+phase3Objects[i].explanation).join(' · ');
  for(const b of $('phase3-choices').querySelectorAll('button')){
   const i=Number(b.dataset.claim);b.setAttribute('aria-pressed',String(i===idx));b.textContent=(done.has(i+6)?'✓ ':'')+(i+1)
  }
  $('phase3-true').setAttribute('aria-pressed',String(phase3Verdict===true));
  $('phase3-false').setAttribute('aria-pressed',String(phase3Verdict===false));
- $('phase3-check').disabled=evidence.length===0||phase3Verdict===null||done.has(current);
+ feedbackChoice($('phase3-true'),phase3Verdict===true?claim.truth===true:null,{fill:true});feedbackChoice($('phase3-false'),phase3Verdict===false?claim.truth===false:null,{fill:true});
+ $('phase3-check').disabled=evidence.length===0||evidence.length>2||phase3Verdict===null||done.has(current);
  $('phase3-next').hidden=!done.has(current);
  $('phase3-next').textContent=phaseComplete(3)?'Amaitu ✓':'Hurrengoa →';
  $('phase3-progress').textContent=[6,7,8].filter(i=>done.has(i)).length+' / 3';
@@ -345,5 +348,5 @@ function deny(message='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena.'
  const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli · Saioa hasi';gate.append(a);
  const retry=document.createElement('button');retry.type='button';retry.textContent='Saiatu berriro';retry.style.margin='12px';retry.onclick=()=>location.reload();gate.append(retry);mission4GateActions(gate)
 }
-async function init(){try{session=await connectMission4Room(2,{project,restore:restoreDraft,onDeny:deny});missionHeader=session.header;authenticated=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;if(!session.preview){session.apply();$('room').querySelectorAll('a[href*="teacherpanel"]').forEach(a=>a.href=session.home)}else{progressKey+=':'+session.userId;done=new Set(readProgress());current=[6,7,8].find(i=>!done.has(i))??6}assetState();update()}catch(e){console.error('Balance:',e);deny('Ezin izan da ariketa ireki. Egiaztatu saioa eta konexioa.')}}
+async function init(){try{session=await connectMission4Room(2,{project,restore:restoreDraft,onDeny:deny});missionHeader=session.header;authenticated=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;if(!session.preview){session.apply();$('room').querySelectorAll('a[href*="teacherpanel"]').forEach(a=>a.href=session.home)}else{progressKey+=':'+session.userId;done=new Set(readProgress());current=[6,7,8].find(i=>!done.has(i))??6}assetState();feedbackGuide($('m4-header-host'),activePhase===3?'24. diapositiba · Hautatu egia/gezurra eta 1–2 froga. Froga edozein plateretan jar dezakezu.':'24. diapositiba · Hautatu objektua eta sakatu platera, edo arrastatu.');update()}catch(e){console.error('Balance:',e);deny('Ezin izan da ariketa ireki. Egiaztatu saioa eta konexioa.')}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
