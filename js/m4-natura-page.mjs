@@ -55,7 +55,7 @@ function render(){session?.save();
  }
  $('lab-count').textContent=Object.values(s.passed).filter(Boolean).length+' / 3';
  for(const b of $('final-options').querySelectorAll('button')){b.setAttribute('aria-pressed',String(s.final===b.dataset.final));feedbackChoice(b,s.final===b.dataset.final?b.dataset.final==='b':null,{fill:true});b.disabled=s.complete}
- $('verify-final').disabled=!s.final||s.complete;$('check-all').disabled=s.complete;$('check-all').classList.toggle('ready',allStations(s)&&!s.complete);
+ $('verify-final').disabled=!s.final||s.complete;$('check-all').disabled=s.complete;$('check-all').classList.toggle('ready',(allStations(s)||!!session?.preview)&&!s.complete);
  $('final-progress').classList.toggle('passed',s.complete);
  $('ceremony').hidden=!s.complete||!allStations(s);
 }
