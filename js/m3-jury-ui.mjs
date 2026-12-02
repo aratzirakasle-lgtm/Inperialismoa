@@ -51,14 +51,40 @@ function sceneTitle(title,eyebrow = '6. ARIKETA') {
 function instructions() {
   return '<ol class="jury-steps">'+directions.map(([id,title,body]) =>
     '<li><span class="jury-emblem">'+glyph[id]+'</span><div><b>'+title+'</b><p>'+body+'</p></div></li>'
-  ).join('')+'</ol><p>Sei espedienteak nahi duzuen ordenan azter ditzakezue. Amaieran erantzun guztiak batera egiaztatuko dira.</p>';
+  ).join('')+'</ol><p>Sei espedienteak nahi duzuen ordenan azter ditzakezue. Amaieran erantzun guztiak batera egiaztatuko dira. Gorriz agertzen diren atalak zuzendu eta berriro egiaztatu.</p>';
 }
 
-function folder(item,index,draft,active,sealed) {
+const feedbackKinds=[['verdict','Epaia'],['evidence','Froga'],['argument','Argudioa']];
+const feedbackLabel={correct:'✓ Zuzena',incorrect:'✗ Okerra'};
+function feedbackSummary(item,state){
+ const feedback=state.feedback||{};
+ if(!feedbackKinds.some(([k])=>feedback[fieldId(item,k)]))return '';
+ return '<span class="jury-feedback-summary">'+feedbackKinds.map(([k,label])=>{
+  const result=feedback[fieldId(item,k)];
+  return '<span class="jury-feedback-chip"'+(result?' data-jury-feedback="'+result+'"':'')+'>'+label+': '+(feedbackLabel[result]||'— Egiaztatu gabe')+'</span>';
+ }).join('')+'</span>';
+}
+function paintFeedback(scene,v,state){
+ const feedback=state.feedback||{};
+ if(v.step!=='case'||!CASES[v.index])return;
+ const item=CASES[v.index];
+ for(const [kind,label] of feedbackKinds){
+  const result=feedback[fieldId(item,kind)],section=scene.querySelector('.jury-'+kind);
+  if(!result||!section)continue;
+  const title=section.querySelector('.jury-section-state');
+  if(title){title.dataset.juryFeedback=result;title.textContent=feedbackLabel[result];title.setAttribute('aria-label',label+' · '+feedbackLabel[result])}
+  for(const control of section.querySelectorAll('[data-jury="choose"][aria-pressed="true"]')){
+   const target=kind==='evidence'?control.closest('.jury-proof'):control;
+   if(target)target.dataset.juryFeedback=result;
+   control.setAttribute('aria-label',(control.getAttribute('aria-label')||control.textContent.trim())+' · '+feedbackLabel[result]);
+  }
+ }
+}
+function folder(item,index,draft,active,sealed,state) {
   const filled=caseProgress(draft,item);
   return '<button type="button" class="jury-folder'+(active?' is-active':'')+'" data-jury="case" data-index="'+index+'" data-filled="'+filled+'" aria-label="'+num(index)+' · '+item.title+' · '+filled+'/3 beteta"'+(sealed?' disabled':'')+
     '><img src="'+art+'carpeta.webp" alt="" class="jury-folder-art"><span class="jury-folder-face"><span class="jury-folder-no" aria-hidden="true">'+num(index)+
-    '</span><b>'+item.title+'</b><img class="jury-folder-print" src="'+claimArt(index)+'" width="400" height="224" alt=""><span class="jury-folder-count">'+filled+'/3 beteta'+miniProgress(filled)+'</span><span class="jury-folder-open" aria-hidden="true">'+(filled===3?'Berrikusi':'Ireki')+' <span>→</span></span></span>'+
+    '</span><b>'+item.title+'</b><img class="jury-folder-print" src="'+claimArt(index)+'" width="400" height="224" alt=""><span class="jury-folder-count">'+filled+'/3 beteta'+miniProgress(filled)+'</span>'+(!sealed?feedbackSummary(item,state):'')+'<span class="jury-folder-open" aria-hidden="true">'+(filled===3?'Berrikusi':'Ireki')+' <span>→</span></span></span>'+
     (sealed?'<img class="jury-folder-seal" src="'+art+'sello-lacre.webp" alt="" style="--jury-delay:'+(index*95)+'ms">':'')+'</button>';
 }
 function activityBar(draft,actions) {
@@ -126,7 +152,7 @@ function caseMarkup(v,state,tools) {
 function review(v,state,tools,canVerify=true) {
   const ready = progress(state.draft) === TOTAL;
   const message = {
-    rejected:ERROR_GLOBAL,
+    rejected:Object.keys(state.feedback||{}).length?'Berrikusi gorriz markatutako atalak. Berdeak zuzen daude. Sakatu espedientea akatsak zuzentzeko.':ERROR_GLOBAL,
     unavailable:'Egiaztapena ez dago erabilgarri. Saiatu berriro konexioa berreskuratzean.',
     incomplete:'Erantzun gabe dauden atalak bete.',
     conflict:'Taldeko aldaketak ebatzi.', 'save-error':'Ezin izan da lana gorde. Saiatu berriro.',
@@ -134,8 +160,8 @@ function review(v,state,tools,canVerify=true) {
   return '<div class="jury-work jury-review"><div class="jury-review-desk"><img class="jury-review-board" src="'+art+'tablero-decorativo.webp" alt="">'+
     '<div class="jury-review-paper jury-paper"><h2 tabindex="-1">Ikerketaren laburpena</h2>'+
     '<ol class="jury-review-list">'+CASES.map((item,i) => '<li>'+button('case','<span aria-hidden="true">'+num(i)+'</span><b>'+item.title+'</b><small>'+
-      caseProgress(state.draft,item)+'/3 beteta</small>','jury-review-row','data-index="'+i+'"')+'</li>').join('')+'</ol>'+
-    (message?'<p class="jury-message" role="alert">'+message+'</p>':!ready?'<p>Erantzun gabe dauden atalak bete.</p>':'')+(!canVerify?'<p class="jury-message">Irakaslearen aurrebista · Zerbitzariko egiaztapena ez dago oraindik erabilgarri.</p>':'')+'</div></div>'+
+      caseProgress(state.draft,item)+'/3 beteta</small>'+feedbackSummary(item,state),'jury-review-row','data-index="'+i+'"')+'</li>').join('')+'</ol>'+
+    (Object.keys(state.feedback||{}).length?'<p class="jury-feedback-legend" role="status">✓ Berdea: zuzena · ✗ Gorria: okerra · — Egiaztatu gabe. Aldaketak egin ondoren, sakatu Egiaztatu berriro.</p>':'')+(message?'<p class="jury-message" role="alert">'+message+'</p>':!ready?'<p>Erantzun gabe dauden atalak bete.</p>':'')+(!canVerify?'<p class="jury-message">Irakaslearen aurrebista · Zerbitzariko egiaztapena ez dago oraindik erabilgarri.</p>':'')+'</div></div>'+
     activityBar(state.draft,button('archive',v.result==='rejected'?'Espedienteetara itzuli':'Espedienteak','jury-secondary')+
       button('verify',state.checking?'Egiaztatzen…':'Egiaztatu','','aria-busy="'+state.checking+'"'+(!ready||state.checking||state.conflict||!canVerify?' disabled':'')))+tools+'</div>';
 }
@@ -194,7 +220,7 @@ function markup(v,session,museumUrl) {
     case 'seals': {
       const sealed = v.step==='seals';
       return '<div class="jury-work jury-archive">'+sceneTitle(sealed?'Espedienteak zigilatuta':'Historiaren epaimahaia')+
-        '<div class="jury-folders">'+CASES.map((item,i)=>folder(item,i,state.draft,v.index===i,sealed)).join('')+'</div>'+
+        '<div class="jury-folders">'+CASES.map((item,i)=>folder(item,i,state.draft,v.index===i,sealed,state)).join('')+'</div>'+
         (sealed?'<div class="jury-actions jury-ceremony">'+button('final','Jarraitu')+'</div>':
           activityBar(state.draft,button('review','Ikerketaren laburpena'))+tools)+'</div>';
     }
@@ -232,6 +258,7 @@ export function attachJury(root,session,{museumUrl='./index.html?teacherpanel=1'
     const active = getKey(document.activeElement);
     scene.dataset.juryScene = v.step;
     scene.innerHTML = markup(v,session,museumUrl);
+    paintFeedback(scene,v,session.state);
     if (reset) {
       root.closest('dialog')?.scrollTo(0,0);
       scene.querySelector('h2')?.focus({preventScroll:true});
