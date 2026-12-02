@@ -114,7 +114,7 @@ $('check3').onclick=async()=>{
   $('ceremony').hidden=false;$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'});
  }
 };
-$('restart').onclick=()=>{if(authorized&&!session?.confirmed&&window.confirm('Ariketa berrabiarazi?')){missionHeader?.setComplete(false);reset()}};
+$('restart').onclick=()=>{if(authorized&&!session?.confirmed&&window.confirm('Ariketa berrabiarazi?')){if(s.passed.every(Boolean))missionHeader?.setComplete(false);reset()}};
 window.addEventListener('resize',drawWires);
 async function init(){try{session=await connectMission4Room(3,{project,restore:restoreDraft,onDeny:deny});missionHeader=session.header;authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;$('direct-phase-return').hidden=!session.preview||directPhase===1;feedbackGuide($('m4-header-host'),'25. diapositiba · Sakatu lau + ikurrak, lotu aztarnak ondorioekin eta hautatu kartel bat eta hiru froga.');if(session.preview)reset();else session.apply()}catch{deny()}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
