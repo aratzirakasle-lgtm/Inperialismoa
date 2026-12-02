@@ -44,7 +44,18 @@ const shot=(p,n,label)=>p.screenshot({path:'test-output/m4-audit-'+n+'-'+label+'
 const cmd=(p,id)=>p.locator('[data-command="'+id+'"]').click();
 async function finishFromZero(n,t){
  const p=t.page,k=keys[n];await p.goto(base+M4_ROOMS[n-1]);await p.locator(n===1?'#viewport':'#room').waitFor();await shot(p,n,'start');
- if(n===1){for(const [i,c] of k.cases.entries()){if([4,8].includes(i))await shot(p,n,'phase-'+(i/4+1));for(const [j,v] of c.values.entries())await p.locator('[data-row="'+j+'"][data-value="'+v+'"]').click();await p.locator('[data-method="'+c.method+'"]').click();await p.locator('#verify').click();await p.locator('#dots i.done').nth(i).waitFor({state:'attached'});await p.locator('#verify').click()}await p.locator('#finish').waitFor()}
+ if(n===1){for(const [i,c] of k.cases.entries()){
+  if(i===0||i===6||i===9){
+   const row=p.locator('[data-row="0"]'),right=row.and(p.locator('[data-value="'+c.values[0]+'"]')),wrong=row.and(p.locator('[data-value]:not([data-value="'+c.values[0]+'"])')).first();
+   assert.equal(await p.locator('[data-feedback]').count(),0,'Initial configuration remains neutral');
+   await wrong.click();assert.equal(await wrong.getAttribute('data-feedback'),'incorrect');assert.equal(await wrong.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(146, 47, 43)');
+   await right.click();assert.equal(await right.getAttribute('data-feedback'),'correct');assert.equal(await wrong.getAttribute('data-feedback'),null);assert.equal(await right.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(36, 93, 55)');
+   const wrongMethod=p.locator('[data-method]:not([data-method="'+c.method+'"])').first(),rightMethod=p.locator('[data-method="'+c.method+'"]');
+   await wrongMethod.click();assert.equal(await wrongMethod.getAttribute('data-feedback'),'incorrect');
+   await rightMethod.click();assert.equal(await rightMethod.getAttribute('data-feedback'),'correct');assert.equal(await wrongMethod.getAttribute('data-feedback'),null);
+   assert.equal(await p.locator('[data-lamp="'+c.method+'"]').getAttribute('data-feedback'),'correct');
+  }
+if([4,8].includes(i))await shot(p,n,'phase-'+(i/4+1));for(const [j,v] of c.values.entries())await p.locator('[data-row="'+j+'"][data-value="'+v+'"]').click();await p.locator('[data-method="'+c.method+'"]').click();await p.locator('#verify').click();await p.locator('#dots i.done').nth(i).waitFor({state:'attached'});await p.locator('#verify').click()}await p.locator('#finish').waitFor()}
  if(n===2){
   const put=async(i,side)=>{await p.locator('.hotspot.resource[data-resource="'+i+'"]').click();await p.locator('#pan-'+side+' .pan-target').click()};
   for(let phase=0;phase<2;phase++){for(const [i,side] of k.balances[phase].entries())await put(i,side);await p.locator('#balance-check').click();await p.locator('#balance-next').click();await p.waitForURL(u=>u.searchParams.get('phase')===String(phase+2));await p.locator('#room').waitFor();await p.locator(phase===0?'#balance-check':'#phase3-check').waitFor();await shot(p,n,'phase-'+(phase+2))}
