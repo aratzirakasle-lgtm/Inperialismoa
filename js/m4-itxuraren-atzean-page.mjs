@@ -3,12 +3,12 @@ import {connectMission4Room,isTeacherPreview,mission4SubmitMessage,mission4GateA
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
 let missionHeader=null,session=null;
-import {CLUES,OPTIONS,OPTION_PAIRS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=3';
+import {CLUES,OPTIONS,OPTION_PAIRS,CLAIMS,EVIDENCE,createState,clueAt,discover,setLink,verifyLinks,chooseClaim,toggleEvidence,verifyFinal,canEnter} from './m4-itxuraren-atzean.mjs?v=4';
 const $=id=>document.getElementById(id);
 const linkKey={a:'k1',b:'k2',c:'k3',d:'k4'},evidenceKey=new Set(['e1','e2','e3']);
 let s=createState(),authorized=false,x=50,y=50,selected=null,drag=null;
 // A teacher-only isolated inspection of phase III. Never record completion from this mode.
-const directPhase3=isTeacherPreview()&&new URLSearchParams(location.search).get('phase')==='3';
+const requested=Number(new URLSearchParams(location.search).get('phase'));const directPhase=isTeacherPreview()&&[1,2,3].includes(requested)?requested:1;
 const button=(text,attrs={})=>{const b=document.createElement('button');b.type='button';b.textContent=text;for(const [k,v] of Object.entries(attrs))b.setAttribute(k,v);return b};
 const icon=(id)=>{const a=document.createElement('span');a.className='thumb thumb-'+id;a.setAttribute('aria-hidden','true');if(id==='coins')a.textContent='◉';if(id==='rail')a.textContent='▤';return a};
 const note=(id,msg,kind='')=>{$(id).textContent=msg;$(id).className='notice '+kind};
@@ -28,10 +28,10 @@ function drawClues(){session?.save();
  $('found-count').textContent=s.found.size+' / 4';$('next1').disabled=!s.passed[0];
 }
 function updateNav(){
- for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]')){const p=Number(b.dataset.phase||b.dataset.phaseJump);b.disabled=!authorized||(directPhase3&&p!==3)||!canEnter(s,p);b.setAttribute('aria-current',s.phase===p?'step':'false');b.classList.toggle('passed',(!directPhase3||p===3)&&s.passed[p-1]);}
+ for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]')){const p=Number(b.dataset.phase||b.dataset.phaseJump);b.disabled=!authorized||(!session?.preview&&!canEnter(s,p));b.setAttribute('aria-current',s.phase===p?'step':'false');b.classList.toggle('passed',s.passed[p-1]);}
  $('phase-strip-count').textContent=s.phase+' / 3';
 }
-function go(p){if(!authorized||(directPhase3&&p!==3)||!canEnter(s,p))return;s.phase=p;session?.save();$('room').dataset.currentPhase=String(p);for(let i=1;i<=3;i++)$('phase'+i).hidden=i!==p;$('ceremony').hidden=!(s.passed[2]&&p===3);updateNav();if(p===2)renderLinks();if(p===3)renderFinal();requestAnimationFrame(()=>{$('heading'+p).scrollIntoView({block:'nearest'});if(p===2)drawWires()})}
+function go(p){if(!authorized||![1,2,3].includes(p)||(!session?.preview&&!canEnter(s,p)))return;s.phase=p;session?.save();$('room').dataset.currentPhase=String(p);for(let i=1;i<=3;i++)$('phase'+i).hidden=i!==p;$('ceremony').hidden=!(s.passed[2]&&p===3);updateNav();if(p===2)renderLinks();if(p===3)renderFinal();requestAnimationFrame(()=>{$('heading'+p).scrollIntoView({block:'nearest'});if(p===2)drawWires()})}
 const SVG_NS='http://www.w3.org/2000/svg';
 function drawWires(){
  if($('phase2').hidden)return;
@@ -52,7 +52,7 @@ function drawWires(){
 function assign(source,option){
  if(!authorized)return;
  if(!OPTION_PAIRS[source]?.includes(option)){note('relation-note','Aztarna horren bi aukeretako bat hautatu.');return}
- if(!setLink(s,source,option))return;
+ if(!setLink(s,source,option,!!session?.preview))return;
  selected=null;const ok=linkKey[source]===option;note('relation-note',feedbackText(ok)+' · '+(ok?'Lotura zuzena.':'Hautatu beste ondorioa.'),ok?'good':'bad');renderLinks();
  $('options').querySelector('[data-option="'+option+'"]')?.focus({preventScroll:true});
 }
@@ -86,11 +86,11 @@ function renderLinks(){session?.save();
 }
 function renderFinal(){session?.save();
  $('claims').replaceChildren();$('evidence').replaceChildren();
- for(const [id,label] of CLAIMS){const b=button('',{'data-claim':id,'aria-pressed':String(s.claim===id)});b.className='claim'+(s.passed[2]&&s.claim===id?' verified':'');b.append(Object.assign(document.createElement('span'),{className:'claim-letter',textContent:id.toUpperCase()}),Object.assign(document.createElement('span'),{className:'claim-body',textContent:label}));feedbackChoice(b,s.claim===id?id==='b':null,{label,fill:true});b.disabled=s.passed[2];b.onclick=()=>{chooseClaim(s,id);note('final-note',feedbackText(id==='b')+' · Hautatu hiru froga.',id==='b'?'good':'bad');renderFinal();$('claims').querySelector('[data-claim="'+id+'"]')?.focus({preventScroll:true})};$('claims').append(b)}
- for(const [id,label,art] of EVIDENCE){const b=button('',{'data-evidence':id,'aria-pressed':String(s.evidence.has(id))});b.className='evidence'+(s.passed[2]&&s.evidence.has(id)?' verified':'');b.append(icon(art),Object.assign(document.createElement('span'),{textContent:label}),Object.assign(document.createElement('span'),{className:'mark',textContent:s.evidence.has(id)?(evidenceKey.has(id)?'✓':'✗'):'□'}));feedbackChoice(b,s.evidence.has(id)?evidenceKey.has(id):null,{label,fill:true});b.disabled=s.passed[2];b.onclick=()=>{if(!toggleEvidence(s,id)){note('final-note','Hiru froga bakarrik hauta daitezke.');return}note('final-note','Frogak hautatuta: '+s.evidence.size+' / 3');renderFinal();$('evidence').querySelector('[data-evidence="'+id+'"]')?.focus({preventScroll:true})};$('evidence').append(b)}
+ for(const [id,label] of CLAIMS){const b=button('',{'data-claim':id,'aria-pressed':String(s.claim===id)});b.className='claim'+(s.passed[2]&&s.claim===id?' verified':'');b.append(Object.assign(document.createElement('span'),{className:'claim-letter',textContent:id.toUpperCase()}),Object.assign(document.createElement('span'),{className:'claim-body',textContent:label}));feedbackChoice(b,s.claim===id?id==='b':null,{label,fill:true});b.disabled=s.passed[2];b.onclick=()=>{chooseClaim(s,id,!!session?.preview);note('final-note',feedbackText(id==='b')+' · Hautatu hiru froga.',id==='b'?'good':'bad');renderFinal();$('claims').querySelector('[data-claim="'+id+'"]')?.focus({preventScroll:true})};$('claims').append(b)}
+ for(const [id,label,art] of EVIDENCE){const b=button('',{'data-evidence':id,'aria-pressed':String(s.evidence.has(id))});b.className='evidence'+(s.passed[2]&&s.evidence.has(id)?' verified':'');b.append(icon(art),Object.assign(document.createElement('span'),{textContent:label}),Object.assign(document.createElement('span'),{className:'mark',textContent:s.evidence.has(id)?(evidenceKey.has(id)?'✓':'✗'):'□'}));feedbackChoice(b,s.evidence.has(id)?evidenceKey.has(id):null,{label,fill:true});b.disabled=s.passed[2];b.onclick=()=>{if(!toggleEvidence(s,id,!!session?.preview)){note('final-note','Hiru froga bakarrik hauta daitezke.');return}note('final-note','Frogak hautatuta: '+s.evidence.size+' / 3');renderFinal();$('evidence').querySelector('[data-evidence="'+id+'"]')?.focus({preventScroll:true})};$('evidence').append(b)}
  $('evidence-count').textContent=s.evidence.size+' / 3';$('check3').disabled=s.passed[2]||!s.claim||s.evidence.size!==3;$('clear3').disabled=s.passed[2];
 }
-function reset(){s=createState();if(directPhase3){s.passed[0]=true;s.passed[1]=true;}selected=null;drag=null;move(50,50);drawClues();renderLinks();renderFinal();note('clue-note','Sakatu koadroko lau + ikurrak edo mugitu lentea.');note('relation-note','Hautatu aztarna bat, ondoren dagokion ondorioa.');note('final-note',directPhase3?'3. fasearen aurrebista · Hautatu kartel bat eta hiru froga.':'Hautatu kartel bat eta hiru froga.');go(directPhase3?3:1)}
+function reset(){s=createState();selected=null;drag=null;move(50,50);drawClues();renderLinks();renderFinal();note('clue-note','Sakatu koadroko lau + ikurrak edo mugitu lentea.');note('relation-note','Hautatu aztarna bat, ondoren dagokion ondorioa.');note('final-note','Hautatu kartel bat eta hiru froga.');go(session?.preview?directPhase:1)}
 function deny(){session?.dispose();session=null;missionHeader?.destroy();missionHeader=null;authorized=false;s=createState();$('room').hidden=true;$('room').inert=true;$('gate').hidden=false;$('gate').textContent='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena. ';const a=document.createElement('a');a.href='./index.html?teacherpanel=1';a.textContent='Museora itzuli';$('gate').append(a);mission4GateActions($('gate'))}
 $('painting').addEventListener('pointermove',e=>{if(authorized&&(e.pointerType==='mouse'||e.buttons))point(e)});
 $('painting').addEventListener('pointerdown',e=>{if(authorized)point(e)});
@@ -100,12 +100,12 @@ for(const b of document.querySelectorAll('[data-move]'))b.onclick=()=>{const dir
 $('inspect').onclick=inspect;$('next1').onclick=()=>go(2);$('next2').onclick=()=>go(3);
 for(const b of document.querySelectorAll('[data-phase], [data-phase-jump]'))b.onclick=()=>go(Number(b.dataset.phase||b.dataset.phaseJump));
 $('clear2').onclick=()=>{if(authorized&&!s.passed[1]){s.links={};selected=null;note('relation-note','Loturak garbituta.');renderLinks()}};
-$('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
+$('check2').onclick=()=>{if(!authorized||s.passed[1]||Object.keys(s.links).length!==4)return;const ok=verifyLinks(s,!!session?.preview);note('relation-note',ok?'✓ Loturak egiaztatuta!':'Loturaren bat ez da zuzena. Berrikusi 25. diapositiba.',ok?'good':'bad');renderLinks();updateNav()};
 $('clear3').onclick=()=>{if(authorized&&!s.passed[2]){s.claim=null;s.evidence.clear();note('final-note','Hautatu kartel bat eta hiru froga.');renderFinal()}};
 $('check3').onclick=async()=>{
  if(!authorized||s.passed[2]||!s.claim||s.evidence.size!==3)return;
- let ok;if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){note('final-note',mission4SubmitMessage(result),'bad');return}ok=verifyFinal(s)}else ok=verifyFinal(s);const complete=!directPhase3&&ok&&s.passed.every(Boolean);
- const result=complete?'✓ III. ariketa gaindituta! · 3 / 3 fase':directPhase3&&ok?'✓ 3. fasea gaindituta! · Aurrebista soilik.':'Oraindik ez duzu ariketa gainditu. Berrikusi kartela eta hautatutako frogak.';
+ let ok;if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){note('final-note',mission4SubmitMessage(result),'bad');return}ok=verifyFinal(s)}else ok=verifyFinal(s,true);const complete=ok&&s.passed.every(Boolean);
+ const result=complete?'✓ III. ariketa gaindituta! · 3 / 3 fase':session?.preview&&ok?'✓ 3. fasea gaindituta! · Aurrebista soilik.':'Oraindik ez duzu ariketa gainditu. Berrikusi kartela eta hautatutako frogak.';
  note('final-note',result,ok?'good':'bad');renderFinal();updateNav();
  if(ok){
   if(complete)missionHeader?.setComplete(true);
@@ -114,7 +114,7 @@ $('check3').onclick=async()=>{
   $('ceremony').hidden=false;$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'});
  }
 };
-$('restart').onclick=()=>{if(authorized&&!session?.confirmed&&window.confirm('Ariketa berrabiarazi?')){if(!directPhase3)missionHeader?.setComplete(false);reset()}};
+$('restart').onclick=()=>{if(authorized&&!session?.confirmed&&window.confirm('Ariketa berrabiarazi?')){missionHeader?.setComplete(false);reset()}};
 window.addEventListener('resize',drawWires);
-async function init(){try{session=await connectMission4Room(3,{project,restore:restoreDraft,onDeny:deny});missionHeader=session.header;authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;$('direct-phase-return').hidden=!directPhase3;feedbackGuide($('m4-header-host'),'25. diapositiba · Sakatu lau + ikurrak, lotu aztarnak ondorioekin eta hautatu kartel bat eta hiru froga.');if(session.preview)reset();else session.apply()}catch{deny()}}
+async function init(){try{session=await connectMission4Room(3,{project,restore:restoreDraft,onDeny:deny});missionHeader=session.header;authorized=true;$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;$('direct-phase-return').hidden=!session.preview||directPhase===1;feedbackGuide($('m4-header-host'),'25. diapositiba · Sakatu lau + ikurrak, lotu aztarnak ondorioekin eta hautatu kartel bat eta hiru froga.');if(session.preview)reset();else session.apply()}catch{deny()}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
