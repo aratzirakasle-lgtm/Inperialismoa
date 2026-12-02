@@ -31,7 +31,7 @@ export function renderDiplomacy(host,s,{redraw,focus}){
  SCENES[active].options.forEach(([id,label])=>{const b=el('button',label,'dip-option');b.id='dip-option-'+id;b.type='button';b.disabled=done;b.setAttribute('aria-pressed',String(s.diplomacy[active]===id));feedbackChoice(b,s.diplomacy[active]===id?id===SCENES[active].answer:null,{label,fill:true});b.onclick=()=>{if(done)return;s.diplomacy[active]=id;redraw();focus(b.id)};options.append(b)});panel.append(options);host.append(panel);
  host.append(el('p','Interpretazioak: '+s.diplomacy.filter(Boolean).length+' / 3 · Ilustrazio sinbolikoak, ez dokumentu historikoak.','dip-count'));
 }
-export function renderConclusion(host){
+export function renderConclusion(host,complete=true){
  host.classList.add('exhibit-conclusion');host.append(el('h2','Amaiera · Mugen ebakuntza'));
  const grid=el('div',null,'dip-summary');
  for(const [title,copy] of [
@@ -39,5 +39,5 @@ export function renderConclusion(host){
  ['II · Hausturaren aztarnak','Apunteetan Ruanda eta Liberia aipatzen dira; mugek gatazkak sor edo larriagotu ditzakete, baina ez dira azalpen bakarra.'],
  ['III · Bakearen haustura','Kolonien kontrolerako lehiak tentsio diplomatikoak areagotu zituen, Lehen Mundu Gerraren pizgarrietako bat.']]){
  const card=el('article',null,'dip-summary-card');card.append(el('h3',title),el('p',copy));grid.append(card)}
- host.append(grid);const finish=el('div',null,'dip-finish');finish.append(el('div','✓','medal'),el('h3','Ariketa gaindituta · 3 / 3'),el('p','Hausnarketa: nola eragin dezakete aurreko gizarte-egiturak kontuan hartu gabe ezarritako mugek komunitateen arteko harremanetan?'));host.append(finish);
+ host.append(grid);const finish=el('div',null,'dip-finish');finish.append(el('div',complete?'✓':'◇','medal'),el('h3',complete?'Ariketa gaindituta · 3 / 3':'Irakaslearen aurrebista · Laburpena'),el('p','Hausnarketa: nola eragin dezakete aurreko gizarte-egiturak kontuan hartu gabe ezarritako mugek komunitateen arteko harremanetan?'));host.append(finish);
 }
