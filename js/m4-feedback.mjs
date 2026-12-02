@@ -12,7 +12,7 @@ export function showReview(entries,{panel=true}={}){
  const box=document.createElement('section');box.id='m4-review-feedback';box.className='m4-review-feedback';box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.setAttribute('aria-atomic','true');
  const title=document.createElement('strong');title.textContent='BERRIKUSI · '+entries.length+' atal';
  const list=document.createElement('p');list.textContent=entries.map(e=>e.label).join(' · ');
- const tip=document.createElement('p');tip.textContent='Markatutako erantzunak berrikusi eta egiaztatu berriro. Gainerako erantzunak ez aldatu beharrik gabe.';
+ const tip=document.createElement('p');tip.textContent='Markatutako erantzunak berrikusi eta egiaztatu berriro. Gainerako erantzunak mantendu ditzakezu.';
  box.append(title,list,tip);
  const host=document.getElementById('m4-header-host');const header=document.querySelector('.m4-mission-header');
  if(host&&!host.hidden)host.append(box);else if(header)header.after(box);else (document.getElementById('viewport')||document.getElementById('room')||document.body.firstElementChild)?.before(box);
