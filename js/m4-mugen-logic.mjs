@@ -25,9 +25,9 @@ export function ready(s,p){
  if(p===3)return readyDiplomacy(s);
  return false;
 }
-export function verify(s,p){
- if(!canEnter(s,p)||!ready(s,p))return false;
- if(p===3)return verifyDiplomacy(s);
+export function verify(s,p,preview=false){
+ if((!preview&&!canEnter(s,p))||!ready(s,p))return false;
+ if(p===3)return verifyDiplomacy(s,preview);
  const ok=p===1?MAPS.every(m=>GROUPS.every(g=>sameSet(s.marks[m][g],expected(m,g)))):exact(s.cause,CAUSE)&&sameSet(s.cases,CASES);
  if(ok)s.passed[p-1]=true;
  return ok;
