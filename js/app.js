@@ -1,5 +1,5 @@
 import {mission4Route,readMission4Completions} from './m4-access.mjs';
-import {mountMission4Header} from './m4-mission-header.mjs?v=30';
+import {mountMission4Header} from './m4-mission-header.mjs?v=33';
 import {renderMission3Observations,tickMission3Timers} from './m3-teacher-observations.mjs?v=phase7-3';
 import { renderTeacherLiveProgress,indexTeacherActivity } from "./teacher-live-progress.js?v=20261124-atlas2";
 import { startClassAccess, stopClassAccess, renderClassAccessControls } from "./class-access.js?v=20261124-access2";
