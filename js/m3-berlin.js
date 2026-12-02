@@ -3,19 +3,20 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { ARROWS, createAudit, changeScope, reverseArrow, swapLegend, score, seal, complete, snapshotAudit, restoreAudit } from './m3-map-audit.mjs?v=m3-fase6-neutral1';
 import { CLUES, CARDS, SLOTS, CARTOON_PAGES, QUIZ, quizScore, quizReady, quizComplete, chooseQuiz, sealQuiz, createCartoon, observe, selectCard, place, activateSlot, remove as removeCartoonAnswer, resetPage, ready as cartoonReady, score as cartoonScore, sealCartoon, completeCartoon } from './m3-cartoon.mjs?v=m3-fase6-neutral1';
 import { itineraryHeaderMarkup } from './m3-itinerary.mjs?v=jury-persist1';
-import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=m3-audit-sync1';
+import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=m3-feedback2';
+import {createFeedback,mark,legend} from './m3-formative-feedback.mjs?v=1';
 import {berlinDraft,restoreBerlinDraft} from './m3-berlin-draft.mjs?v=m3-fase6-neutral1';
 import {mountMission3ClassProgress} from './m3-classroom-progress.mjs?v=m3-museoa1';
 import {createEnigma,finished as enigmaFinished} from './m3-enigma.mjs?v=m3-fase6-enigma1';
-import {attachEnigma,detachEnigma} from './m3-enigma-ui.mjs?v=m3-fase6-enigma1';
+import {attachEnigma,detachEnigma} from './m3-enigma-ui.mjs?v=feedback2';
 import {enigmaDraft,restoreEnigmaDraft} from './m3-enigma-draft.mjs?v=m3-fase6-enigma1';
 const enigma=createEnigma();
 import { createAtlas, finished as atlasFinished } from './m3-atlas.mjs?v=m3-fase6-atlas1';
-import { attachAtlas, detachAtlas } from './m3-atlas-ui.mjs?v=m3-atlas-compact1';
+import { attachAtlas, detachAtlas } from './m3-atlas-ui.mjs?v=feedback2';
 import {atlasDraft,restoreAtlasDraft} from './m3-atlas-draft.mjs?v=m3-fase6-atlas1';
 const atlas=createAtlas();
 import { finished as fachodaFinished, createFachoda } from './m3-fachoda.mjs?v=m3-fase6-fachoda1';
-import { attachFachoda, detachFachoda } from './m3-fachoda-ui.mjs?v=m3-fase6-fachoda1';
+import { attachFachoda, detachFachoda } from './m3-fachoda-ui.mjs?v=feedback2';
 import {fachodaDraft,restoreFachodaDraft} from './m3-fachoda-draft.mjs?v=m3-fase6-fachoda1';
 const fachoda=createFachoda();
 import { createCinema, finished as cinemaFinished } from './m3-cinema.mjs?v=m3-fase6-cine1';
@@ -36,6 +37,20 @@ const secondExerciseComplete=()=>berlinStore?!!fachodaStore?.state.completedAt:f
 const projection=d=>JSON.stringify(Object.entries(d).sort(([a],[b])=>a.localeCompare(b)));
 function syncItinerary(){const first=firstExerciseComplete(),second=secondExerciseComplete();for(const [id,step] of [['#m3-room-header',1],['#m3-dialog-header',currentExercise]]){const el=$(id),markup=itineraryHeaderMarkup(step,first,second,teacherSecondPreview,{atlasAvailable:true,atlasDone:berlinStore?!!atlasStore?.state.completedAt:atlasFinished(atlas),enigmaPreview:teacherPreviewAuthenticated,enigmaAvailable:!!berlinStore&&thirdExerciseComplete(),enigmaDone:berlinStore?!!enigmaStore?.state.completedAt:enigmaFinished(enigma),cinemaPreview:teacherPreviewAuthenticated,cinemaAvailable:!!berlinStore&&fourthExerciseComplete(),cinemaDone:berlinStore?!!cinemaStore?.state.completedAt:cinemaFinished(cinema),juryPreview:teacherPreviewAuthenticated,juryAvailable:!!berlinStore&&!!cinemaStore?.state.completedAt,juryDone:!!cinemaStore?.state.missionCompletedAt,integratedThrough:6});if(el&&el._markup!==markup){el.innerHTML=markup;el._markup=markup;}}}
 const $=s=>document.querySelector(s);
+const berlinFeedback=createFeedback();
+function berlinFeedbackDraft(){const d=berlinDraft(data);for(const id of data.act)d['clause_'+id]=true;return d}
+function paintBerlinFeedback(){const root=$('#station-body'),d=berlinFeedbackDraft(),get=k=>berlinFeedback.get(k,d);if(!root)return;
+ for(const el of root.querySelectorAll('[data-clause]'))mark(el.closest('.act-clause'),el.checked?get('clause_'+el.dataset.clause):null);
+ for(const el of root.querySelectorAll('[data-chain]'))mark(el.closest('label'),get('chain_'+el.dataset.chain));
+ for(const el of root.querySelectorAll('[data-audit-scope]'))mark(el,el.dataset.auditScope===data.audit.scope?get('map_scope'):null);
+ for(const el of root.querySelectorAll('[data-audit-arrow]'))mark(el,get('arrow_'+(Number(el.dataset.auditArrow)-1)));
+ for(const el of root.querySelectorAll('[data-audit-legend],[data-audit-legend-card],[data-audit-swap]'))mark(el,get('map_legend'));
+ for(const el of root.querySelectorAll('[data-quiz-clue]'))mark(el,get('quiz_'+el.dataset.quizClue));
+ for(const el of root.querySelectorAll('[data-quiz-answer]'))mark(el,el.dataset.quizAnswer===data.cartoon.quizAnswers[data.cartoon.quizActive]?get('quiz_'+data.cartoon.quizActive):null);
+ for(const el of root.querySelectorAll('[data-karik-slot]'))mark(el,get('cartoon_'+el.dataset.karikSlot));
+ for(const el of root.querySelectorAll('[data-karik-page]')){const p=CARTOON_PAGES[Number(el.dataset.karikPage)];if(p){const a=p.slots.map(id=>get('cartoon_'+id));mark(el,a.includes(false)?false:a.every(x=>x===true)?true:null)}}
+ if(root.querySelector('[data-m3-feedback]'))legend(root.querySelector('.act-check-feedback,.audit-feedback,.karik-feedback'));
+}
 const data={act:new Set(),actChecked:false,chain:['','',''],audit:createAudit(),cartoon:createCartoon(),cartoonPage:-1,cartoonReveal:false};
 const clauses=[['c1','1898an egin zen Berlingo Konferentzia.'],['c2','Potentzia nagusiek Afrika kontinente ia osoa beren artean banatu zuten.'],['c3','Helburua hedapen koloniala amaitzea zen.'],['c4','1884–1885ean egin zen konferentzia.'],['c5','Potentziek Asia kontinente osoa banatu zuten.'],['c6','Hedapen kolonialak sortutako gatazkak eta tirabirak konpontzea zen helburua.']];
 const chainOptions=[[['expansion','Hedapen koloniala'],['end','Hedapenaren amaiera'],['religion','Misio erlijiosoak']],[['tension','Gatazkak eta tirabirak'],['peace','Gatazka guztien amaiera'],['independence','Independentzia']],[['berlin','Berlingo Konferentzia'],['fashoda','Fachodako gatazka'],['war','1898ko gerra']]];
@@ -46,7 +61,7 @@ const options=(items,name,value)=>'<div class="choices">'+items.map(([id,label])
 const actReady=()=>data.act.size===3&&data.chain.every(Boolean);
 const actFilled=()=>data.actChecked&&actReady();
 function sealAct(result){data.actFeedback=result;data.actChecked=actReady()&&result.approved===true;return actFilled();}
-async function checkBerlin(stage,button){if(berlinChecking)return null;const db=berlinStore?studentIdentity?.db:teacherPreviewDb;if(!db)return null;const draft=berlinDraft(data),before=projection(draft),body=$('#station-body');berlinChecking=true;body.dataset.verifying='true';button.disabled=true;try{const {data:result,error}=await db.rpc('mission3_check_berlin',{p_stage:stage,p_draft:draft});if(error||typeof result?.approved!=='boolean')throw Error('verification unavailable');if(!button.isConnected||!$('#station').open||projection(berlinDraft(data))!==before)return null;return result;}catch{const feedback=body.querySelector('.act-check-feedback,.audit-feedback,.karik-feedback');if(feedback)feedback.textContent='Ezin izan da egiaztatu. Saiatu berriro.';return null;}finally{berlinChecking=false;delete body.dataset.verifying;if(button.isConnected)button.disabled=false;}}
+async function checkBerlin(stage,button){if(berlinChecking)return null;const db=berlinStore?studentIdentity?.db:teacherPreviewDb;if(!db)return null;const draft=berlinDraft(data),before=projection(draft),body=$('#station-body');berlinChecking=true;body.dataset.verifying='true';button.disabled=true;try{const {data:result,error}=await db.rpc('mission3_check_berlin',{p_stage:stage,p_draft:draft});if(error||typeof result?.approved!=='boolean')throw Error('verification unavailable');if(!button.isConnected||!$('#station').open||projection(berlinDraft(data))!==before)return null;const results={...result.fields};for(const [id,ok] of Object.entries(result.clauseResults||{}))results['clause_'+id]=ok;for(const [id,ok] of Object.entries(result.quiz||{}))results['quiz_'+id]=ok;berlinFeedback.remember(berlinFeedbackDraft(),results);return result;}catch{const feedback=body.querySelector('.act-check-feedback,.audit-feedback,.karik-feedback');if(feedback)feedback.textContent='Ezin izan da egiaztatu. Saiatu berriro.';return null;}finally{berlinChecking=false;delete body.dataset.verifying;if(button.isConnected)button.disabled=false;}}
 const mapFilled=()=>complete(data.audit);
 const cartoonFilled=()=>completeCartoon(data.cartoon);
 const localExerciseComplete=()=>actFilled()&&mapFilled()&&cartoonFilled();
@@ -110,7 +125,7 @@ async function openStudentFachoda(){
  if(!await ensureFachodaStore()){$('#status').textContent='Ezin izan da 2. ariketa ireki. Saiatu berriro.';$('#status').className='status error';return;}
  if(!studentAuthorized)return;open('exercise2');
 }
-async function checkFachodaPhase(db,s,phase){const {data,error}=await db.rpc('mission3_check_fachoda_phase',{p_phase:phase,p_draft:fachodaDraft(s)});if(error||typeof data!=='boolean')throw Error('phase verification unavailable');return data;}
+async function checkFachodaPhase(db,s,phase){const args={p_phase:phase,p_draft:fachodaDraft(s)};const {data,error}=await db.rpc('mission3_check_fachoda_detail',args);if(!error&&typeof data?.approved==='boolean')return data;if(error?.code==='PGRST202'||(!error&&typeof data==='boolean')){const old=await db.rpc('mission3_check_fachoda_phase',args);if(!old.error&&typeof old.data==='boolean')return old.data;}throw Error('phase verification unavailable');}
 function attachStudentFachoda(body){
  attachFachoda(body,fachoda,()=>{if(!fachodaRestoring){const d=fachodaDraft(fachoda),p=projection(d);if(p!==fachodaProjection){fachodaProjection=p;fachodaMessage='';fachodaStore.edit(d);}}syncItinerary();},{checkPhase:(s,phase)=>checkFachodaPhase(studentIdentity.db,s,phase),server:{state:()=>fachodaStore.state,message:()=>fachodaMessage,submit:async()=>{if(!fachodaFinished(fachoda))return;const r=await fachodaStore.submit();if(r==='completed')void ensureAtlasStore();fachodaMessage=r==='completed'?'✓ 2. ariketa zerbitzarian zigilatuta':r==='rejected'?'Ez da zuzena. Berrikusi erantzunak.':r==='conflict'?'Taldeko aldaketak ebatzi.':'Ezin izan da egiaztatu. Saiatu berriro.';if(currentExercise===2)body._fachSync?.();}}});paintSyncBars();
 }
@@ -218,7 +233,7 @@ function syncAct(){
   slots.innerHTML=actSlots();$('.act-selection-count').textContent=data.act.size+' / 3';
   document.querySelectorAll('.act-clause').forEach(label=>{const input=label.querySelector('input');input.checked=data.act.has(input.dataset.clause);label.classList.toggle('is-selected',input.checked);});syncActCheck();
 }
-function syncActCheck(){const panel=$('.act-check-panel');if(!panel)return;const ready=actReady(),done=actFilled(),feedback=panel.querySelector('.act-check-feedback'),button=panel.querySelector('[data-act-seal]');panel.dataset.result=done?'correct':data.actFeedback?'wrong':'pending';feedback.textContent=done?'Akta zuzen osatuta!':data.actFeedback?'Berrikusi: '+data.actFeedback.clauses+'/3 klausula eta '+data.actFeedback.chain+'/3 kateko urrats zuzen.':ready?'Akta egiaztatzeko prest.':'Hautatu 3 klausula eta osatu gertakarien katea.';button.disabled=!ready;button.textContent=done?'Afrikaren mapa →':'Egiaztatu';}
+function syncActCheck(){const panel=$('.act-check-panel');if(!panel)return;const ready=actReady(),done=actFilled(),feedback=panel.querySelector('.act-check-feedback'),button=panel.querySelector('[data-act-seal]');panel.dataset.result=done?'correct':data.actFeedback?'wrong':'pending';feedback.textContent=done?'Akta zuzen osatuta!':data.actFeedback?'Berrikusi: '+data.actFeedback.clauses+'/3 klausula eta '+data.actFeedback.chain+'/3 kateko urrats zuzen.':ready?'Akta egiaztatzeko prest.':'Hautatu 3 klausula eta osatu gertakarien katea.';button.disabled=!ready;button.textContent=done?'Afrikaren mapa →':'Egiaztatu';paintBerlinFeedback();}
 
 function setActClause(id,selected){
   if(!clauses.some(c=>c[0]===id))return;
@@ -283,7 +298,7 @@ function syncMap(){
  feedback.textContent=done?'Mapa zigilatuta! Sei erabakiak zuzenak dira.':s.checked?'Berrikusi mapa: '+(n.scope+n.arrows+n.legend)+'/6 erabaki zuzen. Zuzendu mapa eta saiatu berriro.':'Hautatu hedadura, zuzendu geziak eta antolatu legenda. Egiaztatu amaitzean.';
  feedback.dataset.result=done?'correct':s.checked?'wrong':'';
  scene.querySelector('[data-audit-seal]').innerHTML=done?'<span aria-hidden="true">✓</span> Karikatura →':'<span aria-hidden="true">✦</span> Mapa zigilatu';
- scene.querySelector('[data-audit-undo]').disabled=!auditHistory.length;
+ scene.querySelector('[data-audit-undo]').disabled=!auditHistory.length;paintBerlinFeedback();
 }
 // Shared museum details: all labels and correctness come from the existing quiz state.
 const karikSymbols={search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>',eye:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-1 22 12Q12 25 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',idea:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M9 21h6M8 14a7 7 0 1 1 8 0l-1 2H9Z"/></svg>',politician:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2Z"/></svg>',beneficiaries:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V3m0 1h15l-3 5 3 5H4"/></svg>',continent:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg>',check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>'};
@@ -318,7 +333,7 @@ function syncQuiz(){
  const f=$('.karik-feedback');f.textContent=done?'Hiru erantzunak zuzen! Jarraitu Behatu atalera.':s.quizChecked?'Berrikusi erantzunak: '+quizScore(s)+'/3 zuzen.':quizReady(s)?'Prest dago egiaztatzeko.':'Hautatu erantzun bat lupa bakoitzean.';
  f.dataset.result=done?'correct':s.quizChecked?'wrong':'';
  const next=$('[data-quiz-seal]');next.disabled=!quizReady(s);next.textContent=done?'Behatu →':'✓ Egiaztatu';
- scene.querySelectorAll('[data-karik-page]').forEach(b=>{b.disabled=Number(b.dataset.karikPage)>=0&&!done;});
+ scene.querySelectorAll('[data-karik-page]').forEach(b=>{b.disabled=Number(b.dataset.karikPage)>=0&&!done;});paintBerlinFeedback();
 }
 // Transparent illustrative cutouts for the four observation cards, not historical source images.
 const behatuArtPositions={division:'0% 0%',local:'100% 0%',powers:'0% 100%',critique:'100% 100%'};
@@ -347,7 +362,7 @@ function syncCartoon(){
  const reset=scene.querySelector('[data-karik-reset]');reset.disabled=!page.slots.some(id=>s.answers[id])&&!s.selected;
  const feedback=$('.karik-feedback');feedback.textContent=done?'Interpretazioa osatuta!':s.checked?'Berrikusi bi txandak: '+cartoonScore(s)+'/'+SLOTS.length+' zuzen.': 'Erantzunak: '+Object.keys(s.answers).length+'/'+SLOTS.length+' · '+(page.slots.every(id=>s.answers[id])?'Txanda osatuta.':'Osatu txanda honetako hutsuneak.');
  feedback.dataset.result=done?'correct':s.checked?'wrong':'';
- const confirm=$('[data-karik-seal]');confirm.disabled=done?false:data.cartoonPage===0?!page.slots.every(id=>s.answers[id]):!cartoonReady(s);confirm.textContent=done?'✓ Aretora itzuli':data.cartoonPage===0?'Hurrengo txanda →':'✓ Egiaztatu interpretazioa';scene.classList.toggle('karik-complete',done);
+ const confirm=$('[data-karik-seal]');confirm.disabled=done?false:data.cartoonPage===0?!page.slots.every(id=>s.answers[id]):!cartoonReady(s);confirm.textContent=done?'✓ Aretora itzuli':data.cartoonPage===0?'Hurrengo txanda →':'✓ Egiaztatu interpretazioa';scene.classList.toggle('karik-complete',done);paintBerlinFeedback();
 }
 function showCartoonPage(page){if(page!==-1&&(!CARTOON_PAGES[page]||!quizComplete(data.cartoon)))return;data.cartoonReveal=data.cartoonPage===-1&&page===0;data.cartoonPage=page;data.cartoon.selected=null;data.cartoon.active=null;$('#station-body').innerHTML=cartoonMarkup();syncCartoon();data.cartoonReveal=false;}
 function closeRouteMenus(){}
