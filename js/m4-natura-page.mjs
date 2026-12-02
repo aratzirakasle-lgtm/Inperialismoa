@@ -1,3 +1,4 @@
+import {feedbackChoice,feedbackGuide} from './m4-feedback.mjs?v=1';
 import {connectMission4Room,mission4SubmitMessage,mission4GateActions} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
@@ -6,7 +7,7 @@ const $=id=>document.getElementById(id);
 let s=createState(),authorized=false,header=null,zoomTrigger=null,session=null;
 const stationNotes={a:null,b:null,c:null};
 function stationMessage(id,txt,kind=''){stationNotes[id]={txt,kind};const n=document.querySelector('[data-lab="'+id+'"] .lab-feedback');if(n){n.textContent=txt;n.className='lab-feedback '+kind}}
-function selectionNote(t){stationMessage(t.id,s.choices[t.id].length+' / '+t.key.length+' hautatuta.');}
+function selectionNote(t){const a=s.choices[t.id],ok=a.filter((id,i)=>t.ordered?t.key[i]===id:t.key.includes(id)).length;stationMessage(t.id,a.length+' / '+t.key.length+' hautatuta · '+ok+' zuzen.',a.length>ok?'bad':a.length?'good':'');}
 function showScene(t,trigger){if(!authorized)return;zoomTrigger=trigger;const lab=document.querySelector('[data-lab="'+t.id+'"]');const frame=el('div','scene-zoom lab-'+t.id);const sc=lab.querySelector('.scene').cloneNode(true);sc.querySelector('.scene-open')?.remove();sc.removeAttribute('tabindex');sc.removeAttribute('role');sc.removeAttribute('aria-label');frame.style.cssText=lab.style.cssText;frame.classList.toggle('passed',s.passed[t.id]);frame.append(sc);$('scene-dialog-title').textContent=t.title;$('scene-enlarged').replaceChildren(frame);$('scene-dialog').showModal();$('close-scene').focus()}
 
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
@@ -31,7 +32,7 @@ function build(){
   }
   if(t.ordered){scene.ondragover=e=>{if(authorized&&!s.passed[t.id]){e.preventDefault();e.dataTransfer.dropEffect='copy'}};scene.ondrop=e=>{e.preventDefault();if(!authorized||s.passed[t.id])return;const id=e.dataTransfer.getData('text/plain');if(!s.choices[t.id].includes(id)&&toggle(s,t.id,id)){render();selectionNote(t)}}}
   const check=btn('lab-check','Egiaztatu '+t.letter);check.dataset.check=t.id;
-  check.onclick=()=>{if(!authorized||s.passed[t.id]||!ready(s,t.id))return;const ok=checkStation(s,t.id);if(ok){stationMessage(t.id,'✓ Gaindituta','good');message(allStations(s)?'✓ Hiru simulazioak gaindituta. Amaierako erronka prest.':'✓ '+t.letter+' · '+t.result,'good')}else{stationMessage(t.id,'Berrikusi PDFa (28. diap.).','bad');message(t.letter+' · Berrikusi PDFeko 28. diapositiba eta saiatu berriro.','bad')}render()};
+  check.onclick=()=>{if(!authorized||s.passed[t.id]||!ready(s,t.id))return;const ok=checkStation(s,t.id);if(ok){stationMessage(t.id,'✓ Gaindituta','good');message(allStations(s)?'✓ Hiru simulazioak gaindituta. Amaierako erronka prest.':'✓ '+t.letter+' · '+t.result,'good')}else{stationMessage(t.id,'Berrikusi gorriz dauden aukerak (28. diap.).','bad');message(t.letter+' · Berrikusi PDFeko 28. diapositiba eta saiatu berriro.','bad')}render()};
   const tools=el('div','lab-tools'),feedback=el('span','lab-feedback','0 / '+t.key.length+' hautatuta.');feedback.setAttribute('role','status');const clear=btn('lab-clear','↻ Garbitu');clear.dataset.clear=t.id;clear.setAttribute('aria-label',t.title+' · Garbitu aukerak');clear.onclick=()=>{if(authorized&&clearStation(s,t.id)){render();selectionNote(t);choices.querySelector('button').focus({preventScroll:true})}};tools.append(feedback,clear);
   lab.append(h,task,scene,instr,choices,check,tools);$('labs').append(lab);
  }
@@ -44,7 +45,7 @@ function render(){session?.save();
  for(const t of STATIONS){
   const lab=document.querySelector('[data-lab="'+t.id+'"]'),chosen=s.choices[t.id],pass=s.passed[t.id];
   lab.classList.toggle('passed',pass);lab.dataset.selection=String(chosen.length);
-  for(const b of lab.querySelectorAll('.choice')){const i=chosen.indexOf(b.dataset.option);b.setAttribute('aria-pressed',String(i!==-1));b.setAttribute('aria-label',b.querySelector('.choice-label').textContent+(t.ordered&&i!==-1?' · '+(i+1)+'. urratsa':''));b.classList.toggle('selected',i!==-1);b.disabled=pass;b.querySelector('.toggle-mark').textContent=pass&&i!==-1?'✓':i!==-1?(t.ordered?String(i+1):'●'):'○';if(t.ordered)b.draggable=!pass}
+  for(const b of lab.querySelectorAll('.choice')){const i=chosen.indexOf(b.dataset.option);b.setAttribute('aria-pressed',String(i!==-1));b.setAttribute('aria-label',b.querySelector('.choice-label').textContent+(t.ordered&&i!==-1?' · '+(i+1)+'. urratsa':''));b.classList.toggle('selected',i!==-1);const correct=i===-1?null:t.ordered?t.key[i]===b.dataset.option:t.key.includes(b.dataset.option);feedbackChoice(b,correct,{label:b.querySelector('.choice-label').textContent+(t.ordered&&i!==-1?' · '+(i+1)+'. urratsa':''),fill:true});b.disabled=pass;b.querySelector('.toggle-mark').textContent=i!==-1?(t.ordered?String(i+1)+' '+(correct?'✓':'✗'):correct?'✓':'✗'):'○';if(t.ordered)b.draggable=!pass}
   const check=lab.querySelector('.lab-check');check.disabled=pass||!ready(s,t.id);check.textContent=pass?'✓ '+t.result:'Egiaztatu '+t.letter;
   lab.querySelector('.lab-clear').disabled=pass||!chosen.length;const n=stationNotes[t.id];if(n)stationMessage(t.id,n.txt,n.kind);else stationMessage(t.id,chosen.length+' / '+t.key.length+' hautatuta.');document.querySelector('[data-progress="'+t.id+'"]').classList.toggle('passed',pass);
   // Qualitative animations, never numeric environmental claims.
@@ -53,7 +54,7 @@ function render(){session?.save();
   if(t.id==='c')lab.style.setProperty('--prairie-dim',pass?'.48':'0');
  }
  $('lab-count').textContent=Object.values(s.passed).filter(Boolean).length+' / 3';
- for(const b of $('final-options').querySelectorAll('button')){b.setAttribute('aria-pressed',String(s.final===b.dataset.final));b.disabled=s.complete}
+ for(const b of $('final-options').querySelectorAll('button')){b.setAttribute('aria-pressed',String(s.final===b.dataset.final));feedbackChoice(b,s.final===b.dataset.final?b.dataset.final==='b':null,{fill:true});b.disabled=s.complete}
  $('verify-final').disabled=!s.final||s.complete;$('check-all').disabled=s.complete;$('check-all').classList.toggle('ready',allStations(s)&&!s.complete);
  $('final-progress').classList.toggle('passed',s.complete);
  $('ceremony').hidden=!s.complete;
@@ -64,5 +65,5 @@ $('close-scene').onclick=()=>$('scene-dialog').close();$('scene-dialog').addEven
 $('verify-final').onclick=async()=>{if(!authorized)return;if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){$('final-feedback').textContent=mission4SubmitMessage(result);return}}if(!checkFinal(s)){$('final-feedback').textContent='Berrikusi 28. diapositiba eta hautatu beste interpretazio bat.';return}header?.setComplete(true);$('final-dialog').close();render();message('✓ V. ariketa gaindituta!','good');$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('reset').onclick=()=>{if(!authorized||session?.confirmed||!window.confirm('Ariketa berrabiarazi?'))return;s=createState();for(const t of STATIONS)stationNotes[t.id]=null;header?.setComplete(false);render();message('Aztertu hiru maketak eta egiaztatu loturak.')};
 function deny(){session?.dispose();session=null;authorized=false;header?.destroy();header=null;$('room').hidden=true;$('room').inert=true;if($('final-dialog').open)$('final-dialog').close();if($('scene-dialog').open)$('scene-dialog').close();$('gate').hidden=false;$('gate').textContent='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena. ';const a=el('a','', 'Museora itzuli');a.href='./index.html?teacherpanel=1#mission4';$('gate').append(a);mission4GateActions($('gate'))}
-async function init(){try{session=await connectMission4Room(5,{project,restore:restoreDraft,onDeny:deny});header=session.header;authorized=true;build();$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;if(session.preview)render();else session.apply()}catch{deny()}}
+async function init(){try{session=await connectMission4Room(5,{project,restore:restoreDraft,onDeny:deny});header=session.header;authorized=true;build();$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;feedbackGuide($('m4-header-host'),'28. diapositiba · A eta C: hautatu bi aukera. B: sakatu aukerak ordenan (1 → 2 → 3); sakatu berriro aukera kentzeko.');if(session.preview)render();else session.apply()}catch{deny()}}
 if(document.readyState==='complete')void init();else window.addEventListener('load',init,{once:true});
