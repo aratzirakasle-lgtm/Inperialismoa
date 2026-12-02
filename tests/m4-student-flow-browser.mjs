@@ -100,6 +100,8 @@ try{
    assert.deepEqual(t.errors,[]);console.log('M4 student exercise '+n+' · restored draft, confirmed seal, reload/finale passed');
   }finally{await t.ctx.close()}
  }
+ const artTest=await contextFor(4);
+ try{const p=artTest.page;await p.goto(base+M4_ROOMS[3]);await p.locator('.dip-art img').first().waitFor();const art=p.locator('.dip-art img');assert.equal(await art.count(),3);await art.evaluateAll(imgs=>Promise.all(imgs.map(im=>im.decode())));assert.deepEqual(await art.evaluateAll(imgs=>imgs.map(im=>[im.naturalWidth,im.naturalHeight])),[[720,320],[720,320],[720,320]]);await shot(p,4,'new-diplomatic-engravings');assert.deepEqual(artTest.errors,[])}finally{await artTest.ctx.close()}
  for(let n=1;n<=6;n++){const t=await contextFor(n,{empty:true});try{await finishFromZero(n,t)}finally{await t.ctx.close()}}
  await resilience();
  const q=await contextFor(5,{empty:true,storageBlocked:true});
@@ -131,6 +133,8 @@ try{
     assert.equal(await p.locator('.m4-mission-plaque').count(),6);assert.equal(await p.locator('.m4-continue').isVisible(),false);
     if(viewport.width===390&&[1,4].includes(n))assert.equal(await p.locator('.m4-pan-hint').isVisible(),true);
     if(n>1){const note=p.locator('[data-m4-student-note]');assert.equal(await note.count(),1);assert.equal(await note.textContent(),await note.getAttribute('data-m4-student-note'))}
+    assert.equal(await p.locator('body').getAttribute('data-m4-polish'),String(n));
+    await p.waitForFunction(()=>getComputedStyle(document.body).getPropertyValue('--m4-paper').trim()!=='');
     await shot(p,n,'viewport-'+viewport.width);
     assert.deepEqual(t.errors,[]);
     if(viewport.width===390&&n===4){const widths=await p.locator('.viewport').evaluate(e=>[e.clientWidth,e.scrollWidth]);assert.ok(widths[1]>widths[0]&&widths[0]<=390,'panoramic region must scroll internally')}
