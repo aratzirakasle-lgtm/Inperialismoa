@@ -43,7 +43,7 @@ async function checkSeal(t,n){await t.page.locator('.m4-mission-plaque.is-curren
 const shot=(p,n,label)=>p.screenshot({path:'test-output/m4-audit-'+n+'-'+label+'.png',animations:'disabled',fullPage:true});
 const cmd=(p,id)=>p.locator('[data-command="'+id+'"]').click();
 async function finishFromZero(n,t){
- const p=t.page,k=keys[n];await p.goto(base+M4_ROOMS[n-1]);await p.locator(n===1?'#viewport':'#room').waitFor();await shot(p,n,'start');assert.equal(await p.locator('.m4-continue').isVisible(),false,'Next room stays locked until confirmation');
+ const p=t.page,k=keys[n];await p.goto(base+M4_ROOMS[n-1]);await p.locator(n===1?'#viewport':'#room').waitFor();await shot(p,n,'start');assert.equal(await p.locator('#m4-teacher-phase-select').count(),0);assert.equal(await p.locator('.m4-continue').isVisible(),false,'Next room stays locked until confirmation');
  if(n===1){assert.equal(k.cases.length,3);assert.equal(await p.locator('#dots i').count(),3);for(const [i,c] of k.cases.entries()){assert.equal(await p.locator('#stage').evaluate((e,p)=>e.classList.contains('phase'+p),i+1),true);
   if(i===0||i===1||i===2){
    const row=p.locator('[data-row="0"]'),right=row.and(p.locator('[data-value="'+c.values[0]+'"]')),wrong=row.and(p.locator('[data-value]:not([data-value="'+c.values[0]+'"])')).first();
