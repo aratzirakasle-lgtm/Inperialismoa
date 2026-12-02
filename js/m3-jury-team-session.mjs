@@ -1,5 +1,5 @@
 // Student adapter: the server is the only source of the mission receipt.
-import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=jury-feedback1';
+import {createMission3RoomStore,createMission3Rpc} from './m3-team-store.mjs?v=m3-feedback2';
 import {normalizeDraft,progress,TOTAL} from './m3-jury.mjs';
 const validTime=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(x)&&/(Z|[+-]\d{2}:?\d{2})$/i.test(x)&&Number.isFinite(Date.parse(x));
 export function createJuryTeamSession({db,teamId,userId,teamName,previousCompletedAt={},storage,transport=createMission3Rpc(db,6)}){
