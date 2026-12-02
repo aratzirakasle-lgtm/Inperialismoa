@@ -1,5 +1,5 @@
 import {connectMission4Room,mission4SubmitMessage,mission4GateActions} from './m4-room-session.mjs';
-import {renderDiplomacy,renderConclusion} from './m4-bakearen-haustura.mjs?v=1';
+import {renderDiplomacy,renderConclusion} from './m4-bakearen-haustura.mjs?v=engraving1';
 import {renderPhaseTwo,PHASE_TWO_ASSET} from './m4-haustura-visual.mjs?v=7';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
