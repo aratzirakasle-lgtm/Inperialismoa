@@ -80,7 +80,8 @@ function render(){
 function checkWheel(){
  if(s.passed[phase])return;
  if(s.wheels[phase].some(v=>v<0)){setNote('Bost gurpilak doitu behar dituzu.','bad');return}
- if(!verifyWheels(phase,s.wheels[phase])){setNote('Berrikusi gorriz dauden gurpilak. Berrikusi '+(phase===0?'29.':'30.')+' diapositiba.','bad');return}
+ const ok=verifyWheels(phase,s.wheels[phase]);session?.observeCheck?.(ok);
+ if(!ok){setNote('Berrikusi gorriz dauden gurpilak. Berrikusi '+(phase===0?'29.':'30.')+' diapositiba.','bad');return}
  s.passed[phase]=true;save();if(exerciseComplete(s))header?.setComplete(true);
  feedback='';kind='';render()
 }
