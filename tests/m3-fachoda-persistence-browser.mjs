@@ -17,6 +17,7 @@ async function context(id,role='student',width=1440,height=900){
   const {name,args}=r.request().postDataJSON();let data=null,error=null;
   if(!online)error={message:'offline'};
   else if(name==='mission3_access_status')data=true;
+  else if(name==='mission3_check_fachoda_detail'){const d=args.p_draft,p=args.p_phase;data={approved:fakePhase(d,p),fields:p===1?{region:d.region==='cameroon',year:d.year==='1914'}:p===2?Object.fromEntries(Object.entries(fragments).map(([k,v])=>['answer_'+k,d['answer_'+k]===v])):{}};}
   else if(name==='mission3_check_fachoda_phase')data=fakePhase(args.p_draft,args.p_phase);
   else if(args.p_exercise===1&&name==='mission3_load_draft')data={status:berlinDone?'completed':'loaded',draft:berlinDone?berlin:{},revision:0,completedAt:berlinDone?'2026-11-29T18:00:00Z':null,missionCompletedAt:null};
   else if(args.p_exercise===1&&name==='mission3_save_draft')data={status:'saved',draft:args.p_draft,revision:args.p_revision+1,completedAt:null,missionCompletedAt:null};
