@@ -1,6 +1,6 @@
 // Student lifecycle for the six existing rooms; preview never writes official data.
 import {openMission4Room,readMission4Completions,loadMission4ClassProgress,M4_HOME,mission4Route} from './m4-access.mjs';
-import {mountMission4Header} from './m4-mission-header.mjs';
+import {mountMission4Header} from './m4-mission-header.mjs?v=33';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 const $=id=>document.getElementById(id);
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -25,7 +25,7 @@ export async function connectMission4Room(exercise,{project,restore,onDeny,host=
   status.retry.hidden=state.status!=='error'||state.conflicts.length>0;
  };
  identity=await openMission4Room(db,{preview:isTeacherPreview(),exercise,storage,notify:paint});
- if(host&&!identity.preview)host.hidden=false;
+ if(host)host.hidden=false;
  const header=mountMission4Header(host,exercise,identity.userId,{preview:identity.preview,teamId:identity.teamId,completed:identity.completed,loadCompleted:()=>readMission4Completions(db,identity.teamId),loadRows:()=>loadMission4ClassProgress(db)});
  const store=identity.store;
  const home=identity.preview?'./index.html?teacherpanel=1#mission4':M4_HOME;
