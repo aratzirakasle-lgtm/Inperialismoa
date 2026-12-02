@@ -1,6 +1,6 @@
 import {authorizeMission4,readMission4Completions,loadMission4ClassProgress,mission4Route,M4_HOME} from './m4-access.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
-import {M4_EXERCISES,readMission4Progress,mountMission4Header} from './m4-mission-header.mjs?v=31';
+import {M4_EXERCISES,readMission4Progress,mountMission4Header} from './m4-mission-header.mjs?v=33';
 import {mission4GateActions} from './m4-room-session.mjs';
 import {renderMuseumPassport,confirmedStamp} from './museum-passport.js?v=hirugarren-zigilua1';
 const $=id=>document.getElementById(id);
