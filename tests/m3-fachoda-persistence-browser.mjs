@@ -64,7 +64,7 @@ try{
  for(const f of FIELDS){await p.locator('[data-fach-slot="'+f.id+'"]').click();await p.locator('[data-fach-fragment="'+fragments[f.id]+'"][data-field="'+f.id+'"]').click();await p.locator('[data-fach-slot="'+f.id+'"]').click();}
  await p.locator('[data-fach-seal]').click();await p.locator('[data-fach-submit]').waitFor();
  assert.equal(await p.locator('#m3-dialog-header [data-m3-room="2"]').evaluate(el=>el.classList.contains('is-complete')),false);
- await p.locator('[data-fach-submit]').click();await p.locator('[data-fach-server-message]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(completedAt,null);
+ await p.locator('[data-fach-server-message]').filter({hasText:'Ez da zuzena'}).waitFor();assert.equal(submits,1,'Final phase must automatically submit the exercise');assert.equal(completedAt,null);
  forceReject=false;await p.locator('[data-fach-submit]').click();await p.locator('#m3-dialog-header [data-m3-room="2"].is-complete').waitFor();
  assert.equal(submits,2);assert.equal(draft.red_axis.country,'fr');assert.equal(draft.blue_axis.country,'uk');assert.equal(await p.locator('#m3-dialog-header [data-m3-room="3"]').isDisabled(),false);
  await p.reload();await p.locator('.fach-scene[data-phase="2"]').waitFor();assert.equal(await p.locator('[data-fach-submit]').isDisabled(),true);assert.equal(await p.locator('[data-fach-reset]').isDisabled(),true);
