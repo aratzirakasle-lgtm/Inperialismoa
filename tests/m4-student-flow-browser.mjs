@@ -15,7 +15,7 @@ function normalize(n,x){x=clone(x);if(n===3){x.found.sort();x.evidence.sort()}if
 const valid=(n,a)=>{try{return n===2?same(a.balances,keys[n].balances)&&a.claims.length===3&&a.claims.every((c,i)=>c.verdict===keys[n].claims[i].verdict&&c.evidence.length>0&&new Set(c.evidence).size===c.evidence.length&&c.evidence.every(v=>keys[n].claims[i].evidence.includes(v))):same(normalize(n,a),normalize(n,keys[n]))}catch{return false}};
 const stamp='2026-12-01T18:00:00Z',base='http://127.0.0.1:8765/';
 const browser=await chromium.launch({channel:process.env.SMOKE_USE_CHROME==='1'?'chrome':undefined,headless:true,args:['--no-sandbox']});
-function fixture(n){const answers=clone(keys[n]);let stage={};if(n===1){answers.cases[11].values[4]='';stage={index:11,passed:Array.from({length:11},(_,i)=>i)}}if(n===2){answers.claims[2].verdict=null;stage={phase:3,current:8,done:[0,1,2,3,4,5,6,7]}}if(n===3){answers.claim=null;stage={phase:3,passed:[true,true,false]}}if(n===4){answers.diplomacy[2]=null;stage={phase:3,passed:[true,true,false],map:'a',exhibitScene:2}}if(n===5){answers.final=null;stage={passed:{a:true,b:true,c:true}}}if(n===6){answers.slots[2][2]=null;stage={screen:'mural',phase:2,passed:[true,true,false]}}return {answers,stage}}
+function fixture(n){const answers=clone(keys[n]);let stage={};if(n===1){answers.cases[2].values[4]='';stage={index:2,passed:[0,1]}}if(n===2){answers.claims[2].verdict=null;stage={phase:3,current:8,done:[0,1,2,3,4,5,6,7]}}if(n===3){answers.claim=null;stage={phase:3,passed:[true,true,false]}}if(n===4){answers.diplomacy[2]=null;stage={phase:3,passed:[true,true,false],map:'a',exhibitScene:2}}if(n===5){answers.final=null;stage={passed:{a:true,b:true,c:true}}}if(n===6){answers.slots[2][2]=null;stage={screen:'mural',phase:2,passed:[true,true,false]}}return {answers,stage}}
 async function contextFor(n,{open=true,completedBefore=n-1,empty=false,storageBlocked=false,previousMissions=[1,2,3],missingReceipt=false,viewport={width:1440,height:1000}}={}){
  const ctx=await browser.newContext({viewport,reducedMotion:'reduce'}),done=new Set(Array.from({length:completedBefore},(_,i)=>i+1));let draft=empty?{}:fixture(n),revision=empty?0:1,submits=0,online=true,rejected=0;
  if(storageBlocked)await ctx.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('m4:pending:'))throw new DOMException('Quota','QuotaExceededError');return original.call(this,key,value)}});
@@ -44,8 +44,8 @@ const shot=(p,n,label)=>p.screenshot({path:'test-output/m4-audit-'+n+'-'+label+'
 const cmd=(p,id)=>p.locator('[data-command="'+id+'"]').click();
 async function finishFromZero(n,t){
  const p=t.page,k=keys[n];await p.goto(base+M4_ROOMS[n-1]);await p.locator(n===1?'#viewport':'#room').waitFor();await shot(p,n,'start');assert.equal(await p.locator('.m4-continue').isVisible(),false,'Next room stays locked until confirmation');
- if(n===1){for(const [i,c] of k.cases.entries()){
-  if(i===0||i===6||i===9){
+ if(n===1){assert.equal(k.cases.length,3);assert.equal(await p.locator('#dots i').count(),3);for(const [i,c] of k.cases.entries()){assert.equal(await p.locator('#stage').evaluate((e,p)=>e.classList.contains('phase'+p),i+1),true);
+  if(i===0||i===1||i===2){
    const row=p.locator('[data-row="0"]'),right=row.and(p.locator('[data-value="'+c.values[0]+'"]')),wrong=row.and(p.locator('[data-value]:not([data-value="'+c.values[0]+'"])')).first();
    assert.equal(await p.locator('[data-feedback]').count(),0,'Initial configuration remains neutral');
    await wrong.click();assert.equal(await wrong.getAttribute('data-feedback'),'incorrect');assert.equal(await wrong.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(146, 47, 43)');
@@ -55,7 +55,7 @@ async function finishFromZero(n,t){
    await rightMethod.click();assert.equal(await rightMethod.getAttribute('data-feedback'),'correct');assert.equal(await wrongMethod.getAttribute('data-feedback'),null);
    assert.equal(await p.locator('[data-lamp="'+c.method+'"]').getAttribute('data-feedback'),'correct');
   }
-if([4,8].includes(i))await shot(p,n,'phase-'+(i/4+1));for(const [j,v] of c.values.entries())await p.locator('[data-row="'+j+'"][data-value="'+v+'"]').click();await p.locator('[data-method="'+c.method+'"]').click();await p.locator('#verify').click();await p.locator('#dots i.done').nth(i).waitFor({state:'attached'});await p.locator('#verify').click()}await p.locator('#finish').waitFor()}
+if([1,2].includes(i))await shot(p,n,'phase-'+(i+1));for(const [j,v] of c.values.entries())await p.locator('[data-row="'+j+'"][data-value="'+v+'"]').click();await p.locator('[data-method="'+c.method+'"]').click();await p.locator('#verify').click();await p.locator('#dots i.done').nth(i).waitFor({state:'attached'});await p.locator('#verify').click()}await p.locator('#finish').waitFor()}
  if(n===2){
   const put=async(i,side)=>{await p.locator('.hotspot.resource[data-resource="'+i+'"]').click();await p.locator('#pan-'+side+' .pan-target').click()};
   for(let phase=0;phase<2;phase++){for(const [i,side] of k.balances[phase].entries())await put(i,side);await p.locator('#balance-check').click();await p.locator('#balance-next').click();await p.waitForURL(u=>u.searchParams.get('phase')===String(phase+2));await p.locator('#room').waitFor();await p.locator(phase===0?'#balance-check':'#phase3-check').waitFor();await shot(p,n,'phase-'+(phase+2))}
@@ -99,7 +99,7 @@ try{
    await p.locator(n===1?'#viewport':'#room').waitFor();
    assert.equal(await p.locator('.m4-mission-plaque.is-complete').count(),n-1);
    if(n<6)assert.equal(await p.locator('.m4-mission-plaque').nth(n).getAttribute('href'),null);
-   if(n===1){await p.locator('[data-row="4"][data-value="'+keys[n].cases[11].values[4]+'"]').click();await p.locator('#verify').click();await p.locator('.m4-mission-plaque.is-current.is-complete').waitFor();await p.locator('#verify').click();await p.locator('#finish').waitFor()}
+   if(n===1){await p.locator('[data-row="4"][data-value="'+keys[n].cases[2].values[4]+'"]').click();await p.locator('#verify').click();await p.locator('.m4-mission-plaque.is-current.is-complete').waitFor();await p.locator('#verify').click();await p.locator('#finish').waitFor()}
    if(n===2){await p.locator(keys[n].claims[2].verdict?'#phase3-true':'#phase3-false').click();await p.locator('#phase3-check').click()}
    if(n===3){await p.locator('[data-claim="a"]').click();await p.locator('#check3').click();await p.locator('#final-note').filter({hasText:'Erantzunen bat'}).waitFor();assert.equal(t.rejected,1);await p.locator('[data-claim="'+keys[n].claim+'"]').click();await p.locator('#check3').click();await p.locator('#ceremony').waitFor()}
    if(n===4){await p.locator('#dip-option-'+keys[n].diplomacy[2]).click();await p.locator('#check').click();await p.locator('.dip-finish').waitFor()}
