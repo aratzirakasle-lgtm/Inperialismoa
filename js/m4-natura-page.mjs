@@ -1,3 +1,4 @@
+import {showReview,clearReview,wrongIndexes} from './m4-feedback.mjs?v=1';
 import {connectMission4Room,mission4SubmitMessage,mission4GateActions} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header} from './m4-mission-header.mjs?v=28';
@@ -31,7 +32,7 @@ function build(){
   }
   if(t.ordered){scene.ondragover=e=>{if(authorized&&!s.passed[t.id]){e.preventDefault();e.dataTransfer.dropEffect='copy'}};scene.ondrop=e=>{e.preventDefault();if(!authorized||s.passed[t.id])return;const id=e.dataTransfer.getData('text/plain');if(!s.choices[t.id].includes(id)&&toggle(s,t.id,id)){render();selectionNote(t)}}}
   const check=btn('lab-check','Egiaztatu '+t.letter);check.dataset.check=t.id;
-  check.onclick=()=>{if(!authorized||s.passed[t.id]||!ready(s,t.id))return;const ok=checkStation(s,t.id);if(ok){stationMessage(t.id,'✓ Gaindituta','good');message(allStations(s)?'✓ Hiru simulazioak gaindituta. Amaierako erronka prest.':'✓ '+t.letter+' · '+t.result,'good')}else{stationMessage(t.id,'Berrikusi PDFa (28. diap.).','bad');message(t.letter+' · Berrikusi PDFeko 28. diapositiba eta saiatu berriro.','bad')}render()};
+  check.onclick=()=>{if(!authorized||s.passed[t.id]||!ready(s,t.id))return;const ok=checkStation(s,t.id);if(ok){stationMessage(t.id,'✓ Gaindituta','good');message(allStations(s)?'✓ Hiru simulazioak gaindituta. Amaierako erronka prest.':'✓ '+t.letter+' · '+t.result,'good')}else{stationMessage(t.id,'Berrikusi PDFa (28. diap.).','bad');message(t.letter+' · Berrikusi PDFeko 28. diapositiba eta saiatu berriro.','bad')}render();if(!ok){const wrong=t.ordered?wrongIndexes(s.choices[t.id],t.key).map(i=>s.choices[t.id][i]):s.choices[t.id].filter(id=>!t.key.includes(id));showReview(wrong.map(id=>({label:t.letter+' · '+t.choices.find(c=>c[0]===id)[1],selector:'[data-lab="'+t.id+'"] [data-option="'+id+'"]'})))}};
   const tools=el('div','lab-tools'),feedback=el('span','lab-feedback','0 / '+t.key.length+' hautatuta.');feedback.setAttribute('role','status');const clear=btn('lab-clear','↻ Garbitu');clear.dataset.clear=t.id;clear.setAttribute('aria-label',t.title+' · Garbitu aukerak');clear.onclick=()=>{if(authorized&&clearStation(s,t.id)){render();selectionNote(t);choices.querySelector('button').focus({preventScroll:true})}};tools.append(feedback,clear);
   lab.append(h,task,scene,instr,choices,check,tools);$('labs').append(lab);
  }
@@ -40,7 +41,7 @@ function build(){
 }
 function project(){return {answers:{choices:JSON.parse(JSON.stringify(s.choices)),final:s.final},stage:{passed:{...s.passed}}}}
 function restoreDraft(d,confirmed){s=createState();const a=d.answers||{};for(const t of STATIONS){stationNotes[t.id]=null;for(const id of Array.isArray(a.choices?.[t.id])?a.choices[t.id]:[])toggle(s,t.id,id);if(d.stage?.passed?.[t.id]||confirmed)checkStation(s,t.id)}if(allStations(s))chooseFinal(s,a.final);if(confirmed)checkFinal(s);render()}
-function render(){session?.save();
+function render(){clearReview();session?.save();
  for(const t of STATIONS){
   const lab=document.querySelector('[data-lab="'+t.id+'"]'),chosen=s.choices[t.id],pass=s.passed[t.id];
   lab.classList.toggle('passed',pass);lab.dataset.selection=String(chosen.length);
@@ -61,7 +62,7 @@ function render(){session?.save();
 $('check-all').onclick=()=>{if(!authorized||s.complete)return;if(!allStations(s)){const next=STATIONS.find(t=>!s.passed[t.id]);message('Lehenik, egiaztatu hiru simulazioak (A, B eta C).','bad');stationMessage(next.id,'Osatu simulazio hau eta sakatu Egiaztatu.','bad');document.querySelector('[data-lab="'+next.id+'"] .choice:not(:disabled)')?.focus();return}$('final-feedback').textContent='';$('final-dialog').showModal();$('final-options').querySelector('[aria-pressed=true], button').focus()};
 $('close-final').onclick=()=>$('final-dialog').close();
 $('close-scene').onclick=()=>$('scene-dialog').close();$('scene-dialog').addEventListener('close',()=>{$('scene-enlarged').replaceChildren();if(authorized)zoomTrigger?.focus({preventScroll:true});zoomTrigger=null});
-$('verify-final').onclick=async()=>{if(!authorized)return;if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){$('final-feedback').textContent=mission4SubmitMessage(result);return}}if(!checkFinal(s)){$('final-feedback').textContent='Berrikusi 28. diapositiba eta hautatu beste interpretazio bat.';return}header?.setComplete(true);$('final-dialog').close();render();message('✓ V. ariketa gaindituta!','good');$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('verify-final').onclick=async()=>{if(!authorized)return;if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){$('final-feedback').textContent=mission4SubmitMessage(result);if(result==='rejected'&&s.final!=='b')showReview([{label:'Amaierako interpretazioa',selector:'[data-final="'+s.final+'"]'}],{panel:false});return}}if(!checkFinal(s)){$('final-feedback').textContent='Berrikusi markatutako interpretazioa eta 28. diapositiba.';showReview([{label:'Amaierako interpretazioa',selector:'[data-final="'+s.final+'"]'}],{panel:false});return}header?.setComplete(true);$('final-dialog').close();render();message('✓ V. ariketa gaindituta!','good');$('ceremony').scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('reset').onclick=()=>{if(!authorized||session?.confirmed||!window.confirm('Ariketa berrabiarazi?'))return;s=createState();for(const t of STATIONS)stationNotes[t.id]=null;header?.setComplete(false);render();message('Aztertu hiru maketak eta egiaztatu loturak.')};
 function deny(){session?.dispose();session=null;authorized=false;header?.destroy();header=null;$('room').hidden=true;$('room').inert=true;if($('final-dialog').open)$('final-dialog').close();if($('scene-dialog').open)$('scene-dialog').close();$('gate').hidden=false;$('gate').textContent='Ezin izan da ariketa ireki. Egiaztatu saioa eta baimena. ';const a=el('a','', 'Museora itzuli');a.href='./index.html?teacherpanel=1#mission4';$('gate').append(a);mission4GateActions($('gate'))}
 async function init(){try{session=await connectMission4Room(5,{project,restore:restoreDraft,onDeny:deny});header=session.header;authorized=true;build();$('gate').hidden=true;$('room').hidden=false;$('room').inert=false;if(session.preview)render();else session.apply()}catch{deny()}}

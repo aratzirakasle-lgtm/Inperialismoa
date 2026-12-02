@@ -1,3 +1,4 @@
+import {showReview,clearReview,wrongIndexes} from './m4-feedback.mjs?v=1';
 import {connectMission4Room,isTeacherPreview,mission4SubmitMessage,mission4GateActions} from './m4-room-session.mjs';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 import {mountMission4Header,readMission4Progress} from './m4-mission-header.mjs?v=30';
@@ -70,21 +71,22 @@ function finish(){
  return '<section class="panel finish-stage scene"><div class="award-layout"><h2 class="award-heading">6. ISILARAZI GABEKO AHOTSAK</h2><img class="award-medal" src="./assets/m4-ahotsak-award.svg" alt="" width="800" height="800"><div class="award-banner">✓ ARIKETA GAINDITUTA</div><article class="paper award-paper"><p>Inperialismoaren menpeko herriek ez zuten menderatzea erresistentziarik gabe onartu. Antolatu eta aurre egin zioten. Haien ahotsak ez ziren isilarazi.</p><div class="mission-ribbon">'+(all?'4. MISIOA GAINDITUTA':'4. MISIOA')+'</div><p class="count">'+count+' / 6 ariketa gaindituta</p></article><div class="actions award-actions">'+(all?'<a class="action green" href="'+(session?.route(7)||'./inperioen-itzalak-amaiera.html?preview=1&v=1')+'">IV. ZIGILUA ETA DOMINA ›</a>':'')+'<a class="action gold" href="'+(session?.home||'./index.html?teacherpanel=1#mission4')+'">NIRE AURRERAPENA</a>'+button('TALDEEN AURRERAPENA','team-progress','gold')+'<a class="action" href="'+(session?.home||'./index.html?teacherpanel=1#mission4')+'">MUSEORA ITZULI ›</a></div></div></section>'
 }
 function render(){
- paintNav();const map={intro,instructions,gallery,context,machine,mural,finish};
+ clearReview();paintNav();const map={intro,instructions,gallery,context,machine,mural,finish};
  $('screen').dataset.screen=screen;$('screen').innerHTML=map[screen]();
  if(screen==='mural'&&s.passed[2]){setNote('✓ ERRONKA GAINDITUTA! Bi erresistentzien antzekotasunak eta desberdintasunak identifikatu dituzu.','good');if(!exerciseComplete(s))setNote('✓ Murala osatuta. Ariketa osoa gainditzeko, aurreko bi faseak ere osatu.','good')}
 }
 function checkWheel(){
  if(s.passed[phase])return;
  if(s.wheels[phase].some(v=>v<0)){setNote('Bost gurpilak doitu behar dituzu.','bad');return}
- if(!verifyWheels(phase,s.wheels[phase])){setNote('Daturen bat ez da zuzena. Berrikusi '+(phase===0?'29.':'30.')+' diapositiba.','bad');return}
+ if(!verifyWheels(phase,s.wheels[phase])){setNote('Berrikusi markatutako gurpilak eta '+(phase===0?'29.':'30.')+' diapositiba.','bad');showReview(wrongIndexes(s.wheels[phase],CASES[phase].answer).map(i=>({label:FIELDS[i],selector:'.wheel-'+i})));return}
  s.passed[phase]=true;save();if(exerciseComplete(s))header?.setComplete(true);
  feedback='';kind='';render()
 }
+function reviewMural(){showReview(s.slots.flatMap((slots,c)=>slots.flatMap((id,i)=>{const card=CARDS.find(x=>x.id===id);return card&&card.column!==COLUMNS[c].id?[{label:COLUMNS[c].title+' · '+card.text,selector:'[data-column="'+c+'"][data-slot="'+i+'"]'}]:[]})))}
 async function checkMural(){
  if(s.passed[2])return;if(s.slots.flat().some(v=>v===null)){setNote('Jarri zortzi kartelak dagokien tokian.','bad');return}
- if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){setNote(mission4SubmitMessage(result),'bad');return}}
- if(!verifyMural(s.slots)){setNote('Kartelen bat ez dago dagokion zutabean. Berrikusi bi diapositibak.','bad');return}
+ if(session&&!session.preview){const result=await session.submit();if(result!=='completed'){setNote(mission4SubmitMessage(result),'bad');if(result==='rejected')reviewMural();return}}
+ if(!verifyMural(s.slots)){setNote('Berrikusi markatutako kartelak eta bi diapositibak.','bad');reviewMural();return}
  s.passed[2]=true;selected=null;save();if(exerciseComplete(s))header?.setComplete(true);render()
 }
 function place(id,c,i){
