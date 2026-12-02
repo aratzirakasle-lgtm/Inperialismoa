@@ -139,7 +139,7 @@ export function createMission3RoomStore({transport,teamId,userId,exercise,storag
     const s=await transport.submit(revision);
     if(!['completed','conflict','rejected','incomplete'].includes(s.status))throw Error('Invalid verification status');
     accept(s);
-    if(exercise===6&&s.status==='rejected'&&Array.isArray(s.incorrectFields)&&s.incorrectFields.every(k=>typeof k==='string'&&/^j[1-6]_(verdict|evidence|argument)$/.test(k))){checkedDraft=copy(s.draft);state.feedback=Object.fromEntries(Object.keys(checkedDraft).filter(k=>/^j[1-6]_(verdict|evidence|argument)$/.test(k)).map(k=>[k,s.incorrectFields.includes(k)?'incorrect':'correct']));pruneFeedback()}
+    if([3,6].includes(exercise)&&s.status==='rejected'&&Array.isArray(s.incorrectFields)){const allowed=k=>typeof k==='string'&&(exercise===6?/^j[1-6]_(verdict|evidence|argument)$/.test(k):/^(territory_[a-z]+|strategy_(uk|fr|de)|rivalry|checked)$/.test(k));if(s.incorrectFields.every(allowed)){checkedDraft=copy(s.draft);state.feedback=Object.fromEntries(Object.keys(checkedDraft).filter(allowed).map(k=>[k,s.incorrectFields.includes(k)?'incorrect':'correct']));pruneFeedback()}}
     return s.status;
    }catch{state.status='error';persist();return 'unavailable';}
    finally{state.checking=false;emit();}
