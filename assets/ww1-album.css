@@ -113,3 +113,112 @@
  .ww1-album .wa-note,.ww1-album .wa-message{font-size:13px;text-align:center}
  .ww1-album .wa-plain{font-size:14px;padding:7px}
 }
+
+/* Exact concept A artwork: preserve every original pixel; all controls are real HTML
+   registered in percentage coordinates against the 1672 x 941 artwork.
+   If the PNG is missing, the previous accessible layout remains usable. */
+@media(min-width:801px) and (min-aspect-ratio:1/1){
+ #world-screen .ww1-album.wa-original{display:grid;place-items:center;overflow:auto;background:#24160f}
+ .ww1-album.wa-original .wa-book{
+  width:min(100vw,calc((100dvh - 44px) * 1672 / 941));
+  aspect-ratio:1672/941;display:block;position:relative;
+  border:0;border-radius:0;box-shadow:none;
+  background:var(--wa-original-art) center/100% 100% no-repeat;
+  overflow:visible;margin:0 0 42px;
+ }
+ .ww1-album.wa-original .wa-leather,
+ .ww1-album.wa-original .wa-page,
+ .ww1-album.wa-original .wa-board,
+ .ww1-album.wa-original .wa-group,
+ .ww1-album.wa-original .wa-slots,
+ .ww1-album.wa-original .wa-bottom,
+ .ww1-album.wa-original .wa-deck{display:contents}
+ .ww1-album.wa-original .wa-leather:after{display:none}
+ .ww1-album.wa-original .wa-brand,
+ .ww1-album.wa-original .wa-photo,
+ .ww1-album.wa-original .wa-mission,
+ .ww1-album.wa-original .wa-nav,
+ .ww1-album.wa-original .wa-header,
+ .ww1-album.wa-original .wa-instruction,
+ .ww1-album.wa-original .wa-group h2,
+ .ww1-album.wa-original .wa-arrow,
+ .ww1-album.wa-original .wa-deck-label{
+  position:absolute!important;width:1px!important;height:1px!important;
+  overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none;
+ }
+ .ww1-album.wa-original .wa-slot,
+ .ww1-album.wa-original .wa-card,
+ .ww1-album.wa-original .wa-verify{
+  position:absolute;margin:0;min-height:0;transform:none;
+  box-shadow:none;text-shadow:none;background:transparent;
+  border:0;color:transparent;outline-offset:2px;
+ }
+ .ww1-album.wa-original .wa-slot{width:19.85%;height:7.02%;border-radius:.7cqw;font-size:1.55cqw}
+ .ww1-album.wa-original .wa-slot[data-slot="0"],
+ .ww1-album.wa-original .wa-slot[data-slot="1"],
+ .ww1-album.wa-original .wa-slot[data-slot="2"]{left:33.25%}
+ .ww1-album.wa-original .wa-slot[data-slot="3"],
+ .ww1-album.wa-original .wa-slot[data-slot="4"],
+ .ww1-album.wa-original .wa-slot[data-slot="5"]{left:60.78%}
+ .ww1-album.wa-original .wa-slot[data-slot="0"],
+ .ww1-album.wa-original .wa-slot[data-slot="3"]{top:43.05%}
+ .ww1-album.wa-original .wa-slot[data-slot="1"],
+ .ww1-album.wa-original .wa-slot[data-slot="4"]{top:51.95%}
+ .ww1-album.wa-original .wa-slot[data-slot="2"],
+ .ww1-album.wa-original .wa-slot[data-slot="5"]{top:60.75%}
+ .ww1-album.wa-original .wa-slot.filled{
+  background:linear-gradient(145deg,#f6e8ca,#e6cca2);
+  border:1px solid #af9061;color:#291e15;
+  box-shadow:0 .14cqw .25cqw #553a213f;
+ }
+ .ww1-album.wa-original .wa-slot:not(.filled):not(:disabled):hover{background:#ffedb93d}
+ .ww1-album.wa-original .wa-card{
+  width:16.2%;height:7.65%;border-radius:.55cqw;
+  padding:0;opacity:1;font-size:1.55cqw;
+ }
+ .ww1-album.wa-original .wa-grip{color:transparent}
+ .ww1-album.wa-original .wa-card[data-card="bateratzea"],
+ .ww1-album.wa-original .wa-card[data-card="gerra"]{left:32.55%}
+ .ww1-album.wa-original .wa-card[data-card="industria"],
+ .ww1-album.wa-original .wa-card[data-card="lehia"]{left:49.45%}
+ .ww1-album.wa-original .wa-card[data-card="lurraldeak"],
+ .ww1-album.wa-original .wa-card[data-card="errebantxismoa"]{left:66.55%}
+ .ww1-album.wa-original .wa-card[data-card="bateratzea"],
+ .ww1-album.wa-original .wa-card[data-card="industria"],
+ .ww1-album.wa-original .wa-card[data-card="lurraldeak"]{top:75.55%}
+ .ww1-album.wa-original .wa-card[data-card="gerra"],
+ .ww1-album.wa-original .wa-card[data-card="lehia"],
+ .ww1-album.wa-original .wa-card[data-card="errebantxismoa"]{top:84.9%}
+ .ww1-album.wa-original .wa-card.placed{
+  background:rgba(245,224,184,.75);border:1px dashed #aa8d64;
+ }
+ .ww1-album.wa-original .wa-card:not(.placed):not(:disabled):hover{
+  background:rgba(255,235,174,.22);
+  box-shadow:0 0 .45cqw #fff0b0;
+ }
+ .ww1-album.wa-original .wa-card.selected,
+ .ww1-album.wa-original .wa-slot.selected{outline:3px solid #146795}
+ .ww1-album.wa-original .wa-verify{
+  left:85.25%;top:77.55%;width:12.8%;height:18.55%;aspect-ratio:auto;
+  border-radius:45%;opacity:1;
+ }
+ .ww1-album.wa-original .wa-verify:disabled{background:#21160e22;opacity:1}
+ .ww1-album.wa-original .wa-verify:not(:disabled):hover{background:#ffefb91c;filter:none}
+ .ww1-album.wa-original .wa-verify.verified{background:#31632c3f}
+ .ww1-album.wa-original .wa-return,
+ .ww1-album.wa-original .wa-footer{
+  position:absolute;top:calc(100% + 6px);bottom:auto;height:32px;
+  background:#251b14;color:#f5e1b5;border:1px solid #85633d;
+  border-radius:3px;box-shadow:none;font-size:13px;
+ }
+ .ww1-album.wa-original .wa-return{
+  left:0;width:17.5%;padding:2px 6px;line-height:1.1;
+ }
+ .ww1-album.wa-original .wa-footer{
+  left:18%;right:0;width:auto;padding:2px 7px;gap:7px;
+ }
+ .ww1-album.wa-original .wa-plain{font-size:13px;padding:3px 6px;white-space:nowrap}
+ .ww1-album.wa-original .wa-message{font-size:14px;color:#ffbdaf}
+ .ww1-album.wa-original .wa-message.success{color:#c6e7ad}
+ .ww1-album.wa-original .wa-note{font-size:11px;color:#e5cda6}
+}
