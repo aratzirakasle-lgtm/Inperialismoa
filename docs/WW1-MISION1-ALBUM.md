@@ -7,3 +7,6 @@ Persistencia provisional de las posiciones en sessionStorage, aislada por cuenta
 
 ## Fidelidad exacta al concepto A
 La pantalla de escritorio utiliza la imagen aprobada original como fondo a escala proporcional 1672 × 941, sin redibujar el arte. Añadir el PNG original sin modificación en `assets/ww1-album-concept-a.png`. Las seis tarjetas, seis casillas y sello se superponen con coordenadas porcentuales, y las acciones de retorno, reinicio y estado aparecen en una franja inferior independiente. En pantallas estrechas y si el archivo todavía no se ha subido, sigue disponible la interfaz adaptativa anterior. No activar el diseño exacto si el PNG no carga o tiene dimensiones incorrectas.
+
+## Última referencia visual aprobada
+La nueva imagen con cuatro documentos y panel de investigación debe incorporarse sin modificar como `assets/alemaniaren-gorakada.webp` (1672 × 941). La primera misión la mostrará como una pantalla estática, sin controles activos encima; únicamente un botón de retorno externo. Hasta que se incorpore ese archivo, permanece la versión anterior como respaldo. No se registra ningún progreso nuevo.

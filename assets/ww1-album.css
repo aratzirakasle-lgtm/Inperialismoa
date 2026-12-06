@@ -222,3 +222,24 @@
  .ww1-album.wa-original .wa-message.success{color:#c6e7ad}
  .ww1-album.wa-original .wa-note{font-size:11px;color:#e5cda6}
 }
+
+/* Latest approved static screen: the image itself, no rebuilt or active exercise elements. */
+#world-screen .ww1-album.wa-static{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:6px;overflow:auto;background:#201813;padding:0;
+}
+.ww1-album.wa-static .wa-static-stage{
+ position:relative;flex:0 0 auto;width:min(100vw,calc((100dvh - 40px) * 1672 / 941));aspect-ratio:1672/941;
+}
+.ww1-album.wa-static .wa-static-art{
+ display:block;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none;
+}
+.ww1-album.wa-static .wa-static-overlay{position:absolute;inset:0;pointer-events:none}
+.ww1-album.wa-static .wa-static-back{
+ flex:0 0 auto;padding:5px 12px;color:#f5e1b5;background:#261b14;border:1px solid #85633d;
+ border-radius:3px;font-size:13px;
+}
+@media (max-aspect-ratio:1/1){
+ #world-screen .ww1-album.wa-static{justify-content:flex-start}
+ .ww1-album.wa-static .wa-static-stage{width:100%}
+}
