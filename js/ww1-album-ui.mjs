@@ -1,5 +1,6 @@
+import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
-const css=new URL("../assets/ww1-album.css?v=4",import.meta.url).href;
+const css=new URL("../assets/ww1-album.css?v=5",import.meta.url).href;
 const art=new URL("../assets/alemaniaren-gorakada.webp",import.meta.url).href;
 const keyPrefix="inperialismoa:ww1:research:v1:";
 const W=1648,H=928; // coordinates measured on the proportional 1648 × 928 reference
@@ -103,7 +104,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
  root.addEventListener("drop",event=>{const b=event.target.closest("[data-target]");if(!b||passed||!dragged||b.dataset.kind!==dragged.kind)return;event.preventDefault();b.classList.remove("over");change(dragged.kind,dragged.id,Number(b.dataset.target));dragged=null});
  root.addEventListener("dragend",()=>{dragged=null;overlay.querySelectorAll(".over").forEach(b=>b.classList.remove("over"));render()});
  overlay.hidden=true;render();
- image.onload=()=>{if(!root.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}loaded=true;overlay.hidden=false;render()};
+ image.onload=()=>{if(!root.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}loaded=true;overlay.hidden=false;render();const enhance=()=>{if(root.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
  image.onerror=()=>{message="Irudia ezin izan da kargatu. Itzuli operazio gelara eta saiatu berriro.";render()};
  image.src=art;back.focus({preventScroll:true});
 }
