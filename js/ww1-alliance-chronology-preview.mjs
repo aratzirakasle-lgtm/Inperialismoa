@@ -1,4 +1,4 @@
-import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=1";
+import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=2";
 import {TREATIES,YEARS,SOURCE_ORDER,treaty,emptyState,cleanState,move,remove,ready,verify as check} from "./ww1-alliance-chronology-logic.mjs?v=1";
 import {COUNTRIES,country} from "./ww1-alliance-logic.mjs?v=1";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
@@ -73,7 +73,7 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
  const next=button("wa-static-back wr-next","4. ariketa · Europa, bolbora-upela");next.textContent="4. ariketa →";next.dataset.nextExercise="4";next.hidden=true;
  bar.append(back,status,reset,exit,next);
  function returnToChronology(){root.setAttribute("aria-label","3. ariketa · 2. atala · Aliantzen sorrera");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}
- next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;selected=null;dragged=null;showCrisisPreview(root,{onBack:returnToChronology,onExit})});
+ next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;selected=null;dragged=null;showCrisisPreview(root,{scope,preview,onBack:returnToChronology,onExit})});
  root.setAttribute("aria-label","3. ariketa · 2. atala · Aliantzen sorrera");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),selected=null,dragged=null,passed=false,loaded=false,message="",art;
