@@ -1,3 +1,4 @@
+import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=1";
 import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=1";
 import {COUNTRIES,TARGETS,GROUPS,country,emptyState,cleanState,location,move,remove,ready,verify as check} from "./ww1-alliance-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
@@ -11,26 +12,20 @@ const replacementFlags=Object.freeze({
 const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
 function button(cls,label){const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-label",label);return b}
 function svg(tag,attrs={}){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n}
-function flag(card){
- if(replacementFlags[card.id]){const n=document.createElement("img");n.className="wa-flag";n.src=replacementFlags[card.id];n.alt="";n.draggable=false;return n}
- const n=svg("svg",{class:"wa-flag",viewBox:card.flag.join(" "),preserveAspectRatio:"xMidYMid meet","aria-hidden":"true",focusable:"false"});
- n.append(svg("image",{href:artwork,width:W,height:H,preserveAspectRatio:"none"}));return n;
+function flag(card,flagArt){
+ const n=document.createElement("img");n.className="wa-flag";n.src=flagArt.get(card.id).url;n.alt="";n.draggable=false;return n;
 }
 const names={aliantza:"Aliantza Hirukoitza",entente:"Entente Hirukoitza"};
 const colors={aliantza:"#922e28",entente:"#315775"};
-function dragSlip(image,stage,overlay,e,card,flagImage){
+function dragSlip(stage,overlay,e,card,flagArt){
  const width=Math.round(stage.clientWidth*233/W),height=Math.round(stage.clientWidth*80/W);if(width<20||height<10)return;
  const dpr=Math.min(window.devicePixelRatio||1,2),c=document.createElement("canvas");c.width=Math.round(width*dpr);c.height=Math.round(height*dpr);
  c.style.cssText="position:fixed;left:-1000px;top:0;width:"+width+"px;height:"+height+"px;pointer-events:none";
  const ctx=c.getContext("2d");if(!ctx)return;ctx.scale(dpr,dpr);
  ctx.beginPath();ctx.roundRect(.5,.5,width-1,height-1,Math.max(3,width*.025));ctx.fillStyle="#efdab0";ctx.fill();ctx.strokeStyle="#9f7b4a";ctx.stroke();
- const [x,y,w,h]=card.flag,maxW=width*.30,maxH=height*.72;
- const replacement=!!replacementFlags[card.id],fw=replacement?120:w,fh=replacement?80:h,s=Math.min(maxW/fw,maxH/fh),dw=fw*s,dh=fh*s;
+ const fw=134,fh=88,maxW=width*.30,maxH=height*.72,s=Math.min(maxW/fw,maxH/fh),dw=fw*s,dh=fh*s;
  const dx=(width*.36-dw)/2,dy=(height-dh)/2;
- ctx.imageSmoothingQuality="high";
- if(replacement&&flagImage?.complete&&flagImage.naturalWidth)ctx.drawImage(flagImage,dx,dy,dw,dh);
- else if(replacement){const stripes=card.id==="errusia"?["#fff","#21468b","#ce2028"]:["#c7222b","#fff","#c7222b"];stripes.forEach((v,i)=>{ctx.fillStyle=v;ctx.fillRect(dx,dy+dh*i/3,dw,dh/3)})}
- else ctx.drawImage(image,x*image.naturalWidth/W,y*image.naturalHeight/H,w*image.naturalWidth/W,h*image.naturalHeight/H,dx,dy,dw,dh);
+ ctx.imageSmoothingQuality="high";ctx.drawImage(flagArt.get(card.id).canvas,dx,dy,dw,dh);
  ctx.font="bold "+Math.max(8,height*.25)+"px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#302419";
  const label=card.label,maxText=width*.59;let lines=[label];
  if(ctx.measureText(label).width>maxText){lines=label==="Austria-Hungaria"?["Austria-","Hungaria"]:label.split(" ")}
@@ -74,14 +69,12 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  const connections=svg("svg",{class:"wa-map-connections",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});overlay.append(connections);
  const pins=svg("svg",{class:"wa-map-pins",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});overlay.append(pins);
  const count=document.createElement("span");count.className="wa-country-count";count.textContent="(6)";overlay.append(box(count,[412,816,47,27]));
- const sources=[],targets=[],flagImages=new Map();
+ const sources=[],targets=[];let flagArt=new Map();
  for(const card of COUNTRIES){
   for(const [kind,rect] of [["flag",card.source],["map",card.map]]){
    const b=button("wr-source wa-country-source wa-country-"+kind,card.label);b.dataset.waCountry=card.id;b.dataset.waOrigin=kind;
-   if(kind==="flag"&&replacementFlags[card.id]){
-    const patch=document.createElement("span");patch.className="wa-replacement-paper";
-    const img=flag(card);flagImages.set(card.id,img);patch.append(img);b.append(patch);
-   }
+   // The original three reference flags stay untouched in the tray.
+   // The other flags receive a matching printed-paper patch once art is ready.
    overlay.append(box(b,rect));sources.push({b,card,kind});
   }
  }
@@ -128,7 +121,7 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
    const id=state[group][i],card=country(id);b.replaceChildren();b.classList.toggle("filled",!!card);b.classList.toggle("selected",!!card&&selected===id);
    b.setAttribute("aria-label",names[group]+" · "+(i+1)+". lekua · "+(card?.label||"Hutsik"));b.setAttribute("aria-pressed",String(!!card&&selected===id));
    b.disabled=!loaded||passed;b.draggable=loaded&&!passed&&!!card;
-   if(card){const token=document.createElement("span");token.className="wr-token wa-alliance-token";const label=document.createElement("span");label.className="wa-alliance-label";label.textContent=card.label;token.append(flag(card),label);b.append(token)}
+   if(card){const token=document.createElement("span");token.className="wr-token wa-alliance-token";const label=document.createElement("span");label.className="wa-alliance-label";label.textContent=card.label;if(loaded)token.append(flag(card,flagArt));token.append(label);b.append(token)}
   }
   drawMap();verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);reset.disabled=!loaded;
   status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Proba gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"Gerra aurreko aliantzak · Hautatu mapan edo arrastatu banderak.");
@@ -146,7 +139,7 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
   const b=e.target.closest("[data-wa-country],[data-wa-group]");if(!b||!loaded||passed||!e.dataTransfer)return;
   const id=b.dataset.waCountry??state[b.dataset.waGroup]?.[Number(b.dataset.waIndex)],card=country(id);
   if(!card){e.preventDefault();return}dragged=id;selected=id;e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move";
-  try{dragSlip(image,stage,overlay,e,card,flagImages.get(card.id))}catch{}
+  try{dragSlip(stage,overlay,e,card,flagArt)}catch{}
  });
  overlay.addEventListener("dragover",e=>{const b=e.target.closest("[data-wa-group]");if(!b||!dragged||passed)return;e.preventDefault();b.classList.add("over");e.dataTransfer.dropEffect="move"});
  overlay.addEventListener("dragleave",e=>e.target.closest("[data-wa-group]")?.classList.remove("over"));
@@ -155,7 +148,24 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(selected){selected=null;render()}else onBack?.()}};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  render();
- image.onload=()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1670||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}loaded=true;overlay.hidden=false;render();const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
+ image.onload=async()=>{
+  if(!stage.isConnected)return;
+  if(image.naturalWidth!==1670||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
+  try{
+   flagArt=await prepareAllianceFlags(image,COUNTRIES,replacementFlags);
+   if(!stage.isConnected)return;
+   for(const {b,card,kind} of sources){
+    const patch=flagArt.get(card.id)?.patch;if(kind!=="flag"||!patch)continue;
+    const img=document.createElement("img");img.className="wa-printed-flag-patch";img.src=patch;img.alt="";img.draggable=false;
+    // 96 × 60 reference pixels; flag lies at exactly the same 67 × 44 position as Germany.
+    Object.assign(img.style,{left:((card.source[2]-96)/2/card.source[2]*100)+"%",top:((773-card.source[1])/card.source[3]*100)+"%",width:(96/card.source[2]*100)+"%",height:(60/card.source[3]*100)+"%"});
+    b.append(img);
+   }
+  }catch{message="Banderak ezin izan dira kargatu.";render();return}
+  loaded=true;overlay.hidden=false;render();
+  const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};
+  if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance);
+ };
  image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";render()}};
  image.src=artwork;back.focus({preventScroll:true});
 }

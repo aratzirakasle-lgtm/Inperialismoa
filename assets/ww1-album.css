@@ -138,3 +138,8 @@
 .ww1-album .wa-replacement-paper{position:absolute;left:13%;right:13%;top:5%;height:47%;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at 42% 38%,#f0dfba,#e9d3a9 77%,#e0c49a);border-radius:.23cqw}
 .ww1-album .wa-replacement-paper .wa-flag{display:block;width:83%;height:83%;object-fit:contain;filter:sepia(.13) saturate(.86) drop-shadow(0 .08cqw .06cqw #765b394d)}
 .ww1-album .wa-alliance-token img.wa-flag{object-fit:contain;filter:sepia(.1) saturate(.9)}
+
+/* Same printed rectangular flag format as the three original reference cards. */
+.ww1-album .wa-printed-flag-patch{position:absolute;display:block;object-fit:fill;pointer-events:none;user-select:none;max-width:none;max-height:none;mix-blend-mode:normal}
+.ww1-album .wa-alliance-token img.wa-flag{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:134/88;object-fit:contain;filter:none;align-self:center;justify-self:center}
+.ww1-album .wa-country-source.used .wa-printed-flag-patch{filter:brightness(.91)}

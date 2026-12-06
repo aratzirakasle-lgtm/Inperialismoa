@@ -24,3 +24,6 @@ La pantalla original sigue intacta. Clasificación de seis países por banderas 
 
 ### Territorios y banderas
 Se trazan los contornos del mapa ilustrado para colorear cada territorio completo en rojo o azul según la asignación del alumno, incluso cuando es incorrecta; al retirar una cartela desaparece el color. Los contornos son aproximaciones a la ilustración, no fronteras históricas evaluables. Las banderas rectangulares de Austria-Hungría y Rusia proceden de las imágenes de la diapositiva 52 del PDF, se usan en la bandeja, el arrastre y las cartelas colocadas. El PNG principal permanece intacto.
+
+### Unificación del estilo de las banderas
+Alemania, Italia y Francia permanecen tal como aparecen en el PNG original. Gran Bretaña se adapta al mismo tamaño; Austria-Hungría y Rusia conservan las imágenes de la diapositiva 52 y reciben una textura de impresión derivada de la propia ilustración, tonos envejecidos y bordes ligeramente irregulares. Las tres se incrustan mediante parches de papel del arte original, sin alterar el PNG. Las seis cartelas colocadas y las previsualizaciones de arrastre usan las mismas proporciones y recursos renderizados. No se modifica la lógica del ejercicio.
