@@ -1,5 +1,5 @@
-import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=1";
-import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=1";
+import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
+import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=2";
 import {COUNTRIES,TARGETS,GROUPS,country,emptyState,cleanState,location,move,remove,ready,verify as check} from "./ww1-alliance-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 const artwork=new URL("../assets/aliantza-sekretuak.png",import.meta.url).href;
@@ -60,9 +60,17 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  defs.append(clip,filter);mapArt.append(defs,svg("image",{href:artwork,width:W,height:H,preserveAspectRatio:"none","clip-path":"url(#wa-map-clip)",filter:"url(#wa-map-neutral-filter)"}));
  overlay.append(mapArt);
  const territoryLayer=svg("svg",{class:"wa-map-territories",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});
- const territoryNodes=new Map();
+ const territoryNodes=new Map(),territoryDefs=svg("defs");
+ territoryLayer.append(territoryDefs);
  for(const card of COUNTRIES){
-  const path=svg("path",{d:TERRITORIES[card.id],transform:"translate(550 200)","data-wa-territory":card.id,"data-alliance":"",fill:"transparent",stroke:"none","stroke-linejoin":"round"});
+  // Clip each fill independently; subtract all other countries and keep an
+  // extra inward safety margin so antialiasing cannot spill across boundaries.
+  const mask=svg("mask",{id:"wa-interior-"+card.id,maskUnits:"userSpaceOnUse",x:0,y:0,width:750,height:555});
+  mask.append(svg("rect",{x:0,y:0,width:750,height:555,fill:"black"}));
+  mask.append(svg("path",{d:TERRITORIES[card.id],fill:"white",stroke:"black","stroke-width":2.4,"stroke-linejoin":"round"}));
+  for(const other of COUNTRIES)if(other.id!==card.id)mask.append(svg("path",{d:TERRITORIES[other.id],fill:"black",stroke:"black","stroke-width":2}));
+  territoryDefs.append(mask);
+  const path=svg("path",{d:TERRITORIES[card.id],transform:"translate(550 200)","data-wa-territory":card.id,"data-alliance":"",fill:"transparent",stroke:"none",mask:"url(#wa-interior-"+card.id+")"});
   territoryNodes.set(card.id,path);territoryLayer.append(path);
  }
  overlay.append(territoryLayer);
@@ -88,10 +96,9 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
    const assigned=location(state,card.id)?.group||"",path=territoryNodes.get(card.id);
    path.setAttribute("data-alliance",assigned);
    path.setAttribute("fill",assigned?(assigned==="aliantza"?"#c9473a":"#377fae"):"transparent");
-   path.setAttribute("fill-opacity",assigned?".49":"0");
-   path.setAttribute("stroke",assigned?colors[assigned]:"none");
-   path.setAttribute("stroke-opacity",assigned?".85":"0");
-   path.setAttribute("stroke-width","1.5");
+   path.setAttribute("fill-opacity",assigned?".55":"0");
+   // No outward stroke, shadow or glow: color is confined to the interior mask.
+   path.setAttribute("stroke","none");
   }
   // No correctness cue until the entire answer has been verified.
   if(passed){
@@ -156,9 +163,9 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
    if(!stage.isConnected)return;
    for(const {b,card,kind} of sources){
     const patch=flagArt.get(card.id)?.patch;if(kind!=="flag"||!patch)continue;
-    const img=document.createElement("img");img.className="wa-printed-flag-patch";img.src=patch;img.alt="";img.draggable=false;
-    // 96 × 60 reference pixels; flag lies at exactly the same 67 × 44 position as Germany.
-    Object.assign(img.style,{left:((card.source[2]-96)/2/card.source[2]*100)+"%",top:((773-card.source[1])/card.source[3]*100)+"%",width:(96/card.source[2]*100)+"%",height:(60/card.source[3]*100)+"%"});
+    const img=document.createElement("img");img.className="wa-printed-flag-patch";img.src=patch.url;img.alt="";img.draggable=false;
+    const [x,y,w,h]=patch.rect,[sx,sy,sw,sh]=card.source;
+    Object.assign(img.style,{left:((x-sx)/sw*100)+"%",top:((y-sy)/sh*100)+"%",width:(w/sw*100)+"%",height:(h/sh*100)+"%"});
     b.append(img);
    }
   }catch{message="Banderak ezin izan dira kargatu.";render();return}

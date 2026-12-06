@@ -529,8 +529,10 @@ try{
      const waTarget=(group,i)=>page.locator('[data-wa-group="'+group+'"][data-wa-index="'+i+'"]');
      assert.equal(await page.locator('[data-wa-territory]').count(),6);
      const replacementFlags=page.locator('.wa-country-flag .wa-printed-flag-patch');
-     assert.equal(await replacementFlags.count(),3);
-     await replacementFlags.evaluateAll(async nodes=>{for(const n of nodes){await n.decode();if(n.naturalWidth!==192||n.naturalHeight!==120)throw Error('Incorrect printed-paper flag patch')}});
+     assert.equal(await replacementFlags.count(),2);
+     await replacementFlags.evaluateAll(async nodes=>{for(const n of nodes){await n.decode();const id=n.parentElement.dataset.waCountry;const expected=id==="austria"?[164,106]:[152,116];if(n.naturalWidth!==expected[0]||n.naturalHeight!==expected[1])throw Error('Incorrect fitted local-paper patch')}});
+     assert.equal(await page.locator('.wa-map-territories mask').count(),6);
+     assert.equal(await page.locator('[data-wa-territory][mask][stroke="none"]').count(),6);
      await waSource('frantzia','flag').dragTo(waTarget('aliantza',0));
      assert.equal(await page.locator('[data-wa-territory="frantzia"]').getAttribute('data-alliance'),'aliantza');
      assert.equal(await page.locator('[data-wa-territory="frantzia"]').getAttribute('fill'),'#c9473a');

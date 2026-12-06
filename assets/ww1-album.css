@@ -143,3 +143,9 @@
 .ww1-album .wa-printed-flag-patch{position:absolute;display:block;object-fit:fill;pointer-events:none;user-select:none;max-width:none;max-height:none;mix-blend-mode:normal}
 .ww1-album .wa-alliance-token img.wa-flag{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:134/88;object-fit:contain;filter:none;align-self:center;justify-self:center}
 .ww1-album .wa-country-source.used .wa-printed-flag-patch{filter:brightness(.91)}
+
+/* Territory paint has no outside effect; the SVG masks also exclude neighbours. */
+.ww1-album .wa-map-territories{isolation:isolate;mix-blend-mode:multiply;filter:none}
+.ww1-album .wa-map-territories path[data-wa-territory]{stroke:none;filter:none;transition:fill .16s ease,fill-opacity .16s ease;mix-blend-mode:normal}
+.ww1-album .wa-printed-flag-patch{filter:none;box-shadow:none;border:0;border-radius:0}
+.ww1-album .wa-alliance-token img.wa-flag{filter:none}
