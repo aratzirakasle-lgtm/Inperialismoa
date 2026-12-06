@@ -112,3 +112,10 @@
  background:none;filter:drop-shadow(.08cqw .13cqw .12cqw #614b374d);pointer-events:none;
 }
 .ww1-album .wd-event-text{min-width:0;overflow-wrap:break-word;text-wrap:balance}
+
+/* Third exercise: untouched original 1670 × 941, no active hotspots yet. */
+.ww1-album .wd-toolbar:has(.wr-next:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.ww1-album .wa-alliance-stage{width:min(100vw,calc((100dvh - 48px) * 1670 / 941));aspect-ratio:1670/941;background:#251b14}
+.ww1-album .wa-alliance-stage [hidden]{display:none!important}
+.ww1-album .wa-alliance-toolbar{width:min(100%,calc((100dvh - 48px) * 1670 / 941));grid-template-columns:auto minmax(0,1fr) auto}
+@media (max-aspect-ratio:1/1){.ww1-album .wa-alliance-stage,.ww1-album .wa-alliance-toolbar{width:max(100vw,900px)}}

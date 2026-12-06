@@ -1,3 +1,4 @@
+import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=1";
 import {CARDS,TARGETS,ZONES,getCard,allowed,emptyState,cleanState,location,removeCard,moveCard,isReady,verifyState} from "./ww1-diplomazia-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 const artwork=new URL("../assets/diplomaziaren-artxiboa.png",import.meta.url).href;
@@ -49,12 +50,15 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
  const status=document.createElement("p");status.className="wr-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  const reset=button("wa-static-back","Berriro hasi");reset.textContent="↺ Berriro hasi";
  const exit=button("wa-static-back","Operazio gelara");exit.textContent="Operazio gelara";exit.addEventListener("click",onExit);
- bar.append(back,status,reset,exit);
+ const next=button("wa-static-back wr-next","3. ariketa · Aliantza sekretuak");next.textContent="3. ariketa →";next.dataset.nextExercise="3";next.hidden=true;
+ bar.append(back,status,reset,exit,next);
  root.setAttribute("aria-label","2. ariketa · Diplomaziaren artxiboa");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),selected=null,dragged=null,passed=false,loaded=false,message="",dateMenu=null;
  try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=cleanState(saved?.state);passed=saved?.passed===true&&verifyState(state)}}catch{}
  const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
+ function returnToSecond(){root.setAttribute("aria-label","2. ariketa · Diplomaziaren artxiboa");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}
+ next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;closeMenu();selected=null;showAlliancePreview(root,{onBack:returnToSecond,onExit})});
  const sources=[],targets=[];
  for(const card of CARDS.filter(c=>c.group!=="dates")){
   const b=button("wr-source wd-source",card.label);b.dataset.wdSource=card.id;overlay.append(box(b,card.rect));sources.push({b,card});
@@ -101,7 +105,7 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
   }
   verify.disabled=!loaded||passed||!isReady(state);verify.classList.toggle("verified",passed);
   status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Proba gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"Sailkatu dokumentuak eta sakatu daten laukietan gertakaria aukeratzeko.");
-  status.classList.toggle("success",passed);reset.disabled=!loaded;
+  status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(zone,i,id){
   if(!loaded||passed||!allowed(zone,id))return;

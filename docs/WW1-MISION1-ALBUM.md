@@ -15,3 +15,6 @@ La imagen original se conserva. Seis zonas de origen alineadas con las fichas y 
 
 ### Ajuste de cartelas y retratos de las fechas
 Los recortes de las seis cartelas se renderizan con un viewport SVG que conserva la proporción. El arrastre presenta una tarjeta apaisada del tamaño aproximado de la casilla de destino, en lugar de la ficha vertical original. El selector de fechas incluye los retratos en color de Bismarck y Gilen II.a extraídos de la diapositiva 46 del PDF (máscaras alfa originales, WebP optimizado). No se añaden contenidos evaluables ni se modifica la corrección.
+
+## 3. ariketa · Aliantza sekretuak (aurrebista)
+Primer concepto elegido, PNG original de 1670 × 941 en `assets/aliantza-sekretuak.png`, pendiente de subir por el docente. Acceso mediante «3. ariketa →» después de verificar correctamente el ejercicio 2 o desde la vista previa docente. Regreso al ejercicio 2 sin perder su estado. No hay zonas activas ni evaluación todavía. Al implementar, verificar el mapa con las diapositivas 45, 51 y 52; evitar colores que revelen las respuestas, corregir mediante overlay el contador impreso (5) a (6) y distinguir los bloques previos al conflicto de los beligerantes. No se toca Supabase ni la imagen original.
