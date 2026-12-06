@@ -1,25 +1,36 @@
+import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=1";
 import {COUNTRIES,TARGETS,GROUPS,country,emptyState,cleanState,location,move,remove,ready,verify as check} from "./ww1-alliance-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 const artwork=new URL("../assets/aliantza-sekretuak.png",import.meta.url).href;
 const W=1648,H=928,NS="http://www.w3.org/2000/svg";
 const KEY="inperialismoa:ww1:aliantzak:v1:";
+const replacementFlags=Object.freeze({
+ austria:new URL("../assets/ww1-aliantzak/austria.webp",import.meta.url).href,
+ errusia:new URL("../assets/ww1-aliantzak/errusia.webp",import.meta.url).href
+});
 const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
 function button(cls,label){const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-label",label);return b}
 function svg(tag,attrs={}){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n}
 function flag(card){
+ if(replacementFlags[card.id]){const n=document.createElement("img");n.className="wa-flag";n.src=replacementFlags[card.id];n.alt="";n.draggable=false;return n}
  const n=svg("svg",{class:"wa-flag",viewBox:card.flag.join(" "),preserveAspectRatio:"xMidYMid meet","aria-hidden":"true",focusable:"false"});
  n.append(svg("image",{href:artwork,width:W,height:H,preserveAspectRatio:"none"}));return n;
 }
 const names={aliantza:"Aliantza Hirukoitza",entente:"Entente Hirukoitza"};
 const colors={aliantza:"#922e28",entente:"#315775"};
-function dragSlip(image,stage,overlay,e,card){
+function dragSlip(image,stage,overlay,e,card,flagImage){
  const width=Math.round(stage.clientWidth*233/W),height=Math.round(stage.clientWidth*80/W);if(width<20||height<10)return;
  const dpr=Math.min(window.devicePixelRatio||1,2),c=document.createElement("canvas");c.width=Math.round(width*dpr);c.height=Math.round(height*dpr);
  c.style.cssText="position:fixed;left:-1000px;top:0;width:"+width+"px;height:"+height+"px;pointer-events:none";
  const ctx=c.getContext("2d");if(!ctx)return;ctx.scale(dpr,dpr);
  ctx.beginPath();ctx.roundRect(.5,.5,width-1,height-1,Math.max(3,width*.025));ctx.fillStyle="#efdab0";ctx.fill();ctx.strokeStyle="#9f7b4a";ctx.stroke();
- const [x,y,w,h]=card.flag,maxW=width*.30,maxH=height*.72,s=Math.min(maxW/w,maxH/h),dw=w*s,dh=h*s;
- ctx.imageSmoothingQuality="high";ctx.drawImage(image,x*image.naturalWidth/W,y*image.naturalHeight/H,w*image.naturalWidth/W,h*image.naturalHeight/H,(width*.36-dw)/2,(height-dh)/2,dw,dh);
+ const [x,y,w,h]=card.flag,maxW=width*.30,maxH=height*.72;
+ const replacement=!!replacementFlags[card.id],fw=replacement?120:w,fh=replacement?80:h,s=Math.min(maxW/fw,maxH/fh),dw=fw*s,dh=fh*s;
+ const dx=(width*.36-dw)/2,dy=(height-dh)/2;
+ ctx.imageSmoothingQuality="high";
+ if(replacement&&flagImage?.complete&&flagImage.naturalWidth)ctx.drawImage(flagImage,dx,dy,dw,dh);
+ else if(replacement){const stripes=card.id==="errusia"?["#fff","#21468b","#ce2028"]:["#c7222b","#fff","#c7222b"];stripes.forEach((v,i)=>{ctx.fillStyle=v;ctx.fillRect(dx,dy+dh*i/3,dw,dh/3)})}
+ else ctx.drawImage(image,x*image.naturalWidth/W,y*image.naturalHeight/H,w*image.naturalWidth/W,h*image.naturalHeight/H,dx,dy,dw,dh);
  ctx.font="bold "+Math.max(8,height*.25)+"px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#302419";
  const label=card.label,maxText=width*.59;let lines=[label];
  if(ctx.measureText(label).width>maxText){lines=label==="Austria-Hungaria"?["Austria-","Hungaria"]:label.split(" ")}
@@ -46,18 +57,31 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  // the map area. Its printed boundaries are schematic, not assessed polygons.
  const mapArt=svg("svg",{class:"wa-map-neutral",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});
  const defs=svg("defs"),clip=svg("clipPath",{id:"wa-map-clip"});
- clip.append(svg("path",{d:"M568 215 L1102 214 L1112 307 L1262 281 L1272 300 L1258 629 L1082 630 L1073 708 L1065 720 L878 740 L781 719 L766 629 L577 651 Z"}));
+ clip.append(svg("path",{d:MAP_CLIP,transform:"translate(550 200)"}));
+ // Also cover every drawn territory so no original alliance color leaks at a traced edge.
+ for(const d of Object.values(TERRITORIES))clip.append(svg("path",{d,transform:"translate(550 200)"}));
  const filter=svg("filter",{id:"wa-map-neutral-filter","color-interpolation-filters":"sRGB"});
  filter.append(svg("feColorMatrix",{type:"matrix",values:".28 .56 .16 0 .025 .26 .52 .15 0 .015 .22 .44 .12 0 .005 0 0 0 1 0"}));
  defs.append(clip,filter);mapArt.append(defs,svg("image",{href:artwork,width:W,height:H,preserveAspectRatio:"none","clip-path":"url(#wa-map-clip)",filter:"url(#wa-map-neutral-filter)"}));
  overlay.append(mapArt);
+ const territoryLayer=svg("svg",{class:"wa-map-territories",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});
+ const territoryNodes=new Map();
+ for(const card of COUNTRIES){
+  const path=svg("path",{d:TERRITORIES[card.id],transform:"translate(550 200)","data-wa-territory":card.id,"data-alliance":"",fill:"transparent",stroke:"none","stroke-linejoin":"round"});
+  territoryNodes.set(card.id,path);territoryLayer.append(path);
+ }
+ overlay.append(territoryLayer);
  const connections=svg("svg",{class:"wa-map-connections",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});overlay.append(connections);
  const pins=svg("svg",{class:"wa-map-pins",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});overlay.append(pins);
  const count=document.createElement("span");count.className="wa-country-count";count.textContent="(6)";overlay.append(box(count,[412,816,47,27]));
- const sources=[],targets=[];
+ const sources=[],targets=[],flagImages=new Map();
  for(const card of COUNTRIES){
   for(const [kind,rect] of [["flag",card.source],["map",card.map]]){
    const b=button("wr-source wa-country-source wa-country-"+kind,card.label);b.dataset.waCountry=card.id;b.dataset.waOrigin=kind;
+   if(kind==="flag"&&replacementFlags[card.id]){
+    const patch=document.createElement("span");patch.className="wa-replacement-paper";
+    const img=flag(card);flagImages.set(card.id,img);patch.append(img);b.append(patch);
+   }
    overlay.append(box(b,rect));sources.push({b,card,kind});
   }
  }
@@ -67,6 +91,15 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  const verify=button("wr-verify wa-alliance-verify","Erantzuna egiaztatu");verify.dataset.waVerify="";overlay.append(box(verify,[1355,781,278,101]));
  function drawMap(){
   connections.replaceChildren();pins.replaceChildren();
+  for(const card of COUNTRIES){
+   const assigned=location(state,card.id)?.group||"",path=territoryNodes.get(card.id);
+   path.setAttribute("data-alliance",assigned);
+   path.setAttribute("fill",assigned?(assigned==="aliantza"?"#c9473a":"#377fae"):"transparent");
+   path.setAttribute("fill-opacity",assigned?".49":"0");
+   path.setAttribute("stroke",assigned?colors[assigned]:"none");
+   path.setAttribute("stroke-opacity",assigned?".85":"0");
+   path.setAttribute("stroke-width","1.5");
+  }
   // No correctness cue until the entire answer has been verified.
   if(passed){
    for(const g of GROUPS){
@@ -113,7 +146,7 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
   const b=e.target.closest("[data-wa-country],[data-wa-group]");if(!b||!loaded||passed||!e.dataTransfer)return;
   const id=b.dataset.waCountry??state[b.dataset.waGroup]?.[Number(b.dataset.waIndex)],card=country(id);
   if(!card){e.preventDefault();return}dragged=id;selected=id;e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move";
-  try{dragSlip(image,stage,overlay,e,card)}catch{}
+  try{dragSlip(image,stage,overlay,e,card,flagImages.get(card.id))}catch{}
  });
  overlay.addEventListener("dragover",e=>{const b=e.target.closest("[data-wa-group]");if(!b||!dragged||passed)return;e.preventDefault();b.classList.add("over");e.dataTransfer.dropEffect="move"});
  overlay.addEventListener("dragleave",e=>e.target.closest("[data-wa-group]")?.classList.remove("over"));
