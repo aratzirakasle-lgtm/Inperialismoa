@@ -445,8 +445,16 @@ try{
      await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#world-screen #helmet .glow')).opacity)>.9);
      await page.locator('#world-screen #helmet').click();
      await waitVisible(page,'.world-dialog');
-     assert.match(await page.locator('.world-dialog').innerText(),/KASKOA/);
+     assert.match(await page.locator('.world-dialog h2').innerText(),/SOLDADUAREN FITXA/);
+     assert.equal(await page.locator('.world-dialog.soldier-dialog').count(),1);
+     assert.match(await page.locator('.world-dialog .soldier-image').getAttribute('src'),/soldaduaren_fitxa_militarra\.png$/);
      await page.locator('.world-dialog button').click();
+     await page.locator('#world-screen #helmet').focus();
+     await page.keyboard.press('Enter');
+     await waitVisible(page,'.world-dialog');
+     assert.match(await page.locator('.world-dialog h2').innerText(),/SOLDADUAREN FITXA/);
+     await page.keyboard.press('Escape');
+     assert.equal(await page.locator('.world-dialog').isVisible(),false);
      await page.locator('.world-honors').hover();
      await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.world-honors .glow')).opacity)>.9);
      await page.locator('.world-honors').click();

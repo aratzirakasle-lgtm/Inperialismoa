@@ -59,6 +59,20 @@ const STYLE = `
 #world-screen .world-dialog::backdrop{background:#0009}
 #world-screen .world-dialog h2{color:inherit;margin:0 0 16px}
 #world-screen .world-dialog p{color:inherit}
+#world-screen .world-dialog.soldier-dialog{width:min(96vw,calc((100dvh - 112px) * 1.4133),1491px);max-width:96vw;max-height:96dvh;padding:12px;overflow:auto;background:#18130e;border-color:#bc995b;box-shadow:0 12px 50px #000b}
+#world-screen .soldier-dialog h2{font-size:clamp(15px,2vw,24px);margin:0 0 8px;letter-spacing:.04em}
+#world-screen .soldier-dialog .soldier-image{display:block;width:100%;height:auto;margin:auto;border-radius:4px}
+#world-screen .soldier-dialog .soldier-image[hidden],#world-screen .soldier-dialog .soldier-fallback[hidden]{display:none}
+#world-screen .soldier-dialog .soldier-fallback{color:#362513;background:#e4cda2;padding:clamp(12px,3vw,32px);border:2px solid #9a7441;text-align:left;border-radius:4px}
+#world-screen .soldier-fallback h3{margin:0 0 10px;color:inherit}
+#world-screen .soldier-fallback dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#world-screen .soldier-fallback dl div{border-bottom:1px solid #9a7441;padding:5px}
+#world-screen .soldier-fallback dt{font-weight:bold}
+#world-screen .soldier-fallback dd{margin:2px 0 0}
+#world-screen .soldier-fallback .world-honor-list span{font-size:14px;text-align:center;border:1px dashed #765734;border-radius:5px;padding:8px 2px}
+#world-screen .soldier-dialog form{margin-top:8px}
+#world-screen .soldier-dialog .soldier-caption{font-size:12px;margin:6px 0;opacity:.85}
+@media(max-width:600px){#world-screen .world-dialog.soldier-dialog{width:96vw;padding:8px}#world-screen .soldier-fallback dl{grid-template-columns:1fr}}
 .world-honor-list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 0}
 .world-honor-list span{opacity:.6;font-size:24px}
 @media(max-width:600px){#world-screen .world-controls{position:fixed;top:4px;right:4px}#world-screen .world-small{font-size:12px;padding:6px 8px}#world-screen .world-hotspot:focus-visible{outline-offset:-2px}}
@@ -87,8 +101,16 @@ function artwork(name){
 function showInfo(action){
  const dialog=host.querySelector("dialog");
  const title=dialog.querySelector("h2"),body=dialog.querySelector(".world-dialog-body");
+ dialog.classList.toggle("soldier-dialog",action==="helmet");
  if(action==="honors"){title.textContent="OHOREAK";body.innerHTML='<p>0 / 4 misio osatuta</p><div class="world-honor-list" aria-label="Lau ohore lortzeko"><span>♢</span><span>♢</span><span>♢</span><span>♢</span></div><p>Misioak osatutakoan, hemen agertuko dira lortutako ohoreak.</p>'}
- else if(action==="helmet"){title.textContent="KASKOA";body.textContent="Pantaila honen edukia zehazteke dago."}
+ else if(action==="helmet"){
+  title.textContent="KASKOA · SOLDADUAREN FITXA";
+  body.innerHTML='<img class="soldier-image" hidden alt="Jean Moreauren soldaduaren fitxa: Frantzia, 21 urte, 1914; lau misioen zigiluen diseinuaren aurrebista."><section class="soldier-fallback"><h3>Jean Moreau · Soldaduaren fitxa</h3><p>Frantzia · 21 urte · 1914</p><dl><div><dt>Jaioterria</dt><dd>Reims</dd></div><div><dt>Lanbidea</dt><dd>Mekanika-ikaslea</dd></div><div><dt>Erregimentua</dt><dd>47. infanteria-erregimentua</dd></div><div><dt>Mobilizazio-data</dt><dd>1914ko abuztuaren 2a</dd></div><div><dt>Egoera</dt><dd>Mobilizatua</dd></div><div><dt>Altuera</dt><dd>1,74 m</dd></div></dl><h3>Misioen aurrerapena</h3><div class="world-honor-list" aria-label="Lau misio"><span>1. misioa</span><span>2. misioa</span><span>3. misioa</span><span>4. misioa</span></div><p class="soldier-load-status" role="status">Fitxaren irudia kargatzen…</p></section><p class="soldier-caption">Fikziozko pertsonaia · Misioen zigiluak diseinuaren adibideak dira, ez benetako aurrerapena.</p>';
+  const img=body.querySelector(".soldier-image"),fallback=body.querySelector(".soldier-fallback"),status=body.querySelector(".soldier-load-status");
+  img.addEventListener("load",()=>{img.hidden=false;fallback.hidden=true;},{once:true});
+  img.addEventListener("error",()=>{img.hidden=true;fallback.hidden=false;status.textContent="Fitxaren irudia ezin izan da kargatu.";},{once:true});
+  img.src=asset("soldaduaren_fitxa_militarra.png");
+ }
  else{title.textContent=action.slice(-1)+". misioa";body.textContent="Misio hau prestatzen ari gara. Oraindik ez dago eskuragarri."}
  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
 }
@@ -102,7 +124,7 @@ export function showWorldScreen(mode,callbacks={}){
   ...[1,2,3,4].map(n=>hit("world-m"+n,n+". misioa · Prestatzen","mission"+n)),
   hit("world-war-fallback","Ohoreak · Ikusi lortutakoak","honors"),hit("world-war-fallback","Kaskoa","helmet"),hit("world-return","Aukeratu beste mundu bat","back")
  ].join(""):entryHit("world-museum","Inperialismoaren garaia · Museo digitala · Sartu","museum")+entryHit("world-war","Lehen Mundu Gerra · Operazio gela · Sartu","war");
- host.innerHTML='<main class="world-stage" style="--ratio:'+(war?"1.333333":"1.7768331562167907")+'"><h1 class="world-screen-title" tabindex="-1">'+title+'</h1>'+artwork(name)+'<div class="world-fallback"><h1>'+title+'</h1><p>Irudiak ezin izan dira kargatu.</p></div><div class="world-targets">'+targets+'</div></main><div class="world-controls"><button type="button" class="world-small" data-world-action="pause" aria-pressed="false" aria-label="Animazioa gelditu">Ⅱ</button><button type="button" class="world-small" data-world-action="logout">'+(callbacks.logoutLabel==="← Irakaslearen panelera"?"← Irakaslearen panelera":"Irten ↗")+'</button></div><dialog class="world-dialog"><h2></h2><div class="world-dialog-body"></div><form method="dialog"><button type="submit">Itxi</button></form></dialog>';
+ host.innerHTML='<main class="world-stage" style="--ratio:'+(war?"1.333333":"1.7768331562167907")+'"><h1 class="world-screen-title" tabindex="-1">'+title+'</h1>'+artwork(name)+'<div class="world-fallback"><h1>'+title+'</h1><p>Irudiak ezin izan dira kargatu.</p></div><div class="world-targets">'+targets+'</div></main><div class="world-controls"><button type="button" class="world-small" data-world-action="pause" aria-pressed="false" aria-label="Animazioa gelditu">Ⅱ</button><button type="button" class="world-small" data-world-action="logout">'+(callbacks.logoutLabel==="← Irakaslearen panelera"?"← Irakaslearen panelera":"Irten ↗")+'</button></div><dialog class="world-dialog" aria-labelledby="world-dialog-title"><h2 id="world-dialog-title"></h2><div class="world-dialog-body"></div><form method="dialog"><button type="submit">Itxi</button></form></dialog>';
 
  const stage=host.querySelector(".world-stage");
  const missing=()=>stage.classList.add("asset-missing");
