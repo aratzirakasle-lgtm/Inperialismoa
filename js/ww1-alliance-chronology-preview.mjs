@@ -1,3 +1,4 @@
+import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=1";
 import {TREATIES,YEARS,SOURCE_ORDER,treaty,emptyState,cleanState,move,remove,ready,verify as check} from "./ww1-alliance-chronology-logic.mjs?v=1";
 import {COUNTRIES,country} from "./ww1-alliance-logic.mjs?v=1";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
@@ -69,7 +70,10 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
  const status=document.createElement("p");status.className="wr-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  const reset=button("wa-static-back","Berriro hasi");reset.dataset.chronologyReset="";reset.textContent="↺ Berriro hasi";
  const exit=button("wa-static-back","Operazio gelara");exit.textContent="Operazio gelara";exit.addEventListener("click",onExit);
- bar.append(back,status,reset,exit);
+ const next=button("wa-static-back wr-next","4. ariketa · Europa, bolbora-upela");next.textContent="4. ariketa →";next.dataset.nextExercise="4";next.hidden=true;
+ bar.append(back,status,reset,exit,next);
+ function returnToChronology(){root.setAttribute("aria-label","3. ariketa · 2. atala · Aliantzen sorrera");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}
+ next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;selected=null;dragged=null;showCrisisPreview(root,{onBack:returnToChronology,onExit})});
  root.setAttribute("aria-label","3. ariketa · 2. atala · Aliantzen sorrera");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),selected=null,dragged=null,passed=false,loaded=false,message="",art;
@@ -109,7 +113,7 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
   });
   verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);
   status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ 3. ariketa gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"2. atala · Hautatu edo arrastatu sei hitzarmenak dagozkien datetara.");
-  status.classList.toggle("success",passed);reset.disabled=!loaded;
+  status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(i,id){if(!loaded||passed||!treaty(id))return;state=move(state,i,id);selected=null;message="";save();render()}
  reset.addEventListener("click",()=>{state=emptyState();passed=false;selected=null;dragged=null;message="";save();render()});

@@ -242,3 +242,10 @@
 }
 .ww1-album .wc-token .wc-flags[data-flag-count="2"] .wc-flag-fabric,
 .ww1-album .wc-drag-slip .wc-flags[data-flag-count="2"] .wc-flag-fabric{width:2.64cqw;height:1.76cqw}
+
+/* Exercise 4: approved train carriage artwork, static preview only. */
+.ww1-album .wa-chronology-toolbar:has(.wr-next:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.ww1-album .wa-crisis-stage{width:min(100vw,calc((100dvh - 48px) * 1672 / 941));aspect-ratio:1672/941;background:#251b14}
+.ww1-album .wa-crisis-stage [hidden]{display:none!important}
+.ww1-album .wa-crisis-toolbar{width:min(100%,calc((100dvh - 48px) * 1672 / 941));grid-template-columns:auto minmax(0,1fr) auto}
+@media (max-aspect-ratio:1/1){.ww1-album .wa-crisis-stage,.ww1-album .wa-crisis-toolbar{width:max(100vw,900px)}}
