@@ -156,3 +156,8 @@
 .ww1-album .wa-alliance-overlay .wa-map-connections{z-index:2}
 .ww1-album .wa-alliance-overlay .wa-map-pins{z-index:3}
 .ww1-album .wa-alliance-overlay button,.ww1-album .wa-alliance-overlay .wa-country-count{z-index:4}
+
+/* Exercise 3, part 2: original approved artwork, navigation only. */
+.ww1-album .wa-alliance-toolbar:has(.wr-next:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.ww1-album .wa-chronology-toolbar{width:min(100%,calc((100dvh - 48px) * 1670 / 941));grid-template-columns:auto minmax(0,1fr) auto}
+@media (max-aspect-ratio:1/1){.ww1-album .wa-chronology-toolbar{width:max(100vw,900px)}}

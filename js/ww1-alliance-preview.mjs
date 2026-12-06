@@ -1,3 +1,4 @@
+import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=1";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
 import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=3";
 import {MAP_RECT,createTerritoryPaint} from "./ww1-alliance-paint.mjs?v=1";
@@ -43,7 +44,10 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  const status=document.createElement("p");status.className="wr-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  const reset=button("wa-static-back","Berriro hasi");reset.textContent="↺ Berriro hasi";reset.dataset.allianceReset="";
  const exit=button("wa-static-back","Operazio gelara");exit.textContent="Operazio gelara";exit.addEventListener("click",onExit);
- bar.append(back,status,reset,exit);
+ const next=button("wa-static-back wr-next","2. atala · Aliantzen sorrera");next.textContent="2. atala →";next.dataset.nextAlliancePart="2";next.hidden=true;
+ bar.append(back,status,reset,exit,next);
+ function returnToMap(){root.setAttribute("aria-label","3. ariketa · Aliantza sekretuak");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}
+ next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;selected=null;dragged=null;showAllianceChronologyPreview(root,{onBack:returnToMap,onExit})});
  root.setAttribute("aria-label","3. ariketa · Aliantza sekretuak");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),selected=null,dragged=null,passed=false,loaded=false,message="";
@@ -115,14 +119,14 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
    if(card){const token=document.createElement("span");token.className="wr-token wa-alliance-token";const label=document.createElement("span");label.className="wa-alliance-label";label.textContent=card.label;if(loaded)token.append(flag(card,flagArt));token.append(label);b.append(token)}
   }
   drawMap();verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);reset.disabled=!loaded;
-  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Proba gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"Gerra aurreko aliantzak · Hautatu mapan edo arrastatu banderak.");
-  status.classList.toggle("success",passed);
+  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Proba gaindituta. · 1. atala":(preview?"Irakaslearen aurrebista · ":"")+"Gerra aurreko aliantzak · Hautatu mapan edo arrastatu banderak.");
+  status.classList.toggle("success",passed);next.hidden=!(loaded&&(passed||preview));
  }
  function change(group,i,id){if(!loaded||passed||!country(id))return;state=move(state,group,i,id);selected=null;message="";save();render()}
  reset.addEventListener("click",()=>{state=emptyState();passed=false;selected=null;dragged=null;message="";save();render()});
  overlay.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!loaded||passed)return;
-  if(b.hasAttribute("data-wa-verify")){if(!ready(state))return;passed=check(state);selected=null;message=passed?"✓ Proba gaindituta.":"Ez da zuzena. Saiatu berriro.";save();render();return}
+  if(b.hasAttribute("data-wa-verify")){if(!ready(state))return;passed=check(state);selected=null;message=passed?"✓ Proba gaindituta. · 1. atala":"Ez da zuzena. Saiatu berriro.";save();render();return}
   if(b.dataset.waCountry){const id=b.dataset.waCountry;if(b.dataset.waOrigin==="flag"&&location(state,id)){state=remove(state,id);selected=null;save()}else selected=selected===id?null:id;message="";render();return}
   if(b.dataset.waGroup){const g=b.dataset.waGroup,i=Number(b.dataset.waIndex);if(selected){change(g,i,selected);return}if(state[g][i]){selected=state[g][i];message="";render()}}
  });
