@@ -652,6 +652,7 @@ async function setSession({freshLogin=false}={}){const {data:{user:authUser}}=aw
  }
  else if(accountIsTeacher()&&new URLSearchParams(location.search).get('aurrebista')==='1'&&!hash){const selected=teams.find(t=>t.name==='Exploradores')||teams[0];teacherPreviewTeamId=selected?.id||null;teacherPreview=true;currentMission=0;galleryQuestionsOpen=false;conceptCHome=true}
  else if(accountIsTeacher()&&hash==="#mission4"){teacherPreview=false;teacherPreviewTeamId=null;currentMission=4;galleryQuestionsOpen=false}
+ else if(accountIsTeacher()&&hash==="#teacherpreviewworlds"){const selected=teams.find(t=>t.name==="Exploradores")||teams[0];teacherPreviewTeamId=selected?.id||null;teacherPreview=true;teacherWorldChoice="selector";currentMission=0;galleryQuestionsOpen=false;conceptCHome=true}
  else if(accountIsTeacher()&&hash==="#teacherpreviewgallery"){const selected=teams.find(t=>t.name==="Exploradores")||teams[0];teacherPreviewTeamId=selected?.id||null;teacherPreview=true;currentMission=1;galleryQuestionsOpen=false}
  else if(!accountIsTeacher()&&hash==="#mission2"&&available(2)){currentMission=2;galleryQuestionsOpen=false}
  else if(!accountIsTeacher()&&hash==="#mission1gallery"){currentMission=1;galleryQuestionsOpen=false}

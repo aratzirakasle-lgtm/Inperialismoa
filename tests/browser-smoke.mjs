@@ -486,6 +486,19 @@ try{
      assert.deepEqual(errors,[]);
    }finally{await context.close()}
  });
+ await scenario('Enlace directo al selector para el profesor autenticado',async()=>{
+   const {page,context,errors}=await open('teacher','index.html#teacherpreviewworlds',{width:1672,height:941});
+   try{
+     await waitVisible(page,'#world-screen');
+     assert.equal(await page.locator('#world-screen h1').first().textContent(),'Aukeratu zure mundua');
+     await page.locator('[data-world-action="war"]').click();
+     assert.equal(await page.locator('#world-screen h1').first().textContent(),'Lehen Mundu Gerra · Operazio gela');
+     await page.locator('[data-world-action="logout"]').click();
+     await waitVisible(page,'#teacher-preview-worlds');
+     assert.equal(await page.locator('#login-screen').isVisible(),false);
+     assert.deepEqual(errors,[]);
+   }finally{await context.close()}
+ });
  await scenario('Control de acceso: cierre durante una sesión y reapertura',async()=>{
    const {page,context,errors}=await open('student','index.html#mission1gallery');
    try{
