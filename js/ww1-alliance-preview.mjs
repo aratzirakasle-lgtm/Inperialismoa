@@ -1,5 +1,6 @@
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
-import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=2";
+import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=3";
+import {MAP_RECT,createTerritoryPaint} from "./ww1-alliance-paint.mjs?v=1";
 import {COUNTRIES,TARGETS,GROUPS,country,emptyState,cleanState,location,move,remove,ready,verify as check} from "./ww1-alliance-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 const artwork=new URL("../assets/aliantza-sekretuak.png",import.meta.url).href;
@@ -59,21 +60,11 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  filter.append(svg("feColorMatrix",{type:"matrix",values:".28 .56 .16 0 .025 .26 .52 .15 0 .015 .22 .44 .12 0 .005 0 0 0 1 0"}));
  defs.append(clip,filter);mapArt.append(defs,svg("image",{href:artwork,width:W,height:H,preserveAspectRatio:"none","clip-path":"url(#wa-map-clip)",filter:"url(#wa-map-neutral-filter)"}));
  overlay.append(mapArt);
- const territoryLayer=svg("svg",{class:"wa-map-territories",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});
- const territoryNodes=new Map(),territoryDefs=svg("defs");
- territoryLayer.append(territoryDefs);
- for(const card of COUNTRIES){
-  // Clip each fill independently; subtract all other countries and keep an
-  // extra inward safety margin so antialiasing cannot spill across boundaries.
-  const mask=svg("mask",{id:"wa-interior-"+card.id,maskUnits:"userSpaceOnUse",x:0,y:0,width:750,height:555});
-  mask.append(svg("rect",{x:0,y:0,width:750,height:555,fill:"black"}));
-  mask.append(svg("path",{d:TERRITORIES[card.id],fill:"white",stroke:"black","stroke-width":2.4,"stroke-linejoin":"round"}));
-  for(const other of COUNTRIES)if(other.id!==card.id)mask.append(svg("path",{d:TERRITORIES[other.id],fill:"black",stroke:"black","stroke-width":2}));
-  territoryDefs.append(mask);
-  const path=svg("path",{d:TERRITORIES[card.id],transform:"translate(550 200)","data-wa-territory":card.id,"data-alliance":"",fill:"transparent",stroke:"none",mask:"url(#wa-interior-"+card.id+")"});
-  territoryNodes.set(card.id,path);territoryLayer.append(path);
- }
- overlay.append(territoryLayer);
+ // The old SVG mask layer is replaced by a single exclusive raster-paint layer.
+ const territoryLayer=document.createElement("canvas");
+ territoryLayer.className="wa-map-paint";territoryLayer.setAttribute("aria-hidden","true");territoryLayer.dataset.waMapPaint="";
+ overlay.append(box(territoryLayer,MAP_RECT));
+ const paintTerritories=createTerritoryPaint(territoryLayer,TERRITORIES);
  const connections=svg("svg",{class:"wa-map-connections",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});overlay.append(connections);
  const pins=svg("svg",{class:"wa-map-pins",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});overlay.append(pins);
  const count=document.createElement("span");count.className="wa-country-count";count.textContent="(6)";overlay.append(box(count,[412,816,47,27]));
@@ -92,14 +83,7 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  const verify=button("wr-verify wa-alliance-verify","Erantzuna egiaztatu");verify.dataset.waVerify="";overlay.append(box(verify,[1355,781,278,101]));
  function drawMap(){
   connections.replaceChildren();pins.replaceChildren();
-  for(const card of COUNTRIES){
-   const assigned=location(state,card.id)?.group||"",path=territoryNodes.get(card.id);
-   path.setAttribute("data-alliance",assigned);
-   path.setAttribute("fill",assigned?(assigned==="aliantza"?"#c9473a":"#377fae"):"transparent");
-   path.setAttribute("fill-opacity",assigned?".55":"0");
-   // No outward stroke, shadow or glow: color is confined to the interior mask.
-   path.setAttribute("stroke","none");
-  }
+  paintTerritories(Object.fromEntries(COUNTRIES.map(card=>[card.id,location(state,card.id)?.group||""])));
   // No correctness cue until the entire answer has been verified.
   if(passed){
    for(const g of GROUPS){

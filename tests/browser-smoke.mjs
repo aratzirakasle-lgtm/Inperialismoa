@@ -527,15 +527,20 @@ try{
      assert.equal(await page.locator('[data-wa-verify]').isDisabled(),true);
      const waSource=(id,origin)=>page.locator('[data-wa-country="'+id+'"][data-wa-origin="'+origin+'"]');
      const waTarget=(group,i)=>page.locator('[data-wa-group="'+group+'"][data-wa-index="'+i+'"]');
-     assert.equal(await page.locator('[data-wa-territory]').count(),6);
+     assert.equal(await page.locator('[data-wa-map-paint]').count(),1);
      const replacementFlags=page.locator('.wa-country-flag .wa-printed-flag-patch');
      assert.equal(await replacementFlags.count(),2);
      await replacementFlags.evaluateAll(async nodes=>{for(const n of nodes){await n.decode();const id=n.parentElement.dataset.waCountry;const expected=id==="austria"?[164,106]:[152,116];if(n.naturalWidth!==expected[0]||n.naturalHeight!==expected[1])throw Error('Incorrect fitted local-paper patch')}});
-     assert.equal(await page.locator('.wa-map-territories mask').count(),6);
-     assert.equal(await page.locator('[data-wa-territory][mask][stroke="none"]').count(),6);
+     const paintLayer=page.locator('[data-wa-map-paint]');
+     const mapPixel=(x,y)=>paintLayer.evaluate((canvas,[x,y])=>Array.from(canvas.getContext('2d').getImageData(x*2,y*2,1,1).data),[x,y]);
+     const initialFrance=await mapPixel(205,300);assert.equal(initialFrance[3],0);
+     assert.equal(await paintLayer.evaluate(c=>c.width===1500&&c.height===1110),true);
      await waSource('frantzia','flag').dragTo(waTarget('aliantza',0));
-     assert.equal(await page.locator('[data-wa-territory="frantzia"]').getAttribute('data-alliance'),'aliantza');
-     assert.equal(await page.locator('[data-wa-territory="frantzia"]').getAttribute('fill'),'#c9473a');
+     assert.equal(await paintLayer.getAttribute('data-frantzia'),'aliantza');
+     const redFrance=await mapPixel(205,300);assert.ok(redFrance[0]>redFrance[2]&&redFrance[3]>100,'visible red interior');
+     assert.equal((await mapPixel(360,205))[3],0,'Germany stays transparent');
+     const borderPixels=await paintLayer.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let count=0;for(let i=3;i<d.length;i+=4)if(d[i]>225)count++;return count});
+     assert.ok(borderPixels>100,'visible inward colored border');
      for(const [group,ids] of [['aliantza',['alemania','austria']],['entente',['italia','errusia','britainia']]]){
        for(const [i,id] of ids.entries()){await waSource(id,'map').click();await waTarget(group,i+(group==='aliantza'?1:0)).click();}
      }
@@ -543,8 +548,9 @@ try{
      assert.equal(await page.locator('.wa-map-connections line').count(),0);
      await page.locator('[data-wa-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
      await waTarget('aliantza',0).click();await waTarget('entente',0).click();
-     assert.equal(await page.locator('[data-wa-territory="frantzia"]').getAttribute('fill'),'#377fae');
-     assert.equal(await page.locator('[data-wa-territory="italia"]').getAttribute('fill'),'#c9473a');
+     assert.equal(await paintLayer.getAttribute('data-frantzia'),'entente');
+     assert.equal(await paintLayer.getAttribute('data-italia'),'aliantza');
+     const blueFrance=await mapPixel(205,300);assert.ok(blueFrance[2]>blueFrance[0]&&blueFrance[3]>100,'visible blue interior after swap');
      const fittedFlags=page.locator('.wa-alliance-target img.wa-flag');
      assert.equal(await fittedFlags.count(),6);
      await fittedFlags.evaluateAll(async nodes=>{for(const n of nodes){await n.decode();if(n.naturalWidth!==134||n.naturalHeight!==88)throw Error('Inconsistent printed flag dimensions')}});
@@ -556,7 +562,7 @@ try{
      assert.equal(await page.locator('.wa-alliance-target.filled').count(),6);
      assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
      await page.locator('[data-alliance-reset]').click();assert.equal(await page.locator('[data-wa-verify]').isDisabled(),true);
-     assert.equal(await page.locator('[data-wa-territory][data-alliance=""]').count(),6);
+     assert.equal(await paintLayer.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4)if(d[i])return false;return true}),true,'reset clears all country paint');
      await page.locator('[data-alliance-back]').click();
      await page.locator('.wd-toolbar button').first().click();
      await page.locator('.ww1-album [data-close]').click();

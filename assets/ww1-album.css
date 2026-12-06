@@ -149,3 +149,10 @@
 .ww1-album .wa-map-territories path[data-wa-territory]{stroke:none;filter:none;transition:fill .16s ease,fill-opacity .16s ease;mix-blend-mode:normal}
 .ww1-album .wa-printed-flag-patch{filter:none;box-shadow:none;border:0;border-radius:0}
 .ww1-album .wa-alliance-token img.wa-flag{filter:none}
+
+/* Map paint: explicitly above neutral artwork, below connections, pins and controls. */
+.ww1-album .wa-alliance-overlay .wa-map-neutral{z-index:0}
+.ww1-album .wa-alliance-overlay .wa-map-paint{position:absolute;display:block;z-index:1;pointer-events:none;opacity:1;filter:none;mix-blend-mode:normal;max-width:none;max-height:none;object-fit:fill}
+.ww1-album .wa-alliance-overlay .wa-map-connections{z-index:2}
+.ww1-album .wa-alliance-overlay .wa-map-pins{z-index:3}
+.ww1-album .wa-alliance-overlay button,.ww1-album .wa-alliance-overlay .wa-country-count{z-index:4}
