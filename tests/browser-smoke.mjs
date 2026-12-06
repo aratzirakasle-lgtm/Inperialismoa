@@ -425,6 +425,15 @@ try{
      assert.deepEqual(await frame.locator('.base').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight]}),[1672,941]);
      assert.equal(await frame.locator('.solar-layer img').count(),5);
      assert.equal(await frame.locator('.fx').count(),2);
+     for(const action of ['museum','war']){
+       const entry=page.locator('[data-world-action="'+action+'"]');
+       const bounds=await entry.boundingBox();
+       assert.ok(bounds.width<320&&bounds.height<100,'Solo el botón Sartu debe ser interactivo');
+       await entry.hover();
+       await page.waitForFunction(a=>Number(getComputedStyle(document.querySelector('[data-world-action="'+a+'"] .world-entry-glow')).opacity)>.9,action);
+       await page.mouse.move(840,500);
+       await page.waitForFunction(a=>Number(getComputedStyle(document.querySelector('[data-world-action="'+a+'"] .world-entry-glow')).opacity)<.1,action);
+     }
      await page.locator('[data-world-action="museum"]').click();
      await waitVisible(page,'.c-museo-stage');
      assert.equal(await page.locator('.c-museo-portal').count(),4);

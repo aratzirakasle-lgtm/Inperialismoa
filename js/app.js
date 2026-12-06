@@ -1,4 +1,4 @@
-import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=teacher-worlds1";
+import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=sartu-glow1";
 import {mission4Route,readMission4Completions} from './m4-access.mjs';
 import {mountMission4Header} from './m4-mission-header.mjs?v=33';
 import {renderMission4Observations} from './m4-teacher-observations.mjs?v=1';
