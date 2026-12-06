@@ -182,3 +182,63 @@
 .ww1-album .wc-token .wc-flags img,.ww1-album .wc-drag-slip .wc-flags img{width:1.81cqw;height:1.25cqw}
 .ww1-album .wc-drag-slip{z-index:10;inset:auto;left:-2000px;top:0}
 .ww1-album .wc-verify{border-radius:.65cqw}
+
+/* Aliantzen sorrera: period textile vignettes and printed serif typography.
+   Scoped to part 2 only; the base illustration, map and answer logic are untouched. */
+.ww1-album .wa-chronology-stage{
+ --wc-type:"Times New Roman","Liberation Serif",Georgia,serif;
+ --wc-ink:#211b14;
+}
+.ww1-album .wc-paper,.ww1-album .wc-treaty-name{
+ font-family:var(--wc-type);color:var(--wc-ink);
+ font-weight:700;letter-spacing:-.018em;
+}
+.ww1-album .wc-objective{font-size:1.19cqw;line-height:1.03;letter-spacing:-.022em}
+.ww1-album .wc-signatories{font-size:1.16cqw;line-height:1.03;font-style:italic;color:#877457}
+.ww1-album .wc-signatories.wc-assigned{color:var(--wc-ink);font-style:italic}
+.ww1-album .wc-tray-content{
+ inset:5% 5% 31%;grid-template-rows:34% minmax(0,1fr);
+ gap:.12cqw;padding:.08cqw .04cqw .10cqw;
+}
+.ww1-album .wc-tray-content .wc-treaty-name{
+ font-size:1.18cqw;line-height:.98;letter-spacing:-.032em;
+ text-shadow:0 .025cqw .03cqw #37261634;
+ overflow-wrap:normal;word-break:normal;
+}
+.ww1-album .wc-tray-content .wc-treaty-name>span{display:block;white-space:nowrap}
+.ww1-album .wc-flags{gap:.22cqw;align-items:center;justify-content:center;overflow:visible}
+.ww1-album .wc-flag-fabric{
+ position:relative;display:block;flex:0 0 auto;
+ width:2.24cqw;height:1.49cqw;
+ isolation:isolate;overflow:hidden;
+ background:#d8bf93;
+ clip-path:polygon(0 3%,12% 1%,30% 3%,49% 0,68% 3%,87% 1%,100% 4%,99% 96%,85% 99%,66% 96%,49% 100%,28% 97%,12% 99%,0 96%);
+ box-shadow:inset 0 0 .11cqw #39271780;
+}
+.ww1-album .wc-flags[data-flag-count="2"] .wc-flag-fabric{width:2.62cqw;height:1.74cqw}
+.ww1-album .wc-flag-fabric:nth-child(odd){transform:rotate(-1.3deg)}
+.ww1-album .wc-flag-fabric:nth-child(even){transform:rotate(1.2deg)}
+.ww1-album .wc-flags .wc-flag-fabric img,
+.ww1-album .wc-token .wc-flags .wc-flag-fabric img,
+.ww1-album .wc-drag-slip .wc-flags .wc-flag-fabric img{
+ display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;
+ filter:saturate(1.17) contrast(1.06) brightness(1.025);border:0;box-shadow:none;
+}
+.ww1-album .wc-flag-fabric::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(103deg,#38211345 0%,transparent 13%,#fff5d52b 28%,transparent 42%,#3923122b 59%,#fff5d52b 76%,transparent 90%,#412a1840 100%),
+ repeating-linear-gradient(0deg,#39271711 0px,#39271711 .5px,transparent 1px,transparent 2px);
+ box-shadow:inset 0 0 .14cqw #513b2670,inset 0 .04cqw .04cqw #fff0c27a;
+}
+.ww1-album .wc-token,.ww1-album .wc-drag-slip{
+ grid-template-columns:44% minmax(0,1fr);gap:.32cqw;padding:.24cqw .38cqw;
+}
+.ww1-album .wc-token .wc-treaty-name,.ww1-album .wc-drag-slip .wc-treaty-name{
+ font-size:1.22cqw;line-height:1.01;letter-spacing:-.022em;
+ text-shadow:0 .025cqw .035cqw #37261630;
+}
+.ww1-album .wc-token .wc-flag-fabric,.ww1-album .wc-drag-slip .wc-flag-fabric{
+ width:2.19cqw;height:1.46cqw;
+}
+.ww1-album .wc-token .wc-flags[data-flag-count="2"] .wc-flag-fabric,
+.ww1-album .wc-drag-slip .wc-flags[data-flag-count="2"] .wc-flag-fabric{width:2.64cqw;height:1.76cqw}

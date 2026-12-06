@@ -26,14 +26,31 @@ function paper(image){
  return 'url("'+c.toDataURL("image/png")+'")';
 }
 function flagRow(t,art){
- const row=document.createElement("span");row.className="wc-flags";row.setAttribute("aria-hidden","true");
- for(const id of t.countries){const img=document.createElement("img");img.src=art.get(id).url;img.alt="";img.draggable=false;row.append(img)}
+ const row=document.createElement("span");row.className="wc-flags";row.dataset.flagCount=String(t.countries.length);row.setAttribute("aria-hidden","true");
+ for(const id of t.countries){
+  const fabric=document.createElement("span");fabric.className="wc-flag-fabric";fabric.dataset.flagCountry=id;
+  const img=document.createElement("img");img.src=art.get(id).url;img.alt="";img.draggable=false;
+  fabric.append(img);row.append(fabric);
+ }
  return row;
 }
 const signatories=t=>t.countries.map(id=>country(id).label).join(" · ");
 function treatyContent(t,art,cls){
  const content=document.createElement("span");content.className=cls;
- const label=document.createElement("span");label.className="wc-treaty-name";label.textContent=t.label;
+ const label=document.createElement("span");label.className="wc-treaty-name";
+ // Printed typography: break narrow tray titles at the same natural word boundaries
+ // as the original illustration, not through the middle of a historical name.
+ const lines={
+  enperadoreak:["Hiru","Enperadoreen","Ententea"],
+  bikoitza:["Aliantza","Bikoitza"],
+  hirukoitza:["Aliantza","Hirukoitza"],
+  franko:["Franko-","errusiar","ituna"],
+  cordiale:["Entente","Cordiale"],
+  anglo:["Anglo-","errusiar","ituna"]
+ };
+ if(cls==="wc-tray-content"){
+  for(const line of lines[t.id]){const n=document.createElement("span");n.textContent=line;label.append(n)}
+ }else label.textContent=t.label;
  content.append(flagRow(t,art),label);return content;
 }
 function dragCard(stage,overlay,event,t,art){

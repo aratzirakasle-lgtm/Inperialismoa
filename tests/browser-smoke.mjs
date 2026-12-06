@@ -560,6 +560,9 @@ try{
      await page.locator('[data-wc-source]').first().waitFor({state:'visible'});
      assert.equal(await page.locator('[data-wc-source]').count(),6);
      assert.equal(await page.locator('[data-wc-target]').count(),6);
+     assert.equal(await page.locator('.wc-tray-content .wc-flag-fabric').count(),14);
+     await page.locator('.wc-tray-content .wc-flag-fabric img').evaluateAll(async nodes=>{for(const n of nodes){await n.decode();if(n.naturalWidth!==134||n.naturalHeight!==88)throw Error('Historical flag source changed')}});
+     assert.equal(await page.locator('.wc-tray-content .wc-treaty-name').evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.parentElement.clientHeight+1)),true,'Printed treaty titles fit the cards');
      assert.equal(await page.locator('[data-wc-verify]').isDisabled(),true);
      assert.equal(await page.locator('.wc-signatories').allTextContents().then(v=>v.every(s=>s==='Sinatzaileak')),true);
      assert.equal(await page.locator('[data-wc-source]').first().getAttribute('data-wc-source'),'cordiale');
@@ -570,6 +573,7 @@ try{
        await wcSource(id).click();await wcTarget(i+1).click();
      }
      assert.equal(await page.locator('.wc-target.filled').count(),6);
+     assert.equal(await page.locator('.wc-token .wc-flag-fabric').count(),14);
      await page.locator('[data-wc-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
      await wcTarget(0).click();await wcTarget(1).click();
      await page.locator('[data-wc-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/3. ariketa gaindituta/);
