@@ -15,6 +15,7 @@ async function open(role,path,viewport={width:1365,height:900}){
  const context=await browser.newContext({viewport,reducedMotion:'reduce'});
  // Aislado del servidor: se inyectan insignias de prueba, nunca datos reales.
  const params=new URL(path,BASE).searchParams;
+ const freshWorldLogin=params.has('smoke_world_selector');
  const badges=(params.get('smoke_badges')||'').split(',').map(Number).filter(id=>id===1||id===2);
  const completedSteps=Math.min(5,Math.max(0,Number(params.get('smoke_m1_steps'))||0));
  const atlasComplete=params.has('smoke_atlas_complete');
@@ -29,7 +30,7 @@ async function open(role,path,viewport={width:1365,height:900}){
  if(!params.has('smoke_m2_closed')){
  await context.route('**/js/mission-release.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:"export const MISSION2_OPEN=true;export const MISSION2_LOCKED_TEXT='Bigarren misioa irakasleak irekiko du.';"}));
  }
- await context.addInitScript(({role,badges,completedSteps,m2Open,atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception})=>{
+ await context.addInitScript(({role,badges,completedSteps,m2Open,atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception,freshWorldLogin})=>{
    const userId=role==='teacher'?'teacher1':'student1';
    const people=[
      {id:'teacher1',display_name:'Profesor de pruebas',role:'teacher',team_id:null,class_id:'class1'},
@@ -120,12 +121,14 @@ async function open(role,path,viewport={width:1365,height:900}){
      };return obj
    };
    let authSubscriber=null;
+   let authenticated=!freshWorldLogin;
    const client={
      auth:{
-       getSession:async()=>({data:{session:{user:{id:userId}}},error:null}),
-       getUser:async()=>({data:{user:{id:userId}},error:null}),
+       getSession:async()=>({data:{session:authenticated?{user:{id:userId}}:null},error:null}),
+       getUser:async()=>({data:{user:authenticated?{id:userId}:null},error:null}),
+       signInWithPassword:async()=>{authenticated=true;return {data:{user:{id:userId}},error:null}},
        onAuthStateChange:fn=>{authSubscriber=fn;return {data:{subscription:{unsubscribe(){authSubscriber=null}}}};},
-       signOut:async()=>{authSubscriber?.('SIGNED_OUT');return {error:null}}
+       signOut:async()=>{authenticated=false;authSubscriber?.('SIGNED_OUT');return {error:null}}
      },
      from:table=>builder(table),
      rpc:async(name,args)=>{
@@ -352,11 +355,15 @@ async function open(role,path,viewport={width:1365,height:900}){
    };
    window.__smokeRpcCalls=[];
    window.supabase={createClient:()=>client};
- },{role,badges,completedSteps,m2Open:!params.has('smoke_m2_closed'),atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception});
+ },{role,badges,completedSteps,m2Open:!params.has('smoke_m2_closed'),atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception,freshWorldLogin});
  const page=await context.newPage();
  const errors=[];
  page.on('pageerror',err=>errors.push(err.message));
  await page.goto(new URL(path,BASE).href,{waitUntil:'domcontentloaded'});
+ const entry=new URL(path,BASE);
+ if(role==='student'&&!freshWorldLogin&&entry.pathname.endsWith('/index.html')&&!entry.hash){
+  await waitVisible(page,'#world-screen');await page.locator('[data-world-action="museum"]').click();
+ }
  return {page,context,errors};
 }
 async function verifyUniformCartouches(page,expected){
@@ -404,6 +411,36 @@ function verifyCardsInsideZones(page){
 }
 
 try{
+ await scenario('Selector de mundos HD tras iniciar sesión',async()=>{
+   const {page,context,errors}=await open('student','index.html?smoke_world_selector=1',{width:1672,height:941});
+   try{
+     await waitVisible(page,'#login-screen');
+     await page.locator('#login-user').fill('alumno');
+     await page.locator('#login-password').fill('prueba-simulada');
+     await page.locator('#login-submit').click();
+     await waitVisible(page,'#world-screen');
+     assert.equal(await page.locator('#app-shell').isVisible(),false);
+     const frame=page.frameLocator('.world-hd-frame');
+     await frame.locator('.base').waitFor({state:'visible'});
+     assert.deepEqual(await frame.locator('.base').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight]}),[1672,941]);
+     assert.equal(await frame.locator('.solar-layer img').count(),5);
+     assert.equal(await frame.locator('.fx').count(),2);
+     await page.locator('[data-world-action="museum"]').click();
+     await waitVisible(page,'.c-museo-stage');
+     assert.equal(await page.locator('.c-museo-portal').count(),4);
+     await page.locator('#world-back').click();
+     await waitVisible(page,'#world-screen');
+     await page.locator('[data-world-action="war"]').click();
+     await page.locator('.world-honors').click();
+     await waitVisible(page,'.world-dialog');
+     assert.match(await page.locator('.world-dialog').innerText(),/OHOREAK/);
+     await page.locator('.world-dialog button').click();
+     await page.locator('[data-world-action="back"]').click();
+     await page.locator('[data-world-action="logout"]').click();
+     await waitVisible(page,'#login-screen');
+     assert.deepEqual(errors,[]);
+   }finally{await context.close()}
+ });
  await scenario('Control de acceso: cierre durante una sesión y reapertura',async()=>{
    const {page,context,errors}=await open('student','index.html#mission1gallery');
    try{
