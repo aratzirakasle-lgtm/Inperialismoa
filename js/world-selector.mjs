@@ -1,5 +1,5 @@
 // Selector de mundos: solo presentación; la sesión y el progreso pertenecen a app.js.
-import {updateSoldierProgress} from "./ww1-soldier-progress.mjs?v=1";
+import {updateSoldierProgress} from "./ww1-soldier-progress.mjs?v=2";
 const ROOT = new URL("../assets/", import.meta.url);
 const asset = name => new URL(name,ROOT).href;
 const STYLE = `
@@ -65,11 +65,15 @@ const STYLE = `
 #world-screen .soldier-dialog .soldier-image{display:block;width:100%;height:auto;margin:auto;border-radius:4px}
 #world-screen .soldier-dialog .soldier-sheet{position:relative;container-type:inline-size}
 #world-screen .soldier-dialog .soldier-sheet[hidden],#world-screen .soldier-dialog .soldier-image[hidden],#world-screen .soldier-dialog .soldier-fallback[hidden]{display:none}
-#world-screen .soldier-sheet>.soldier-stamps{position:absolute;left:25.5%;top:53.3%;width:67.2%;height:22.15%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:1.5cqw;padding:.35cqw .65cqw;background:radial-gradient(ellipse at 30% 20%,#ead1a5 0,transparent 58%),radial-gradient(ellipse at 85% 85%,#d1a878 0,transparent 70%),#dfbb88;box-shadow:inset 0 0 1.5cqw #a9783b50;color:#503019}
+#world-screen .soldier-sheet>.soldier-stamps{position:absolute;left:25.5%;top:53.3%;width:67.2%;height:22.15%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:1.5cqw;padding:.15cqw .65cqw;background:radial-gradient(ellipse at 30% 20%,#ebcd9d 0,transparent 68%),radial-gradient(ellipse at 85% 85%,#cda36c 0,transparent 80%),#dfbb88;color:#503019;isolation:isolate}
+#world-screen .soldier-sheet>.soldier-stamps::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.38' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.48'/%3E%3C/svg%3E");background-size:18cqw;mix-blend-mode:multiply;opacity:.38}
+#world-screen .soldier-sheet>.soldier-stamps::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 1.1cqw #a9783b22;z-index:-1}
 #world-screen .soldier-stamp-slot{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;gap:.12cqw;line-height:1.1;text-align:center}
-#world-screen .soldier-earned-seal,#world-screen .soldier-empty-seal{width:12cqw;height:11.2cqw;flex:none}
-#world-screen .soldier-earned-seal{display:block;mix-blend-mode:multiply}
-#world-screen .soldier-empty-seal{width:10.4cqw;height:10.4cqw;border:2px dashed #87653d9c;border-radius:50%;box-shadow:inset 0 0 0 .45cqw #dfbb88,inset 0 0 0 .55cqw #8a653d5c;display:grid;place-items:center;margin:.4cqw 0;color:#86653f}
+#world-screen .soldier-earned-seal,#world-screen .soldier-empty-seal{width:12.3cqw;height:11.7cqw;flex:none}
+#world-screen .soldier-earned-seal{display:block;overflow:hidden;mix-blend-mode:multiply;opacity:.96;filter:contrast(1.035)}
+#world-screen .soldier-stamp-slot.is-earned .soldier-mission-label{color:#5c361f}
+#world-screen .soldier-stamp-slot.is-earned time{mix-blend-mode:multiply}
+#world-screen .soldier-empty-seal{width:10.4cqw;height:10.4cqw;border:2px dashed #87653d9c;border-radius:50%;box-shadow:inset 0 0 0 .45cqw #dfbb8840,inset 0 0 0 .55cqw #8a653d5c;display:grid;place-items:center;margin:.4cqw 0;color:#86653f}
 #world-screen .soldier-empty-seal span{font-size:2.7cqw;font-weight:bold;opacity:.5}
 #world-screen .soldier-mission-label{font-size:1.35cqw;letter-spacing:.03em}
 #world-screen .soldier-stamp-slot time{display:flex;flex-direction:column;font-size:1.13cqw;font-weight:700;color:#702b22;white-space:nowrap;line-height:1.12;font-variant-numeric:tabular-nums}

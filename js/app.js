@@ -1,5 +1,5 @@
-import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=jean-moreau2";
-import {readWarMissionCompletions} from "./ww1-soldier-progress.mjs?v=1";
+import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=jean-moreau3";
+import {readWarMissionCompletions} from "./ww1-soldier-progress.mjs?v=2";
 import {mission4Route,readMission4Completions} from './m4-access.mjs';
 import {mountMission4Header} from './m4-mission-header.mjs?v=33';
 import {renderMission4Observations} from './m4-teacher-observations.mjs?v=1';
