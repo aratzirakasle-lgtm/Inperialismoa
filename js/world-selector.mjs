@@ -47,6 +47,10 @@ const STYLE = `
 let host;
 let active=null;
 let handlers={};
+let objectURLs=[];
+let artworkGeneration=0;
+function releaseArtwork(){artworkGeneration++;for(const url of objectURLs)URL.revokeObjectURL(url);objectURLs=[];}
+async function loadSplitImage(img,parts,missing){const generation=artworkGeneration;try{const buffers=await Promise.all(parts.map(async part=>{const response=await fetch(asset(part));if(!response.ok)throw Error('Asset '+part);return response.arrayBuffer()}));if(generation!==artworkGeneration||!img.isConnected)return;const url=URL.createObjectURL(new Blob(buffers,{type:'image/webp'}));objectURLs.push(url);img.src=url;}catch{if(generation===artworkGeneration)missing();}}
 function install(){
  if(host)return host;
  const style=document.createElement("style");style.id="world-selector-style";style.textContent=STYLE;document.head.append(style);
@@ -56,7 +60,7 @@ function install(){
 const hit=(cls,label,action)=>'<button type="button" class="world-hotspot '+cls+'" data-world-action="'+action+'" aria-label="'+label+'"><span class="world-screen-sr">'+label+'</span></button>';
 function artwork(name){
  if(name==="selector-mundos")return '<iframe class="world-hd-frame" src="'+asset("selector-mundos-hd.html")+'" title="Aukeratu zure mundua" aria-hidden="true" tabindex="-1" sandbox="allow-same-origin"></iframe>';
- return '<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+asset(name+'.png')+'"><img src="'+asset(name+'.webp')+'" alt="" draggable="false"></picture>';
+ return '<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+asset(name+'.png')+'"><img src="'+asset(name+'.png')+'" alt="" draggable="false"></picture>';
 }
 function showInfo(action){
  const dialog=host.querySelector("dialog");
@@ -68,7 +72,7 @@ function showInfo(action){
 export function showWorldScreen(mode,callbacks={}){
  install();handlers=callbacks;
  if(active===mode&&!host.hidden)return;
- active=mode;host.hidden=false;
+ releaseArtwork();active=mode;host.hidden=false;
  const war=mode==="war",name=war?"lehen-mundu-gerra":"selector-mundos";
  const title=war?"Lehen Mundu Gerra · Operazio gela":"Aukeratu zure mundua";
  const targets=war?[
@@ -87,6 +91,7 @@ export function showWorldScreen(mode,callbacks={}){
    try{
     const doc=frame.contentDocument;
     if(!doc?.querySelector("main .base")){missing();return;}
+    const lamp=doc.querySelector('[data-split="lamp"]');if(lamp)void loadSplitImage(lamp,["world-hd/lamp-0.bin","world-hd/lamp-1.bin"],missing);
     if(pause.getAttribute("aria-pressed")==="true")doc.body.classList.add("paused");
    }catch{missing();}
   });
@@ -95,6 +100,7 @@ export function showWorldScreen(mode,callbacks={}){
   image.addEventListener("error",missing,{once:true});
   if(image.complete&&image.naturalWidth===0)missing();
   host.querySelector("picture").style.backgroundImage='url("'+asset(name+".png")+'")';
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)void loadSplitImage(image,[0,1,2,3].map(i=>"world-hd/war-"+i+".bin"),missing);
  }
  host.onclick=e=>{
   const action=e.target.closest("[data-world-action]")?.dataset.worldAction;
@@ -113,7 +119,7 @@ export function showWorldScreen(mode,callbacks={}){
  };
  host.querySelector("h1").focus({preventScroll:true});
 }
-export function hideWorldScreen(){if(host){host.querySelector("dialog[open]")?.close();host.hidden=true;host.replaceChildren();active=null;}}
+export function hideWorldScreen(){if(host){host.querySelector("dialog[open]")?.close();host.hidden=true;host.replaceChildren();releaseArtwork();active=null;}}
 export function mountWorldReturn(onClick){
  install();
  document.getElementById("world-back")?.remove();
