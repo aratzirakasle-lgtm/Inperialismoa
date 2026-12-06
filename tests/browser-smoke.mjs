@@ -459,6 +459,33 @@ try{
      assert.deepEqual(errors,[]);
    }finally{await context.close()}
  });
+ await scenario('Vista docente: recorrido completo de los mundos sin cerrar sesión',async()=>{
+   const {page,context,errors}=await open('teacher','index.html',{width:1672,height:941});
+   try{
+     await waitVisible(page,'#teacher-preview-worlds');
+     await page.locator('#teacher-preview-worlds').click();
+     await waitVisible(page,'#world-screen');
+     assert.equal(await page.locator('#app-shell').isVisible(),false);
+     assert.equal(await page.locator('#world-screen h1').first().textContent(),'Aukeratu zure mundua');
+     await page.locator('[data-world-action="war"]').click();
+     assert.equal(await page.locator('#world-screen h1').first().textContent(),'Lehen Mundu Gerra · Operazio gela');
+     await page.locator('#world-screen picture img').evaluate(img=>img.decode());
+     await page.locator('#world-screen #cta').click();
+     await waitVisible(page,'.world-dialog');
+     assert.match(await page.locator('.world-dialog').innerText(),/OHOREAK/);
+     await page.locator('.world-dialog button').click();
+     await page.locator('[data-world-action="back"]').click();
+     await page.locator('[data-world-action="museum"]').click();
+     await waitVisible(page,'.c-museo-stage');
+     await page.locator('#world-back').click();
+     await page.locator('[data-world-action="war"]').click();
+     assert.match(await page.locator('[data-world-action="logout"]').innerText(),/Irakaslearen panelera/);
+     await page.locator('[data-world-action="logout"]').click();
+     await waitVisible(page,'#teacher-preview-worlds');
+     assert.equal(await page.locator('#login-screen').isVisible(),false);
+     assert.deepEqual(errors,[]);
+   }finally{await context.close()}
+ });
  await scenario('Control de acceso: cierre durante una sesión y reapertura',async()=>{
    const {page,context,errors}=await open('student','index.html#mission1gallery');
    try{
