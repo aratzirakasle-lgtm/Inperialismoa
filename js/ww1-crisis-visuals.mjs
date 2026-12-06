@@ -10,12 +10,34 @@ const A={
  independentzia:asset("ww1-bolbora/maroko-hd.svg")
 };
 function img(src,cls){const i=document.createElement("img");i.src=src;i.className=cls;i.alt="";i.draggable=false;i.decoding="async";return i}
+function cloth(src,corner=false){
+ const n=document.createElement("span");n.className="wb-cloth"+(corner?" wb-cloth-corner":"");
+ n.append(img(src,"wb-flag"));return n;
+}
 export function crisisVignette(id){
  const v=document.createElement("span");v.className="wb-vignette";v.setAttribute("aria-hidden","true");v.dataset.visual=id;
- if(id==="austria"||id==="independentzia"){v.append(img(A[id],"wb-flag"));return v}
- if(id==="anexioa"){v.append(img(A.anexioa,"wb-cutout wb-cartoon"),img(A.austria,"wb-flag wb-corner-flag"));return v}
- if(id==="kanporatzea"){v.append(img(A.liga,"wb-cutout wb-expulsion"));return v}
- if(A[id])v.append(img(A[id],"wb-cutout"));return v;
+ const picture=document.createElement("span");picture.className="wb-visual-field";
+ v.append(picture);
+ if(id==="austria"||id==="independentzia"){picture.append(cloth(A[id]));return v}
+ if(id==="anexioa"){picture.append(img(A.anexioa,"wb-cutout wb-cartoon"),cloth(A.austria,true));return v}
+ if(id==="kanporatzea"){picture.append(img(A.liga,"wb-cutout wb-expulsion"));return v}
+ if(A[id])picture.append(img(A[id],"wb-cutout"));return v;
+}
+// Balanced line breaks, with all labels retaining their exact wording.
+const LINES=Object.freeze({
+ austria:["Austria-Hungariar","Inperioak"],
+ gilen:["Gilen II.ak"],
+ liga:["Balkanetako","Ligak"],
+ anexioa:["Bosnia-Herzegovina","anexionatzea"],
+ kanporatzea:["Otomandar Inperioa","kanporatzea"],
+ independentzia:["Marokoren","independentzia"]
+});
+export function crisisLabel(item){
+ const n=document.createElement("span");n.className="wb-illustrated-label";
+ for(const line of LINES[item.id]||[item.label]){
+  const row=document.createElement("span");row.textContent=line;n.append(row);
+ }
+ return n;
 }
 
 // Warm the cache before the selector is opened; no network dependency beyond our repository.

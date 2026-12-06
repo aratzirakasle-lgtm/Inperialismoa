@@ -1,6 +1,6 @@
 import {QUESTIONS,emptyState,cleanState,choose,place,unplace,ready,verify as check,statement} from "./ww1-crisis-1906-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
-import {crisisVignette,preloadCrisisVignettes} from "./ww1-crisis-visuals.mjs?v=2";
+import {crisisVignette,crisisLabel,preloadCrisisVignettes} from "./ww1-crisis-visuals.mjs?v=3";
 const artwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
 const W=1648,H=928,KEY="inperialismoa:ww1:bolbora:1906:v1:";
 const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
@@ -68,7 +68,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   for(const item of QUESTIONS[key]){
    const b=button("wb-illustrated-option",item.label);b.dataset.wbOption=item.id;b.dataset.wbOptionKey=key;
    b.setAttribute("aria-pressed",String(state[key]===item.id));b.classList.toggle("selected",state[key]===item.id);
-   b.append(crisisVignette(item.id),element("span","wb-illustrated-label",item.label));
+   b.append(crisisVignette(item.id),crisisLabel(item));
    b.addEventListener("click",()=>{closeMenu(true);change(key,item.id)});
    options.append(b);
   }

@@ -588,11 +588,15 @@ try{
      assert.equal(await page.locator('[data-wb-verify]').isDisabled(),true);
      await page.locator('[data-wb-choice="actor"]').click();
      assert.equal(await page.locator('.wb-illustrated-option').count(),3);
+     assert.equal(await page.locator('.wb-illustrated-option .wb-visual-field').count(),3);
+     assert.equal(await page.locator('.wb-illustrated-option .wb-cloth').count(),1);
      await page.locator('.wb-illustrated-option img').evaluateAll(async nodes=>{for(const n of nodes){await n.decode();if(Math.max(n.naturalWidth,n.naturalHeight)<180)throw Error('Actor illustration still uses the miniature');const a=n.getBoundingClientRect(),p=n.parentElement.getBoundingClientRect();if(a.width<=0||a.height<=0||a.left<p.left-1||a.right>p.right+1||a.bottom>p.bottom+1)throw Error('Actor illustration does not fit')}});
      assert.equal(await page.locator('.wb-illustrated-label').evaluateAll(nodes=>nodes.every(n=>n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1)),true,'Actor labels fit');
      await page.locator('[data-wb-option="austria"]').click();
      await page.locator('[data-wb-choice="action"]').click();
      assert.equal(await page.locator('.wb-illustrated-option').count(),3);
+     assert.equal(await page.locator('.wb-illustrated-option .wb-visual-field').count(),3);
+     assert.equal(await page.locator('.wb-illustrated-option .wb-cloth').count(),2);
      await page.locator('.wb-illustrated-option img').evaluateAll(async nodes=>{for(const n of nodes){await n.decode();if(Math.max(n.naturalWidth,n.naturalHeight)<180)throw Error('Action illustration still uses the miniature');const a=n.getBoundingClientRect(),p=n.parentElement.getBoundingClientRect();if(a.width<=0||a.height<=0||a.left<p.left-1||a.right>p.right+1||a.bottom>p.bottom+1)throw Error('Action illustration does not fit')}});
      assert.equal(await page.locator('.wb-illustrated-label').evaluateAll(nodes=>nodes.every(n=>n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1)),true,'Action labels fit');
      await page.keyboard.press('Escape');
