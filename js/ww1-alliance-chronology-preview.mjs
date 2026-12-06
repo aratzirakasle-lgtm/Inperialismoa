@@ -44,7 +44,7 @@ function dragCard(stage,overlay,event,t,art){
 }
 export function showAllianceChronologyPreview(root,{scope=null,preview=false,onBack,onExit}={}){
  const stage=document.createElement("div");stage.className="wa-static-stage wa-alliance-stage wa-chronology-stage";
- const image=document.createElement("img");image.className="wa-static-art";image.alt="Soldadu baten egunkaria · 1. misioa · 3. ariketa · 2. atala · Aliantzen sorrera. Bi kronologia diplomatiko eta sei hitzarmen.";image.draggable=false;
+ const image=document.createElement("img");image.className="wa-static-art";image.alt="Soldadu baten egunkaria · 1. misioa · 3. ariketa · 2. atala · Aliantzen sorrera. Bi kronologia diplomatiko eta sei hitzarmen.";image.draggable=false;image.hidden=true;
  const overlay=document.createElement("div");overlay.className="wa-static-overlay wc-overlay";overlay.hidden=true;
  stage.append(image,overlay);
  const bar=document.createElement("footer");bar.className="wr-toolbar wa-chronology-toolbar";
@@ -125,7 +125,8 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
    stage.style.setProperty("--wc-paper",paper(image));
    for(const {b,t} of sources)b.append(treatyContent(t,art,"wc-tray-content"));
   }catch{message="Hitzarmenak ezin izan dira kargatu.";render();return}
-  loaded=true;overlay.hidden=false;render();
+  // Reveal the artwork only with its answer-covering overlay already prepared.
+  loaded=true;render();overlay.hidden=false;image.hidden=false;
   const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};
   if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance);
  };
