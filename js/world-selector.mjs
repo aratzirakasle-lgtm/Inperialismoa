@@ -82,6 +82,7 @@ export function showWorldScreen(mode,callbacks={}){
 }
 export function hideWorldScreen(){if(host){host.querySelector("dialog[open]")?.close();host.hidden=true;active=null;}}
 export function mountWorldReturn(onClick){
+ install();
  document.getElementById("world-back")?.remove();
  const target=document.querySelector(".c-museo-toolbar-actions")||document.querySelector("#view");
  if(!target)return;
