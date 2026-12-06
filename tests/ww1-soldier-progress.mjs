@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {warMissionStamps,soldierStampsMarkup} from "../js/ww1-soldier-progress.mjs";
+const rows=[{mission_id:2,completed_at:"2026-12-06T16:30:45Z"},{mission_id:2,completed_at:"2026-12-06T17:30:45Z"},{mission_id:3,completed_at:"invalid"},{mission_id:5,completed_at:"2026-12-06T16:30:45Z"}];
+assert.equal(warMissionStamps([]).filter(x=>x.stamp).length,0);
+const result=warMissionStamps(rows);
+assert.equal(result.filter(x=>x.stamp).length,1);
+assert.equal(result[1].stamp.time,"17:30:45");
+assert.equal(result[1].stamp.iso,"2026-12-06T16:30:45.000Z");
+const markup=soldierStampsMarkup(rows);
+assert.equal((markup.match(/is-pending/g)||[]).length,3);
+assert.equal((markup.match(/is-earned/g)||[]).length,1);
+assert.match(markup,/17:30:45 h/);
+console.log("WWI soldier stamps: OK");

@@ -1,4 +1,5 @@
 // Selector de mundos: solo presentación; la sesión y el progreso pertenecen a app.js.
+import {updateSoldierProgress} from "./ww1-soldier-progress.mjs?v=1";
 const ROOT = new URL("../assets/", import.meta.url);
 const asset = name => new URL(name,ROOT).href;
 const STYLE = `
@@ -62,7 +63,22 @@ const STYLE = `
 #world-screen .world-dialog.soldier-dialog{width:min(96vw,calc((100dvh - 112px) * 1.4133),1491px);max-width:96vw;max-height:96dvh;padding:12px;overflow:auto;background:#18130e;border-color:#bc995b;box-shadow:0 12px 50px #000b}
 #world-screen .soldier-dialog h2{font-size:clamp(15px,2vw,24px);margin:0 0 8px;letter-spacing:.04em}
 #world-screen .soldier-dialog .soldier-image{display:block;width:100%;height:auto;margin:auto;border-radius:4px}
-#world-screen .soldier-dialog .soldier-image[hidden],#world-screen .soldier-dialog .soldier-fallback[hidden]{display:none}
+#world-screen .soldier-dialog .soldier-sheet{position:relative;container-type:inline-size}
+#world-screen .soldier-dialog .soldier-sheet[hidden],#world-screen .soldier-dialog .soldier-image[hidden],#world-screen .soldier-dialog .soldier-fallback[hidden]{display:none}
+#world-screen .soldier-sheet>.soldier-stamps{position:absolute;left:25.5%;top:53.3%;width:67.2%;height:22.15%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:1.5cqw;padding:.35cqw .65cqw;background:radial-gradient(ellipse at 30% 20%,#ead1a5 0,transparent 58%),radial-gradient(ellipse at 85% 85%,#d1a878 0,transparent 70%),#dfbb88;box-shadow:inset 0 0 1.5cqw #a9783b50;color:#503019}
+#world-screen .soldier-stamp-slot{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;gap:.12cqw;line-height:1.1;text-align:center}
+#world-screen .soldier-earned-seal,#world-screen .soldier-empty-seal{width:12cqw;height:11.2cqw;flex:none}
+#world-screen .soldier-earned-seal{display:block;mix-blend-mode:multiply}
+#world-screen .soldier-empty-seal{width:10.4cqw;height:10.4cqw;border:2px dashed #87653d9c;border-radius:50%;box-shadow:inset 0 0 0 .45cqw #dfbb88,inset 0 0 0 .55cqw #8a653d5c;display:grid;place-items:center;margin:.4cqw 0;color:#86653f}
+#world-screen .soldier-empty-seal span{font-size:2.7cqw;font-weight:bold;opacity:.5}
+#world-screen .soldier-mission-label{font-size:1.35cqw;letter-spacing:.03em}
+#world-screen .soldier-stamp-slot time{display:flex;flex-direction:column;font-size:1.13cqw;font-weight:700;color:#702b22;white-space:nowrap;line-height:1.12;font-variant-numeric:tabular-nums}
+#world-screen .soldier-pending-text{font-size:1.12cqw;color:#75512e;letter-spacing:.03em}
+#world-screen .soldier-sheet>.soldier-progress-count{position:absolute;left:40.9%;top:77%;width:35.8%;height:4%;display:grid;place-items:center;background:linear-gradient(90deg,#79351f,#63291c 50%,#79351f);color:#f7d995;font-size:2.15cqw;line-height:1;letter-spacing:.045em;font-weight:700;text-shadow:0 1px 2px #35130a;white-space:nowrap}
+#world-screen .soldier-fallback .soldier-stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;container-type:inline-size}
+#world-screen .soldier-fallback .soldier-empty-seal,#world-screen .soldier-fallback .soldier-earned-seal{width:16cqw;height:16cqw}
+#world-screen .soldier-fallback .soldier-mission-label,#world-screen .soldier-fallback .soldier-pending-text,#world-screen .soldier-fallback .soldier-stamp-slot time{font-size:2cqw}
+#world-screen .soldier-fallback .soldier-progress-count{display:block;text-align:center;margin:12px 0;font-weight:bold}
 #world-screen .soldier-dialog .soldier-fallback{color:#362513;background:#e4cda2;padding:clamp(12px,3vw,32px);border:2px solid #9a7441;text-align:left;border-radius:4px}
 #world-screen .soldier-fallback h3{margin:0 0 10px;color:inherit}
 #world-screen .soldier-fallback dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
@@ -105,11 +121,13 @@ function showInfo(action){
  if(action==="honors"){title.textContent="OHOREAK";body.innerHTML='<p>0 / 4 misio osatuta</p><div class="world-honor-list" aria-label="Lau ohore lortzeko"><span>♢</span><span>♢</span><span>♢</span><span>♢</span></div><p>Misioak osatutakoan, hemen agertuko dira lortutako ohoreak.</p>'}
  else if(action==="helmet"){
   title.textContent="KASKOA · SOLDADUAREN FITXA";
-  body.innerHTML='<img class="soldier-image" hidden alt="Jean Moreauren soldaduaren fitxa: Frantzia, 21 urte, 1914; lau misioen zigiluen diseinuaren aurrebista."><section class="soldier-fallback"><h3>Jean Moreau · Soldaduaren fitxa</h3><p>Frantzia · 21 urte · 1914</p><dl><div><dt>Jaioterria</dt><dd>Reims</dd></div><div><dt>Lanbidea</dt><dd>Mekanika-ikaslea</dd></div><div><dt>Erregimentua</dt><dd>47. infanteria-erregimentua</dd></div><div><dt>Mobilizazio-data</dt><dd>1914ko abuztuaren 2a</dd></div><div><dt>Egoera</dt><dd>Mobilizatua</dd></div><div><dt>Altuera</dt><dd>1,74 m</dd></div></dl><h3>Misioen aurrerapena</h3><div class="world-honor-list" aria-label="Lau misio"><span>1. misioa</span><span>2. misioa</span><span>3. misioa</span><span>4. misioa</span></div><p class="soldier-load-status" role="status">Fitxaren irudia kargatzen…</p></section><p class="soldier-caption">Fikziozko pertsonaia · Misioen zigiluak diseinuaren adibideak dira, ez benetako aurrerapena.</p>';
-  const img=body.querySelector(".soldier-image"),fallback=body.querySelector(".soldier-fallback"),status=body.querySelector(".soldier-load-status");
-  img.addEventListener("load",()=>{img.hidden=false;fallback.hidden=true;},{once:true});
-  img.addEventListener("error",()=>{img.hidden=true;fallback.hidden=false;status.textContent="Fitxaren irudia ezin izan da kargatu.";},{once:true});
+  body.innerHTML='<div class="soldier-sheet" hidden><img class="soldier-image" alt="Jean Moreauren soldaduaren fitxa: Frantzia, 21 urte, 1914. Misioen benetako aurrerapena behean."><div class="soldier-stamps" aria-label="Misioen zigiluak"></div><div class="soldier-progress-count" role="status"></div></div><section class="soldier-fallback"><h3>Jean Moreau · Soldaduaren fitxa</h3><p>Frantzia · 21 urte · 1914</p><dl><div><dt>Jaioterria</dt><dd>Reims</dd></div><div><dt>Lanbidea</dt><dd>Mekanika-ikaslea</dd></div><div><dt>Erregimentua</dt><dd>47. infanteria-erregimentua</dd></div><div><dt>Mobilizazio-data</dt><dd>1914ko abuztuaren 2a</dd></div><div><dt>Egoera</dt><dd>Mobilizatua</dd></div><div><dt>Altuera</dt><dd>1,74 m</dd></div></dl><h3>Misioen aurrerapena</h3><div class="soldier-stamps" aria-label="Misioen zigiluak"></div><div class="soldier-progress-count" role="status"></div><p class="soldier-load-status" role="status">Fitxaren irudia kargatzen…</p></section><p class="soldier-caption">Fikziozko pertsonaia · Aurrerapena kargatzen…</p>';
+  const img=body.querySelector(".soldier-image"),sheet=body.querySelector(".soldier-sheet"),fallback=body.querySelector(".soldier-fallback"),status=body.querySelector(".soldier-load-status");
+  updateSoldierProgress(body,[],"loading");
+  img.addEventListener("load",()=>{sheet.hidden=false;fallback.hidden=true;},{once:true});
+  img.addEventListener("error",()=>{sheet.hidden=true;fallback.hidden=false;status.textContent="Fitxaren irudia ezin izan da kargatu.";},{once:true});
   img.src=asset("soldaduaren_fitxa_militarra.png");
+  Promise.resolve().then(()=>handlers.readWarProgress?.()??[]).then(rows=>{if(sheet.isConnected)updateSoldierProgress(body,rows);}).catch(()=>{if(sheet.isConnected)updateSoldierProgress(body,[],"error");});
  }
  else{title.textContent=action.slice(-1)+". misioa";body.textContent="Misio hau prestatzen ari gara. Oraindik ez dago eskuragarri."}
  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");

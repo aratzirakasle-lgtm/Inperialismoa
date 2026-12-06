@@ -448,6 +448,11 @@ try{
      assert.match(await page.locator('.world-dialog h2').innerText(),/SOLDADUAREN FITXA/);
      assert.equal(await page.locator('.world-dialog.soldier-dialog').count(),1);
      assert.match(await page.locator('.world-dialog .soldier-image').getAttribute('src'),/soldaduaren_fitxa_militarra\.png$/);
+     await page.locator('.soldier-image').evaluate(img=>img.decode());
+     await waitVisible(page,'.soldier-sheet');
+     assert.equal(await page.locator('.soldier-sheet .soldier-stamp-slot.is-pending').count(),4);
+     assert.equal(await page.locator('.soldier-sheet .soldier-earned-seal').count(),0);
+     assert.equal(await page.locator('.soldier-sheet .soldier-stamp-slot time').count(),0);
      await page.locator('.world-dialog button').click();
      await page.locator('#world-screen #helmet').focus();
      await page.keyboard.press('Enter');
