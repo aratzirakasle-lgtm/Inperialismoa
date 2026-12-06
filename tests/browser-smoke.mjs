@@ -473,28 +473,33 @@ try{
      assert.match(await page.locator('.world-dialog').innerText(),/OHOREAK/);
      await page.locator('.world-dialog button').click();
      await page.locator('[data-world-action="mission1"]').click();
-     await waitVisible(page,'.ww1-album');
-     assert.equal(await page.locator('.ww1-album [data-card]').count(),6);
-     assert.equal(await page.locator('.ww1-album [data-slot]').count(),6);
-     assert.equal(await page.locator('.ww1-album [data-verify]').isDisabled(),true);
-     const correct=['bateratzea','industria','lehia','gerra','lurraldeak','errebantxismoa'];
-     const wrong=['gerra','industria','lehia','bateratzea','lurraldeak','errebantxismoa'];
-     for(const [i,id] of wrong.entries()){
-       await page.locator('.ww1-album [data-card="'+id+'"]').click();
-       await page.locator('.ww1-album [data-slot="'+i+'"]').click();
+     await waitVisible(page,'.wr-verify');
+     await page.locator('.wa-static-art').evaluate(async img=>{await img.decode();assertImage(img);function assertImage(i){if(i.naturalWidth!==1672||i.naturalHeight!==941)throw Error('Incorrect approved art')}});
+     assert.equal(await page.locator('.wr-source').count(),7);
+     assert.equal(await page.locator('.wr-target').count(),7);
+     assert.equal(await page.locator('.wr-verify').isDisabled(),true);
+     const source=(kind,id)=>page.locator('.wr-source[data-kind="'+kind+'"][data-source="'+id+'"]');
+     const target=(kind,i)=>page.locator('.wr-target[data-kind="'+kind+'"][data-target="'+i+'"]');
+     await source('chrono','lurraldeak').dragTo(target('chrono',0));
+     assert.match(await target('chrono',0).getAttribute('aria-label'),/Alsazia/);
+     for(const [i,id] of ['bateratzea','errebantxismoa','industria'].entries()){
+       await source('chrono',id).click();await target('chrono',i+1).click();
      }
-     await page.locator('.ww1-album [data-verify]').click();
-     assert.match(await page.locator('.wa-message').innerText(),/Ez da zuzena/);
-     await page.locator('.ww1-album [data-slot="0"]').click();
-     await page.locator('.ww1-album [data-slot="3"]').click();
-     await page.locator('.ww1-album [data-verify]').click();
-     assert.match(await page.locator('.wa-message').innerText(),/Proba gaindituta/);
+     for(const [i,id] of ['potentzia','mendekua','lehia'].entries()){
+       await source('chain',id).click();await target('chain',i).click();
+     }
+     await page.locator('.wr-verify').click();
+     assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await target('chrono',0).click();await target('chrono',1).click();
+     await page.locator('.wr-verify').click();
+     assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
      await page.locator('.ww1-album [data-close]').click();
      assert.equal(await page.locator('.ww1-album').count(),0);
      await page.locator('[data-world-action="mission1"]').click();
-     for(const [i,id] of correct.entries())assert.equal(await page.locator('.ww1-album [data-slot="'+i+'"]').innerText(),await page.locator('.ww1-album [data-card="'+id+'"] span').last().innerText());
+     await waitVisible(page,'.wr-verify');
+     assert.equal(await page.locator('.wr-target.filled').count(),7);
      await page.locator('.ww1-album [data-reset]').click();
-     assert.equal(await page.locator('.ww1-album [data-verify]').isDisabled(),true);
+     assert.equal(await page.locator('.wr-verify').isDisabled(),true);
      await page.locator('.ww1-album [data-close]').click();
      await page.locator('#world-screen #helmet').click();
      await waitVisible(page,'.soldier-sheet');

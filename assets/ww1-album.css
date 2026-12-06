@@ -1,245 +1,58 @@
-/* Concepto A · Oroitzapenen albuma. Composición del arte aprobado, elementos reales y accesibles. */
+/* Approved 1672 × 941 artwork; no recreation. All exercise elements use the
+   same scaled scene coordinates, including tablets and smaller screens. */
 #world-screen:has(>.ww1-album)>:not(.ww1-album){display:none!important}
-#world-screen .ww1-album{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;overflow:auto;background:#29180d url("./atlas-madera-referencia-hd.webp") center/cover;color:#28180e;font-family:Georgia,"Times New Roman",serif}
-.ww1-album .wa-book{container-type:inline-size;width:min(100vw,177.7778dvh);aspect-ratio:16/9;display:grid;grid-template-columns:18% 82%;position:relative;overflow:hidden;border:clamp(3px,.5vw,9px) solid #5b3318;border-radius:clamp(5px,1vw,17px);box-shadow:inset 0 0 0 2px #b0844c,0 12px 35px #0e0907;background:#34251d}
-.ww1-album button{font:inherit;cursor:pointer;color:inherit;letter-spacing:normal;text-transform:none;box-shadow:none}
-.ww1-album button:focus-visible{outline:3px solid #12669e;outline-offset:3px;z-index:3}
-.ww1-album button:disabled{cursor:default}
-.ww1-album .wa-leather{min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:.45cqw;padding:.7cqw .65cqw .6cqw;background:repeating-linear-gradient(45deg,#ffffff06 0 1px,transparent 1px 3px),radial-gradient(ellipse at 30% 22%,#26323a,#151b20 67%,#0e1114);border:2px solid #94643d;box-shadow:inset 0 0 0 4px #1b1b19,inset 0 0 18px #000;z-index:1}
-.ww1-album .wa-leather:after{position:absolute;content:"";right:-.45cqw;top:15%;bottom:3%;width:1.55cqw;z-index:5;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2.0cqw,#3b2113 2.0cqw 2.1cqw,#b8915b 2.1cqw 2.3cqw,#4c2b17 2.3cqw 2.55cqw,transparent 2.55cqw 4.1cqw);filter:drop-shadow(2px 2px 1px #321b12)}
-.ww1-album .wa-brand{width:100%;text-align:center;line-height:1.03;font-weight:700;color:#efd2a1;font-size:1.8cqw;padding:.75cqw .1cqw .65cqw;border:2px dashed #a77640;outline:1px solid #654525;outline-offset:3px;background:linear-gradient(140deg,#25343a,#111b23);box-shadow:0 3px 8px #0008;text-shadow:0 1px 2px #000}
-.ww1-album .wa-brand em{display:block;color:#ecd1aa;font-family:"Marck Script",Georgia,serif;font-size:1.65cqw;font-weight:400;margin-top:.36cqw}
-@font-face{font-family:"Marck Script";src:url("./MarckScript-Regular.ttf") format("truetype");font-display:swap}
-.ww1-album .wa-photo{padding:.62cqw;background:#e7ce9e url("./m3-jury/textura-papel.webp") center/cover;border:1px solid #ba9562;border-radius:3px;box-shadow:2px 5px 8px #3a201878;position:relative}
-.ww1-album .wa-photo-art{aspect-ratio:11/15;background:url("./ww1-album-portraits.webp") 0 center/300% 100% no-repeat;filter:sepia(.14) contrast(1.05);border:1px solid #9a7d57}
-.ww1-album .wa-jean{width:74%;transform:rotate(-7deg);margin:.45cqw 0 .45cqw}
-.ww1-album .wa-bismarck{transform:rotate(-6deg);align-self:center;z-index:0}
-.ww1-album .wa-bismarck .wa-photo-art{background-position:50% center}
-.ww1-album .wa-industry{transform:rotate(6deg);align-self:center}
-.ww1-album .wa-industry .wa-photo-art{background-position:100% center}
-.ww1-album .wa-mission{text-align:center;width:100%;padding:.55cqw .2cqw;background:linear-gradient(135deg,#edd7ad,#caa069);border:1px solid #b18a57;box-shadow:0 3px 6px #0008;transform:rotate(-1.5deg);line-height:1.03;font-size:1.64cqw;color:#231408}
-.ww1-album .wa-mission small{display:block;font-size:1.3cqw;margin-top:.3cqw}
-.ww1-album .wa-nav{width:100%;display:flex;flex-direction:column;gap:.18cqw;margin-top:.2cqw;flex:1;justify-content:center}
-.ww1-album .wa-nav-item{display:flex;align-items:center;gap:.42cqw;line-height:1.12;font-size:1.12cqw;min-height:2.55cqw;padding:.18cqw .2cqw;color:#cbbda3;border-bottom:1px solid #92714d44;position:relative}
-.ww1-album .wa-nav-item.active{color:#24190e;font-weight:700;background:linear-gradient(90deg,#ffedb9,#e0bd79);clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%)}
-.ww1-album .wa-number{width:2.15cqw;height:2.15cqw;flex:0 0 2.15cqw;display:grid;place-items:center;font-size:1.4cqw;font-weight:700;background:#9c8b73;border:1px solid #b39c76;border-radius:50%;color:#302820}
-.ww1-album .active .wa-number{background:#ffefb9;border:2px solid #272017}
-.ww1-album .wa-return{width:100%;border:1px solid #93734d;background:#251c15;color:#efdbb3;padding:.32cqw .2cqw;font-size:.95cqw;border-radius:3px}
-.ww1-album .wa-page{position:relative;min-width:0;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:.65cqw;padding:1.05cqw 1.5cqw .55cqw 1.5cqw;background:radial-gradient(ellipse at 50% 45%,#fff5da55 40%,#87582d35 100%),url("./m3-jury/textura-papel.webp") center/cover,#ead4a6;box-shadow:inset 0 0 1.1cqw #80501e,inset 0 0 0 .42cqw #c8a06b;border-radius:.9cqw 1.2cqw 1.2cqw .7cqw;overflow:hidden}
-.ww1-album .wa-header{display:grid;grid-template-columns:1fr 30%;gap:.9cqw;align-items:start}
-.ww1-album .wa-header h1{margin:0;display:flex;gap:.85cqw;align-items:center;min-width:0;background:linear-gradient(135deg,#fff1cead,#e0bf8c60);box-shadow:0 .2cqw .35cqw #61432350;padding:.5cqw .55cqw .72cqw;color:#10273b;font-size:3.62cqw;line-height:1.03;white-space:nowrap;font-weight:700;text-shadow:0 1px #ffefce;border-bottom:2px solid #a87b47}
-.ww1-album .wa-title-number{display:grid;place-items:center;width:4.7cqw;height:4.7cqw;flex:0 0 4.7cqw;background:#51565a;border:2px solid #323537;border-radius:50%;color:#f2e4c4;text-shadow:1px 1px 2px #111;font-size:3.5cqw;box-shadow:inset 0 0 0 .2cqw #a29a8c}
-.ww1-album .wa-title-text{position:relative}
-.ww1-album .wa-title-text:after{content:"";position:absolute;left:8%;right:3%;height:.38cqw;bottom:-.4cqw;background:#96271e;transform:rotate(-.6deg);clip-path:polygon(0 30%,100% 0,99% 100%,2% 90%)}
-.ww1-album .wa-progress{background:linear-gradient(130deg,#f3e1bd,#ddbd85);border:1px solid #b49465;padding:.85cqw .75cqw .75cqw;box-shadow:0 .22cqw .4cqw #62401c45;font-size:1.45cqw;transform:rotate(.4deg)}
-.ww1-album .wa-progress>div{display:flex;gap:.5cqw;align-items:center;justify-content:space-between;margin-top:.3cqw}
-.ww1-album .wa-dots{display:flex;gap:.27cqw}
-.ww1-album .wa-progress-dot{border:.12cqw solid #2e2016;width:1.5cqw;height:1.5cqw;border-radius:50%}
-.ww1-album .wa-progress-dot.current{background:#8c171a}
-.ww1-album .wa-instruction h2{color:#112b40;font-family:"Marck Script",Georgia,serif;font-size:3.05cqw;line-height:1;margin:0 0 .32cqw .6cqw;font-weight:400;display:flex;align-items:center;gap:.6cqw}
-.ww1-album .wa-instruction h2 span{color:#902f28;font-family:Georgia,serif;font-size:3.5cqw;line-height:.9}
-.ww1-album .wa-instruction p{margin:0 4cqw 0 5.2cqw;font-size:1.65cqw;line-height:1.22;color:#291c12;padding:.42cqw .5cqw;background:linear-gradient(90deg,#c59f6838,#efd5a1aa,#c59f6838);box-shadow:0 2px 3px #8d5d302b;text-align:center}
-.ww1-album .wa-board{min-height:0;display:grid;grid-template-columns:15% 29% 7% 29% 16%;justify-content:space-between;align-items:center;gap:.15cqw;padding:.6cqw .22cqw 0 .35cqw}
-.ww1-album .wa-group{height:94%;min-height:0;display:grid;grid-template-rows:auto 1fr;border:2px solid #88a6b0;background:linear-gradient(135deg,#d9e8e699,#f5e6c6d9);border-radius:.7cqw;box-shadow:inset 0 0 0 .27cqw #c7d7d0,0 .3cqw .55cqw #553a214f;overflow:hidden}
-.ww1-album .wa-group.wa-fr{border-color:#b78376;background:linear-gradient(135deg,#ead1c299,#f5e6c6d9);box-shadow:inset 0 0 0 .27cqw #e3bdb0,0 .3cqw .55cqw #553a214f}
-.ww1-album .wa-group h2{margin:0;display:flex;align-items:center;justify-content:center;gap:.4cqw;background:linear-gradient(120deg,#9ebbc9,#b6ccd8);color:#152f42;padding:.65cqw .35cqw;line-height:1.04;font-size:2.13cqw;text-align:center;font-weight:700;overflow-wrap:normal}
-.ww1-album .wa-group h2 span{font-size:2.6cqw;flex:0 0 2.6cqw;line-height:1}
-.ww1-album .wa-fr h2{background:linear-gradient(120deg,#d6a39c,#e9c7bc);color:#691f20}
-.ww1-album .wa-slots{display:grid;grid-template-rows:repeat(3,1fr);gap:.65cqw;padding:.9cqw .65cqw .85cqw;min-height:0}
-.ww1-album .wa-slot{min-height:0;border:2px dashed #80766a;background:#fff9e42e;border-radius:.65cqw;color:#271c13;font-size:1.42cqw;font-weight:700;padding:.2cqw .4cqw;line-height:1.12}
-.ww1-album .wa-fr .wa-slot{border-color:#9c7566}
-.ww1-album .wa-slot.filled{background:linear-gradient(135deg,#f5e5bb,#d8b77c);border-style:solid;border-color:#a47f4e;box-shadow:0 .1cqw .2cqw #74502c50}
-.ww1-album .wa-slot.selected,.ww1-album .wa-card.selected{outline:3px solid #295d78;outline-offset:2px}
-.ww1-album .wa-slot:not(:disabled):hover{background-color:#d4be91a0}
-.ww1-album .wa-arrow{font-size:4.2cqw;color:#765234;text-align:center;line-height:1}
-.ww1-album .wa-bottom{display:grid;grid-template-columns:15% 68% 15%;gap:1%;align-items:center;min-width:0;padding:.3cqw .25cqw 0}
-.ww1-album .wa-deck-label{position:relative;padding:.75cqw .3cqw;text-align:center;font-size:1.65cqw;font-weight:700;transform:rotate(-7deg);background:linear-gradient(130deg,#e7c686,#d7ad6c);border:1px solid #b38a50;box-shadow:0 .15cqw .3cqw #84614066;line-height:1.13}
-.ww1-album .wa-deck-label small{display:block;font-size:1.2cqw;font-weight:400}
-.ww1-album .wa-deck-label span{position:absolute;bottom:-1.6cqw;right:0;font-size:3.5cqw;line-height:1;color:#952c20;transform:rotate(7deg)}
-.ww1-album .wa-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6cqw;min-width:0}
-.ww1-album .wa-card{position:relative;display:flex;align-items:center;justify-content:center;min-height:4.25cqw;text-align:center;line-height:1.07;font-size:1.43cqw;font-weight:700;padding:.4cqw .32cqw .4cqw 1.3cqw;border:1px solid #b5996a;border-radius:.52cqw;background:linear-gradient(135deg,#f5e3b9,#e4c796);box-shadow:0 .2cqw .35cqw #8a643b4a;color:#261c12}
-.ww1-album .wa-grip{position:absolute;left:.42cqw;top:50%;transform:translateY(-50%);font-size:1.3cqw;color:#987b51}
-.ww1-album .wa-card.placed{opacity:.42;border-style:dashed;background:#deceab80;box-shadow:none}
-.ww1-album .wa-card:not(.placed):not(:disabled):hover{background:#fff0c8}
-.ww1-album .wa-verify{aspect-ratio:1/1;width:100%;border-radius:46% 52% 47% 54%;color:#fff2cf;background:radial-gradient(ellipse at 35% 22%,#aa3430,#82191f 61%,#54161a 100%);border:.45cqw double #c16248;box-shadow:inset 0 0 0 .38cqw #6b1219,inset 0 0 1.2cqw #36080a,0 .35cqw .65cqw #48200eaa;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.75cqw;font-weight:700;line-height:1;text-shadow:0 1px 2px #350d0d;transform:rotate(-6deg)}
-.ww1-album .wa-verify span{font-size:3.7cqw;line-height:.92;display:block;font-family:Georgia,serif;margin-bottom:.3cqw}
-.ww1-album .wa-verify:not(:disabled):hover{filter:brightness(1.15)}
-.ww1-album .wa-verify:disabled{opacity:.7}
-.ww1-album .wa-verify.verified{background:radial-gradient(ellipse at 30% 20%,#657e50,#38522e);opacity:1;border-color:#a8ab77}
-.ww1-album .wa-footer{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.8cqw;min-height:1.7cqw;color:#553b25;font-size:.98cqw}
-.ww1-album .wa-plain{padding:.25cqw .4cqw;background:#ebd4aa;border:1px solid #b39366;border-radius:3px;font-size:1.04cqw}
-.ww1-album .wa-message{margin:0;color:#7a2825;text-align:center;font-weight:700;font-size:1.23cqw;line-height:1.12}
-.ww1-album .wa-message.success{color:#31562e}
-.ww1-album .wa-note{font-size:.87cqw;text-align:right}
-.ww1-album .wa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:800px),(max-aspect-ratio:1/1){
- #world-screen .ww1-album{display:block;overflow:auto}
- .ww1-album .wa-book{width:100%;aspect-ratio:auto;min-height:100dvh;grid-template-columns:1fr;overflow:visible}
- .ww1-album .wa-leather{padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
- .ww1-album .wa-leather:after,.ww1-album .wa-jean,.ww1-album .wa-nav,.ww1-album .wa-bismarck,.ww1-album .wa-industry{display:none}
- .ww1-album .wa-brand{font-size:16px;padding:8px}
- .ww1-album .wa-brand em{font-size:15px}
- .ww1-album .wa-mission{font-size:15px;padding:6px;transform:none}
- .ww1-album .wa-mission br{display:none}
- .ww1-album .wa-mission small{font-size:12px}
- .ww1-album .wa-return{grid-column:1/-1;font-size:14px;padding:8px}
- .ww1-album .wa-page{padding:12px;gap:12px;overflow:visible}
- .ww1-album .wa-header{grid-template-columns:1fr}
- .ww1-album .wa-header h1{font-size:clamp(22px,6cqw,40px);padding:10px;white-space:normal}
- .ww1-album .wa-title-number{width:36px;height:36px;flex-basis:36px;font-size:27px}
- .ww1-album .wa-progress{font-size:14px;padding:8px;transform:none;display:flex;align-items:center;justify-content:space-between}
- .ww1-album .wa-progress-dot{width:13px;height:13px}
- .ww1-album .wa-dots{gap:4px}
- .ww1-album .wa-instruction h2{font-size:28px;gap:5px}
- .ww1-album .wa-instruction h2 span{font-size:28px}
- .ww1-album .wa-instruction p{font-size:15px;margin:6px 0;padding:7px}
- .ww1-album .wa-board{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:4px;padding:0;align-items:stretch}
- .ww1-album .wa-group{height:auto;min-height:260px}
- .ww1-album .wa-group h2{font-size:clamp(14px,4cqw,22px);min-height:64px;padding:6px;overflow-wrap:anywhere;gap:3px}
- .ww1-album .wa-group h2 span{font-size:19px;flex-basis:auto}
- .ww1-album .wa-slots{padding:8px;gap:7px}
- .ww1-album .wa-slot{min-height:50px;font-size:14px;padding:4px;overflow-wrap:anywhere}
- .ww1-album .wa-arrow{align-self:center;font-size:23px}
- .ww1-album .wa-bottom{grid-template-columns:1fr;gap:9px}
- .ww1-album .wa-deck-label{font-size:16px;transform:none;padding:7px}
- .ww1-album .wa-deck-label small{font-size:12px;display:inline;margin-left:4px}
- .ww1-album .wa-deck-label span{display:none}
- .ww1-album .wa-deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .ww1-album .wa-card{min-height:48px;font-size:14px;padding:6px 6px 6px 20px}
- .ww1-album .wa-grip{left:6px;font-size:14px}
- .ww1-album .wa-verify{width:116px;justify-self:center;transform:none;font-size:19px;border-width:4px}
- .ww1-album .wa-verify span{font-size:37px}
- .ww1-album .wa-footer{grid-template-columns:1fr;gap:8px;font-size:12px}
- .ww1-album .wa-note,.ww1-album .wa-message{font-size:13px;text-align:center}
- .ww1-album .wa-plain{font-size:14px;padding:7px}
+#world-screen .ww1-album.wa-research{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;overflow:auto;background:#201813;color:#f5e1b5;font-family:Georgia,"Times New Roman",serif;padding:0}
+.ww1-album .wa-static-stage{container-type:inline-size;position:relative;flex:0 0 auto;width:min(100vw,calc((100dvh - 48px) * 1672 / 941));aspect-ratio:1672/941}
+.ww1-album .wa-static-art{display:block;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none}
+.ww1-album .wa-static-overlay{position:absolute;inset:0;pointer-events:none}
+.ww1-album .wa-static-overlay[hidden]{display:none}
+.ww1-album .wr-source,.ww1-album .wr-target,.ww1-album .wr-verify{
+ position:absolute;box-sizing:border-box;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;
+ color:#292015;font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:normal;text-transform:none;
+ box-shadow:none;text-shadow:none;border-radius:.5cqw;outline-offset:2px;touch-action:manipulation;cursor:pointer;
 }
-
-/* Exact concept A artwork: preserve every original pixel; all controls are real HTML
-   registered in percentage coordinates against the 1672 x 941 artwork.
-   If the PNG is missing, the previous accessible layout remains usable. */
-@media(min-width:801px) and (min-aspect-ratio:1/1){
- #world-screen .ww1-album.wa-original{display:grid;place-items:center;overflow:auto;background:#24160f}
- .ww1-album.wa-original .wa-book{
-  width:min(100vw,calc((100dvh - 44px) * 1672 / 941));
-  aspect-ratio:1672/941;display:block;position:relative;
-  border:0;border-radius:0;box-shadow:none;
-  background:var(--wa-original-art) center/100% 100% no-repeat;
-  overflow:visible;margin:0 0 42px;
- }
- .ww1-album.wa-original .wa-leather,
- .ww1-album.wa-original .wa-page,
- .ww1-album.wa-original .wa-board,
- .ww1-album.wa-original .wa-group,
- .ww1-album.wa-original .wa-slots,
- .ww1-album.wa-original .wa-bottom,
- .ww1-album.wa-original .wa-deck{display:contents}
- .ww1-album.wa-original .wa-leather:after{display:none}
- .ww1-album.wa-original .wa-brand,
- .ww1-album.wa-original .wa-photo,
- .ww1-album.wa-original .wa-mission,
- .ww1-album.wa-original .wa-nav,
- .ww1-album.wa-original .wa-header,
- .ww1-album.wa-original .wa-instruction,
- .ww1-album.wa-original .wa-group h2,
- .ww1-album.wa-original .wa-arrow,
- .ww1-album.wa-original .wa-deck-label{
-  position:absolute!important;width:1px!important;height:1px!important;
-  overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none;
- }
- .ww1-album.wa-original .wa-slot,
- .ww1-album.wa-original .wa-card,
- .ww1-album.wa-original .wa-verify{
-  position:absolute;margin:0;min-height:0;transform:none;
-  box-shadow:none;text-shadow:none;background:transparent;
-  border:0;color:transparent;outline-offset:2px;
- }
- .ww1-album.wa-original .wa-slot{width:19.85%;height:7.02%;border-radius:.7cqw;font-size:1.55cqw}
- .ww1-album.wa-original .wa-slot[data-slot="0"],
- .ww1-album.wa-original .wa-slot[data-slot="1"],
- .ww1-album.wa-original .wa-slot[data-slot="2"]{left:33.25%}
- .ww1-album.wa-original .wa-slot[data-slot="3"],
- .ww1-album.wa-original .wa-slot[data-slot="4"],
- .ww1-album.wa-original .wa-slot[data-slot="5"]{left:60.78%}
- .ww1-album.wa-original .wa-slot[data-slot="0"],
- .ww1-album.wa-original .wa-slot[data-slot="3"]{top:43.05%}
- .ww1-album.wa-original .wa-slot[data-slot="1"],
- .ww1-album.wa-original .wa-slot[data-slot="4"]{top:51.95%}
- .ww1-album.wa-original .wa-slot[data-slot="2"],
- .ww1-album.wa-original .wa-slot[data-slot="5"]{top:60.75%}
- .ww1-album.wa-original .wa-slot.filled{
-  background:linear-gradient(145deg,#f6e8ca,#e6cca2);
-  border:1px solid #af9061;color:#291e15;
-  box-shadow:0 .14cqw .25cqw #553a213f;
- }
- .ww1-album.wa-original .wa-slot:not(.filled):not(:disabled):hover{background:#ffedb93d}
- .ww1-album.wa-original .wa-card{
-  width:16.2%;height:7.65%;border-radius:.55cqw;
-  padding:0;opacity:1;font-size:1.55cqw;
- }
- .ww1-album.wa-original .wa-grip{color:transparent}
- .ww1-album.wa-original .wa-card[data-card="bateratzea"],
- .ww1-album.wa-original .wa-card[data-card="gerra"]{left:32.55%}
- .ww1-album.wa-original .wa-card[data-card="industria"],
- .ww1-album.wa-original .wa-card[data-card="lehia"]{left:49.45%}
- .ww1-album.wa-original .wa-card[data-card="lurraldeak"],
- .ww1-album.wa-original .wa-card[data-card="errebantxismoa"]{left:66.55%}
- .ww1-album.wa-original .wa-card[data-card="bateratzea"],
- .ww1-album.wa-original .wa-card[data-card="industria"],
- .ww1-album.wa-original .wa-card[data-card="lurraldeak"]{top:75.55%}
- .ww1-album.wa-original .wa-card[data-card="gerra"],
- .ww1-album.wa-original .wa-card[data-card="lehia"],
- .ww1-album.wa-original .wa-card[data-card="errebantxismoa"]{top:84.9%}
- .ww1-album.wa-original .wa-card.placed{
-  background:rgba(245,224,184,.75);border:1px dashed #aa8d64;
- }
- .ww1-album.wa-original .wa-card:not(.placed):not(:disabled):hover{
-  background:rgba(255,235,174,.22);
-  box-shadow:0 0 .45cqw #fff0b0;
- }
- .ww1-album.wa-original .wa-card.selected,
- .ww1-album.wa-original .wa-slot.selected{outline:3px solid #146795}
- .ww1-album.wa-original .wa-verify{
-  left:85.25%;top:77.55%;width:12.8%;height:18.55%;aspect-ratio:auto;
-  border-radius:45%;opacity:1;
- }
- .ww1-album.wa-original .wa-verify:disabled{background:#21160e22;opacity:1}
- .ww1-album.wa-original .wa-verify:not(:disabled):hover{background:#ffefb91c;filter:none}
- .ww1-album.wa-original .wa-verify.verified{background:#31632c3f}
- .ww1-album.wa-original .wa-return,
- .ww1-album.wa-original .wa-footer{
-  position:absolute;top:calc(100% + 6px);bottom:auto;height:32px;
-  background:#251b14;color:#f5e1b5;border:1px solid #85633d;
-  border-radius:3px;box-shadow:none;font-size:13px;
- }
- .ww1-album.wa-original .wa-return{
-  left:0;width:17.5%;padding:2px 6px;line-height:1.1;
- }
- .ww1-album.wa-original .wa-footer{
-  left:18%;right:0;width:auto;padding:2px 7px;gap:7px;
- }
- .ww1-album.wa-original .wa-plain{font-size:13px;padding:3px 6px;white-space:nowrap}
- .ww1-album.wa-original .wa-message{font-size:14px;color:#ffbdaf}
- .ww1-album.wa-original .wa-message.success{color:#c6e7ad}
- .ww1-album.wa-original .wa-note{font-size:11px;color:#e5cda6}
+.ww1-album .wr-source{cursor:grab}
+.ww1-album .wr-source:active,.ww1-album .wr-target.filled:active{cursor:grabbing}
+.ww1-album .wr-source:not(:disabled):hover,.ww1-album .wr-source.selected,
+.ww1-album .wr-target:not(:disabled):hover,.ww1-album .wr-target.over,.ww1-album .wr-target.selected{
+ box-shadow:inset 0 0 0 2px #bd9754,0 0 .65cqw #f6d78e9c;background-color:#f8e6b51e
 }
-
-/* Latest approved static screen: the image itself, no rebuilt or active exercise elements. */
-#world-screen .ww1-album.wa-static{
- display:flex;flex-direction:column;justify-content:center;align-items:center;
- gap:6px;overflow:auto;background:#201813;padding:0;
+.ww1-album .wr-source.used{background-color:#39281837}
+.ww1-album .wr-source.used:after{content:"";position:absolute;inset:.3cqw;border:1px solid #d6bd8366;border-radius:.3cqw;pointer-events:none}
+.ww1-album .wr-source:focus-visible,.ww1-album .wr-target:focus-visible,.ww1-album .wr-verify:focus-visible,.ww1-album .wa-static-back:focus-visible{outline:2px solid #bf8d35;outline-offset:2px}
+.ww1-album .wr-source:disabled,.ww1-album .wr-target:disabled,.ww1-album .wr-verify:disabled{cursor:default}
+.ww1-album .wr-instruction,.ww1-album .wr-separator{
+ position:absolute;pointer-events:none;display:flex;align-items:center;color:#261c15;
+ font-size:1.28cqw;line-height:1.05;font-weight:700;
+ background:radial-gradient(ellipse at 38% 30%,#f7ecd4,#f2e5ca 75%,#f0e2c6);padding:0 .2cqw;
 }
-.ww1-album.wa-static .wa-static-stage{
- position:relative;flex:0 0 auto;width:min(100vw,calc((100dvh - 40px) * 1672 / 941));aspect-ratio:1672/941;
+.ww1-album .wr-separator{justify-content:center;font-size:1.5cqw}
+.ww1-album .wr-option-label{
+ position:absolute;inset:0;display:grid;place-items:center;box-sizing:border-box;padding:.22cqw .48cqw;
+ color:#231e18;font-size:1.13cqw;line-height:1.08;text-align:center;border-radius:.48cqw;
+ border:1px solid #8a9ba0;background:linear-gradient(145deg,#d9e3e3,#bdced1);
+ box-shadow:inset 0 0 .35cqw #e4d7b96b;pointer-events:none;
 }
-.ww1-album.wa-static .wa-static-art{
- display:block;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none;
+.ww1-album .wr-source.used .wr-option-label{filter:brightness(.85)}
+.ww1-album .wr-target.filled{cursor:grab}
+.ww1-album .wr-token{position:absolute;inset:1px;display:grid;place-items:center;text-align:center;line-height:1.08;overflow:hidden;
+ border:1px solid #9b927c;border-radius:.38cqw;box-shadow:0 .12cqw .2cqw #604c354d;pointer-events:none;color:#292219;
+ background:linear-gradient(145deg,#f6e8c8,#e6d3ac);
 }
-.ww1-album.wa-static .wa-static-overlay{position:absolute;inset:0;pointer-events:none}
-.ww1-album.wa-static .wa-static-back{
- flex:0 0 auto;padding:5px 12px;color:#f5e1b5;background:#261b14;border:1px solid #85633d;
- border-radius:3px;font-size:13px;
-}
+.ww1-album .wr-chrono .wr-token{grid-template-rows:1fr auto;gap:0;transform:rotate(-.55deg);padding:.12cqw}
+.ww1-album .wr-thumb{width:100%;height:100%;min-height:0;background-repeat:no-repeat;filter:sepia(.09);border-radius:.15cqw}
+.ww1-album .wr-caption{font-size:.57cqw;line-height:1.12;max-width:100%;white-space:nowrap;letter-spacing:-.02em;color:#3b2b1d}
+.ww1-album .wr-chain .wr-token{font-size:1.12cqw;padding:.05cqw .38cqw;background:linear-gradient(140deg,#dce5e4,#bdced2);border-color:#89999d;transform:rotate(.18deg)}
+.ww1-album .wr-verify{border-radius:.6cqw}
+.ww1-album .wr-verify:not(:disabled):hover{background:#ffdf9a20;box-shadow:0 0 .7cqw #e6a95b80,inset 0 0 0 2px #f0dfc59c}
+.ww1-album .wr-verify:disabled:not(.verified){background:#261b1820}
+.ww1-album .wr-verify.verified{background:#44652c44;box-shadow:inset 0 0 0 2px #c5cfa5}
+.ww1-album .wr-toolbar{width:min(100%,calc((100dvh - 48px) * 1672 / 941));display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:0 4px;box-sizing:border-box;flex:0 0 auto}
+.ww1-album .wa-static-back{font:13px Georgia,serif;padding:6px 12px;color:#f5e1b5;background:#261b14;border:1px solid #85633d;border-radius:3px;cursor:pointer;white-space:nowrap;text-transform:none;letter-spacing:normal;box-shadow:none}
+.ww1-album .wr-status{margin:0;text-align:center;font-size:13px;font-weight:700;color:#e8cda5;line-height:1.2}
+.ww1-album .wr-status.success{color:#c6e7ad}
 @media (max-aspect-ratio:1/1){
- #world-screen .ww1-album.wa-static{justify-content:flex-start}
- .ww1-album.wa-static .wa-static-stage{width:100%}
+ #world-screen .ww1-album.wa-research{justify-content:flex-start;align-items:flex-start}
+ .ww1-album .wa-static-stage,.ww1-album .wr-toolbar{width:max(100vw,900px)}
 }
+@media(prefers-reduced-motion:reduce){.ww1-album *{transition:none!important}}
