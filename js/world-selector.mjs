@@ -10,8 +10,18 @@ const STYLE = `
 .world-stage picture{position:absolute;inset:0}
 #world-screen .world-hd-frame{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;display:block}
 #world-screen .asset-missing .world-hd-frame{display:none}
-#world-screen .world-war-pause picture img{display:none}
-#world-screen .world-war-pause picture{background-size:contain;background-position:center;background-repeat:no-repeat}
+#world-screen .war-hotspots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+#world-screen .war-hotspots .interactive{pointer-events:visibleFill;cursor:pointer;outline:none}
+#world-screen .war-hotspots .hit{fill:transparent;stroke:none}
+#world-screen .war-hotspots .glow{pointer-events:none;fill:none;stroke:#ffd69c;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;filter:drop-shadow(0 0 2px #fff3cc) drop-shadow(0 0 5px #ffa542) drop-shadow(0 0 10px #e37b20);transition:opacity .19s ease}
+#world-screen .war-hotspots .interactive:hover .glow,#world-screen .war-hotspots .interactive:focus-visible .glow{opacity:1}
+#world-screen .war-hotspots .interactive:active .glow{stroke-width:4}
+#world-screen .war-hotspots .notebookGlow{stroke-width:4;filter:drop-shadow(0 0 2px #fff3cc) drop-shadow(0 0 5px #ffa542) drop-shadow(0 0 9px #e37b20)}
+#world-screen .war-hotspots .buttonGlow{stroke:#ffda8f;filter:drop-shadow(0 0 2px #fff7d8) drop-shadow(0 0 7px #ffbf58) drop-shadow(0 0 14px #ff8a24)}
+#world-screen .world-hotspot.world-war-fallback{display:none}
+#world-screen .asset-missing .war-hotspots{display:none}
+#world-screen .asset-missing .world-hotspot.world-war-fallback{display:block}
+@media(prefers-reduced-motion:reduce){#world-screen .war-hotspots .glow{transition:none}}
 #world-screen .world-small[aria-pressed=true]{border-color:#f8e6bd}
 
 .world-screen-title,.world-screen-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -24,7 +34,7 @@ const STYLE = `
 #world-screen .world-m2{left:43%;top:27%;width:26%;height:18%}
 #world-screen .world-m3{left:16%;top:47%;width:27%;height:22%}
 #world-screen .world-m4{left:43%;top:47%;width:28%;height:22%}
-#world-screen .world-honors{left:71%;top:40%;width:20%;height:29%}
+#world-screen .world-hotspot.world-honors{left:71%;top:40%;width:20%;height:29%}
 #world-screen .world-return{left:1%;top:74%;width:21%;height:8%}
 #world-screen .world-controls{position:absolute;top:8px;right:8px;z-index:2;display:flex;gap:6px}
 #world-screen .world-small,#world-screen .world-dialog button,#world-back{font:600 14px/1.3 Georgia,serif;color:#f8e6bd;background:#211a12;border:1px solid #b68b49;border-radius:5px;padding:8px 12px;cursor:pointer}
@@ -58,14 +68,17 @@ function install(){
  return host;
 }
 const hit=(cls,label,action)=>'<button type="button" class="world-hotspot '+cls+'" data-world-action="'+action+'" aria-label="'+label+'"><span class="world-screen-sr">'+label+'</span></button>';
+const WAR_ART = "lehen-mundu-gerra-interactivo.gif";
+const WAR_HOTSPOTS = "<svg class=\"war-hotspots\" viewBox=\"0 0 1408 1056\" xmlns=\"http://www.w3.org/2000/svg\" aria-label=\"Operazio gelako objektuak\"><g class=\"interactive helmet\" data-world-action=\"helmet\" id=\"helmet\" role=\"button\" tabindex=\"0\" aria-label=\"Kaskoa: klik egin\" aria-haspopup=\"dialog\">\n    <path class=\"hit\" d=\"M -10 452 C 1 415 29 389 66 377 C 82 372 98 370 104 371 C 107 367 115 369 119 373 C 155 375 186 389 204 411 C 222 432 223 452 242 467 C 252 475 269 482 272 491 C 273 496 260 502 246 506 C 197 522 138 534 79 541 C 48 544 18 547 -10 545 Z\"/>\n    <path class=\"glow\" d=\"M -10 452 C 1 415 29 389 66 377 C 82 372 98 370 104 371 C 107 367 115 369 119 373 C 155 375 186 389 204 411 C 222 432 223 452 242 467 C 252 475 269 482 272 491 C 273 496 260 502 246 506 C 197 522 138 534 79 541 C 48 544 18 547 -10 545\"/>\n  </g>\n  <defs><clipPath id=\"notebookClip\"><path d=\"M 1013 445 Q 1014 432 1029 430 L 1208 424 Q 1218 424 1221 437 L 1250 683 Q 1253 694 1242 696 L 1027 701 Q 1011 701 1011 687 Z\"/></clipPath></defs>\n  <g class=\"interactive notebook world-honors\" data-world-action=\"honors\" id=\"notebook\" role=\"button\" tabindex=\"0\" aria-label=\"Ohoreak koadernoa: klik egin\" aria-haspopup=\"dialog\">\n    <path class=\"hit\" d=\"M 1013 445 Q 1014 432 1029 430 L 1208 424 Q 1218 424 1221 437 L 1250 683 Q 1253 694 1242 696 L 1027 701 Q 1011 701 1011 687 Z\"/>\n    <g clip-path=\"url(#notebookClip)\" style=\"pointer-events:none\"><path class=\"glow notebookGlow\" d=\"M 1013 445 Q 1014 432 1029 430 L 1208 424 Q 1218 424 1221 437 L 1250 683 Q 1253 694 1242 696 L 1027 701 Q 1011 701 1011 687 Z\"/></g>\n  </g>\n  <g class=\"interactive cta\" data-world-action=\"honors\" id=\"cta\" role=\"button\" tabindex=\"0\" aria-label=\"Klik egin botoia\" aria-haspopup=\"dialog\">\n    <rect class=\"hit\" x=\"1068\" y=\"644\" rx=\"17\" ry=\"17\" width=\"134\" height=\"33\"/>\n    <rect class=\"glow buttonGlow\" x=\"1068\" y=\"644\" rx=\"17\" ry=\"17\" width=\"134\" height=\"33\"/>\n  </g></svg>";
 function artwork(name){
  if(name==="selector-mundos")return '<iframe class="world-hd-frame" src="'+asset("selector-mundos-hd.html")+'" title="Aukeratu zure mundua" aria-hidden="true" tabindex="-1" sandbox="allow-same-origin"></iframe>';
- return '<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+asset(name+'.png')+'"><img src="'+asset(name+'.png')+'" alt="" draggable="false"></picture>';
+ return '<picture><img src="'+asset(WAR_ART)+'" alt="Lehen Mundu Gerrako operazio gela, lau misio eta ohoreak" draggable="false"></picture>'+WAR_HOTSPOTS;
 }
 function showInfo(action){
  const dialog=host.querySelector("dialog");
  const title=dialog.querySelector("h2"),body=dialog.querySelector(".world-dialog-body");
  if(action==="honors"){title.textContent="OHOREAK";body.innerHTML='<p>0 / 4 misio osatuta</p><div class="world-honor-list" aria-label="Lau ohore lortzeko"><span>♢</span><span>♢</span><span>♢</span><span>♢</span></div><p>Misioak osatutakoan, hemen agertuko dira lortutako ohoreak.</p>'}
+ else if(action==="helmet"){title.textContent="KASKOA";body.textContent="Pantaila honen edukia zehazteke dago."}
  else{title.textContent=action.slice(-1)+". misioa";body.textContent="Misio hau prestatzen ari gara. Oraindik ez dago eskuragarri."}
  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
 }
@@ -77,7 +90,7 @@ export function showWorldScreen(mode,callbacks={}){
  const title=war?"Lehen Mundu Gerra · Operazio gela":"Aukeratu zure mundua";
  const targets=war?[
   ...[1,2,3,4].map(n=>hit("world-m"+n,n+". misioa · Prestatzen","mission"+n)),
-  hit("world-honors","Ohoreak · Ikusi lortutakoak","honors"),hit("world-return","Aukeratu beste mundu bat","back")
+  hit("world-war-fallback","Ohoreak · Ikusi lortutakoak","honors"),hit("world-war-fallback","Kaskoa","helmet"),hit("world-return","Aukeratu beste mundu bat","back")
  ].join(""):hit("world-museum","Inperialismoaren garaia · Museo digitala · Sartu","museum")+hit("world-war","Lehen Mundu Gerra · Operazio gela · Sartu","war");
  host.innerHTML='<main class="world-stage" style="--ratio:'+(war?"1.333333":"1.7768331562167907")+'"><h1 class="world-screen-title" tabindex="-1">'+title+'</h1>'+artwork(name)+'<div class="world-fallback"><h1>'+title+'</h1><p>Irudiak ezin izan dira kargatu.</p></div><div class="world-targets">'+targets+'</div></main><div class="world-controls"><button type="button" class="world-small" data-world-action="pause" aria-pressed="false" aria-label="Animazioa gelditu">Ⅱ</button><button type="button" class="world-small" data-world-action="logout">Irten ↗</button></div><dialog class="world-dialog"><h2></h2><div class="world-dialog-body"></div><form method="dialog"><button type="submit">Itxi</button></form></dialog>';
 
@@ -86,6 +99,16 @@ export function showWorldScreen(mode,callbacks={}){
  const frame=host.querySelector("iframe");
  const image=host.querySelector("picture img");
  const pause=host.querySelector('[data-world-action="pause"]');
+ let stillImage="";
+ function pauseWar(paused){
+  if(!image)return;
+  if(!paused){if(image.src!==asset(WAR_ART))image.src=asset(WAR_ART);return;}
+  if(!image.complete||!image.naturalWidth)return;
+  if(paused){
+   if(!stillImage){const canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;const ctx=canvas.getContext("2d");if(!ctx)return;ctx.drawImage(image,0,0);stillImage=canvas.toDataURL("image/png");}
+   if(image.src!==stillImage)image.src=stillImage;
+  }
+ }
  if(frame){
   frame.addEventListener("load",()=>{
    try{
@@ -99,8 +122,11 @@ export function showWorldScreen(mode,callbacks={}){
  }else if(image){
   image.addEventListener("error",missing,{once:true});
   if(image.complete&&image.naturalWidth===0)missing();
-  host.querySelector("picture").style.backgroundImage='url("'+asset(name+".png")+'")';
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)void loadSplitImage(image,[0,1,2,3].map(i=>"world-hd/war-"+i+".bin"),missing);
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduced){pause.setAttribute("aria-pressed","true");pause.setAttribute("aria-label","Animazioa aktibatu");pause.textContent="▶";}
+  const syncMotion=()=>{if(pause.getAttribute("aria-pressed")==="true")pauseWar(true);};
+  image.addEventListener("load",syncMotion);
+  if(image.complete&&image.naturalWidth)syncMotion();
  }
  host.onclick=e=>{
   const action=e.target.closest("[data-world-action]")?.dataset.worldAction;
@@ -111,12 +137,13 @@ export function showWorldScreen(mode,callbacks={}){
    pause.setAttribute("aria-label",paused?"Animazioa aktibatu":"Animazioa gelditu");
    pause.textContent=paused?"▶":"Ⅱ";
    if(frame){try{frame.contentDocument?.body?.classList.toggle("paused",paused)}catch{}}
-   else stage.classList.toggle("world-war-pause",paused);
+   else if(war)pauseWar(paused);
    return;
   }
   if(action==="museum"||action==="war"||action==="back"||action==="logout"){handlers[action]?.();return;}
   showInfo(action);
  };
+ host.onkeydown=e=>{const target=e.target.closest(".war-hotspots .interactive");if(target&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showInfo(target.dataset.worldAction);}};
  host.querySelector("h1").focus({preventScroll:true});
 }
 export function hideWorldScreen(){if(host){host.querySelector("dialog[open]")?.close();host.hidden=true;host.replaceChildren();releaseArtwork();active=null;}}
