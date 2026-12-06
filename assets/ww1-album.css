@@ -278,3 +278,94 @@
 .ww1-album .wb-event-option:disabled{cursor:default}
 .ww1-album .wb-select:focus-visible,.ww1-album .wb-grip:focus-visible,.ww1-album .wb-event-option:focus-visible{outline:2px solid #9a6a2c;outline-offset:2px}
 .ww1-album .wb-verify{border-radius:1cqw}
+
+/* 1906 · Illustrated, transparent cutouts and the original printed question panel.
+   All positions remain registered to the approved raster, not viewport pixels. */
+.ww1-album .wb-instruction{
+ font-size:1.16cqw;line-height:1.12;box-shadow:none;background-image:var(--wb-paper);
+}
+.ww1-album .wb-compose{
+ transform:rotate(-2.2deg);padding:.20cqw .38cqw;gap:.12cqw;box-shadow:none;
+ background-image:var(--wb-paper);grid-template-rows:1fr 1fr .87fr;
+}
+.ww1-album .wb-field{grid-template-columns:24% minmax(0,1fr);gap:.2cqw;font-size:1.14cqw;line-height:1.02}
+.ww1-album .wb-choice-trigger{
+ display:grid;grid-template-columns:minmax(0,1fr) .85cqw;align-items:center;
+ gap:.25cqw;min-width:0;height:100%;padding:0 .24cqw;box-sizing:border-box;
+ border:1px solid #a48a61;border-radius:.20cqw;
+ background:linear-gradient(115deg,#fff1ce,#e7cca0);
+ font:700 1.01cqw/1.03 var(--wb-type);text-align:left;color:var(--wb-ink);
+ cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:inset 0 1px 1px #ffedc8;
+}
+.ww1-album .wb-choice-trigger:not(:disabled):hover,.ww1-album .wb-choice-trigger[aria-expanded="true"]{
+ border-color:#a17435;background:linear-gradient(115deg,#fff4d2,#ebca8b);box-shadow:0 0 .30cqw #bd8a4c80
+}
+.ww1-album .wb-choice-trigger:disabled{cursor:default}
+.ww1-album .wb-choice-value{display:flex;align-items:center;gap:.22cqw;min-width:0;overflow:hidden;height:100%}
+.ww1-album .wb-choice-value .wb-vignette{width:1.68cqw;height:1.33cqw;flex:0 0 auto}
+.ww1-album .wb-choice-text,.ww1-album .wb-choice-placeholder{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ww1-album .wb-choice-placeholder{font-style:italic;color:#755e42;font-weight:400}
+.ww1-album .wb-choice-arrow{color:#7a2c20;font-size:1.12cqw;text-align:center}
+.ww1-album .wb-grip{font-size:1.08cqw;background:linear-gradient(145deg,#8b3328,#63231d);border-color:#a88452}
+.ww1-album .wb-menu-backdrop{
+ position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;
+ background:transparent;border:0;box-shadow:none;pointer-events:auto;z-index:20;cursor:default
+}
+.ww1-album .wb-illustrated-menu{
+ z-index:21;pointer-events:auto;display:grid;grid-template-rows:18% minmax(0,1fr);
+ gap:.40cqw;padding:.65cqw .75cqw .70cqw;
+ border:1px solid #957042;border-radius:.55cqw;
+ box-shadow:inset 0 0 0 .20cqw #f9e9c6,inset 0 0 0 .27cqw #b18b5c,0 .3cqw 1cqw #23140ed0;
+ background-color:#edd5ae;background-image:linear-gradient(125deg,#fff5d447,#af78471f),var(--wb-paper);
+}
+.ww1-album .wb-illustrated-menu::after{
+ content:"";position:absolute;bottom:-.49cqw;left:30%;width:1cqw;height:1cqw;transform:rotate(45deg);
+ background:#e9cea2;border-right:1px solid #957042;border-bottom:1px solid #957042;z-index:-1
+}
+.ww1-album .wb-menu-heading{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #b39261;padding:0 .25cqw .22cqw;min-height:0}
+.ww1-album .wb-menu-title{font:700 1.50cqw/1.05 var(--wb-type);color:#713025}
+.ww1-album .wb-menu-dismiss{border:1px solid #aa8758;border-radius:.2cqw;background:#e4c69b;color:#733125;font:700 1.4cqw/1 var(--wb-type);width:1.65cqw;height:1.65cqw;padding:0;cursor:pointer}
+.ww1-album .wb-illustrated-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.50cqw;min-height:0}
+.ww1-album .wb-illustrated-option{
+ min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;gap:.23cqw;
+ padding:.35cqw .35cqw .48cqw;border:1px solid #b08b5b;border-radius:.37cqw;
+ background-color:#f0d9b1;background-image:radial-gradient(ellipse at 50% 35%,#fff5d755,#bb8a4b22),var(--wb-paper);
+ background-size:auto,100% 100%;box-shadow:0 .12cqw .2cqw #67422155,inset 0 0 0 1px #f7e7c7;
+ color:#2d1f15;cursor:pointer;text-transform:none;letter-spacing:0
+}
+.ww1-album .wb-illustrated-option:not(:disabled):hover,.ww1-album .wb-illustrated-option.selected{
+ border-color:#a2712d;box-shadow:0 0 .45cqw #ac7937aa,inset 0 0 0 1px #b58b45;
+ background-color:#ffe6b4
+}
+.ww1-album .wb-illustrated-label{font:700 1.28cqw/1.05 var(--wb-type);text-align:center;text-wrap:balance;min-width:0}
+.ww1-album .wb-vignette{position:relative;display:grid;place-items:center;min-height:0;width:100%;height:100%;background:none;overflow:visible}
+.ww1-album .wb-vignette img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;filter:drop-shadow(.08cqw .12cqw .09cqw #67431e44);background:none;pointer-events:none}
+.ww1-album .wb-vignette .wb-cutout{object-fit:contain;max-height:100%;width:100%}
+.ww1-album .wb-vignette .wb-cartoon{filter:sepia(.20) drop-shadow(.08cqw .12cqw .09cqw #67431e44)}
+.ww1-album .wb-vignette .wb-flag{width:78%;height:78%;object-fit:contain;filter:saturate(.90) drop-shadow(.08cqw .12cqw .09cqw #67431e55)}
+.ww1-album .wb-vignette .wb-corner-flag{position:absolute;right:3%;bottom:3%;width:34%;height:34%}
+.ww1-album .wb-event-heading{
+ position:absolute;box-sizing:border-box;pointer-events:none;
+ grid-template-columns:2.1cqw minmax(0,1fr);gap:.56cqw;
+ padding:.12cqw .15cqw;align-items:start;font-size:1.45cqw;
+ background-image:var(--wb-paper);border:0;box-shadow:none
+}
+.ww1-album .wb-printed-option{
+ position:absolute;display:block;pointer-events:auto;box-sizing:border-box;
+ border:0;border-radius:.5cqw;margin:0;padding:0;background:transparent;
+ box-shadow:none;cursor:pointer
+}
+.ww1-album .wb-printed-option .wb-radio{
+ position:absolute;left:8.45%;top:50%;transform:translate(-50%,-50%);width:1.52cqw;height:1.52cqw;
+ background:transparent;border:0
+}
+.ww1-album .wb-printed-option .wb-event-label{
+ position:absolute;left:15%;right:2.4%;top:7%;bottom:7%;
+ display:flex;align-items:center;box-sizing:border-box;text-align:left;
+ padding:0 .17cqw;font:700 1.37cqw/1.08 var(--wb-type);
+ background-image:var(--wb-paper);border:0;box-shadow:none
+}
+.ww1-album .wb-printed-option.selected{background:#e2af5918;box-shadow:inset 0 0 0 2px #a57937,0 0 .32cqw #ce9c5080}
+.ww1-album .wb-printed-option.selected .wb-radio::after{inset:18%;background:#812c22}
+.ww1-album .wb-printed-option:not(:disabled):hover{background:#f3d9a327;box-shadow:inset 0 0 0 1px #aa8045,0 0 .22cqw #bd8d4a}
+.ww1-album .wb-choice-trigger:focus-visible,.ww1-album .wb-illustrated-option:focus-visible,.ww1-album .wb-menu-dismiss:focus-visible{outline:2px solid #aa7934;outline-offset:2px}

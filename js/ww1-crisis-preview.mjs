@@ -1,23 +1,25 @@
 import {QUESTIONS,emptyState,cleanState,choose,place,unplace,ready,verify as check,statement} from "./ww1-crisis-1906-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
+import {crisisVignette} from "./ww1-crisis-visuals.mjs?v=1";
 const artwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
 const W=1648,H=928,KEY="inperialismoa:ww1:bolbora:1906:v1:";
 const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
 function button(cls,label){const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-label",label);return b}
 function element(tag,cls,content){const n=document.createElement(tag);n.className=cls;if(content!==undefined)n.textContent=content;return n}
-function paper(image){
- // Sample blank paper inside the original dashed destination, not a modern flat fill.
- const c=document.createElement("canvas");c.width=128;c.height=36;
- c.getContext("2d").drawImage(image,961*image.naturalWidth/W,653*image.naturalHeight/H,64*image.naturalWidth/W,18*image.naturalHeight/H,0,0,128,36);
+function paper(image,rect=[1010,580,207,54]){
+ const [x,y,w,h]=rect,c=document.createElement("canvas");c.width=w*2;c.height=h*2;
+ c.getContext("2d").drawImage(image,x*image.naturalWidth/W,y*image.naturalHeight/H,w*image.naturalWidth/W,h*image.naturalHeight/H,0,0,c.width,c.height);
  return 'url("'+c.toDataURL("image/png")+'")';
 }
-function makeSelect(key,number,question,placeholder,onChange){
- const label=element("label","wb-field");
+function makeChoice(key,number,question,placeholder,onOpen){
+ const label=element("div","wb-field");
  const caption=element("span","wb-field-label",number+". "+question);
- const select=element("select","wb-select");select.dataset.wbChoice=key;select.setAttribute("aria-label",question);
- const blank=new Option(placeholder,"");select.append(blank);
- for(const item of QUESTIONS[key])select.append(new Option(item.label,item.id));
- select.addEventListener("change",()=>onChange(key,select.value));label.append(caption,select);return {label,select};
+ const control=button("wb-choice-trigger",question);control.dataset.wbChoice=key;control.setAttribute("aria-haspopup","dialog");control.setAttribute("aria-expanded","false");
+ const content=element("span","wb-choice-value",placeholder);
+ const arrow=element("span","wb-choice-arrow","▾");arrow.setAttribute("aria-hidden","true");
+ control.append(content,arrow);control.addEventListener("click",()=>onOpen(key,control));
+ label.append(caption,control);
+ return {label,control,content,placeholder};
 }
 export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}={}){
  const stage=element("div","wa-static-stage wa-crisis-stage");
@@ -32,7 +34,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  bar.append(back,status,reset,exit);
  root.setAttribute("aria-label","4. ariketa · 1. oroitzapena · Marokoko gatazka");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
- let state=emptyState(),passed=false,loaded=false,message="",dragging=false;
+ let state=emptyState(),passed=false,loaded=false,message="",dragging=false,openKey=null,openTrigger=null;
  try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=cleanState(saved?.state);passed=saved?.passed===true&&check(state)}}catch{}
  const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
  // Replace only the printed instructions, solution card and right-hand answers.
@@ -42,20 +44,59 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  overlay.append(box(instruction,[572,578,654,63]));
  const card=element("div","wb-paper wb-compose");overlay.append(box(card,[608,658,305,105]));
  function change(key,id){if(!loaded||passed)return;state=choose(state,key,id);message="";save();render()}
- const actor=makeSelect("actor","1","Nork?","Hautatu protagonista…",change);
- const action=makeSelect("action","2","Zer?","Hautatu aldarrikapena…",change);
+ const actor=makeChoice("actor","1","Nork?","Hautatu protagonista…",openMenu);
+ const action=makeChoice("action","2","Zer?","Hautatu gertakaria…",openMenu);
+ const backdrop=button("wb-menu-backdrop","Aukerak itxi");backdrop.hidden=true;backdrop.tabIndex=-1;
+ const menu=element("section","wb-paper wb-illustrated-menu");menu.hidden=true;menu.setAttribute("role","dialog");menu.setAttribute("aria-modal","true");menu.id="wb-choice-dialog";
+ actor.control.setAttribute("aria-controls",menu.id);action.control.setAttribute("aria-controls",menu.id);
+ overlay.append(backdrop,box(menu,[555,385,655,247]));
+ backdrop.addEventListener("click",()=>closeMenu(true));
+ function closeMenu(focus=false){
+  if(openTrigger)openTrigger.setAttribute("aria-expanded","false");
+  const trigger=openTrigger;openKey=null;openTrigger=null;menu.hidden=true;backdrop.hidden=true;menu.replaceChildren();
+  if(focus)trigger?.focus({preventScroll:true});
+ }
+ function openMenu(key,trigger){
+  if(!loaded||passed)return;
+  if(openKey===key){closeMenu(true);return}
+  closeMenu();openKey=key;openTrigger=trigger;trigger.setAttribute("aria-expanded","true");
+  const top=element("div","wb-menu-heading");
+  const title=element("span","wb-menu-title",key==="actor"?"1. Nork? · Hautatu protagonista":"2. Zer? · Hautatu gertakaria");
+  const dismiss=button("wb-menu-dismiss","Itxi");dismiss.textContent="×";dismiss.addEventListener("click",()=>closeMenu(true));top.append(title,dismiss);
+  menu.setAttribute("aria-label",title.textContent);
+  const options=element("div","wb-illustrated-options");
+  for(const item of QUESTIONS[key]){
+   const b=button("wb-illustrated-option",item.label);b.dataset.wbOption=item.id;b.dataset.wbOptionKey=key;
+   b.setAttribute("aria-pressed",String(state[key]===item.id));b.classList.toggle("selected",state[key]===item.id);
+   b.append(crisisVignette(item.id),element("span","wb-illustrated-label",item.label));
+   b.addEventListener("click",()=>{closeMenu(true);change(key,item.id)});
+   options.append(b);
+  }
+  menu.append(top,options);menu.hidden=false;backdrop.hidden=false;
+  (options.querySelector('[aria-pressed="true"]')||options.firstElementChild).focus({preventScroll:true});
+ }
+ menu.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeMenu(true);return}
+  const controls=[...menu.querySelectorAll("button")],i=controls.indexOf(document.activeElement);
+  if(e.key==="Tab"){e.preventDefault();controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus()}
+  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){
+   e.preventDefault();const opts=controls.slice(1),pos=opts.indexOf(document.activeElement),step=["ArrowRight","ArrowDown"].includes(e.key)?1:-1;opts[(Math.max(0,pos)+step+opts.length)%opts.length].focus();
+  }
+ });
  const grip=button("wb-grip","Arrastatu edo kokatu gertakaria");grip.dataset.wbDrag="";grip.textContent="Kokatu gertakaria  →";
  card.append(actor.label,action.label,grip);
  const target=button("wr-target wb-target","Hemen kokatu gertakari nagusia");target.dataset.wbTarget="";
  overlay.append(box(target,[945,642,285,121]));
- const panel=element("div","wb-paper wb-event-panel");
- const heading=element("div","wb-question");heading.append(element("span","wb-number","3"),element("span","","Zein gertakarirekin lotzen da Marokoko krisia?"));
- const choices=element("div","wb-event-choices");choices.setAttribute("role","group");choices.setAttribute("aria-label","3. galdera");
+ // Keep the original parchment outline, three printed option borders and radio rings.
+ const heading=element("div","wb-paper wb-question wb-event-heading");
+ heading.append(element("span","wb-number","3"),element("span","","Zein gertakarirekin lotzen da Marokoko krisia?"));
+ overlay.append(box(heading,[1261,332,305,65]));
  const eventButtons=[];
- for(const item of QUESTIONS.event){
-  const b=button("wb-event-option",item.label);b.dataset.wbEvent=item.id;b.append(element("span","wb-radio"),element("span","wb-event-label",item.label));b.addEventListener("click",()=>change("event",item.id));choices.append(b);eventButtons.push({b,item});
- }
- panel.append(heading,choices);overlay.append(box(panel,[1253,326,318,295]));
+ QUESTIONS.event.forEach((item,i)=>{
+  const b=button("wb-event-option wb-printed-option",item.label);b.dataset.wbEvent=item.id;
+  b.append(element("span","wb-radio"),element("span","wb-paper wb-event-label",item.label));
+  b.addEventListener("click",()=>change("event",item.id));overlay.append(box(b,[1259,407+i*72,305,63]));eventButtons.push({b,item});
+ });
  const verify=button("wr-verify wb-verify","Erantzuna egiaztatu");verify.dataset.wbVerify="";
  overlay.append(box(verify,[1280,750,350,113]));
  // The upcoming memories remain unimplemented; do not make a decorative tab an active link.
@@ -74,10 +115,16 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  target.addEventListener("drop",e=>{if(!dragging||passed)return;e.preventDefault();dragging=false;target.classList.remove("over");put()});
  grip.addEventListener("dragend",()=>{dragging=false;target.classList.remove("over")});
  verify.addEventListener("click",()=>{if(!loaded||passed||!ready(state))return;passed=check(state);message=passed?"✓ 1906ko oroitzapena gaindituta.":"Ez da zuzena. Berrikusi erantzunak eta saiatu berriro.";save();render()});
- reset.addEventListener("click",()=>{state=emptyState();passed=false;message="";dragging=false;save();render()});
+ reset.addEventListener("click",()=>{closeMenu();state=emptyState();passed=false;message="";dragging=false;save();render()});
  function render(){
-  actor.select.value=state.actor;action.select.value=state.action;
-  actor.select.disabled=action.select.disabled=!loaded||passed;
+  for(const [key,field] of [["actor",actor],["action",action]]){
+   const id=state[key],item=QUESTIONS[key].find(x=>x.id===id);
+   field.control.dataset.value=id;field.control.disabled=!loaded||passed;
+   field.control.setAttribute("aria-label",(key==="actor"?"Nork?":"Zer?")+" · "+(item?.label||field.placeholder));
+   field.content.replaceChildren();
+   if(item)field.content.append(crisisVignette(id),element("span","wb-choice-text",item.label));
+   else field.content.append(element("span","wb-choice-placeholder",field.placeholder));
+  }
   grip.disabled=!loaded||passed||!state.actor||!state.action||state.placed;
   grip.draggable=!grip.disabled;
   grip.textContent=state.placed?"Kokatuta ✓":"Kokatu gertakaria  →";
@@ -93,7 +140,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ 1906ko oroitzapena gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"1. oroitzapena · "+(Number(!!state.actor)+Number(!!state.action)+Number(!!state.event))+"/3 galdera beteta");
   status.classList.toggle("success",passed);
  }
- const escape=e=>{if(e.key==="Escape"&&e.target.tagName!=="SELECT"){e.preventDefault();e.stopPropagation();onBack?.()}else if(e.key==="Escape")e.stopPropagation()};
+ const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(openKey)closeMenu(true);else onBack?.()}};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  render();
  image.onload=()=>{
