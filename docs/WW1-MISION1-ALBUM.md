@@ -12,3 +12,6 @@ El tercer concepto visual aprobado se carga sin modificaciones desde `assets/dip
 
 ## 2. ariketa · Diplomaziaren artxiboa (interactivo)
 La imagen original se conserva. Seis zonas de origen alineadas con las fichas y seis destinos en los expedientes, con miniaturas del arte original, arrastre y selección por clic/teclado. Cualquier orden dentro de cada política es válido. En las fechas, un pequeño selector de papel contextual permite elegir los dos acontecimientos de la diapositiva 46 sin cubrir permanentemente la ilustración. Verificación conjunta sin pistas parciales, intercambio y reinicio; borrador y resultado local por cuenta/equipo, vista docente no persistente. No se registra una misión completada en Supabase. Fuentes: PDF 41, 43, 44, 46. El siguiente ejercicio todavía no está implementado.
+
+### Ajuste de cartelas y retratos de las fechas
+Los recortes de las seis cartelas se renderizan con un viewport SVG que conserva la proporción. El arrastre presenta una tarjeta apaisada del tamaño aproximado de la casilla de destino, en lugar de la ficha vertical original. El selector de fechas incluye los retratos en color de Bismarck y Gilen II.a extraídos de la diapositiva 46 del PDF (máscaras alfa originales, WebP optimizado). No se añaden contenidos evaluables ni se modifica la corrección.

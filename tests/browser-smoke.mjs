@@ -503,7 +503,13 @@ try{
      for(const [zone,ids] of [['realpolitik',['oreka','isolatu']],['weltpolitik',['oldarkorra','nagusitasuna','koloniak']]]){
        for(const [i,id] of ids.entries()){await wdSource(id).click();await wdTarget(zone,i+(zone==='realpolitik'?1:0)).click();}
      }
-     await wdTarget('dates',0).click();await page.locator('[data-wd-event="dimisioa"]').click();
+     assert.equal(await page.locator('.wd-target:not(.wd-dates).filled .wd-thumb').count(),6);
+     const fitted=await page.locator('.wd-target:not(.wd-dates).filled .wd-token').evaluateAll(nodes=>nodes.every(n=>{const r=n.getBoundingClientRect(),p=n.parentElement.getBoundingClientRect();const caption=n.querySelector('.wd-caption');const image=n.querySelector('.wd-thumb');return r.width>=p.width*.90&&r.height>=p.height*.90&&r.right<=p.right+1&&r.bottom<=p.bottom+1&&caption.scrollHeight<=caption.clientHeight+1&&image.getAttribute('preserveAspectRatio')==='xMidYMid meet'}));
+     assert.equal(fitted,true,'Cartelas ajustadas sin desbordamiento ni deformación');
+     await wdTarget('dates',0).click();
+     const portraits=page.locator('.wd-event-portrait');assert.equal(await portraits.count(),2);
+     await portraits.evaluateAll(async nodes=>{for(const n of nodes){await n.decode();if(n.naturalWidth<50||n.naturalHeight<90)throw Error('Missing transparent portrait')}});
+     await page.locator('[data-wd-event="dimisioa"]').click();
      await wdTarget('dates',1).click();await page.locator('[data-wd-event="tronua"]').click();
      await page.locator('[data-wd-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
      await wdTarget('dates',0).click();await page.locator('[data-wd-event="tronua"]').click();

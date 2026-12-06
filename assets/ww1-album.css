@@ -85,3 +85,30 @@
 .ww1-album .wd-event-card.assigned{border-style:dashed}
 .ww1-album .wd-date-dismiss,.ww1-album .wd-date-clear{font-size:.9cqw;padding:.18cqw .3cqw;border:1px solid #a68a62;background:#ecd9b2;border-radius:.2cqw}
 .ww1-album .wd-verify{border-radius:.55cqw}
+
+/* Fitted landscape dossier slips, no stretching of artwork or clipping of text. */
+.ww1-album .wd-realpolitik .wd-token,.ww1-album .wd-weltpolitik .wd-token{
+ inset:.13cqw;box-sizing:border-box;min-width:0;min-height:0;
+ grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+ padding:.23cqw .27cqw .27cqw;gap:.12cqw;border-radius:.37cqw;
+}
+.ww1-album .wd-token .wd-thumb{
+ display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;
+ box-shadow:none;border-radius:0;
+}
+.ww1-album .wd-token .wd-caption{
+ display:block;box-sizing:border-box;width:100%;min-width:0;
+ font-size:.94cqw;line-height:1.04;padding:0 .04cqw;
+ overflow-wrap:break-word;text-wrap:balance;
+}
+.ww1-album .wd-date-menu{top:auto;bottom:15%;left:73.3%;width:24.2%;gap:.43cqw;padding:.7cqw}
+.ww1-album .wd-event-card{
+ display:grid;grid-template-columns:4.7cqw minmax(0,1fr);align-items:center;
+ gap:.62cqw;min-height:6.35cqw;padding:.25cqw .48cqw;
+ font-size:1.12cqw;line-height:1.15;
+}
+.ww1-album .wd-event-portrait{
+ display:block;width:100%;height:5.95cqw;object-fit:contain;object-position:center bottom;
+ background:none;filter:drop-shadow(.08cqw .13cqw .12cqw #614b374d);pointer-events:none;
+}
+.ww1-album .wd-event-text{min-width:0;overflow-wrap:break-word;text-wrap:balance}

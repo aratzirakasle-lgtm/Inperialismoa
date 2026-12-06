@@ -2,10 +2,42 @@ import {CARDS,TARGETS,ZONES,getCard,allowed,emptyState,cleanState,location,remov
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 const artwork=new URL("../assets/diplomaziaren-artxiboa.png",import.meta.url).href;
 const W=1648,H=928;
+const portraits=Object.freeze({
+ dimisioa:new URL("../assets/ww1-diplomazia/bismarck.webp",import.meta.url).href,
+ tronua:new URL("../assets/ww1-diplomazia/gilen.webp",import.meta.url).href
+});
 const KEY="inperialismoa:ww1:diplomazia:v1:";
 const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
 function button(cls,label){const b=document.createElement("button");b.type="button";b.className=cls;b.setAttribute("aria-label",label);return b}
-function crop(n,[x,y,w,h]){n.style.backgroundImage='url("'+artwork+'")';n.style.backgroundSize=W/w*100+"% "+H/h*100+"%";n.style.backgroundPosition=x/(W-w)*100+"% "+y/(H-h)*100+"%";return n}
+// Crop using an SVG viewport: uniform scaling, not separate X/Y background sizing.
+function crop([x,y,w,h]){
+ const ns="http://www.w3.org/2000/svg";
+ const svg=document.createElementNS(ns,"svg");svg.setAttribute("class","wd-thumb");svg.setAttribute("viewBox",[x,y,w,h].join(" "));svg.setAttribute("preserveAspectRatio","xMidYMid meet");svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");
+ const picture=document.createElementNS(ns,"image");picture.setAttribute("href",artwork);picture.setAttribute("width",String(W));picture.setAttribute("height",String(H));picture.setAttribute("preserveAspectRatio","none");svg.append(picture);return svg;
+}
+// Make the native drag preview the same landscape-shaped paper card as its destination.
+function dragCard(image,stage,overlay,event,card){
+ const width=Math.max(52,Math.round(stage.clientWidth*141/W));
+ const height=Math.round(width*129/141),c=document.createElement("canvas");
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ c.width=Math.round(width*dpr);c.height=Math.round(height*dpr);
+ c.style.cssText="position:fixed;left:-1000px;top:0;width:"+width+"px;height:"+height+"px;pointer-events:none";
+ const ctx=c.getContext("2d");if(!ctx)return;
+ ctx.scale(dpr,dpr);const pad=Math.max(2,width*.04),r=Math.max(3,width*.045);
+ ctx.beginPath();ctx.roundRect(.5,.5,width-1,height-1,r);
+ const fill=ctx.createLinearGradient(0,0,width,height);fill.addColorStop(0,"#f8e9c9");fill.addColorStop(1,"#e2c99a");ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle="#a78654";ctx.stroke();
+ const font=Math.max(7,width*.111);ctx.font="bold "+font+"px Georgia";const maxWidth=width-2*pad;
+ const words=card.label.split(" "),lines=[];let line="";
+ for(const word of words){const next=line?line+" "+word:word;if(line&&ctx.measureText(next).width>maxWidth){lines.push(line);line=word}else line=next}
+ if(line)lines.push(line);
+ const lineHeight=font*1.13,textHeight=lines.length*lineHeight;
+ const [x,y,w,h]=card.crop,availableH=Math.max(8,height-3*pad-textHeight),scale=Math.min(maxWidth/w,availableH/h);
+ const dw=w*scale,dh=h*scale;
+ ctx.imageSmoothingQuality="high";ctx.drawImage(image,x*image.naturalWidth/W,y*image.naturalHeight/H,w*image.naturalWidth/W,h*image.naturalHeight/H,(width-dw)/2,pad+(availableH-dh)/2,dw,dh);
+ ctx.textAlign="center";ctx.textBaseline="top";ctx.fillStyle="#2d2318";
+ lines.forEach((text,i)=>ctx.fillText(text,width/2,height-pad-textHeight+i*lineHeight,maxWidth));
+ overlay.append(c);event.dataTransfer.setDragImage(c,width/2,height/2);requestAnimationFrame(()=>c.remove());
+}
 const zoneLabel=(z,i)=>z==="dates"?(i===0?"1888":"1890"):(z==="realpolitik"?"Realpolitik":"Weltpolitik")+" · "+(i+1)+". lekua";
 export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExit}={}){
  const stage=document.createElement("div");stage.className="wa-static-stage wd-stage";
@@ -40,7 +72,9 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
   const heading=document.createElement("div");heading.className="wd-date-heading";heading.textContent=zoneLabel("dates",i)+" · Aukeratu gertakaria";
   const dismiss=button("wd-date-dismiss","Itxi");dismiss.textContent="×";dismiss.addEventListener("click",()=>closeMenu(true));heading.append(dismiss);menu.append(heading);
   for(const card of CARDS.filter(c=>c.group==="dates")){
-   const b=button("wd-event-card",card.label);b.textContent=card.label;b.dataset.wdEvent=card.id;
+   const b=button("wd-event-card",card.label);b.dataset.wdEvent=card.id;
+   const portrait=document.createElement("img");portrait.className="wd-event-portrait";portrait.src=portraits[card.id];portrait.alt="";portrait.draggable=false;portrait.width=78;portrait.height=108;
+   const label=document.createElement("span");label.className="wd-event-text";label.textContent=card.label;b.append(portrait,label);
    const from=location(state,card.id);if(from)b.classList.add("assigned");
    b.addEventListener("click",()=>{change("dates",i,card.id);trigger.focus()});menu.append(b);
   }
@@ -60,7 +94,7 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
    if(zone==="dates")b.setAttribute("aria-expanded",String(dateMenu?.i===i));
    if(card){
     const token=document.createElement("span");token.className="wr-token wd-token";
-    if(zone!=="dates"){const picture=document.createElement("span");picture.className="wd-thumb";crop(picture,card.crop);const caption=document.createElement("span");caption.className="wd-caption";caption.textContent=card.label;token.append(picture,caption)}
+    if(zone!=="dates"){const picture=crop(card.crop);const caption=document.createElement("span");caption.className="wd-caption";caption.textContent=card.label;token.append(picture,caption)}
     else token.textContent=card.label;
     b.append(token);
    }
@@ -93,7 +127,7 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
   const id=b.dataset.wdSource??state[b.dataset.wdZone]?.[Number(b.dataset.wdIndex)],card=getCard(id);
   if(!card||card.group==="dates"){e.preventDefault();return}
   closeMenu();dragged=id;selected=id;e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move";
-  try{const [x,y,w,h]=card.rect,c=document.createElement("canvas");const width=Math.max(70,Math.round(stage.clientWidth*w/W));c.width=width;c.height=Math.round(width*h/w);const ctx=c.getContext("2d");ctx.drawImage(image,x*image.naturalWidth/W,y*image.naturalHeight/H,w*image.naturalWidth/W,h*image.naturalHeight/H,0,0,c.width,c.height);c.style.cssText="position:fixed;left:-1000px;top:0";overlay.append(c);e.dataTransfer.setDragImage(c,c.width/2,c.height/2);requestAnimationFrame(()=>c.remove())}catch{}
+  try{dragCard(image,stage,overlay,e,card)}catch{}
  });
  overlay.addEventListener("dragover",e=>{const b=e.target.closest("[data-wd-zone]");if(!b||!dragged||passed||!allowed(b.dataset.wdZone,dragged))return;e.preventDefault();b.classList.add("over");e.dataTransfer.dropEffect="move"});
  overlay.addEventListener("dragleave",e=>e.target.closest("[data-wd-zone]")?.classList.remove("over"));
