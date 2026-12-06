@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="180" viewBox="0 0 270 180">
+<title>Marokoko bandera — 55. diapositibako irudian oinarrituta</title>
+<defs><linearGradient id="cloth" x1="0" x2="1" y1="0" y2=".2"><stop offset="0" stop-color="#76201b"/><stop offset=".13" stop-color="#b62b2d"/><stop offset=".43" stop-color="#c62b32"/><stop offset=".64" stop-color="#a92429"/><stop offset=".85" stop-color="#c12c31"/><stop offset="1" stop-color="#982528"/></linearGradient></defs>
+<path fill="url(#cloth)" d="M3 4Q68 1 135 3T267 4L266 176Q198 179 135 177T3 176Z"/>
+<path d="M135 54 156.2 119.2 100.7 78.9 169.3 78.9 113.8 119.2Z" fill="none" stroke="#146440" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="M4 5L4 175M266 5L266 175" fill="none" stroke="#672c22" stroke-opacity=".35" stroke-width="1.5"/>
+</svg>

@@ -1,6 +1,6 @@
 import {QUESTIONS,emptyState,cleanState,choose,place,unplace,ready,verify as check,statement} from "./ww1-crisis-1906-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
-import {crisisVignette} from "./ww1-crisis-visuals.mjs?v=1";
+import {crisisVignette,preloadCrisisVignettes} from "./ww1-crisis-visuals.mjs?v=2";
 const artwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
 const W=1648,H=928,KEY="inperialismoa:ww1:bolbora:1906:v1:";
 const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
@@ -49,7 +49,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  const backdrop=button("wb-menu-backdrop","Aukerak itxi");backdrop.hidden=true;backdrop.tabIndex=-1;
  const menu=element("section","wb-paper wb-illustrated-menu");menu.hidden=true;menu.setAttribute("role","dialog");menu.setAttribute("aria-modal","true");menu.id="wb-choice-dialog";
  actor.control.setAttribute("aria-controls",menu.id);action.control.setAttribute("aria-controls",menu.id);
- overlay.append(backdrop,box(menu,[555,385,655,247]));
+ overlay.append(backdrop,box(menu,[527,313,694,317]));
  backdrop.addEventListener("click",()=>closeMenu(true));
  function closeMenu(focus=false){
   if(openTrigger)openTrigger.setAttribute("aria-expanded","false");
@@ -152,5 +152,5 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance);
  };
  image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";render()}};
- image.src=artwork;back.focus({preventScroll:true});
+ preloadCrisisVignettes();image.src=artwork;back.focus({preventScroll:true});
 }
