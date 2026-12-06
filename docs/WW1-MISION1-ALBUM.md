@@ -6,3 +6,6 @@ Arrastrar y soltar o seleccionar mediante clic/teclado. Los documentos se muestr
 
 ## Nitidez y legibilidad
 Renderizado local a 3344 × 1882 mediante interpolación de alta calidad y enfoque moderado de luminancia, sin editar el WebP original ni las coordenadas. Se conserva la imagen original si el canvas no está disponible. Los textos interactivos siguen siendo texto HTML y aumentan ligeramente de tamaño. El reescalado no añade detalle histórico nuevo.
+
+## 2. ariketa · Diplomaziaren artxiboa (aurrebista)
+El tercer concepto visual aprobado se carga sin modificaciones desde `assets/diplomaziaren-artxiboa.png` (1672 × 941). El archivo original lo sube el docente. Se accede mediante el botón «2. ariketa →» tras superar la primera prueba o desde la vista previa docente. La navegación de regreso conserva el estado de la primera prueba en pantalla. El segundo ejercicio es una imagen estática, sin evaluación ni cambios de progreso; la interacción se implementará posteriormente. Si falta la imagen, aparece un mensaje en euskera y se puede regresar. Contenido previsto: PDF 41, 43, 44 y 46; clasificación de seis documentos y asociación de dos fechas.

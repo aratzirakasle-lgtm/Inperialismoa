@@ -1,6 +1,7 @@
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
-const css=new URL("../assets/ww1-album.css?v=5",import.meta.url).href;
+const css=new URL("../assets/ww1-album.css?v=6",import.meta.url).href;
 const art=new URL("../assets/alemaniaren-gorakada.webp",import.meta.url).href;
 const keyPrefix="inperialismoa:ww1:research:v1:";
 const W=1648,H=928; // coordinates measured on the proportional 1648 × 928 reference
@@ -28,12 +29,15 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
  const back=button("wa-static-back","Operazio gelara");back.dataset.close="";back.textContent="← Operazio gelara";
  const reset=button("wa-static-back","Berriro hasi");reset.dataset.reset="";reset.textContent="↺ Berriro hasi";
  const status=document.createElement("p");status.className="wa-message wr-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.textContent="Irudia kargatzen…";
- bar.append(back,status,reset);root.append(stage,bar);host.append(root);
+ const next=button("wa-static-back wr-next","2. ariketa · Diplomaziaren artxiboa");next.textContent="2. ariketa →";next.dataset.nextExercise="2";next.hidden=true;
+ bar.append(back,status,reset,next);root.append(stage,bar);host.append(root);
  const scopeKey=!preview&&scope?keyPrefix+scope:null;
- let state=emptyResearch(),selected=null,dragged=null,passed=false,message="",loaded=false;
+ let state=emptyResearch(),selected=null,dragged=null,passed=false,message="",loaded=false,exercise2=false;
  try{if(scopeKey)state=cleanResearch(JSON.parse(sessionStorage.getItem(scopeKey)))}catch{}
  const save=()=>{try{if(scopeKey)sessionStorage.setItem(scopeKey,JSON.stringify(state))}catch{}};
  const close=()=>{root.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true});onClose?.()};
+ function returnToFirst(){exercise2=false;root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true});}
+ function openSecond(){if(!loaded||(!passed&&!preview))return;exercise2=true;showDiplomacyPreview(root,{onBack:returnToFirst,onExit:close});}
  const sources=[],targets=[];
  // The art stays untouched. The only copy adjustments are paper/ink overlays to
  // avoid assessing information that is not supported by the PDF.
@@ -72,7 +76,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
   }
   verify.disabled=!loaded||passed||!researchReady(state);verify.classList.toggle("verified",passed);
   status.textContent=message||(!loaded?"Irudia kargatzen…":preview?"Irakaslearen aurrebista · Hautatu edo arrastatu fitxak.":"Hautatu edo arrastatu fitxak · Berriz sakatu jatorrizko fitxa kentzeko.");
-  status.classList.toggle("success",passed);reset.disabled=!loaded;
+  status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(kind,id,i){
   if(!loaded||passed||!byId(kind,id))return;
@@ -81,7 +85,9 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
  root.addEventListener("click",event=>{
   const b=event.target.closest("button");if(!b||!root.contains(b))return;
   if(b.hasAttribute("data-close")){close();return}
+  if(exercise2)return;
   if(!loaded)return;
+  if(b.dataset.nextExercise==="2"){openSecond();return}
   if(b.hasAttribute("data-reset")){state=emptyResearch();selected=null;passed=false;message="";save();render();return}
   if(b.hasAttribute("data-verify")){if(!researchReady(state)||passed)return;passed=verifyResearch(state);selected=null;message=passed?"✓ Proba gaindituta.":"Ez da zuzena. Saiatu berriro.";render();return}
   if(passed)return;
@@ -89,7 +95,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
   if(b.dataset.source){const id=b.dataset.source;if(state[kind].includes(id)){change(kind,id,-1);return}selected=selected?.kind===kind&&selected.id===id?null:{kind,id};message="";render();return}
   if(b.dataset.target!==undefined){const i=Number(b.dataset.target);if(selected?.kind===kind){change(kind,selected.id,i);return}if(state[kind][i]){selected={kind,id:state[kind][i]};message="";render()}}
  });
- root.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();event.stopPropagation();if(selected){selected=null;render()}else close()}});
+ root.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();event.stopPropagation();if(exercise2){returnToFirst();return}if(selected){selected=null;render()}else close()}});
  root.addEventListener("dragstart",event=>{
   const b=event.target.closest("[data-source],[data-target]");if(!b||!loaded||passed||!event.dataTransfer)return;
   const kind=b.dataset.kind,id=b.dataset.source??state[kind][Number(b.dataset.target)];const item=byId(kind,id);if(!item){event.preventDefault();return}
