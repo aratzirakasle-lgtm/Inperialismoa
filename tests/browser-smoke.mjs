@@ -556,6 +556,31 @@ try{
      await fittedFlags.evaluateAll(async nodes=>{for(const n of nodes){await n.decode();if(n.naturalWidth!==134||n.naturalHeight!==88)throw Error('Inconsistent printed flag dimensions')}});
      await page.locator('[data-wa-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
      assert.equal(await page.locator('.wa-map-connections line').count(),12);
+     await page.locator('[data-next-alliance-part="2"]').click();
+     await page.locator('[data-wc-source]').first().waitFor({state:'visible'});
+     assert.equal(await page.locator('[data-wc-source]').count(),6);
+     assert.equal(await page.locator('[data-wc-target]').count(),6);
+     assert.equal(await page.locator('[data-wc-verify]').isDisabled(),true);
+     assert.equal(await page.locator('.wc-signatories').allTextContents().then(v=>v.every(s=>s==='Sinatzaileak')),true);
+     assert.equal(await page.locator('[data-wc-source]').first().getAttribute('data-wc-source'),'cordiale');
+     const wcSource=id=>page.locator('[data-wc-source="'+id+'"]');
+     const wcTarget=i=>page.locator('[data-wc-target="'+i+'"]');
+     await wcSource('bikoitza').dragTo(wcTarget(0));
+     for(const [i,id] of ['enperadoreak','hirukoitza','franko','cordiale','anglo'].entries()){
+       await wcSource(id).click();await wcTarget(i+1).click();
+     }
+     assert.equal(await page.locator('.wc-target.filled').count(),6);
+     await page.locator('[data-wc-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await wcTarget(0).click();await wcTarget(1).click();
+     await page.locator('[data-wc-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/3. ariketa gaindituta/);
+     await page.locator('[data-chronology-back]').click();
+     assert.equal(await page.locator('.wa-alliance-target.filled').count(),6);
+     await page.locator('[data-next-alliance-part="2"]').click();
+     await page.locator('[data-wc-source]').first().waitFor({state:'visible'});
+     assert.equal(await page.locator('.wc-target.filled').count(),6);
+     assert.match(await page.locator('.wr-status').innerText(),/3. ariketa gaindituta/);
+     await page.locator('[data-chronology-reset]').click();assert.equal(await page.locator('[data-wc-verify]').isDisabled(),true);
+     await page.locator('[data-chronology-back]').click();
      await page.locator('[data-alliance-back]').click();
      await page.locator('[data-next-exercise="3"]').click();
      await page.locator('.wa-country-flag').first().waitFor({state:'visible'});

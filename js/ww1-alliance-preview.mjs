@@ -1,4 +1,4 @@
-import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=1";
+import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=2";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
 import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=3";
 import {MAP_RECT,createTerritoryPaint} from "./ww1-alliance-paint.mjs?v=1";
@@ -47,7 +47,7 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  const next=button("wa-static-back wr-next","2. atala · Aliantzen sorrera");next.textContent="2. atala →";next.dataset.nextAlliancePart="2";next.hidden=true;
  bar.append(back,status,reset,exit,next);
  function returnToMap(){root.setAttribute("aria-label","3. ariketa · Aliantza sekretuak");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}
- next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;selected=null;dragged=null;showAllianceChronologyPreview(root,{onBack:returnToMap,onExit})});
+ next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;selected=null;dragged=null;showAllianceChronologyPreview(root,{scope,preview,onBack:returnToMap,onExit})});
  root.setAttribute("aria-label","3. ariketa · Aliantza sekretuak");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),selected=null,dragged=null,passed=false,loaded=false,message="";
