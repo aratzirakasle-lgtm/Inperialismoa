@@ -1,19 +1,19 @@
-# Selector de mundos
+# Selector de mundos HD
 
-Rama de revisión, no publicar hasta añadir los cuatro activos gráficos y ejecutar las pruebas de navegador con una cuenta de alumno y otra de profesor.
+Rama de revisión. No fusionar hasta incorporar los tres archivos gráficos en `assets/` y superar las pruebas.
 
-## Archivos gráficos necesarios en assets/
+## Activos definitivos
 
-- selector-mundos.png — fondo estático original seleccionado (552 × 308).
-- selector-mundos.webp — animación lossless de 72 fotogramas, bucle infinito; solo rayos, humo y luz del farol.
-- lehen-mundu-gerra.png — menú de guerra estático con OHOREAK.
-- lehen-mundu-gerra.webp — menú de guerra animado localmente; sin ejercicios ni registros todavía.
+- `selector-mundos-hd.html`: imagen base 1672 × 941, solar volumétrico de 13 segundos y animaciones de humo y farol separadas. HTML autocontenido, sin servicios externos.
+- `lehen-mundu-gerra.png`: fondo fijo del menú de guerra.
+- `lehen-mundu-gerra.webp`: animación localizada del menú de guerra.
 
-El código presenta botones accesibles de respaldo si no puede cargar los gráficos. La animación se detiene si el sistema solicita movimiento reducido. El selector solo se abre para el alumnado y el progreso de Imperialismo no se modifica. La unidad de guerra es una maqueta de navegación, sin escritura en Supabase ni concesión real de honores.
+El selector se muestra tras autenticar al alumno y lleva al menú original de cuatro misiones mediante el acceso izquierdo. La vista del profesorado no cambia. Los enlaces internos ya autorizados y el regreso desde los ejercicios conservan el museo en la sesión. La unidad de guerra es una maqueta de navegación, sin escritura en Supabase ni concesión real de honores.
 
-## Pruebas pendientes antes de fusionar
+El fondo HD no se desplaza ni cambia de resolución. El selector ofrece control de pausa y respeta la preferencia del sistema de movimiento reducido. Si faltan los activos, se muestran accesos de respaldo.
 
-1. Inicio de sesión de alumno: selector, museo existente, retorno y operación de guerra.
-2. Volver de un ejercicio del museo conserva el acceso sin volver a elegir el mundo.
-3. Recarga, cierre de sesión y cuenta docente: sin cambios en el panel o en los datos.
-4. Verificar los dos tamaños de pantalla y navegación por teclado.
+## Validación antes de publicar
+
+- La prueba de navegador «Selector de mundos HD tras iniciar sesión» comprueba el inicio de sesión simulado, los tres efectos, la resolución, el acceso a las cuatro misiones originales, el retorno, OHOREAK y el cierre de sesión.
+- Ejecutar la batería de regresión existente, incluida la vista de profesor y el control de acceso de clase.
+- Confirmar manualmente con cuenta de alumno y profesor de prueba. No alterar los datos ni las reglas de acceso de Supabase.
