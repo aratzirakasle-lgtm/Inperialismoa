@@ -519,6 +519,31 @@ try{
      await page.locator('.wd-source').first().waitFor({state:'visible'});
      assert.equal(await page.locator('.wd-target.filled').count(),8);
      assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
+     await page.locator('[data-next-exercise="3"]').click();
+     await page.locator('.wa-country-flag').first().waitFor({state:'visible'});
+     assert.equal(await page.locator('.wa-country-map').count(),6);
+     assert.equal(await page.locator('.wa-country-flag').count(),6);
+     assert.equal(await page.locator('.wa-alliance-target').count(),6);
+     assert.equal(await page.locator('[data-wa-verify]').isDisabled(),true);
+     const waSource=(id,origin)=>page.locator('[data-wa-country="'+id+'"][data-wa-origin="'+origin+'"]');
+     const waTarget=(group,i)=>page.locator('[data-wa-group="'+group+'"][data-wa-index="'+i+'"]');
+     await waSource('frantzia','flag').dragTo(waTarget('aliantza',0));
+     for(const [group,ids] of [['aliantza',['alemania','austria']],['entente',['italia','errusia','britainia']]]){
+       for(const [i,id] of ids.entries()){await waSource(id,'map').click();await waTarget(group,i+(group==='aliantza'?1:0)).click();}
+     }
+     assert.equal(await page.locator('.wa-alliance-target.filled').count(),6);
+     assert.equal(await page.locator('.wa-map-connections line').count(),0);
+     await page.locator('[data-wa-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await waTarget('aliantza',0).click();await waTarget('entente',0).click();
+     await page.locator('[data-wa-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
+     assert.equal(await page.locator('.wa-map-connections line').count(),12);
+     await page.locator('[data-alliance-back]').click();
+     await page.locator('[data-next-exercise="3"]').click();
+     await page.locator('.wa-country-flag').first().waitFor({state:'visible'});
+     assert.equal(await page.locator('.wa-alliance-target.filled').count(),6);
+     assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
+     await page.locator('[data-alliance-reset]').click();assert.equal(await page.locator('[data-wa-verify]').isDisabled(),true);
+     await page.locator('[data-alliance-back]').click();
      await page.locator('.wd-toolbar button').first().click();
      await page.locator('.ww1-album [data-close]').click();
      assert.equal(await page.locator('.ww1-album').count(),0);

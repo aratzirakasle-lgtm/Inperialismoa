@@ -1,4 +1,4 @@
-import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=1";
+import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=2";
 import {CARDS,TARGETS,ZONES,getCard,allowed,emptyState,cleanState,location,removeCard,moveCard,isReady,verifyState} from "./ww1-diplomazia-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 const artwork=new URL("../assets/diplomaziaren-artxiboa.png",import.meta.url).href;
@@ -58,7 +58,7 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
  try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=cleanState(saved?.state);passed=saved?.passed===true&&verifyState(state)}}catch{}
  const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
  function returnToSecond(){root.setAttribute("aria-label","2. ariketa · Diplomaziaren artxiboa");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}
- next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;closeMenu();selected=null;showAlliancePreview(root,{onBack:returnToSecond,onExit})});
+ next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;closeMenu();selected=null;showAlliancePreview(root,{scope,preview,onBack:returnToSecond,onExit})});
  const sources=[],targets=[];
  for(const card of CARDS.filter(c=>c.group!=="dates")){
   const b=button("wr-source wd-source",card.label);b.dataset.wdSource=card.id;overlay.append(box(b,card.rect));sources.push({b,card});
