@@ -493,6 +493,27 @@ try{
      await target('chrono',0).click();await target('chrono',1).click();
      await page.locator('.wr-verify').click();
      assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
+     await page.locator('[data-next-exercise="2"]').click();
+     await page.locator('.wd-source').first().waitFor({state:'visible'});
+     assert.equal(await page.locator('.wd-source').count(),6);
+     assert.equal(await page.locator('.wd-target').count(),8);
+     const wdSource=id=>page.locator('[data-wd-source="'+id+'"]');
+     const wdTarget=(zone,i)=>page.locator('[data-wd-zone="'+zone+'"][data-wd-index="'+i+'"]');
+     await wdSource('balkanak').dragTo(wdTarget('realpolitik',0));
+     for(const [zone,ids] of [['realpolitik',['oreka','isolatu']],['weltpolitik',['oldarkorra','nagusitasuna','koloniak']]]){
+       for(const [i,id] of ids.entries()){await wdSource(id).click();await wdTarget(zone,i+(zone==='realpolitik'?1:0)).click();}
+     }
+     await wdTarget('dates',0).click();await page.locator('[data-wd-event="dimisioa"]').click();
+     await wdTarget('dates',1).click();await page.locator('[data-wd-event="tronua"]').click();
+     await page.locator('[data-wd-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await wdTarget('dates',0).click();await page.locator('[data-wd-event="tronua"]').click();
+     await page.locator('[data-wd-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
+     await page.locator('.wd-toolbar button').first().click();
+     await page.locator('[data-next-exercise="2"]').click();
+     await page.locator('.wd-source').first().waitFor({state:'visible'});
+     assert.equal(await page.locator('.wd-target.filled').count(),8);
+     assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
+     await page.locator('.wd-toolbar button').first().click();
      await page.locator('.ww1-album [data-close]').click();
      assert.equal(await page.locator('.ww1-album').count(),0);
      await page.locator('[data-world-action="mission1"]').click();

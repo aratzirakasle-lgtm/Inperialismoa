@@ -1,7 +1,7 @@
-import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=1";
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=2";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
-const css=new URL("../assets/ww1-album.css?v=6",import.meta.url).href;
+const css=new URL("../assets/ww1-album.css?v=7",import.meta.url).href;
 const art=new URL("../assets/alemaniaren-gorakada.webp",import.meta.url).href;
 const keyPrefix="inperialismoa:ww1:research:v1:";
 const W=1648,H=928; // coordinates measured on the proportional 1648 × 928 reference
@@ -37,7 +37,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
  const save=()=>{try{if(scopeKey)sessionStorage.setItem(scopeKey,JSON.stringify(state))}catch{}};
  const close=()=>{root.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true});onClose?.()};
  function returnToFirst(){exercise2=false;root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true});}
- function openSecond(){if(!loaded||(!passed&&!preview))return;exercise2=true;showDiplomacyPreview(root,{onBack:returnToFirst,onExit:close});}
+ function openSecond(){if(!loaded||(!passed&&!preview))return;exercise2=true;showDiplomacyPreview(root,{scope,preview,onBack:returnToFirst,onExit:close});}
  const sources=[],targets=[];
  // The art stays untouched. The only copy adjustments are paper/ink overlays to
  // avoid assessing information that is not supported by the PDF.
