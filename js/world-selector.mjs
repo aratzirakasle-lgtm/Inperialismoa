@@ -8,6 +8,12 @@ const STYLE = `
 .world-stage{position:relative;width:min(100vw,calc(100dvh * var(--ratio)));aspect-ratio:var(--ratio);margin:auto;isolation:isolate;background:#191714}
 .world-stage picture,.world-stage picture img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .world-stage picture{position:absolute;inset:0}
+#world-screen .world-hd-frame{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;display:block}
+#world-screen .asset-missing .world-hd-frame{display:none}
+#world-screen .world-war-pause picture img{display:none}
+#world-screen .world-war-pause picture{background-size:contain;background-position:center;background-repeat:no-repeat}
+#world-screen .world-small[aria-pressed=true]{border-color:#f8e6bd}
+
 .world-screen-title,.world-screen-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #world-screen .world-hotspot{position:absolute;display:block;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;box-shadow:none;transform:none;min-height:0;color:inherit}
 #world-screen .world-hotspot:hover{outline:2px solid rgba(238,197,126,.6);outline-offset:-3px}
@@ -49,6 +55,7 @@ function install(){
 }
 const hit=(cls,label,action)=>'<button type="button" class="world-hotspot '+cls+'" data-world-action="'+action+'" aria-label="'+label+'"><span class="world-screen-sr">'+label+'</span></button>';
 function artwork(name){
+ if(name==="selector-mundos")return '<iframe class="world-hd-frame" src="'+asset("selector-mundos-hd.html")+'" title="Aukeratu zure mundua" aria-hidden="true" tabindex="-1" sandbox="allow-same-origin"></iframe>';
  return '<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+asset(name+'.png')+'"><img src="'+asset(name+'.webp')+'" alt="" draggable="false"></picture>';
 }
 function showInfo(action){
@@ -68,19 +75,45 @@ export function showWorldScreen(mode,callbacks={}){
   ...[1,2,3,4].map(n=>hit("world-m"+n,n+". misioa · Prestatzen","mission"+n)),
   hit("world-honors","Ohoreak · Ikusi lortutakoak","honors"),hit("world-return","Aukeratu beste mundu bat","back")
  ].join(""):hit("world-museum","Inperialismoaren garaia · Museo digitala · Sartu","museum")+hit("world-war","Lehen Mundu Gerra · Operazio gela · Sartu","war");
- host.innerHTML='<main class="world-stage" style="--ratio:'+(war?"1.333333":"1.792208")+'"><h1 class="world-screen-title" tabindex="-1">'+title+'</h1>'+artwork(name)+'<div class="world-fallback"><h1>'+title+'</h1><p>Irudiak ezin izan dira kargatu.</p></div><div class="world-targets">'+targets+'</div></main><div class="world-controls"><button type="button" class="world-small" data-world-action="logout">Irten ↗</button></div><dialog class="world-dialog"><h2></h2><div class="world-dialog-body"></div><form method="dialog"><button type="submit">Itxi</button></form></dialog>';
- const image=host.querySelector("img");
- image.addEventListener("error",()=>{const stage=host.querySelector(".world-stage");if(stage)stage.classList.add("asset-missing")},{once:true});
- if(image.complete&&image.naturalWidth===0)host.querySelector(".world-stage").classList.add("asset-missing");
+ host.innerHTML='<main class="world-stage" style="--ratio:'+(war?"1.333333":"1.7768331562167907")+'"><h1 class="world-screen-title" tabindex="-1">'+title+'</h1>'+artwork(name)+'<div class="world-fallback"><h1>'+title+'</h1><p>Irudiak ezin izan dira kargatu.</p></div><div class="world-targets">'+targets+'</div></main><div class="world-controls"><button type="button" class="world-small" data-world-action="pause" aria-pressed="false" aria-label="Animazioa gelditu">Ⅱ</button><button type="button" class="world-small" data-world-action="logout">Irten ↗</button></div><dialog class="world-dialog"><h2></h2><div class="world-dialog-body"></div><form method="dialog"><button type="submit">Itxi</button></form></dialog>';
+
+ const stage=host.querySelector(".world-stage");
+ const missing=()=>stage.classList.add("asset-missing");
+ const frame=host.querySelector("iframe");
+ const image=host.querySelector("picture img");
+ const pause=host.querySelector('[data-world-action="pause"]');
+ if(frame){
+  frame.addEventListener("load",()=>{
+   try{
+    const doc=frame.contentDocument;
+    if(!doc?.querySelector("main .base")){missing();return;}
+    if(pause.getAttribute("aria-pressed")==="true")doc.body.classList.add("paused");
+   }catch{missing();}
+  });
+  frame.addEventListener("error",missing,{once:true});
+ }else if(image){
+  image.addEventListener("error",missing,{once:true});
+  if(image.complete&&image.naturalWidth===0)missing();
+  host.querySelector("picture").style.backgroundImage='url("'+asset(name+".png")+'")';
+ }
  host.onclick=e=>{
   const action=e.target.closest("[data-world-action]")?.dataset.worldAction;
   if(!action)return;
+  if(action==="pause"){
+   const paused=pause.getAttribute("aria-pressed")!=="true";
+   pause.setAttribute("aria-pressed",String(paused));
+   pause.setAttribute("aria-label",paused?"Animazioa aktibatu":"Animazioa gelditu");
+   pause.textContent=paused?"▶":"Ⅱ";
+   if(frame){try{frame.contentDocument?.body?.classList.toggle("paused",paused)}catch{}}
+   else stage.classList.toggle("world-war-pause",paused);
+   return;
+  }
   if(action==="museum"||action==="war"||action==="back"||action==="logout"){handlers[action]?.();return;}
   showInfo(action);
  };
  host.querySelector("h1").focus({preventScroll:true});
 }
-export function hideWorldScreen(){if(host){host.querySelector("dialog[open]")?.close();host.hidden=true;active=null;}}
+export function hideWorldScreen(){if(host){host.querySelector("dialog[open]")?.close();host.hidden=true;host.replaceChildren();active=null;}}
 export function mountWorldReturn(onClick){
  install();
  document.getElementById("world-back")?.remove();
