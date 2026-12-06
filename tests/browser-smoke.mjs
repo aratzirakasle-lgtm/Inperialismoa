@@ -472,6 +472,34 @@ try{
      await waitVisible(page,'.world-dialog');
      assert.match(await page.locator('.world-dialog').innerText(),/OHOREAK/);
      await page.locator('.world-dialog button').click();
+     await page.locator('[data-world-action="mission1"]').click();
+     await waitVisible(page,'.ww1-album');
+     assert.equal(await page.locator('.ww1-album [data-card]').count(),6);
+     assert.equal(await page.locator('.ww1-album [data-slot]').count(),6);
+     assert.equal(await page.locator('.ww1-album [data-verify]').isDisabled(),true);
+     const correct=['bateratzea','industria','lehia','gerra','lurraldeak','errebantxismoa'];
+     const wrong=['gerra','industria','lehia','bateratzea','lurraldeak','errebantxismoa'];
+     for(const [i,id] of wrong.entries()){
+       await page.locator('.ww1-album [data-card="'+id+'"]').click();
+       await page.locator('.ww1-album [data-slot="'+i+'"]').click();
+     }
+     await page.locator('.ww1-album [data-verify]').click();
+     assert.match(await page.locator('.wa-message').innerText(),/Ez da zuzena/);
+     await page.locator('.ww1-album [data-slot="0"]').click();
+     await page.locator('.ww1-album [data-slot="3"]').click();
+     await page.locator('.ww1-album [data-verify]').click();
+     assert.match(await page.locator('.wa-message').innerText(),/Proba gaindituta/);
+     await page.locator('.ww1-album [data-close]').click();
+     assert.equal(await page.locator('.ww1-album').count(),0);
+     await page.locator('[data-world-action="mission1"]').click();
+     for(const [i,id] of correct.entries())assert.equal(await page.locator('.ww1-album [data-slot="'+i+'"]').innerText(),await page.locator('.ww1-album [data-card="'+id+'"] span').last().innerText());
+     await page.locator('.ww1-album [data-reset]').click();
+     assert.equal(await page.locator('.ww1-album [data-verify]').isDisabled(),true);
+     await page.locator('.ww1-album [data-close]').click();
+     await page.locator('#world-screen #helmet').click();
+     await waitVisible(page,'.soldier-sheet');
+     assert.equal(await page.locator('.soldier-sheet .soldier-earned-seal').count(),0);
+     await page.locator('.world-dialog button').click();
      await page.locator('[data-world-action="pause"]').click();
      await page.waitForFunction(()=>document.querySelector('#world-screen picture img').src.startsWith('data:image/png'));
      await page.locator('[data-world-action="pause"]').click();

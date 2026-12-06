@@ -1,3 +1,4 @@
+import {openWarAlbum} from "./ww1-album-ui.mjs?v=1";
 // Selector de mundos: solo presentación; la sesión y el progreso pertenecen a app.js.
 import {updateSoldierProgress} from "./ww1-soldier-progress.mjs?v=2";
 const ROOT = new URL("../assets/", import.meta.url);
@@ -119,6 +120,7 @@ function artwork(name){
  return '<picture><img src="'+asset(WAR_ART)+'" alt="Lehen Mundu Gerrako operazio gela, lau misio eta ohoreak" draggable="false"></picture>'+WAR_HOTSPOTS;
 }
 function showInfo(action){
+ if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview});return;}
  const dialog=host.querySelector("dialog");
  const title=dialog.querySelector("h2"),body=dialog.querySelector(".world-dialog-body");
  dialog.classList.toggle("soldier-dialog",action==="helmet");
@@ -143,7 +145,7 @@ export function showWorldScreen(mode,callbacks={}){
  const war=mode==="war",name=war?"lehen-mundu-gerra":"selector-mundos";
  const title=war?"Lehen Mundu Gerra · Operazio gela":"Aukeratu zure mundua";
  const targets=war?[
-  ...[1,2,3,4].map(n=>hit("world-m"+n,n+". misioa · Prestatzen","mission"+n)),
+  ...[1,2,3,4].map(n=>hit("world-m"+n,n===1?"1. misioa · Gerraren atarian":n+". misioa · Prestatzen","mission"+n)),
   hit("world-war-fallback","Ohoreak · Ikusi lortutakoak","honors"),hit("world-war-fallback","Kaskoa","helmet"),hit("world-return","Aukeratu beste mundu bat","back")
  ].join(""):entryHit("world-museum","Inperialismoaren garaia · Museo digitala · Sartu","museum")+entryHit("world-war","Lehen Mundu Gerra · Operazio gela · Sartu","war");
  host.innerHTML='<main class="world-stage" style="--ratio:'+(war?"1.333333":"1.7768331562167907")+'"><h1 class="world-screen-title" tabindex="-1">'+title+'</h1>'+artwork(name)+'<div class="world-fallback"><h1>'+title+'</h1><p>Irudiak ezin izan dira kargatu.</p></div><div class="world-targets">'+targets+'</div></main><div class="world-controls"><button type="button" class="world-small" data-world-action="pause" aria-pressed="false" aria-label="Animazioa gelditu">Ⅱ</button><button type="button" class="world-small" data-world-action="logout">'+(callbacks.logoutLabel==="← Irakaslearen panelera"?"← Irakaslearen panelera":"Irten ↗")+'</button></div><dialog class="world-dialog" aria-labelledby="world-dialog-title"><h2 id="world-dialog-title"></h2><div class="world-dialog-body"></div><form method="dialog"><button type="submit">Itxi</button></form></dialog>';
