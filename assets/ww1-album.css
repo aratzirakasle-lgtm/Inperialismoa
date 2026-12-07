@@ -711,3 +711,35 @@
 .ww1-album .wa-crisis-toolbar:has([data-wb-next-memory]:not([hidden])):has([data-wb-next]:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto auto auto}
 .ww1-album .wa-crisis-toolbar.wa-bosnia-toolbar{grid-template-columns:auto minmax(0,1fr) auto}
 .ww1-album .wa-bosnia-stage .wa-static-art{object-fit:contain}
+
+/* 1908: interactive ink directly on printed artwork. */
+.ww1-album .wa-bosnia-stage{--wx-type:"Times New Roman","Liberation Serif",Georgia,serif}
+.ww1-album .wa-crisis-toolbar.wa-bosnia-toolbar{grid-template-columns:auto minmax(0,1fr) auto auto}
+.ww1-album .wa-bosnia-stage .wx-map-surface{position:absolute;box-sizing:border-box;pointer-events:auto;display:block;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;cursor:crosshair;touch-action:manipulation}
+.ww1-album .wa-bosnia-stage .wx-map-surface>svg{display:block;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.ww1-album .wa-bosnia-stage .wx-map-surface:disabled{cursor:default}
+.ww1-album .wa-bosnia-stage .wx-cursor{visibility:hidden}
+.ww1-album .wa-bosnia-stage .wx-map-surface:focus-visible:not(:disabled) .wx-cursor{visibility:visible}
+.ww1-album .wa-bosnia-stage .wx-bosnia-outline{fill:#78934a55;stroke:#506b30;stroke-width:3;stroke-linejoin:round}
+.ww1-album .wa-bosnia-stage .wx-pin{filter:drop-shadow(1px 2px 1px #432b1e60)}
+.ww1-album .wa-bosnia-stage .wx-answer{position:absolute;pointer-events:auto;box-sizing:border-box;padding:0;margin:0;border:1px solid transparent;border-radius:.30cqw;background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation}
+.ww1-album .wa-bosnia-stage .wx-answer:not(:disabled):hover,.ww1-album .wa-bosnia-stage .wx-answer.selected{border-color:#a47b3d;box-shadow:inset 0 0 0 1px #c79d5b,inset 0 0 .35cqw #dcae5840,0 0 .30cqw #cb995d88}
+.ww1-album .wa-bosnia-stage .wx-answer-dot{position:absolute;left:4.85%;top:48.75%;transform:translate(-50%,-50%);width:.64cqw;height:.64cqw;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ae5240,#77271e);box-shadow:0 0 0 1px #62271e;opacity:0}
+.ww1-album .wa-bosnia-stage .wx-answer.selected .wx-answer-dot{opacity:1}
+.ww1-album .wa-bosnia-stage .wx-answer.wx-correct{border-color:#637242;box-shadow:inset 0 0 0 1px #89905e,0 0 .2cqw #697a3f70}
+.ww1-album .wa-bosnia-stage .wx-answer.wx-correct .wx-answer-dot{background:#5b713c;box-shadow:0 0 0 1px #46542f}
+.ww1-album .wa-bosnia-stage .wx-answer:disabled{cursor:default}
+.ww1-album .wa-bosnia-stage :is(.wx-answer,.wx-map-surface,.wx-zoom):focus-visible{outline:2px solid #a47737;outline-offset:2px}
+.ww1-album .wa-bosnia-stage .wx-verify{border-radius:1cqw}
+.ww1-album .wa-bosnia-stage .wx-map-note{position:absolute;pointer-events:none;display:flex;align-items:center;padding:0 .2cqw;box-sizing:border-box;font:italic .86cqw/1 var(--wx-type);color:#654a2e;background-color:#e4cda9;background-image:var(--wx-paper);background-size:100% 100%}
+.ww1-album .wa-bosnia-stage .wx-zoom{position:absolute;pointer-events:auto;display:grid;place-items:center;box-sizing:border-box;padding:.20cqw;background:linear-gradient(145deg,#f3dbb2,#c39a63);border:1px solid #957044;border-radius:.28cqw;color:#704523;box-shadow:inset 0 0 0 1px #f4deaf,0 .12cqw .22cqw #58382166;cursor:pointer}
+.ww1-album .wa-bosnia-stage .wx-zoom>svg{width:100%;height:100%}
+.ww1-album .wa-bosnia-stage .wx-map-dialog{position:absolute;inset:0;display:grid;place-items:center;z-index:32;pointer-events:auto;background:#20150dc9}
+.ww1-album .wa-bosnia-stage .wx-map-paper{position:relative;width:52%;height:94%;box-sizing:border-box;padding:.64cqw .72cqw;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.32cqw;background-color:#e7cfaa;background-image:radial-gradient(ellipse at 30% 10%,#fff0c78a,transparent 65%),var(--wx-paper);background-size:auto,100% 100%;border:1px solid #72502d;border-radius:.3cqw;box-shadow:inset 0 0 0 .14cqw #f5dfb9,inset 0 0 0 .24cqw #9a734a,0 .35cqw 1cqw #170e08;color:#412a1b;font-family:var(--wx-type)}
+.ww1-album .wa-bosnia-stage :is(.wx-zoom-head,.wx-zoom-foot){display:flex;align-items:center;justify-content:space-between;gap:.4cqw}
+.ww1-album .wa-bosnia-stage .wx-zoom-head{font-size:1.55cqw;border-bottom:3px double #9b7344;padding-bottom:.24cqw}
+.ww1-album .wa-bosnia-stage .wx-zoom-foot{font-size:1.08cqw;font-style:italic}
+.ww1-album .wa-bosnia-stage .wx-map-frame{position:relative;min-width:0;min-height:0;aspect-ratio:896/790;align-self:center;justify-self:center;max-width:100%;max-height:100%;height:100%;overflow:hidden}
+.ww1-album .wa-bosnia-stage .wx-map-image{display:block;width:100%;height:100%;object-fit:fill}
+.ww1-album .wa-bosnia-stage .wx-large-map{inset:0;width:100%;height:100%}
+.ww1-album .wa-bosnia-stage :is(.wx-zoom-close,.wx-zoom-done){border:1px solid #986d3c;border-radius:.24cqw;background:linear-gradient(145deg,#f6dfb4,#d6af7b);color:#672e20;font:700 1.18cqw/1 var(--wx-type);padding:.30cqw .55cqw;box-shadow:inset 0 0 0 1px #f9e4bd;cursor:pointer}

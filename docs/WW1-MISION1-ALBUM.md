@@ -69,3 +69,6 @@ Las dos preguntas de los protectorados se conservan. Se reconstruye en SVG el ma
 
 ### 4. ariketa · 2. oroitzapena · Ekialdeko Auzia (1908) — aurrebista
 Maqueta aprobada `assets/ekialdeko-auzia-kontzeptua.png` (PNG 1672 × 941, pendiente de subida del archivo original). Acceso por «1908 →» después de validar las cinco preguntas de Marruecos, o desde la vista docente. Regreso al recuerdo de Marruecos conservando sus respuestas. Se mantiene la imagen íntegra, sin reescalado de archivo, filtros o controles superpuestos. Las preguntas 6–8 y el mapa se activarán en la fase posterior; no se evalúa esta vista previa ni se modifica Supabase.
+
+### Ekialdeko Auzia · preguntas 6–8
+PNG original intacto. Selección de punto sobre el mapa del PDF 56 con chincheta, contorno trazado de Bosnia-Herzegovina visible tras acertar, ampliación de la misma cartografía y teclado. Preguntas 7–8 sobre el PDF 54, activadas sobre los textos y círculos impresos. Corrección conjunta, reinicio, persistencia de sesión por ámbito. No se toca Supabase.

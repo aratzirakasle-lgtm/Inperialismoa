@@ -1,21 +1,78 @@
-// Exercise 4, second memory: original teacher-approved static PNG.
-// Interactive questions 6–8 are deliberately not enabled yet.
+import {MAP_RECT,BOSNIA,OPTIONS,emptyState,cleanState,cleanPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1";
 const artwork=new URL("../assets/ekialdeko-auzia-kontzeptua.png",import.meta.url).href;
-export function showBosniaPreview(root,{onBack,onExit}={}){
- const stage=document.createElement("div");stage.className="wa-static-stage wa-crisis-stage wa-bosnia-stage";
- const image=document.createElement("img");image.className="wa-static-art";image.alt="Soldadu baten egunkaria · 1. misioa · 4. ariketa · 2. oroitzapena · Ekialdeko Auzia (1908)";image.draggable=false;image.hidden=true;
- const status=document.createElement("p");status.className="wd-preview-status";status.setAttribute("role","status");status.textContent="Irudia kargatzen…";
- stage.append(image,status);
- const bar=document.createElement("footer");bar.className="wr-toolbar wa-crisis-toolbar wa-bosnia-toolbar";
- const button=(label,action)=>{const b=document.createElement("button");b.type="button";b.className="wa-static-back";b.textContent=label;b.addEventListener("click",()=>action?.());return b};
- const back=button("← 1. oroitzapena",onBack);back.dataset.bosniaBack="";
- const note=document.createElement("p");note.className="wr-status";note.textContent="4. ARIKETA · 2. oroitzapena · Ekialdeko Auzia · Aurrebista";
- const exit=button("Operazio gelara",onExit);
- bar.append(back,note,exit);
- const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();onBack?.()}};
- stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
+const W=1648,H=928,NS="http://www.w3.org/2000/svg",KEY="inperialismoa:ww1:bolbora:1908:v1:";
+const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
+function el(tag,cls,text){const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function button(cls,label){const b=el("button",cls);b.type="button";b.setAttribute("aria-label",label);return b}
+function svg(tag,attrs){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n}
+function crop(image,rect){const [x,y,w,h]=rect,c=document.createElement("canvas");c.width=w*2;c.height=h*2;const ctx=c.getContext("2d");ctx.imageSmoothingQuality="high";ctx.drawImage(image,x*image.naturalWidth/W,y*image.naturalHeight/H,w*image.naturalWidth/W,h*image.naturalHeight/H,0,0,c.width,c.height);return c.toDataURL("image/png")}
+export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}={}){
+ const stage=el("div","wa-static-stage wa-crisis-stage wa-bosnia-stage");
+ const image=el("img","wa-static-art");image.alt="Soldadu baten egunkaria · 1. misioa · 4. ariketa · 2. oroitzapena · Ekialdeko Auzia (1908)";image.draggable=false;image.hidden=true;
+ const overlay=el("div","wa-static-overlay wx-overlay");overlay.hidden=true;
+ const bar=el("footer","wr-toolbar wa-crisis-toolbar wa-bosnia-toolbar");
+ const back=button("wa-static-back","1. oroitzapenera itzuli");back.textContent="← 1. oroitzapena";back.dataset.bosniaBack="";back.addEventListener("click",()=>onBack?.());
+ const status=el("p","wr-status","Irudia kargatzen…");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+ const reset=button("wa-static-back","Berriro hasi");reset.textContent="↺ Berriro hasi";reset.dataset.bosniaReset="";
+ const exit=button("wa-static-back","Operazio gelara");exit.textContent="Operazio gelara";exit.addEventListener("click",()=>onExit?.());
+ bar.append(back,status,reset,exit);stage.append(image,overlay);
  root.setAttribute("aria-label","4. ariketa · 2. oroitzapena · Ekialdeko Auzia");root.replaceChildren(stage,bar);
- image.onload=()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){status.textContent="Irudiaren neurria ez da zuzena (1672 × 941 behar da).";return}image.hidden=false;status.hidden=true};
- image.onerror=()=>{if(stage.isConnected)status.textContent="1908ko oroitzapenaren irudia oraindik ez dago eskuragarri."};
- image.src=artwork;back.focus({preventScroll:true});
+ const key=!preview&&scope?KEY+scope:null;
+ let state=emptyState(),passed=false,loaded=false,message="",cursor={x:448,y:395};
+ try{if(key){const s=JSON.parse(sessionStorage.getItem(key));state=cleanState(s?.state);passed=s?.passed===true&&check(state);if(state.point)cursor={...state.point}}}catch{}
+ const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
+ const maps=[];
+ function choosePoint(p){if(!loaded||passed||!cleanPoint(p))return;state={...state,point:p};cursor={...p};message="";save();render()}
+ function mapSurface(cls){
+  const area=button("wx-map-surface "+cls,"6. Non dago Bosnia-Herzegovina? Hautatu mapan. Geziekin mugitu eta Sartu sakatu.");
+  const ink=svg("svg",{viewBox:"0 0 896 790",preserveAspectRatio:"none","aria-hidden":"true"});
+  const shape=svg("polygon",{points:BOSNIA.map(p=>p.join(",")).join(" "),class:"wx-bosnia-outline"});shape.style.display="none";
+  const cross=svg("g",{class:"wx-cursor"});cross.append(svg("circle",{r:12,fill:"none",stroke:"#fff4d3","stroke-width":4}),svg("path",{d:"M-19 0H19M0 -19V19",stroke:"#77331f","stroke-width":3}));
+  const pin=svg("g",{class:"wx-pin"});pin.append(svg("ellipse",{cx:2,cy:1,rx:11,ry:4,fill:"#432b1e",opacity:".26"}),svg("path",{d:"M0 0L-3 -21L3 -21Z",fill:"#673a23",stroke:"#fff0c1","stroke-width":1}),svg("circle",{cx:0,cy:-23,r:8,fill:"#8f3025",stroke:"#f5dba4","stroke-width":2.5}),svg("circle",{cx:-2.5,cy:-26,r:2.4,fill:"#f1ab80"}));
+  ink.append(shape,cross,pin);area.append(ink);maps.push({area,shape,cross,pin});
+  area.addEventListener("click",e=>{if(e.detail===0){choosePoint(cursor);return}const r=area.getBoundingClientRect();choosePoint({x:(e.clientX-r.left)/r.width*896,y:(e.clientY-r.top)/r.height*790})});
+  area.addEventListener("keydown",e=>{if(!loaded||passed)return;const d=e.shiftKey?30:8;const delta={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[e.key];if(delta){e.preventDefault();cursor={x:Math.max(4,Math.min(892,cursor.x+delta[0])),y:Math.max(4,Math.min(786,cursor.y+delta[1]))};render()}});
+  return area;
+ }
+ const mainMap=mapSurface("wx-main-map");mainMap.dataset.wxMap="";overlay.append(box(mainMap,MAP_RECT));
+ const zoom=button("wx-zoom","Mapa handitu");zoom.dataset.wxZoom="";zoom.title="Mapa handitu";
+ const glass=svg("svg",{viewBox:"0 0 32 32","aria-hidden":"true"});glass.append(svg("circle",{cx:13,cy:12,r:7,fill:"none",stroke:"currentColor","stroke-width":2}),svg("path",{d:"M18 18L26 26M9 12H17M13 8V16",fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round"}));zoom.append(glass);overlay.append(box(zoom,[550,356,38,38]));
+ const dialog=el("div","wx-map-dialog");dialog.hidden=true;dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-label","Ekialdeko Auzia · mapa handitua");
+ const zoomPaper=el("section","wx-map-paper"),head=el("div","wx-zoom-head");head.append(el("strong","","6. Non dago Bosnia-Herzegovina?"));
+ const close=button("wx-zoom-close","Mapa itxi");close.textContent="×";head.append(close);
+ const frame=el("div","wx-map-frame"),enlarged=el("img","wx-map-image");enlarged.alt="56. diapositibako Ekialdeko Auziaren mapa, 1875–1908";enlarged.draggable=false;
+ const zoomSurface=mapSurface("wx-large-map");zoomSurface.dataset.wxZoomMap="";frame.append(enlarged,zoomSurface);
+ const done=button("wx-zoom-done","Itzuli ariketara");done.textContent="Itzuli ariketara →";
+ const foot=el("div","wx-zoom-foot");foot.append(el("span","","56. diapositiba · Mapan hautatu."),done);zoomPaper.append(head,frame,foot);dialog.append(zoomPaper);
+ function closeZoom(){dialog.hidden=true;zoom.focus({preventScroll:true})}
+ zoom.addEventListener("click",()=>{if(!loaded)return;dialog.hidden=false;(passed?close:zoomSurface).focus({preventScroll:true})});
+ close.addEventListener("click",closeZoom);done.addEventListener("click",closeZoom);
+ dialog.addEventListener("click",e=>{if(e.target===dialog)closeZoom()});
+ dialog.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeZoom()}else if(e.key==="Tab"){const list=[close,...(passed?[]:[zoomSurface]),done],i=list.indexOf(document.activeElement);e.preventDefault();list[(i+(e.shiftKey?-1:1)+list.length)%list.length].focus()}});
+ const answers=[],rows={empire:[375,420,465],event:[596,641,686]};
+ for(const [group,items] of Object.entries(OPTIONS))items.forEach(([id,label],i)=>{
+  const b=button("wx-answer",label);b.dataset.wxQuestion=group;b.dataset.wxAnswer=id;
+  const dot=el("span","wx-answer-dot");dot.setAttribute("aria-hidden","true");b.append(dot);
+  b.addEventListener("click",()=>{if(!loaded||passed)return;state={...state,[group]:id};message="";save();render()});
+  overlay.append(box(b,[1131,rows[group][i],432,40]));answers.push({b,group,id});
+ });
+ const verify=button("wr-verify wx-verify","Erantzuna egiaztatu");verify.dataset.wxVerify="";overlay.append(box(verify,[1280,750,350,113]));
+ const note=el("div","wx-map-note");note.setAttribute("aria-live","polite");overlay.append(box(note,[552,745,535,16]));overlay.append(dialog);
+ verify.addEventListener("click",()=>{if(!loaded||passed||!ready(state))return;passed=check(state);message=passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":"Ez da zuzena. Aztertu mapa eta berrikusi erantzunak.";save();render()});
+ reset.addEventListener("click",()=>{state=emptyState();passed=false;message="";cursor={x:448,y:395};save();render()});
+ function render(){
+  for(const {area,shape,cross,pin} of maps){area.disabled=!loaded||passed;area.setAttribute("aria-pressed",String(!!state.point));shape.style.display=passed?"":"none";cross.setAttribute("transform","translate("+cursor.x+" "+cursor.y+")");pin.style.display=state.point?"":"none";if(state.point)pin.setAttribute("transform","translate("+state.point.x+" "+state.point.y+")")}
+  for(const {b,group,id} of answers){const selected=state[group]===id;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));b.disabled=!loaded||passed;b.classList.toggle("wx-correct",passed&&selected)}
+  verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);zoom.disabled=!loaded;reset.disabled=!loaded;
+  note.textContent=passed?"56. diapositiba · Kokalekua egiaztatuta.":state.point?"56. diapositiba · Kokalekua markatuta.":"56. diapositiba · Mapan hautatu.";
+  const count=Number(!!state.point)+Number(!!state.empire)+Number(!!state.event);
+  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"1908 · "+count+"/3 galdera beteta");status.classList.toggle("success",passed);
+ }
+ const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!dialog.hidden)closeZoom();else onBack?.()}};
+ stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);render();
+ image.onload=()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
+  try{stage.style.setProperty("--wx-paper",'url("'+crop(image,[1045,382,35,92])+'")');enlarged.src=crop(image,MAP_RECT)}catch{message="Mapa ezin izan da kargatu.";render();return}
+  loaded=true;render();overlay.hidden=false;image.hidden=false;
+ };
+ image.onerror=()=>{if(stage.isConnected){message="1908ko irudia ezin izan da kargatu.";render()}};image.src=artwork;back.focus({preventScroll:true});
 }
