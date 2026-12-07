@@ -620,6 +620,11 @@ try{
      await page.locator('[data-wb-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/1–3. galderak gaindituta/);
      await page.locator('[data-wb-next]').click();
      assert.equal(await page.locator('[data-wb-protectorates]').isVisible(),true);
+     await page.locator('.wb-protectorate-map .wb-map-1912').evaluate(async n=>{await n.decode();if(n.naturalWidth!==1000||n.naturalHeight!==964)throw Error('Missing vector map');});
+     await page.locator('.wb-map-zoom').click();
+     assert.equal(await page.locator('.wb-map-dialog').isVisible(),true);
+     await page.keyboard.press('Escape');
+     assert.equal(await page.locator('.wb-map-dialog').isVisible(),false);
      assert.equal(await page.locator('[data-wb-extra]').count(),4);
      assert.equal(await page.locator('[data-wb-verify]').isDisabled(),true);
      await page.locator('[data-wb-extra="iparra"][data-wb-extra-answer="frantsesa"]').click();

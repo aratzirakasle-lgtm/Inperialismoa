@@ -648,3 +648,60 @@
 .ww1-album .wa-crisis-stage .wb-protectorate-option.selected{background:linear-gradient(145deg,#ffe9b0,#d8ab65);border-color:#8f622f;box-shadow:inset 0 0 0 2px #b58a45,0 0 .30cqw #b4874599}
 .ww1-album .wa-crisis-stage .wb-protectorate-option:not(:disabled):hover{border-color:#98703e;box-shadow:inset 0 0 0 1px #aa8045,0 0 .22cqw #bd8d4a}
 .ww1-album .wa-crisis-stage .wb-verify{z-index:6}
+
+/* Moroccan memory: a full-size, source-traced cartographic plate on the train window. */
+.ww1-album .wa-crisis-stage .wb-protectorates{
+ grid-template-rows:8.5% minmax(0,1fr);gap:.45cqw;padding:.55cqw .70cqw .64cqw;
+ border:1px solid #73502d;border-radius:.20cqw;
+ background-color:#d6b78a;
+ background-image:radial-gradient(ellipse at 18% 7%,#fff0c47a,transparent 58%),linear-gradient(115deg,#74462033,transparent 20%,transparent 78%,#72461e33),var(--wb-paper);
+ background-size:auto,auto,100% 100%;box-shadow:inset 0 0 0 .11cqw #f2d8ab,inset 0 0 0 .20cqw #987047,0 .22cqw .65cqw #25180fc0;
+}
+.ww1-album .wa-crisis-stage .wb-protectorate-header{padding:0 .25cqw .18cqw;align-items:center}
+.ww1-album .wa-crisis-stage .wb-protectorate-header>strong{font-size:1.9cqw}
+.ww1-album .wa-crisis-stage .wb-protectorate-header>span{font-size:1.16cqw;color:#5d3b25}
+.ww1-album .wa-crisis-stage .wb-protectorate-body{grid-template-columns:45% minmax(0,1fr);gap:.7cqw;align-items:stretch}
+.ww1-album .wa-crisis-stage .wb-protectorate-map{
+ position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:.12cqw;
+ padding:.35cqw .40cqw .25cqw;border:1px solid #89633d;border-radius:.15cqw;
+ background-image:linear-gradient(145deg,#fff1cc66,#9c6a3633),var(--wb-paper);
+ box-shadow:inset 0 0 0 .11cqw #f6e1ba,0 .13cqw .3cqw #442b1a66;
+}
+.ww1-album .wa-crisis-stage .wb-protectorate-map::before,.ww1-album .wa-crisis-stage .wb-protectorate-map::after{
+ content:"";position:absolute;top:.32cqw;width:.50cqw;height:.50cqw;border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,#f0c77b,#976132 55%,#5b361d);
+ box-shadow:0 .10cqw .10cqw #37251988;z-index:2;pointer-events:none;
+}
+.ww1-album .wa-crisis-stage .wb-protectorate-map::before{left:.32cqw}
+.ww1-album .wa-crisis-stage .wb-protectorate-map::after{right:.32cqw}
+.ww1-album .wa-crisis-stage .wb-map-1912{display:block;width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 .08cqw .10cqw #513b2244)}
+.ww1-album .wa-crisis-stage .wb-map-credit{font:italic .92cqw/1.05 var(--wb-type);text-align:left;padding-left:.2cqw;align-self:center}
+.ww1-album .wa-crisis-stage .wb-map-zoom{position:absolute;bottom:.22cqw;right:.4cqw;font:700 .95cqw/1.1 var(--wb-type);border:1px solid #88633a;border-radius:.15cqw;padding:.2cqw .32cqw;background:#f1d8ae;color:#5b3822;cursor:pointer;box-shadow:0 .1cqw .15cqw #59371944}
+.ww1-album .wa-crisis-stage .wb-protectorate-questions{grid-template-rows:auto repeat(2,minmax(0,1fr));gap:.40cqw}
+.ww1-album .wa-crisis-stage .wb-jean-reflection{padding:.32cqw .52cqw;font:italic 1.22cqw/1.1 var(--wb-type);color:#4d3320;border-bottom:1px solid #9a7043;background:#f7e0b838}
+.ww1-album .wa-crisis-stage .wb-protectorate-question{
+ position:relative;grid-template-rows:auto minmax(0,1fr);gap:.30cqw;padding:.38cqw .42cqw .42cqw;
+ border:1px solid #957044;border-radius:.17cqw;
+ background-image:radial-gradient(ellipse at 28% 0%,#fff1c98c,transparent 68%),var(--wb-paper);
+ box-shadow:inset 0 0 0 .1cqw #f3d9ae,0 .13cqw .20cqw #5f3b2355;
+}
+.ww1-album .wa-crisis-stage .wb-protectorate-question-title{font:700 1.32cqw/1.05 var(--wb-type);gap:.45cqw;align-items:start}
+.ww1-album .wa-crisis-stage .wb-protectorate-question-title>strong{align-self:center}
+.ww1-album .wa-crisis-stage .wb-protectorate-options{gap:.42cqw}
+.ww1-album .wa-crisis-stage .wb-protectorate-option{
+ position:relative;display:grid;grid-template-columns:2.7cqw minmax(0,1fr);align-items:center;gap:.35cqw;
+ padding:.26cqw .40cqw;min-height:0;border:1px solid #8e653a;border-radius:.20cqw;
+ background-image:linear-gradient(145deg,#fff1c999,#b47b433b),var(--wb-paper);
+ box-shadow:inset 0 0 0 .1cqw #f8e2b8,0 .12cqw .18cqw #57392155;
+}
+.ww1-album .wa-crisis-stage .wb-protectorate-name{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.10cqw;min-width:0}
+.ww1-album .wa-crisis-stage .wb-protectorate-name>span{font:italic 1.02cqw/1.03 var(--wb-type);color:#5d422c}
+.ww1-album .wa-crisis-stage .wb-protectorate-name>strong{font:700 1.38cqw/1.04 var(--wb-type);color:#342217}
+.ww1-album .wa-crisis-stage .wb-protectorate-flag{position:relative;width:2.7cqw;height:1.8cqw;box-sizing:border-box;overflow:hidden;border:0;clip-path:polygon(0 3%,25% 0,50% 3%,75% 0,100% 3%,100% 97%,75% 100%,50% 97%,25% 100%,0 97%);filter:saturate(.85)}
+.ww1-album .wa-crisis-stage .wb-protectorate-flag::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#492a193c,transparent 22%,#fff2c23b 39%,transparent 52%,#472d1d30 68%,#fff0c32b 84%,#472b1b38);box-shadow:inset 0 0 .15cqw #63472e}
+.ww1-album .wa-crisis-stage .wb-protectorate-option.selected{background-image:linear-gradient(145deg,#ffe8b7,#d8ab65),var(--wb-paper);box-shadow:inset 0 0 0 2px #b58a45,0 0 .32cqw #b4874599}
+.ww1-album .wa-crisis-stage .wb-map-dialog{position:absolute;inset:0;display:grid;place-items:center;z-index:32;pointer-events:auto;background:#20150dcc}
+.ww1-album .wa-crisis-stage .wb-map-zoom-paper{position:relative;width:47%;height:91%;box-sizing:border-box;padding:.55cqw;display:grid;grid-template-rows:auto minmax(0,1fr);gap:.35cqw;border:2px solid #967043;border-radius:.25cqw;box-shadow:0 .3cqw 1cqw #140b06; background-image:var(--wb-paper)}
+.ww1-album .wa-crisis-stage .wb-map-zoom-title{display:flex;justify-content:space-between;align-items:center;font:700 italic 1.6cqw/1 var(--wb-type);color:#722d22}
+.ww1-album .wa-crisis-stage .wb-map-zoom-image{width:100%;height:100%;min-height:0;object-fit:contain}
+.ww1-album .wa-crisis-stage .wb-map-zoom:focus-visible,.ww1-album .wa-crisis-stage .wb-protectorate-option:focus-visible{outline:2px solid #a47737;outline-offset:2px}

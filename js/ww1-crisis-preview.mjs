@@ -1,4 +1,4 @@
-import {CRISIS_ART} from "./ww1-bolbora-art.mjs?v=1";
+const protectorateMap=new URL("../assets/ww1-bolbora/maroko-1912.svg",import.meta.url).href;
 import {PROTECTORATES,PROTECTORATE_LABELS,emptyProtectorates,cleanProtectorates,readyProtectorates,checkProtectorates} from "./ww1-crisis-protectorates.mjs?v=1";
 import {QUESTIONS,emptyState,cleanState,choose,place,unplace,ready,verify as check,statement} from "./ww1-crisis-1906-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
@@ -123,15 +123,24 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  const panel=element("section","wb-paper wb-protectorates");panel.hidden=true;panel.dataset.wbProtectorates="";panel.setAttribute("aria-label","Marokoko protektoratuak · 1912ko mapa");
  const panelHeader=element("div","wb-protectorate-header");
  panelHeader.append(element("strong","","Marokoko protektoratuak"),element("span","","1912ko mapa · 4–5. galderak"));
- const reflection=element("p","wb-jean-reflection","Jean-en gogoeta: «1906ko krisia ulertu dut. Orain 1912ko mapa aztertuko dut, Marokon zer aldatu zen ikusteko.»");
+ const reflection=element("p","wb-jean-reflection","«1906ko krisia ulertu dut. 1912ko mapak Marokoren banaketa erakusten dit.»");
  const panelBody=element("div","wb-protectorate-body");
  const mapArea=element("div","wb-protectorate-map");
- if(CRISIS_ART.map){
-  const originalMap=element("img","wb-map-1912");originalMap.src=CRISIS_ART.map;originalMap.alt="55. diapositibako Marokoko 1912ko mapa politikoa";originalMap.draggable=false;mapArea.append(originalMap);
- }else{
-  mapArea.append(element("span","wb-map-compass","✥"),element("strong","","1912ko mapa politikoa"),element("span","","Kontsultatu 55. diapositibako mapa."));
- }
- mapArea.append(element("span","wb-map-credit","55. diapositiba · Marokoko gatazka"));
+ const originalMap=element("img","wb-map-1912");
+ originalMap.src=protectorateMap;originalMap.alt="1912ko Marokoko mapa politikoa, 55. diapositibako mapatik berreraikia.";originalMap.draggable=false;
+ const mapZoom=button("wb-map-zoom","Mapa handitu");mapZoom.textContent="⊕ Mapa handitu";mapZoom.setAttribute("aria-haspopup","dialog");
+ mapArea.append(originalMap,mapZoom,element("span","wb-map-credit","55. diapositibako mapa · Berreraikuntza"));
+ const mapDialog=element("div","wb-map-dialog");mapDialog.hidden=true;mapDialog.setAttribute("role","dialog");mapDialog.setAttribute("aria-modal","true");mapDialog.setAttribute("aria-label","1912ko Marokoko mapa handitua");
+ const zoomPaper=element("div","wb-paper wb-map-zoom-paper");
+ const zoomTitle=element("div","wb-map-zoom-title","Maroko · 1912");
+ const zoomClose=button("wb-menu-dismiss","Mapa itxi");zoomClose.textContent="×";zoomTitle.append(zoomClose);
+ const zoomImage=originalMap.cloneNode(true);zoomImage.className="wb-map-zoom-image";
+ zoomPaper.append(zoomTitle,zoomImage);mapDialog.append(zoomPaper);overlay.append(mapDialog);
+ function closeMap(focus=true){mapDialog.hidden=true;if(focus)mapZoom.focus({preventScroll:true})}
+ mapZoom.addEventListener("click",()=>{if(phase!==1)return;mapDialog.hidden=false;zoomClose.focus({preventScroll:true})});
+ zoomClose.addEventListener("click",()=>closeMap());
+ mapDialog.addEventListener("click",e=>{if(e.target===mapDialog)closeMap()});
+ mapDialog.addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Tab"){e.preventDefault();e.stopPropagation();if(e.key==="Escape")closeMap();else zoomClose.focus()}});
  const questionArea=element("div","wb-protectorate-questions");
  const extraButtons=[];
  const flag=(id)=>{
@@ -145,16 +154,20 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   const options=element("div","wb-protectorate-options");options.setAttribute("role","group");options.setAttribute("aria-label",q.label);
   for(const id of q.options){
    const b=button("wb-protectorate-option",PROTECTORATE_LABELS[id]);b.dataset.wbExtra=q.id;b.dataset.wbExtraAnswer=id;
-   b.append(flag(id),element("span","",PROTECTORATE_LABELS[id]));
+   const name=element("span","wb-protectorate-name");
+   name.append(element("span","","Marokoko protektoratu"),element("strong","",id==="frantsesa"?"frantsesa":"espainiarra"));
+   b.append(flag(id),name);
    b.addEventListener("click",()=>{if(!loaded||phase!==1||extraPassed)return;extra={...extra,[q.id]:id};message="";save();render()});
    options.append(b);extraButtons.push({b,q,id});
   }
   section.append(title,options);questionArea.append(section);
  }
- panelBody.append(mapArea,questionArea);panel.append(panelHeader,reflection,panelBody);
- overlay.append(box(panel,[501,304,1076,464]));
+ questionArea.prepend(reflection);
+ panelBody.append(mapArea,questionArea);panel.append(panelHeader,panelBody);
+ overlay.append(box(panel,[501,296,1084,485]));
+ overlay.append(mapDialog);
  const firstControls=[instruction,card,target,heading,...eventButtons.map(x=>x.b)];
- next.addEventListener("click",()=>{if(!loaded||!passed)return;closeMenu();phase=phase===0?1:0;message="";render();(phase===1?extraButtons[0].b:next).focus({preventScroll:true})});
+ next.addEventListener("click",()=>{if(!loaded||!passed)return;closeMenu();closeMap(false);phase=phase===0?1:0;message="";render();(phase===1?extraButtons[0].b:next).focus({preventScroll:true})});
  // The upcoming memories remain unimplemented; do not make a decorative tab an active link.
  function put(){if(!loaded||passed||!state.actor||!state.action)return;state=place(state);message="";save();render()}
  grip.addEventListener("click",put);
@@ -183,7 +196,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   }
   save();render();
  });
- reset.addEventListener("click",()=>{closeMenu();state=emptyState();passed=false;extra=emptyProtectorates();extraPassed=false;phase=0;message="";dragging=false;save();render()});
+ reset.addEventListener("click",()=>{closeMenu();closeMap(false);state=emptyState();passed=false;extra=emptyProtectorates();extraPassed=false;phase=0;message="";dragging=false;save();render()});
  function render(){
   for(const [key,field] of [["actor",actor],["action",action]]){
    const id=state[key],item=QUESTIONS[key].find(x=>x.id===id);
@@ -217,7 +230,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   status.textContent=message||(!loaded?"Irudia kargatzen…":extraPassed?"✓ Marokoko oroitzapena gaindituta.":phase===0&&passed?"✓ 1–3. galderak gaindituta. Jarraitu 4–5. galderekin.":(preview?"Irakaslearen aurrebista · ":"")+"Marokoko gatazka · "+count+"/5 galdera beteta");
   status.classList.toggle("success",extraPassed||(phase===0&&passed));
  }
- const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(openKey)closeMenu(true);else if(phase===1){phase=0;message="";render();next.focus({preventScroll:true})}else onBack?.()}};
+ const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!mapDialog.hidden)closeMap();else if(openKey)closeMenu(true);else if(phase===1){phase=0;message="";render();next.focus({preventScroll:true})}else onBack?.()}};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  render();
  image.onload=()=>{

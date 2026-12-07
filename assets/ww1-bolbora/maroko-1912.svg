@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="964" viewBox="0 0 500 482">
+<title>Marokoko mapa politikoa, 1912 — 55. diapositibako maparen berreraikuntza bektoriala</title>
+<desc>Frantses protektoratua berdez; Espainiako eremuak magentaz; Tanger morez, eta alboko lurraldeak okre kolorez. Jatorrizko mapako mugak eta kokapenak jarraituz.</desc>
+<defs><pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M1 1h.5M3 4h.5" stroke="#755536" stroke-opacity=".15" stroke-width=".5"/></pattern></defs>
+<rect width="500" height="482" fill="#ead6ad"/><rect x="4" y="4" width="492" height="435" fill="#f3c984"/>
+<g stroke="#554a32" stroke-width="1.25" stroke-linejoin="round">
+<!-- Coastline and areas traced from the 500 x 482 map embedded in the classroom PDF. -->
+<path fill="#b4d8db" d="M5,433 10,421 21,409 25,407 37,408 55,404 68,398 78,395 90,380 115,366 122,356 126,356 127,350 131,346 134,346 136,338 142,334 147,326 149,317 153,312 153,308 150,305 150,299 144,293 148,282 146,269 149,264 147,258 153,249 156,240 168,227 170,206 201,174 226,164 238,158 260,143 265,138 281,110 289,87 289,82 299,57 305,60 314,55 323,56 323,67 332,78 351,88 358,88 368,84 376,85 378,83 398,86 405,78 410,78 413,83 412,86 422,90 426,88 448,88 459,80 468,78 471,69 480,60 496,58 496,4 442,4 438,12 432,17 427,17 423,13 420,13 411,20 404,18 390,20 361,18 352,20 343,30 331,30 326,33 323,41 317,49 310,53 307,53 304,49 290,43 281,29 281,24 277,21 278,14 266,4 5,4Z"/>
+<path fill="#9dc342" d="M454,105 448,103 443,96 440,96 438,92 433,90 432,93 413,111 399,109 389,115 384,113 384,105 379,103 369,105 355,112 344,110 340,106 326,111 318,111 303,101 287,99 278,121 265,139 260,143 238,158 208,172 201,176 173,206 170,226 157,242 150,256 149,268 148,270 150,284 144,293 150,299 153,308 153,312 149,317 147,326 138,339 138,342 142,346 142,350 132,361 124,358 115,368 96,378 92,383 108,391 123,392 126,396 152,393 159,388 175,389 187,380 198,378 208,368 227,356 232,355 244,353 258,339 275,343 284,335 303,335 319,329 332,319 340,302 366,293 380,280 388,281 392,278 392,273 387,271 384,267 387,260 383,255 384,248 388,245 404,245 414,240 414,233 417,227 442,222 459,222 464,224 483,223 481,215 484,209 489,206 473,194 468,187 468,180 463,175 464,161 463,156 458,150 459,132Z"/>
+<path fill="#d95285" d="M288,97 306,100 319,109 325,109 329,106 340,104 347,109 353,110 373,101 380,101 386,105 386,112 388,113 397,107 412,109 430,90 420,92 413,90 410,85 406,86 405,84 402,84 398,88 390,88 382,84 378,87 368,86 359,90 350,90 333,81 324,72 321,65 316,62 316,58 314,58 310,63 310,67 306,70 305,76 301,78 297,84 291,85Z"/>
+<path fill="#d95285" d="M194,383 189,382 184,384 176,391 160,390 155,394 139,398 125,398 122,394 109,394 92,383 78,397 49,408 23,411 14,422 192,429Z"/>
+<path fill="#d95285" d="M137,344 132,351 129,352 129,358 132,358 140,350 140,347Z"/>
+<path fill="#a58ac5" d="M310,60 306,60 303,66 297,66 291,81 292,83 296,84 305,75Z"/>
+</g>
+<rect x="4" y="4" width="492" height="435" fill="url(#grain)" pointer-events="none" stroke="#6b5336" stroke-width="1.5"/>
+<g font-family="Georgia,serif" fill="#33271b" font-size="12" font-weight="bold">
+<text x="311" y="22" text-anchor="middle">ESPAINIA</text>
+<text x="444" y="34" text-anchor="middle" fill="#366e83" font-size="10">MEDITERRANEO</text><text x="444" y="46" text-anchor="middle" fill="#366e83" font-size="10">ITSASOA</text>
+<text x="103" y="110" text-anchor="middle" font-size="17" fill="#346d85">ATLANTIAR</text><text x="103" y="130" text-anchor="middle" font-size="17" fill="#346d85">OZEANOA</text>
+<text x="248" y="70" text-anchor="middle" font-size="11">TANGER</text><path d="M269 67L296 72" fill="none" stroke="#594d37" stroke-width=".8"/>
+<text x="367" y="54" text-anchor="middle" font-size="10">Ceuta</text><path d="M351 57L316 57" fill="none" stroke="#594d37" stroke-width=".8"/>
+<text x="440" y="73" text-anchor="middle" font-size="10">Melilla</text><path d="M429 76L407 83" fill="none" stroke="#594d37" stroke-width=".8"/>
+<text x="364" y="96" text-anchor="middle" font-size="9">ESP. PROTEKTORATUA</text>
+<text x="319" y="177" text-anchor="middle" font-size="16">FRANTSES</text><text x="319" y="195" text-anchor="middle" font-size="16">PROTEKTORATUA</text>
+<text x="253" y="236" text-anchor="middle" font-size="22" letter-spacing="2">MAROKO</text>
+<text x="393" y="328" text-anchor="middle" font-size="16">ALJERIA</text>
+<text x="103" y="417" text-anchor="middle" font-size="11">CABO JUBY</text>
+<text x="73" y="454" text-anchor="middle" font-size="12">ESPAINIAKO</text><text x="73" y="468" text-anchor="middle" font-size="12">SAHARA</text>
+<text x="103" y="349" text-anchor="end" font-size="10">IFNI</text><path d="M106 347L131 352" fill="none" stroke="#594d37" stroke-width=".8"/>
+<g font-weight="normal" font-size="11"><text x="262" y="139" text-anchor="end">Rabat</text><text x="231" y="157" text-anchor="end">Casablanca</text><text x="335" y="134" text-anchor="middle">Fez</text><text x="219" y="267" text-anchor="middle">Marrakech</text><text x="149" y="301" text-anchor="end">Agadir</text><text x="36" y="403" text-anchor="middle">Tarfaya</text></g>
+</g>
+<g fill="#9a382a" stroke="#6e3428" stroke-width=".6"><circle cx="265" cy="144" r="2.7"/><circle cx="235" cy="164" r="2.7"/><circle cx="335" cy="142" r="2.7"/><circle cx="218" cy="251" r="2.7"/><circle cx="155" cy="303" r="2.7"/><circle cx="26" cy="414" r="2.7"/></g>
+<g font-family="Georgia,serif" font-size="10" fill="#523a24"><path d="M394 419H475M394 413V419M434 413V419M475 413V419" stroke="#523a24" fill="none"/><text x="394" y="409" text-anchor="middle">0</text><text x="434" y="409" text-anchor="middle">100</text><text x="475" y="409" text-anchor="middle">200</text><text x="435" y="433" text-anchor="middle">km</text></g>
+<path d="M4 440H496" stroke="#6b5336"/><g font-family="Georgia,serif" font-size="10" fill="#38291c"><rect x="161" y="447" width="13" height="10" fill="#9dc342" stroke="#6b5336"/><text x="179" y="456">Frantsesa</text><rect x="246" y="447" width="13" height="10" fill="#d95285" stroke="#6b5336"/><text x="264" y="456">Espainiarra</text><rect x="340" y="447" width="13" height="10" fill="#a58ac5" stroke="#6b5336"/><text x="358" y="456">Tanger</text><text x="327" y="474" text-anchor="middle" font-style="italic">1912 · 55. diapositiba · StampWorldHistory mapatik</text></g>
+</svg>
