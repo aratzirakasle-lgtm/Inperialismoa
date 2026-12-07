@@ -66,3 +66,6 @@ Las tres preguntas originales se conservan. Tras superarlas se habilitan dos pre
 
 ### Maroko 1912 · mapa independiente y acabado integrado (v26)
 Las dos preguntas de los protectorados se conservan. Se reconstruye en SVG el mapa incrustado de 500 × 482 px de la diapositiva 55 (StampWorldHistory), trazando sus áreas cromáticas y contornos, con etiquetas en euskera. Es una reconstrucción didáctica de los apuntes, no una nueva fuente cartográfica. Se incluye un mapa ampliable con leyenda, escala y zonas de Tanger, Ifni y Cabo Juby, independiente del paquete opcional de imágenes generadas. La ventanilla conserva a Jean y el marco original, con mapa montado sobre papel, chinchetas, cartelas de respuesta y tipografía impresa. Se conserva la validación y la persistencia del recuerdo. No se toca Supabase.
+
+### 4. ariketa · 2. oroitzapena · Ekialdeko Auzia (1908) — aurrebista
+Maqueta aprobada `assets/ekialdeko-auzia-kontzeptua.png` (PNG 1672 × 941, pendiente de subida del archivo original). Acceso por «1908 →» después de validar las cinco preguntas de Marruecos, o desde la vista docente. Regreso al recuerdo de Marruecos conservando sus respuestas. Se mantiene la imagen íntegra, sin reescalado de archivo, filtros o controles superpuestos. Las preguntas 6–8 y el mapa se activarán en la fase posterior; no se evalúa esta vista previa ni se modifica Supabase.

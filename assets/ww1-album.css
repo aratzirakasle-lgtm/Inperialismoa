@@ -705,3 +705,9 @@
 .ww1-album .wa-crisis-stage .wb-map-zoom-title{display:flex;justify-content:space-between;align-items:center;font:700 italic 1.6cqw/1 var(--wb-type);color:#722d22}
 .ww1-album .wa-crisis-stage .wb-map-zoom-image{width:100%;height:100%;min-height:0;object-fit:contain}
 .ww1-album .wa-crisis-stage .wb-map-zoom:focus-visible,.ww1-album .wa-crisis-stage .wb-protectorate-option:focus-visible{outline:2px solid #a47737;outline-offset:2px}
+
+/* Exercise 4 · second memory: unchanged approved artwork, navigation only. */
+.ww1-album .wa-crisis-toolbar:has([data-wb-next-memory]:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.ww1-album .wa-crisis-toolbar:has([data-wb-next-memory]:not([hidden])):has([data-wb-next]:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto auto auto}
+.ww1-album .wa-crisis-toolbar.wa-bosnia-toolbar{grid-template-columns:auto minmax(0,1fr) auto}
+.ww1-album .wa-bosnia-stage .wa-static-art{object-fit:contain}

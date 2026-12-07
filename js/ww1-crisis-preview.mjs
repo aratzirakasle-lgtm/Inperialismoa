@@ -1,3 +1,4 @@
+import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=1";
 const protectorateMap=new URL("../assets/ww1-bolbora/maroko-1912.svg",import.meta.url).href;
 import {PROTECTORATES,PROTECTORATE_LABELS,emptyProtectorates,cleanProtectorates,readyProtectorates,checkProtectorates} from "./ww1-crisis-protectorates.mjs?v=1";
 import {QUESTIONS,emptyState,cleanState,choose,place,unplace,ready,verify as check,statement} from "./ww1-crisis-1906-logic.mjs?v=1";
@@ -44,7 +45,17 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  const reset=button("wa-static-back","Berriro hasi");reset.dataset.crisisReset="";reset.textContent="↺ Berriro hasi";
  const exit=button("wa-static-back","Operazio gelara");exit.textContent="Operazio gelara";exit.addEventListener("click",onExit);
  const next=button("wa-static-back wr-next","4–5. galderak");next.dataset.wbNext="";next.hidden=true;
- bar.append(back,status,reset,exit,next);
+ const nextMemory=button("wa-static-back wr-next","1908 · Ekialdeko Auzia");nextMemory.dataset.wbNextMemory="1908";nextMemory.textContent="1908 →";nextMemory.hidden=true;
+ bar.append(back,status,reset,exit,next,nextMemory);
+ function returnToMorocco(){
+  root.setAttribute("aria-label","4. ariketa · 1. oroitzapena · Marokoko gatazka");root.replaceChildren(stage,bar);render();
+  (nextMemory.hidden?next:nextMemory).focus({preventScroll:true});
+ }
+ nextMemory.addEventListener("click",()=>{
+  if(!loaded||(!extraPassed&&!preview))return;
+  closeMenu();closeMap(false);dragging=false;phase=extraPassed?1:phase;message="";
+  showBosniaPreview(root,{onBack:returnToMorocco,onExit});
+ });
  root.setAttribute("aria-label","4. ariketa · 1. oroitzapena · Marokoko gatazka");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),passed=false,loaded=false,message="",dragging=false,openKey=null,openTrigger=null,phase=0,extra=emptyProtectorates(),extraPassed=false;
@@ -225,6 +236,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   verify.classList.toggle("verified",phase===0?passed:extraPassed);
   next.hidden=!(loaded&&passed);next.textContent=phase===0?"4–5. galderak →":"← 1–3. galderak";
   next.setAttribute("aria-label",phase===0?"Marokoko protektoratuak · 4–5. galderak":"Itzuli 1–3. galderetara");
+  nextMemory.hidden=!(loaded&&(extraPassed||preview));
   reset.disabled=!loaded;
   const count=Number(!!state.actor)+Number(!!state.action)+Number(!!state.event)+Number(!!extra.iparra)+Number(!!extra.hedadura);
   status.textContent=message||(!loaded?"Irudia kargatzen…":extraPassed?"✓ Marokoko oroitzapena gaindituta.":phase===0&&passed?"✓ 1–3. galderak gaindituta. Jarraitu 4–5. galderekin.":(preview?"Irakaslearen aurrebista · ":"")+"Marokoko gatazka · "+count+"/5 galdera beteta");

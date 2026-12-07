@@ -1,4 +1,4 @@
-import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=12";
+import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=13";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
 import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=3";
 import {MAP_RECT,createTerritoryPaint} from "./ww1-alliance-paint.mjs?v=1";
