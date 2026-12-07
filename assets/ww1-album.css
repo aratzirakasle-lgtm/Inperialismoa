@@ -574,3 +574,77 @@
 .ww1-album .wa-crisis-stage .wb-illustrated-option.selected .wb-illustrated-label{
  border-color:#885323;background-image:linear-gradient(175deg,#ffe9acbd,#c48e4b40),var(--wb-paper)
 }
+
+/* Richly illustrated answer cards: print and title are one continuous object. */
+.ww1-album .wa-crisis-stage .wb-illustrated-option{
+ grid-template-rows:minmax(0,1fr) 3.60cqw;gap:0;padding:.43cqw;
+}
+.ww1-album .wa-crisis-stage .wb-print-mat{
+ border:1px solid #977042;border-bottom:0;border-radius:.22cqw .22cqw 0 0;
+ background-image:radial-gradient(ellipse at 50% 40%,#fff5d8a8,transparent 58%),linear-gradient(150deg,#85533428,transparent 26%,transparent 73%,#71412038),var(--wb-paper);
+ background-size:auto,auto,100% 100%;
+}
+.ww1-album .wa-crisis-stage .wb-illustrated-option .wb-illustrated-label{
+ border:1px solid #977042;border-radius:0 0 .22cqw .22cqw;
+ border-top:3px double #a17b48;
+ padding:.23cqw .20cqw;gap:.03cqw;
+ background-image:linear-gradient(180deg,#f6dfb4 0%,#e0bc89 100%),var(--wb-paper);
+ background-blend-mode:multiply,normal;
+ font-size:1.28cqw;letter-spacing:-.012em;line-height:1.08;
+}
+.ww1-album .wa-crisis-stage [data-wb-option="anexioa"] .wb-illustrated-label,
+.ww1-album .wa-crisis-stage [data-wb-option="kanporatzea"] .wb-illustrated-label{font-size:1.18cqw}
+.ww1-album .wa-crisis-stage .wb-illustrated-option .wb-vignette[data-generated="true"] .wb-visual-field{
+ inset:2% 2% 1%;
+}
+.ww1-album .wa-crisis-stage .wb-illustrated-option .wb-vignette[data-generated="true"] .wb-visual-field>.wb-generated-cutout{
+ inset:0;width:100%;height:100%;object-position:center bottom;object-fit:contain;
+ filter:drop-shadow(.08cqw .13cqw .10cqw #61412640);
+}
+.ww1-album .wa-crisis-stage .wb-choice-value .wb-vignette[data-generated="true"] .wb-generated-cutout{filter:none}
+/* The continuation stays in Jean's train window, with the 1906 timeline marker.
+   The 1912 source is clearly dated and not treated as an event of 1906. */
+.ww1-album .wa-crisis-toolbar:has([data-wb-next]:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.ww1-album .wa-crisis-stage .wb-protectorates{
+ position:absolute;z-index:5;pointer-events:auto;display:grid;grid-template-rows:11% 12% minmax(0,1fr);gap:.4cqw;
+ padding:.7cqw .9cqw .9cqw;border:2px solid #8e6337;border-radius:.4cqw;
+ background-color:#e4c99d;background-image:radial-gradient(ellipse at 30% 0%,#fff3c9b0,transparent 65%),linear-gradient(140deg,#a16e3525,transparent 50%,#8c542d38),var(--wb-paper);
+ background-size:auto,auto,100% 100%;
+ box-shadow:inset 0 0 0 .15cqw #e3b97f,inset 0 0 0 .25cqw #9a6f42,0 .25cqw .6cqw #462c1c99;
+}
+.ww1-album .wa-crisis-stage .wb-protectorate-header{
+ display:flex;align-items:center;justify-content:space-between;border-bottom:3px double #986c38;gap:.6cqw;color:#702c20;
+}
+.ww1-album .wa-crisis-stage .wb-protectorate-header>strong{font:700 italic 2.0cqw/1 var(--wb-type)}
+.ww1-album .wa-crisis-stage .wb-protectorate-header>span{font:700 1.15cqw/1 var(--wb-type)}
+.ww1-album .wa-crisis-stage .wb-jean-reflection{font:italic 1.19cqw/1.12 var(--wb-type);margin:0;color:#563923;align-self:center}
+.ww1-album .wa-crisis-stage .wb-protectorate-body{display:grid;grid-template-columns:37% minmax(0,1fr);gap:.8cqw;min-height:0}
+.ww1-album .wa-crisis-stage .wb-protectorate-map{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.3cqw;
+ min-width:0;min-height:0;box-sizing:border-box;padding:.42cqw;border:3px double #a17b46;
+ background:radial-gradient(ellipse at 48% 35%,#f9e9c4,#ceb083);
+ font:700 1.27cqw/1.12 var(--wb-type);color:#4b3320;
+}
+.ww1-album .wa-crisis-stage .wb-map-compass{font-size:3.2cqw;line-height:1;color:#956d3f}
+.ww1-album .wa-crisis-stage .wb-map-1912{display:block;flex:1;min-height:0;max-width:100%;width:100%;object-fit:contain}
+.ww1-album .wa-crisis-stage .wb-map-credit{font:italic .92cqw/1.1 var(--wb-type);color:#65492d}
+.ww1-album .wa-crisis-stage .wb-protectorate-questions{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:.5cqw;min-height:0}
+.ww1-album .wa-crisis-stage .wb-protectorate-question{
+ display:grid;grid-template-rows:auto minmax(0,1fr);gap:.42cqw;min-height:0;padding:.35cqw .50cqw;border:1px solid #b39261;
+ background:linear-gradient(145deg,#fff1ce55,#bb8a4c18);
+}
+.ww1-album .wa-crisis-stage .wb-protectorate-question-title{display:grid;grid-template-columns:2cqw minmax(0,1fr);gap:.4cqw;align-items:center;font:700 1.35cqw/1.10 var(--wb-type)}
+.ww1-album .wa-crisis-stage .wb-protectorate-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4cqw;min-height:0}
+.ww1-album .wa-crisis-stage .wb-protectorate-option{
+ display:flex;align-items:center;justify-content:center;gap:.45cqw;min-width:0;padding:.3cqw .38cqw;
+ border:1px solid #a58150;border-radius:.23cqw;box-shadow:inset 0 0 0 1px #f4dfb6,0 .10cqw .14cqw #67422135;
+ background:linear-gradient(145deg,#f6dfb6,#e1c393);color:#2e2117;cursor:pointer;
+ font:700 1.20cqw/1.10 var(--wb-type);text-transform:none;letter-spacing:0;text-align:left;
+}
+.ww1-album .wa-crisis-stage .wb-protectorate-option>span:last-child{min-width:0;overflow-wrap:normal}
+.ww1-album .wa-crisis-stage .wb-protectorate-flag{flex:0 0 auto;width:2.55cqw;height:1.7cqw;box-shadow:0 .08cqw .12cqw #69452466;filter:saturate(.75);border:1px solid #a38963}
+.ww1-album .wa-crisis-stage .wb-protectorate-flag[data-flag="frantsesa"]{background:linear-gradient(to right,#294c83 33.333%,#eee5d3 33.333% 66.667%,#b22e32 66.667%)}
+.ww1-album .wa-crisis-stage .wb-protectorate-flag[data-flag="espainiarra"]{background:linear-gradient(to bottom,#ad2a2a 25%,#e6b645 25% 75%,#ad2a2a 75%)}
+.ww1-album .wa-crisis-stage .wb-protectorate-option.selected{background:linear-gradient(145deg,#ffe9b0,#d8ab65);border-color:#8f622f;box-shadow:inset 0 0 0 2px #b58a45,0 0 .30cqw #b4874599}
+.ww1-album .wa-crisis-stage .wb-protectorate-option:not(:disabled):hover{border-color:#98703e;box-shadow:inset 0 0 0 1px #aa8045,0 0 .22cqw #bd8d4a}
+.ww1-album .wa-crisis-stage .wb-verify{z-index:6}

@@ -1,6 +1,8 @@
+import {CRISIS_ART} from "./ww1-bolbora-art.mjs?v=1";
+import {PROTECTORATES,PROTECTORATE_LABELS,emptyProtectorates,cleanProtectorates,readyProtectorates,checkProtectorates} from "./ww1-crisis-protectorates.mjs?v=1";
 import {QUESTIONS,emptyState,cleanState,choose,place,unplace,ready,verify as check,statement} from "./ww1-crisis-1906-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
-import {crisisVignette,crisisLabel,preloadCrisisVignettes} from "./ww1-crisis-visuals.mjs?v=3";
+import {crisisVignette,crisisLabel,preloadCrisisVignettes} from "./ww1-crisis-visuals.mjs?v=4";
 const artwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
 const W=1648,H=928,KEY="inperialismoa:ww1:bolbora:1906:v1:";
 const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
@@ -41,12 +43,13 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  const status=element("p","wr-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  const reset=button("wa-static-back","Berriro hasi");reset.dataset.crisisReset="";reset.textContent="↺ Berriro hasi";
  const exit=button("wa-static-back","Operazio gelara");exit.textContent="Operazio gelara";exit.addEventListener("click",onExit);
- bar.append(back,status,reset,exit);
+ const next=button("wa-static-back wr-next","4–5. galderak");next.dataset.wbNext="";next.hidden=true;
+ bar.append(back,status,reset,exit,next);
  root.setAttribute("aria-label","4. ariketa · 1. oroitzapena · Marokoko gatazka");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
- let state=emptyState(),passed=false,loaded=false,message="",dragging=false,openKey=null,openTrigger=null;
- try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=cleanState(saved?.state);passed=saved?.passed===true&&check(state)}}catch{}
- const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
+ let state=emptyState(),passed=false,loaded=false,message="",dragging=false,openKey=null,openTrigger=null,phase=0,extra=emptyProtectorates(),extraPassed=false;
+ try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=cleanState(saved?.state);passed=saved?.passed===true&&check(state);extra=passed?cleanProtectorates(saved?.extra):emptyProtectorates();extraPassed=passed&&saved?.extraPassed===true&&checkProtectorates(extra)}}catch{}
+ const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed,extra,extraPassed}))}catch{}};
  // Replace only the printed instructions, solution card and right-hand answers.
  // The original illustration, portrait, diary, window, map and outer frames stay in place.
  const instruction=element("div","wb-paper wb-instruction");
@@ -59,7 +62,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  const backdrop=button("wb-menu-backdrop","Aukerak itxi");backdrop.hidden=true;backdrop.tabIndex=-1;
  const menu=element("section","wb-paper wb-illustrated-menu");menu.hidden=true;menu.setAttribute("role","dialog");menu.setAttribute("aria-modal","true");menu.id="wb-choice-dialog";
  actor.control.setAttribute("aria-controls",menu.id);action.control.setAttribute("aria-controls",menu.id);
- overlay.append(backdrop,box(menu,[516,286,716,347]));
+ overlay.append(backdrop,box(menu,[496,288,744,345]));
  backdrop.addEventListener("click",()=>closeMenu(true));
  function closeMenu(focus=false){
   if(openTrigger)openTrigger.setAttribute("aria-expanded","false");
@@ -67,7 +70,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   if(focus)trigger?.focus({preventScroll:true});
  }
  function openMenu(key,trigger){
-  if(!loaded||passed)return;
+  if(!loaded||passed||phase!==0)return;
   if(openKey===key){closeMenu(true);return}
   closeMenu();openKey=key;openTrigger=trigger;trigger.setAttribute("aria-expanded","true");
   const top=element("div","wb-menu-heading");
@@ -115,6 +118,43 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  });
  const verify=button("wr-verify wb-verify","Erantzuna egiaztatu");verify.dataset.wbVerify="";
  overlay.append(box(verify,[1280,750,350,113]));
+ // Second half of the same Moroccan memory, with the original 1912 map if the
+ // optional graphics pack is installed. Students can always consult slide 55.
+ const panel=element("section","wb-paper wb-protectorates");panel.hidden=true;panel.dataset.wbProtectorates="";panel.setAttribute("aria-label","Marokoko protektoratuak · 1912ko mapa");
+ const panelHeader=element("div","wb-protectorate-header");
+ panelHeader.append(element("strong","","Marokoko protektoratuak"),element("span","","1912ko mapa · 4–5. galderak"));
+ const reflection=element("p","wb-jean-reflection","Jean-en gogoeta: «1906ko krisia ulertu dut. Orain 1912ko mapa aztertuko dut, Marokon zer aldatu zen ikusteko.»");
+ const panelBody=element("div","wb-protectorate-body");
+ const mapArea=element("div","wb-protectorate-map");
+ if(CRISIS_ART.map){
+  const originalMap=element("img","wb-map-1912");originalMap.src=CRISIS_ART.map;originalMap.alt="55. diapositibako Marokoko 1912ko mapa politikoa";originalMap.draggable=false;mapArea.append(originalMap);
+ }else{
+  mapArea.append(element("span","wb-map-compass","✥"),element("strong","","1912ko mapa politikoa"),element("span","","Kontsultatu 55. diapositibako mapa."));
+ }
+ mapArea.append(element("span","wb-map-credit","55. diapositiba · Marokoko gatazka"));
+ const questionArea=element("div","wb-protectorate-questions");
+ const extraButtons=[];
+ const flag=(id)=>{
+  // Modern simple country-color cues only; not a claim about a historical protectorate flag.
+  const f=element("span","wb-protectorate-flag");f.dataset.flag=id;f.setAttribute("aria-hidden","true");return f;
+ };
+ for(const q of PROTECTORATES){
+  const section=element("section","wb-protectorate-question");
+  const title=element("div","wb-protectorate-question-title");
+  title.append(element("span","wb-number",String(q.number)),element("strong","",q.label));
+  const options=element("div","wb-protectorate-options");options.setAttribute("role","group");options.setAttribute("aria-label",q.label);
+  for(const id of q.options){
+   const b=button("wb-protectorate-option",PROTECTORATE_LABELS[id]);b.dataset.wbExtra=q.id;b.dataset.wbExtraAnswer=id;
+   b.append(flag(id),element("span","",PROTECTORATE_LABELS[id]));
+   b.addEventListener("click",()=>{if(!loaded||phase!==1||extraPassed)return;extra={...extra,[q.id]:id};message="";save();render()});
+   options.append(b);extraButtons.push({b,q,id});
+  }
+  section.append(title,options);questionArea.append(section);
+ }
+ panelBody.append(mapArea,questionArea);panel.append(panelHeader,reflection,panelBody);
+ overlay.append(box(panel,[501,304,1076,464]));
+ const firstControls=[instruction,card,target,heading,...eventButtons.map(x=>x.b)];
+ next.addEventListener("click",()=>{if(!loaded||!passed)return;closeMenu();phase=phase===0?1:0;message="";render();(phase===1?extraButtons[0].b:next).focus({preventScroll:true})});
  // The upcoming memories remain unimplemented; do not make a decorative tab an active link.
  function put(){if(!loaded||passed||!state.actor||!state.action)return;state=place(state);message="";save();render()}
  grip.addEventListener("click",put);
@@ -130,8 +170,20 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  target.addEventListener("dragleave",()=>target.classList.remove("over"));
  target.addEventListener("drop",e=>{if(!dragging||passed)return;e.preventDefault();dragging=false;target.classList.remove("over");put()});
  grip.addEventListener("dragend",()=>{dragging=false;target.classList.remove("over")});
- verify.addEventListener("click",()=>{if(!loaded||passed||!ready(state))return;passed=check(state);message=passed?"✓ 1906ko oroitzapena gaindituta.":"Ez da zuzena. Berrikusi erantzunak eta saiatu berriro.";save();render()});
- reset.addEventListener("click",()=>{closeMenu();state=emptyState();passed=false;message="";dragging=false;save();render()});
+ verify.addEventListener("click",()=>{
+  if(!loaded)return;
+  if(phase===1){
+   if(!passed||extraPassed||!readyProtectorates(extra))return;
+   extraPassed=checkProtectorates(extra);
+   message=extraPassed?"✓ Marokoko oroitzapena gaindituta.":"Ez da zuzena. Aztertu berriro 1912ko mapa.";
+  }else{
+   if(passed||!ready(state))return;
+   passed=check(state);
+   message=passed?"✓ 1–3. galderak gaindituta. Jarraitu 4–5. galderekin.":"Ez da zuzena. Berrikusi erantzunak eta saiatu berriro.";
+  }
+  save();render();
+ });
+ reset.addEventListener("click",()=>{closeMenu();state=emptyState();passed=false;extra=emptyProtectorates();extraPassed=false;phase=0;message="";dragging=false;save();render()});
  function render(){
   for(const [key,field] of [["actor",actor],["action",action]]){
    const id=state[key],item=QUESTIONS[key].find(x=>x.id===id);
@@ -151,12 +203,21 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   for(const {b,item} of eventButtons){
    const selected=state.event===item.id;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));b.disabled=!loaded||passed;
   }
-  verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);
+  for(const control of firstControls)control.hidden=phase===1;
+  panel.hidden=phase!==1;
+  for(const {b,q,id} of extraButtons){
+   const selected=extra[q.id]===id;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));b.disabled=!loaded||extraPassed;
+  }
+  verify.disabled=!loaded||(phase===0?(passed||!ready(state)):(!passed||extraPassed||!readyProtectorates(extra)));
+  verify.classList.toggle("verified",phase===0?passed:extraPassed);
+  next.hidden=!(loaded&&passed);next.textContent=phase===0?"4–5. galderak →":"← 1–3. galderak";
+  next.setAttribute("aria-label",phase===0?"Marokoko protektoratuak · 4–5. galderak":"Itzuli 1–3. galderetara");
   reset.disabled=!loaded;
-  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ 1906ko oroitzapena gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"1. oroitzapena · "+(Number(!!state.actor)+Number(!!state.action)+Number(!!state.event))+"/3 galdera beteta");
-  status.classList.toggle("success",passed);
+  const count=Number(!!state.actor)+Number(!!state.action)+Number(!!state.event)+Number(!!extra.iparra)+Number(!!extra.hedadura);
+  status.textContent=message||(!loaded?"Irudia kargatzen…":extraPassed?"✓ Marokoko oroitzapena gaindituta.":phase===0&&passed?"✓ 1–3. galderak gaindituta. Jarraitu 4–5. galderekin.":(preview?"Irakaslearen aurrebista · ":"")+"Marokoko gatazka · "+count+"/5 galdera beteta");
+  status.classList.toggle("success",extraPassed||(phase===0&&passed));
  }
- const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(openKey)closeMenu(true);else onBack?.()}};
+ const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(openKey)closeMenu(true);else if(phase===1){phase=0;message="";render();next.focus({preventScroll:true})}else onBack?.()}};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  render();
  image.onload=()=>{

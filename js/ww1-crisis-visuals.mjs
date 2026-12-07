@@ -1,3 +1,4 @@
+import {CRISIS_ART} from "./ww1-bolbora-art.mjs?v=1";
 // Illustrations from the classroom PDF: Gilen II.a (46), Austria-Hungary (52),
 // the two crisis drawings (54), and the Moroccan flag (55).
 const asset=path=>new URL("../assets/"+path,import.meta.url).href;
@@ -18,6 +19,11 @@ export function crisisVignette(id){
  const v=document.createElement("span");v.className="wb-vignette";v.setAttribute("aria-hidden","true");v.dataset.visual=id;
  const picture=document.createElement("span");picture.className="wb-visual-field";
  v.append(picture);
+ // An entire new cutout occupies the same optical field as the former vignette.
+ // Preserve the original teaching-source illustrations when the optional pack is absent.
+ if(CRISIS_ART[id]){
+  v.dataset.generated="true";picture.append(img(CRISIS_ART[id],"wb-cutout wb-generated-cutout"));return v;
+ }
  if(id==="austria"||id==="independentzia"){picture.append(cloth(A[id]));return v}
  if(id==="anexioa"){picture.append(img(A.anexioa,"wb-cutout wb-cartoon"),cloth(A.austria,true));return v}
  if(id==="kanporatzea"){picture.append(img(A.liga,"wb-cutout wb-expulsion"));return v}
