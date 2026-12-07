@@ -743,3 +743,18 @@
 .ww1-album .wa-bosnia-stage .wx-map-image{display:block;width:100%;height:100%;object-fit:fill}
 .ww1-album .wa-bosnia-stage .wx-large-map{inset:0;width:100%;height:100%}
 .ww1-album .wa-bosnia-stage :is(.wx-zoom-close,.wx-zoom-done){border:1px solid #986d3c;border-radius:.24cqw;background:linear-gradient(145deg,#f6dfb4,#d6af7b);color:#672e20;font:700 1.18cqw/1 var(--wx-type);padding:.30cqw .55cqw;box-shadow:inset 0 0 0 1px #f9e4bd;cursor:pointer}
+
+/* Morocco: atomic phase switch and single raster layer; no text bleed on completion. */
+.ww1-album .wa-crisis-stage .wb-first-layer,.ww1-album .wa-crisis-stage .wb-second-layer{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+.ww1-album .wa-crisis-stage .wb-first-layer[hidden],.ww1-album .wa-crisis-stage .wb-second-layer[hidden]{display:none!important}
+.ww1-album .wa-crisis-stage .wb-second-layer{z-index:5}
+.ww1-album .wa-crisis-stage .wb-first-layer .wb-paper{background-color:#ead3ac;mix-blend-mode:normal;opacity:1}
+.ww1-album .wa-crisis-stage .wb-first-layer .wb-placed{inset:.10cqw;background-color:#efd9b4}
+.ww1-album .wa-crisis-stage .wb-verify{isolation:isolate;overflow:hidden}
+.ww1-album .wa-crisis-stage .wb-verify-art{display:none;position:absolute;inset:0;pointer-events:none;background-image:var(--wb-verify-art);background-size:100% 100%;z-index:-1}
+.ww1-album .wa-crisis-stage[data-wb-phase="1"] .wb-verify-art{display:block}
+.ww1-album .wa-crisis-stage[data-wb-phase="1"] .wb-verify.verified::after{content:"";position:absolute;inset:0;pointer-events:none;background:#44652c44;border:2px solid #c5cfa5;border-radius:inherit}
+.ww1-album .wa-crisis-toolbar [hidden]{display:none!important}
+.ww1-album .wa-crisis-toolbar:has([data-wb-next]:not([hidden])):has([data-wb-next-memory]:not([hidden])){grid-template-columns:auto minmax(0,1fr) repeat(4,auto)}
+.ww1-album .wa-crisis-toolbar .wr-status{min-width:0;overflow-wrap:break-word}
+.ww1-album .wa-crisis-toolbar .wa-static-back{white-space:nowrap}

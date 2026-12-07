@@ -620,6 +620,10 @@ try{
      await page.locator('[data-wb-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/1–3. galderak gaindituta/);
      await page.locator('[data-wb-next]').click();
      assert.equal(await page.locator('[data-wb-protectorates]').isVisible(),true);
+     assert.equal(await page.locator('.wb-first-layer').isVisible(),false);
+     assert.equal(await page.locator('.wb-second-layer').isVisible(),true);
+     assert.equal(await page.locator('.wb-event-heading').isVisible(),false);
+     assert.equal(await page.locator('.wb-verify-art').isVisible(),true);
      await page.locator('.wb-protectorate-map .wb-map-1912').evaluate(async n=>{await n.decode();if(n.naturalWidth!==1000||n.naturalHeight!==964)throw Error('Missing vector map');});
      await page.locator('.wb-map-zoom').click();
      assert.equal(await page.locator('.wb-map-dialog').isVisible(),true);
@@ -632,6 +636,10 @@ try{
      await page.locator('[data-wb-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
      await page.locator('[data-wb-extra="iparra"][data-wb-extra-answer="espainiarra"]').click();
      await page.locator('[data-wb-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Marokoko oroitzapena gaindituta/);
+     assert.equal(await page.locator('.wa-crisis-toolbar .wr-status').count(),1);
+     assert.equal(await page.locator('.wb-first-layer').isVisible(),false);
+     assert.equal(await page.locator('.wb-second-layer').isVisible(),true);
+     assert.equal(await page.locator('.wa-crisis-toolbar').evaluate(n=>{const children=[...n.children].filter(c=>!c.hidden);const center=c=>{const r=c.getBoundingClientRect();return (r.top+r.bottom)/2};return children.every(c=>Math.abs(center(c)-center(children[0]))<2)}),true,'Completion toolbar stays on one row');
      await page.locator('[data-wb-next-memory="1908"]').click();
      const wxmap=page.locator('[data-wx-map]');
      await wxmap.waitFor({state:'visible'});

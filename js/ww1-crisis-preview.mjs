@@ -178,6 +178,13 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  overlay.append(box(panel,[501,296,1084,485]));
  overlay.append(mapDialog);
  const firstControls=[instruction,card,target,heading,...eventButtons.map(x=>x.b)];
+ const firstLayer=element("div","wb-first-layer");
+ firstLayer.append(...firstControls);overlay.insertBefore(firstLayer,panel);
+ const secondLayer=element("div","wb-second-layer");
+ secondLayer.append(panel);overlay.insertBefore(secondLayer,mapDialog);
+ // Restore the exact printed verification plaque over the new map panel:
+ // the panel overlaps the upper rim of the plaque, which otherwise clips the text.
+ const verifyArt=element("span","wb-verify-art");verifyArt.setAttribute("aria-hidden","true");verify.append(verifyArt);
  next.addEventListener("click",()=>{if(!loaded||!passed)return;closeMenu();closeMap(false);phase=phase===0?1:0;message="";render();(phase===1?extraButtons[0].b:next).focus({preventScroll:true})});
  // The upcoming memories remain unimplemented; do not make a decorative tab an active link.
  function put(){if(!loaded||passed||!state.actor||!state.action)return;state=place(state);message="";save();render()}
@@ -227,8 +234,12 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   for(const {b,item} of eventButtons){
    const selected=state.event===item.id;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));b.disabled=!loaded||passed;
   }
-  for(const control of firstControls)control.hidden=phase===1;
+  stage.dataset.wbPhase=String(phase);
+  firstLayer.hidden=phase!==0;firstLayer.inert=phase!==0;
+  secondLayer.hidden=phase!==1;secondLayer.inert=phase!==1;
+  for(const control of firstControls)control.hidden=phase!==0;
   panel.hidden=phase!==1;
+  if(phase===0&&!mapDialog.hidden)closeMap(false);
   for(const {b,q,id} of extraButtons){
    const selected=extra[q.id]===id;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));b.disabled=!loaded||extraPassed;
   }
@@ -248,9 +259,12 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  image.onload=()=>{
   if(!stage.isConnected)return;
   if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
-  try{stage.style.setProperty("--wb-paper",paper(image))}catch{}
+  try{
+   stage.style.setProperty("--wb-paper",paper(image,[1000,580,170,54]));
+   stage.style.setProperty("--wb-verify-art",paper(image,[1280,750,350,113]));
+  }catch{}
   loaded=true;render();overlay.hidden=false;image.hidden=false;
-  const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};
+  const enhance=()=>{if(stage.isConnected&&enhanceResearchArt(image,stage))image.style.visibility="hidden"};
   if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance);
  };
  image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";render()}};
