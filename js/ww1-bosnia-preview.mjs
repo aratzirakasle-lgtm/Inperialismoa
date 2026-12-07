@@ -1,4 +1,5 @@
-import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1";
+import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=2";
+import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=1";
 import {MAP_RECT,BOSNIA,OPTIONS,emptyState,cleanState,cleanPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1";
 const artwork=new URL("../assets/ekialdeko-auzia-kontzeptua.png",import.meta.url).href;
 const W=1648,H=928,NS="http://www.w3.org/2000/svg",KEY="inperialismoa:ww1:bolbora:1908:v1:";
@@ -50,12 +51,12 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  close.addEventListener("click",closeZoom);done.addEventListener("click",closeZoom);
  dialog.addEventListener("click",e=>{if(e.target===dialog)closeZoom()});
  dialog.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeZoom()}else if(e.key==="Tab"){const list=[close,...(passed?[]:[zoomSurface]),done],i=list.indexOf(document.activeElement);e.preventDefault();list[(i+(e.shiftKey?-1:1)+list.length)%list.length].focus()}});
- const answers=[],rows={empire:[375,420,465],event:[596,641,686]};
+ const answers=[],rows={empire:[367,152],event:[580,157]};
  for(const [group,items] of Object.entries(OPTIONS))items.forEach(([id,label],i)=>{
   const b=button("wx-answer",label);b.dataset.wxQuestion=group;b.dataset.wxAnswer=id;
-  const dot=el("span","wx-answer-dot");dot.setAttribute("aria-hidden","true");b.append(dot);
+  b.classList.add("wx-illustrated-answer");illustratedAnswer(b,id,label);
   b.addEventListener("click",()=>{if(!loaded||passed)return;state={...state,[group]:id};message="";save();render()});
-  overlay.append(box(b,[1131,rows[group][i],432,40]));answers.push({b,group,id});
+  overlay.append(box(b,[1124+i*148,rows[group][0],140,rows[group][1]]));answers.push({b,group,id});
  });
  const verify=button("wr-verify wx-verify","Erantzuna egiaztatu");verify.dataset.wxVerify="";overlay.append(box(verify,[1280,750,350,113]));
  overlay.append(dialog);

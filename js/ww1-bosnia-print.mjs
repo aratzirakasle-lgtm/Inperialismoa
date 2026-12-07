@@ -63,10 +63,12 @@ export function paintBosniaSheets(image){
  ctx.strokeStyle="#805c37";ctx.lineWidth=1.5;ctx.strokeRect(x-.8,y-.8,w+1.6,h+1.6);
  medallion(ctx,6,568,331);ink(ctx,"Non dago Bosnia-Herzegovina?",594,339,24);
  ink(ctx,"56. diapositiba · Mapan hautatu.",554,758,14,"italic","#63462e");
- medallion(ctx,7,1144,333);ink(ctx,"Zein inperiok anexionatu zuen",1170,333,22.5);ink(ctx,"Bosnia-Herzegovina?",1170,358,22.5);
- medallion(ctx,8,1144,563);ink(ctx,"Zer gertatu zen 1908an?",1170,572,23);
- const rows={empire:[375,420,465],event:[596,641,686]};
- for(const [group,items] of Object.entries(OPTIONS))items.forEach(([,label],i)=>row(ctx,1131,rows[group][i],432,40,label));
+ medallion(ctx,7,1141,333);ink(ctx,"Zein inperiok anexionatu zuen",1166,330,21.5);ink(ctx,"Bosnia-Herzegovina?",1166,352,21.5);
+ medallion(ctx,8,1141,558);ink(ctx,"Zer gertatu zen 1908an?",1166,565,23);
+ // One printed rule per question, leaving the full answer area for the real HTML cards.
+ ctx.strokeStyle="#916c4288";ctx.lineWidth=.85;
+ for(const y of [360,574]){ctx.beginPath();ctx.moveTo(1125,y);ctx.lineTo(1566,y);ctx.stroke()}
+
  for(const [a,b] of [[541,313],[1098,313],[541,760],[1098,760],[1118,313],[1573,313],[1118,520],[1573,520],[1118,544],[1573,544],[1118,737],[1573,737]])tack(ctx,a,b);
  return c;
 }
