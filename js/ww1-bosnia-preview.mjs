@@ -1,5 +1,5 @@
 import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=2";
-import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=1";
+import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=2";
 import {MAP_RECT,BOSNIA,OPTIONS,emptyState,cleanState,cleanPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1";
 const artwork=new URL("../assets/ekialdeko-auzia-kontzeptua.png",import.meta.url).href;
 const W=1648,H=928,NS="http://www.w3.org/2000/svg",KEY="inperialismoa:ww1:bolbora:1908:v1:";

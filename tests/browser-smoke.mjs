@@ -647,7 +647,7 @@ try{
      assert.equal(await page.locator('.wx-map-note').count(),0);
      assert.equal(await page.locator('[data-wx-answer]').count(),6);
      assert.equal(await page.locator('.wx-card-image').count(),6);
-     await page.locator('.wx-card-image').evaluateAll(async ns=>{await Promise.all(ns.map(n=>n.decode()));if(ns.some(n=>!n.naturalWidth))throw Error('Missing 1908 illustration')});
+     await page.locator('.wx-card-image').evaluateAll(async ns=>{await Promise.all(ns.map(n=>n.decode()));if(ns.some(n=>Math.max(n.naturalWidth,n.naturalHeight)<600||n.dataset.wxArt!=='hd'))throw Error('Missing high-resolution 1908 illustration')});
      assert.equal(await page.locator('.wx-card-name').evaluateAll(ns=>ns.every(n=>n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1)),true,'All 1908 captions fit');
      assert.equal(await page.locator('[data-wx-verify]').isDisabled(),true);
      await page.locator('[data-wx-zoom]').click();

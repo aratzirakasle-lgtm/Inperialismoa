@@ -1,4 +1,4 @@
-import {BOSNIA_ART} from "./ww1-bosnia-art.mjs?v=1";
+import {BOSNIA_ART} from "./ww1-bosnia-art.mjs?v=2";
 const asset=p=>new URL("../assets/"+p,import.meta.url).href;
 // If the optional high-resolution illustration pack has not yet been uploaded,
 // the exercise remains fully playable with the existing historical illustrations.
