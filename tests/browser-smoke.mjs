@@ -643,6 +643,8 @@ try{
      await page.locator('[data-wb-next-memory="1908"]').click();
      const wxmap=page.locator('[data-wx-map]');
      await wxmap.waitFor({state:'visible'});
+     assert.equal(await page.locator('.wx-printed-sheets').count(),1);
+     assert.equal(await page.locator('.wx-map-note').count(),0);
      assert.equal(await page.locator('[data-wx-answer]').count(),6);
      assert.equal(await page.locator('[data-wx-verify]').isDisabled(),true);
      await page.locator('[data-wx-zoom]').click();

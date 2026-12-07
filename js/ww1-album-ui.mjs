@@ -1,7 +1,7 @@
-import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=24";
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=25";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
-const css=new URL("../assets/ww1-album.css?v=28",import.meta.url).href;
+const css=new URL("../assets/ww1-album.css?v=29",import.meta.url).href;
 const art=new URL("../assets/alemaniaren-gorakada.webp",import.meta.url).href;
 const keyPrefix="inperialismoa:ww1:research:v1:";
 const W=1648,H=928; // coordinates measured on the proportional 1648 × 928 reference

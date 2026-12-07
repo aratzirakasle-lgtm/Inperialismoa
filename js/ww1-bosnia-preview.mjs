@@ -1,3 +1,4 @@
+import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1";
 import {MAP_RECT,BOSNIA,OPTIONS,emptyState,cleanState,cleanPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1";
 const artwork=new URL("../assets/ekialdeko-auzia-kontzeptua.png",import.meta.url).href;
 const W=1648,H=928,NS="http://www.w3.org/2000/svg",KEY="inperialismoa:ww1:bolbora:1908:v1:";
@@ -57,14 +58,13 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
   overlay.append(box(b,[1131,rows[group][i],432,40]));answers.push({b,group,id});
  });
  const verify=button("wr-verify wx-verify","Erantzuna egiaztatu");verify.dataset.wxVerify="";overlay.append(box(verify,[1280,750,350,113]));
- const note=el("div","wx-map-note");note.setAttribute("aria-live","polite");overlay.append(box(note,[552,745,535,16]));overlay.append(dialog);
+ overlay.append(dialog);
  verify.addEventListener("click",()=>{if(!loaded||passed||!ready(state))return;passed=check(state);message=passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":"Ez da zuzena. Aztertu mapa eta berrikusi erantzunak.";save();render()});
  reset.addEventListener("click",()=>{state=emptyState();passed=false;message="";cursor={x:448,y:395};save();render()});
  function render(){
   for(const {area,shape,cross,pin} of maps){area.disabled=!loaded||passed;area.setAttribute("aria-pressed",String(!!state.point));shape.style.display=passed?"":"none";cross.setAttribute("transform","translate("+cursor.x+" "+cursor.y+")");pin.style.display=state.point?"":"none";if(state.point)pin.setAttribute("transform","translate("+state.point.x+" "+state.point.y+")")}
   for(const {b,group,id} of answers){const selected=state[group]===id;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));b.disabled=!loaded||passed;b.classList.toggle("wx-correct",passed&&selected)}
   verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);zoom.disabled=!loaded;reset.disabled=!loaded;
-  note.textContent=passed?"56. diapositiba · Kokalekua egiaztatuta.":state.point?"56. diapositiba · Kokalekua markatuta.":"56. diapositiba · Mapan hautatu.";
   const count=Number(!!state.point)+Number(!!state.empire)+Number(!!state.event);
   status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"1908 · "+count+"/3 galdera beteta");status.classList.toggle("success",passed);
  }
@@ -72,6 +72,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);render();
  image.onload=()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
   try{stage.style.setProperty("--wx-paper",'url("'+crop(image,[1045,382,35,92])+'")');enlarged.src=crop(image,MAP_RECT)}catch{message="Mapa ezin izan da kargatu.";render();return}
+  try{const printed=paintBosniaSheets(image);if(printed)stage.insertBefore(printed,overlay)}catch{/* Retain the approved PNG if canvas is unavailable. */}
   loaded=true;render();overlay.hidden=false;image.hidden=false;
  };
  image.onerror=()=>{if(stage.isConnected){message="1908ko irudia ezin izan da kargatu.";render()}};image.src=artwork;back.focus({preventScroll:true});
