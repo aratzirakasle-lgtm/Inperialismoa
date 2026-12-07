@@ -488,3 +488,89 @@
 .ww1-album .wa-crisis-stage .wb-choice-value .wb-cloth{width:100%;inset:0;margin:auto;max-height:100%}
 .ww1-album .wa-crisis-stage .wb-choice-value .wb-cloth>.wb-flag{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .ww1-album .wa-crisis-stage .wb-choice-value .wb-cloth-corner{width:40%;inset:auto 0 0 auto;margin:0;max-height:40%}
+
+/* 1906 · gilded plaque and illustrated period prints.
+   The glow traces the original plaque; all ornament is decorative, never a correctness cue. */
+.ww1-album .wa-crisis-stage .wb-year-light{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;
+}
+.ww1-album .wb-year-light path{stroke-linejoin:round;stroke-linecap:round}
+.ww1-album .wb-year-ambient{stroke:#ffac30;stroke-width:11;opacity:.65;filter:blur(.34cqw)}
+.ww1-album .wb-year-gold{stroke:#ffcb54;stroke-width:4;filter:drop-shadow(0 0 .30cqw #ffa72b) drop-shadow(0 0 .16cqw #ffd35a)}
+.ww1-album .wb-year-core{stroke:#fff4ce;stroke-width:1.75;filter:drop-shadow(0 0 .09cqw #fff0a8)}
+/* A miniature period album: layered parchment, pressed gold rules and raised printed captions. */
+.ww1-album .wa-crisis-stage .wb-illustrated-menu{
+ grid-template-rows:15% minmax(0,1fr);gap:.6cqw;
+ padding:.68cqw .86cqw .82cqw;border:1px solid #6f4426;border-radius:.43cqw;
+ background-color:#d6b384;
+ background-image:radial-gradient(ellipse at 42% 0%,#ffedc8a6,transparent 58%),linear-gradient(100deg,#74472222,transparent 15%,transparent 84%,#6e412b38),var(--wb-paper);
+ background-size:auto,auto,100% 100%;
+ box-shadow:inset 0 0 0 .15cqw #8e653d,inset 0 0 0 .26cqw #f6e1b5,inset 0 0 0 .36cqw #aa7c43,inset 0 0 1.4cqw #80502748,0 .44cqw 1.15cqw #201209cc;
+}
+.ww1-album .wa-crisis-stage .wb-menu-heading{
+ padding:0 .25cqw .25cqw;gap:.45cqw;align-items:center;
+ border-bottom:3px double #987143;
+}
+.ww1-album .wa-crisis-stage .wb-menu-title{
+ display:flex;align-items:center;gap:.5cqw;min-width:0;
+}
+.ww1-album .wa-crisis-stage .wb-menu-number{
+ display:grid;place-items:center;flex:0 0 auto;width:2.05cqw;height:2.05cqw;
+ color:#f9e5b4;background:radial-gradient(circle at 30% 20%,#a34731,#67261f);
+ border:1px solid #8a5432;border-radius:50%;
+ box-shadow:inset 0 0 0 .13cqw #c8a067,0 .10cqw .18cqw #6e452b55;
+ font:700 1.35cqw/1 var(--wb-type);
+}
+.ww1-album .wa-crisis-stage .wb-menu-wording{display:flex;align-items:baseline;gap:.54cqw;min-width:0}
+.ww1-album .wa-crisis-stage .wb-menu-question{font:700 italic 1.83cqw/1 var(--wb-type);color:#702a20}
+.ww1-album .wa-crisis-stage .wb-menu-subtitle{font:700 1.18cqw/1.05 var(--wb-type);color:#4d3320;letter-spacing:0}
+.ww1-album .wa-crisis-stage .wb-menu-dismiss{background:linear-gradient(140deg,#f3dbad,#c9a06c);box-shadow:inset 0 0 0 1px #f7e5b8,0 .08cqw .16cqw #66402144}
+.ww1-album .wa-crisis-stage .wb-illustrated-options{gap:.65cqw}
+.ww1-album .wa-crisis-stage .wb-illustrated-option{
+ position:relative;isolation:isolate;grid-template-rows:minmax(0,1fr) 3.45cqw;gap:.20cqw;
+ padding:.42cqw .40cqw .42cqw;
+ border:1px solid #79502e;border-radius:.27cqw;
+ background-color:#e4c594;
+ background-image:radial-gradient(ellipse at 20% 5%,#fff5d8a6,transparent 52%),radial-gradient(ellipse at 90% 98%,#9c63352b,transparent 58%),var(--wb-paper);
+ background-size:auto,auto,100% 100%;
+ box-shadow:inset 0 0 0 .13cqw #f8e9c5,inset 0 0 0 .20cqw #b18b54,0 .15cqw .28cqw #59371966;
+}
+.ww1-album .wa-crisis-stage .wb-illustrated-option::before{
+ content:"";position:absolute;inset:.26cqw;z-index:-1;pointer-events:none;
+ border:1px solid #9b723d66;border-radius:.15cqw;
+ background:repeating-linear-gradient(45deg,transparent 0 4px,#79533107 4px 5px,transparent 5px 8px);
+}
+.ww1-album .wa-crisis-stage .wb-print-mat{
+ position:relative;display:block;min-width:0;min-height:0;isolation:isolate;
+ border:3px double #947044;border-radius:.16cqw;
+ background-image:radial-gradient(ellipse at 50% 42%,#fff6dbb0 0%,#eacfa35c 57%,#92603740 100%),var(--wb-paper);
+ background-size:auto,100% 100%;
+ box-shadow:inset 0 0 .60cqw #77502b30;
+}
+.ww1-album .wa-crisis-stage .wb-print-mat::before,.ww1-album .wa-crisis-stage .wb-print-mat::after{
+ content:"";position:absolute;inset:.16cqw;z-index:2;pointer-events:none;
+ background:linear-gradient(#8f653a,#8f653a) top left/.62cqw 1px no-repeat,linear-gradient(#8f653a,#8f653a) top left/1px .62cqw no-repeat,linear-gradient(#8f653a,#8f653a) top right/.62cqw 1px no-repeat,linear-gradient(#8f653a,#8f653a) top right/1px .62cqw no-repeat;
+}
+.ww1-album .wa-crisis-stage .wb-print-mat::after{transform:rotate(180deg)}
+.ww1-album .wa-crisis-stage .wb-print-mat .wb-vignette{height:100%;width:100%;min-height:0}
+.ww1-album .wa-crisis-stage .wb-print-mat .wb-visual-field{inset:4% 5% 5%}
+.ww1-album .wa-crisis-stage .wb-illustrated-option .wb-illustrated-label{
+ position:relative;box-sizing:border-box;min-width:0;min-height:0;align-self:stretch;
+ border:1px solid #98703d;border-radius:.16cqw;padding:.24cqw .18cqw;
+ background-image:linear-gradient(175deg,#fff1cead,#c6995e30),var(--wb-paper);
+ background-size:auto,100% 100%;
+ color:#342216;font:700 1.25cqw/1.08 var(--wb-type);letter-spacing:-.022em;
+ text-shadow:0 .03cqw 0 #f8e8c8;
+ box-shadow:inset 0 0 0 1px #f7e6be,0 .07cqw .12cqw #70472140;
+ gap:.04cqw;
+}
+.ww1-album .wa-crisis-stage .wb-illustrated-option .wb-illustrated-label>span{white-space:normal;overflow-wrap:normal;max-width:100%;text-align:center}
+.ww1-album .wa-crisis-stage [data-wb-option="anexioa"] .wb-illustrated-label,
+.ww1-album .wa-crisis-stage [data-wb-option="kanporatzea"] .wb-illustrated-label{font-size:1.14cqw;letter-spacing:-.025em}
+.ww1-album .wa-crisis-stage .wb-illustrated-option:not(:disabled):hover,
+.ww1-album .wa-crisis-stage .wb-illustrated-option.selected{
+ border-color:#a37731;box-shadow:inset 0 0 0 .12cqw #ffebaf,inset 0 0 0 .22cqw #c69645,0 0 .5cqw #f3c26b88;
+}
+.ww1-album .wa-crisis-stage .wb-illustrated-option.selected .wb-illustrated-label{
+ border-color:#885323;background-image:linear-gradient(175deg,#ffe9acbd,#c48e4b40),var(--wb-paper)
+}

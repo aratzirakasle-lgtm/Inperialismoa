@@ -57,3 +57,6 @@ Se extraen de nuevo los objetos de imagen del PDF original (Gilen II.a en la 46,
 
 ### Armonización de las ilustraciones de 1906 (v23)
 Las seis opciones comparten una zona óptica transparente, base visual alineada, tonos de impresión cálidos, sombra tenue y tamaño de pie de imagen fijo. Las dos banderas comparten el mismo tratamiento textil (pliegues y borde irregular); el grabado de la anexión conserva su fuente y su viñeta auxiliar. Los títulos usan cortes de línea explícitos y un tamaño específico para los nombres largos. Se conserva la resolución de los recursos HD y no se modifica ninguna respuesta, navegación, almacenamiento ni el fondo original.
+
+### Cartelas de época y luz de 1906 (v24)
+Se superpone un halo dorado de tres trazos SVG sobre el contorno escalonado de la placa de 1906, sin cubrir sus cifras ni modificar la imagen. Se amplían los menús y se incorporan marcos de estampas con doble filete, esquinas ornamentales, pergamino original con luces y sombras, y cartelas tipográficas de relieve. Los encabezados separan el número, la pregunta y la instrucción; los nombres largos cuentan con un área de texto mayor. No se alteran imágenes fuente, preguntas, respuestas, almacenamiento ni lógica.

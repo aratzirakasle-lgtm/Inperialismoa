@@ -26,6 +26,16 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  const image=element("img","wa-static-art");image.alt="Soldadu baten egunkaria · 1. misioa · 4. ariketa · Europa, bolbora-upela · Marokoko gatazka (1906). Jean Moreau trenean.";image.draggable=false;image.hidden=true;
  const overlay=element("div","wa-static-overlay wb-overlay");overlay.hidden=true;
  stage.append(image,overlay);
+ // Follow the stepped outline of the printed 1906 plaque, not a rectangular halo.
+ const ns="http://www.w3.org/2000/svg";
+ const yearGlow=document.createElementNS(ns,"svg");
+ yearGlow.setAttribute("viewBox","0 0 1648 928");yearGlow.setAttribute("class","wb-year-light");
+ yearGlow.setAttribute("aria-hidden","true");yearGlow.dataset.wbYear="1906";
+ const shape="M1110 241 L1119 237 L1188 237 L1193 243 L1201 243 L1205 250 L1205 264 L1198 269 L1196 276 L1188 279 L1119 279 L1114 273 L1106 271 L1103 263 L1103 252 L1109 248 Z";
+ for(const cls of ["wb-year-ambient","wb-year-gold","wb-year-core"]){
+  const path=document.createElementNS(ns,"path");path.setAttribute("d",shape);path.setAttribute("class",cls);path.setAttribute("fill","none");yearGlow.append(path);
+ }
+ overlay.append(yearGlow);
  const bar=element("footer","wr-toolbar wa-crisis-toolbar");
  const back=button("wa-static-back","3. ariketara itzuli");back.dataset.crisisBack="";back.textContent="← 3. ariketa";back.addEventListener("click",onBack);
  const status=element("p","wr-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
@@ -49,7 +59,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  const backdrop=button("wb-menu-backdrop","Aukerak itxi");backdrop.hidden=true;backdrop.tabIndex=-1;
  const menu=element("section","wb-paper wb-illustrated-menu");menu.hidden=true;menu.setAttribute("role","dialog");menu.setAttribute("aria-modal","true");menu.id="wb-choice-dialog";
  actor.control.setAttribute("aria-controls",menu.id);action.control.setAttribute("aria-controls",menu.id);
- overlay.append(backdrop,box(menu,[527,313,694,317]));
+ overlay.append(backdrop,box(menu,[516,286,716,347]));
  backdrop.addEventListener("click",()=>closeMenu(true));
  function closeMenu(focus=false){
   if(openTrigger)openTrigger.setAttribute("aria-expanded","false");
@@ -61,14 +71,20 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   if(openKey===key){closeMenu(true);return}
   closeMenu();openKey=key;openTrigger=trigger;trigger.setAttribute("aria-expanded","true");
   const top=element("div","wb-menu-heading");
-  const title=element("span","wb-menu-title",key==="actor"?"1. Nork? · Hautatu protagonista":"2. Zer? · Hautatu gertakaria");
+  const title=element("div","wb-menu-title");
+  const numeral=element("span","wb-menu-number",key==="actor"?"1":"2");
+  const wording=element("span","wb-menu-wording");
+  wording.append(element("strong","wb-menu-question",key==="actor"?"Nork?":"Zer?"),element("span","wb-menu-subtitle",key==="actor"?"Hautatu protagonista":"Hautatu gertakaria"));
+  title.append(numeral,wording);
   const dismiss=button("wb-menu-dismiss","Itxi");dismiss.textContent="×";dismiss.addEventListener("click",()=>closeMenu(true));top.append(title,dismiss);
-  menu.setAttribute("aria-label",title.textContent);
+  menu.setAttribute("aria-label",key==="actor"?"1. Nork? · Hautatu protagonista":"2. Zer? · Hautatu gertakaria");
   const options=element("div","wb-illustrated-options");
   for(const item of QUESTIONS[key]){
    const b=button("wb-illustrated-option",item.label);b.dataset.wbOption=item.id;b.dataset.wbOptionKey=key;
    b.setAttribute("aria-pressed",String(state[key]===item.id));b.classList.toggle("selected",state[key]===item.id);
-   b.append(crisisVignette(item.id),crisisLabel(item));
+   const mat=element("span","wb-print-mat");mat.append(crisisVignette(item.id));
+   const caption=crisisLabel(item);
+   b.append(mat,caption);
    b.addEventListener("click",()=>{closeMenu(true);change(key,item.id)});
    options.append(b);
   }
