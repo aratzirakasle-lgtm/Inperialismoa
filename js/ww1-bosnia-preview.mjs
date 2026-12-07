@@ -1,7 +1,8 @@
-import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=2";
+import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=3";
 import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=2";
 import {MAP_RECT,BOSNIA,OPTIONS,emptyState,cleanState,cleanPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1";
 const artwork=new URL("../assets/ekialdeko-auzia-kontzeptua.png",import.meta.url).href;
+const mapArtwork=new URL("../assets/ww1-bolbora/1908/ekialdeko-auzia-mapa-eu.svg",import.meta.url).href;
 const W=1648,H=928,NS="http://www.w3.org/2000/svg",KEY="inperialismoa:ww1:bolbora:1908:v1:";
 const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
 function el(tag,cls,text){const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n}
@@ -36,13 +37,13 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
   area.addEventListener("keydown",e=>{if(!loaded||passed)return;const d=e.shiftKey?30:8;const delta={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[e.key];if(delta){e.preventDefault();cursor={x:Math.max(4,Math.min(892,cursor.x+delta[0])),y:Math.max(4,Math.min(786,cursor.y+delta[1]))};render()}});
   return area;
  }
- const mainMap=mapSurface("wx-main-map");mainMap.dataset.wxMap="";overlay.append(box(mainMap,MAP_RECT));
+ const mainMap=mapSurface("wx-main-map");mainMap.dataset.wxMap="";Object.assign(mainMap.style,{backgroundImage:'url("'+mapArtwork+'")',backgroundSize:"100% 100%",backgroundRepeat:"no-repeat"});overlay.append(box(mainMap,MAP_RECT));
  const zoom=button("wx-zoom","Mapa handitu");zoom.dataset.wxZoom="";zoom.title="Mapa handitu";
  const glass=svg("svg",{viewBox:"0 0 32 32","aria-hidden":"true"});glass.append(svg("circle",{cx:13,cy:12,r:7,fill:"none",stroke:"currentColor","stroke-width":2}),svg("path",{d:"M18 18L26 26M9 12H17M13 8V16",fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round"}));zoom.append(glass);overlay.append(box(zoom,[550,356,38,38]));
  const dialog=el("div","wx-map-dialog");dialog.hidden=true;dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-label","Ekialdeko Auzia · mapa handitua");
  const zoomPaper=el("section","wx-map-paper"),head=el("div","wx-zoom-head");head.append(el("strong","","6. Non dago Bosnia-Herzegovina?"));
  const close=button("wx-zoom-close","Mapa itxi");close.textContent="×";head.append(close);
- const frame=el("div","wx-map-frame"),enlarged=el("img","wx-map-image");enlarged.alt="56. diapositibako Ekialdeko Auziaren mapa, 1875–1908";enlarged.draggable=false;
+ const frame=el("div","wx-map-frame"),enlarged=el("img","wx-map-image");enlarged.alt="Ekialdeko Auziaren mapa historiko eskematikoa, 1875–1908; Balkanetako estatuak, inperioak eta eskualdeak euskaraz";enlarged.draggable=false;
  const zoomSurface=mapSurface("wx-large-map");zoomSurface.dataset.wxZoomMap="";frame.append(enlarged,zoomSurface);
  const done=button("wx-zoom-done","Itzuli ariketara");done.textContent="Itzuli ariketara →";
  const foot=el("div","wx-zoom-foot");foot.append(el("span","","56. diapositiba · Mapan hautatu."),done);zoomPaper.append(head,frame,foot);dialog.append(zoomPaper);
@@ -71,9 +72,9 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  }
  const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!dialog.hidden)closeZoom();else onBack?.()}};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);render();
- image.onload=()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
-  try{stage.style.setProperty("--wx-paper",'url("'+crop(image,[1045,382,35,92])+'")');enlarged.src=crop(image,MAP_RECT)}catch{message="Mapa ezin izan da kargatu.";render();return}
-  try{const printed=paintBosniaSheets(image);if(printed)stage.insertBefore(printed,overlay)}catch{/* Retain the approved PNG if canvas is unavailable. */}
+ image.onload=async()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
+  try{stage.style.setProperty("--wx-paper",'url("'+crop(image,[1045,382,35,92])+'")');enlarged.src=mapArtwork;await enlarged.decode();if(!stage.isConnected)return}catch{message="Mapa ezin izan da kargatu.";render();return}
+  try{const printed=paintBosniaSheets(image,enlarged);if(printed)stage.insertBefore(printed,overlay)}catch{/* Retain the approved PNG if canvas is unavailable. */}
   loaded=true;render();overlay.hidden=false;image.hidden=false;
  };
  image.onerror=()=>{if(stage.isConnected){message="1908ko irudia ezin izan da kargatu.";render()}};image.src=artwork;back.focus({preventScroll:true});

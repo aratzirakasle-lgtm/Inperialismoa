@@ -1,5 +1,5 @@
 // 1908: print the three question sheets into the train artwork at 2x density.
-// No changes to the underlying PNG, the historical map or the answer logic.
+// Preserve the train artwork and answer logic; print the localized vector map.
 import {MAP_RECT,OPTIONS} from "./ww1-bosnia-logic.mjs?v=1";
 const W=1648,H=928,S=2;
 function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
@@ -52,14 +52,14 @@ function row(ctx,x,y,w,h,label){
  let size=21.5;ctx.save();while(size>17){ctx.font='bold '+size+'px Georgia, serif';if(ctx.measureText(label).width<w-52)break;size-=.5}ctx.restore();
  ink(ctx,label,x+41,y+h*.68,size);
 }
-export function paintBosniaSheets(image){
+export function paintBosniaSheets(image,mapImage){
  const c=document.createElement("canvas");c.width=W*S;c.height=H*S;c.className="wx-printed-sheets";c.setAttribute("aria-hidden","true");const ctx=c.getContext("2d");if(!ctx)return null;ctx.scale(S,S);ctx.imageSmoothingQuality="high";
  // Extend past the original rectangular artwork by a few pixels to conceal its edges.
  sheet(ctx,532,304,575,465,1908);
  sheet(ctx,1109,304,473,225,1909);
  sheet(ctx,1109,535,473,211,1910);
  const [x,y,w,h]=MAP_RECT;
- ctx.drawImage(image,x*image.naturalWidth/W,y*image.naturalHeight/H,w*image.naturalWidth/W,h*image.naturalHeight/H,x,y,w,h);
+ ctx.drawImage(mapImage,x,y,w,h);
  ctx.strokeStyle="#805c37";ctx.lineWidth=1.5;ctx.strokeRect(x-.8,y-.8,w+1.6,h+1.6);
  medallion(ctx,6,568,331);ink(ctx,"Non dago Bosnia-Herzegovina?",594,339,24);
  ink(ctx,"56. diapositiba · Mapan hautatu.",554,758,14,"italic","#63462e");
