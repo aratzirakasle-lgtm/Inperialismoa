@@ -1,8 +1,9 @@
-import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=3";
+import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1908map2";
 import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=2";
-import {MAP_RECT,BOSNIA,OPTIONS,emptyState,cleanState,cleanPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1";
+import {MAP_RECT,BOSNIA,ILLUSTRATED_MAP_RECT,ILLUSTRATED_BOSNIA,OPTIONS,emptyState,restoreMapState,cleanPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1908map2";
 const artwork=new URL("../assets/ekialdeko-auzia-kontzeptua.png",import.meta.url).href;
 const mapArtwork=new URL("../assets/ww1-bolbora/1908/ekialdeko-auzia-mapa-eu.svg",import.meta.url).href;
+const illustratedMapArtwork=new URL("../assets/ww1-bolbora/1908/ekialdeko-auzia-ilustrazioa.png",import.meta.url).href;
 const W=1648,H=928,NS="http://www.w3.org/2000/svg",KEY="inperialismoa:ww1:bolbora:1908:v1:";
 const box=(n,[x,y,w,h])=>{Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n};
 function el(tag,cls,text){const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n}
@@ -22,8 +23,9 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  root.setAttribute("aria-label","4. ariketa · 2. oroitzapena · Ekialdeko Auzia");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),passed=false,loaded=false,message="",cursor={x:448,y:395};
- try{if(key){const s=JSON.parse(sessionStorage.getItem(key));state=cleanState(s?.state);passed=s?.passed===true&&check(state);if(state.point)cursor={...state.point}}}catch{}
- const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
+ let saved=null,mapVersion=1,mapRect=MAP_RECT,polygon=BOSNIA;
+ try{if(key)saved=JSON.parse(sessionStorage.getItem(key))}catch{}
+ const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed,mapVersion}))}catch{}};
  const maps=[];
  function choosePoint(p){if(!loaded||passed||!cleanPoint(p))return;state={...state,point:p};cursor={...p};message="";save();render()}
  function mapSurface(cls){
@@ -61,7 +63,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  });
  const verify=button("wr-verify wx-verify","Erantzuna egiaztatu");verify.dataset.wxVerify="";overlay.append(box(verify,[1280,750,350,113]));
  overlay.append(dialog);
- verify.addEventListener("click",()=>{if(!loaded||passed||!ready(state))return;passed=check(state);message=passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":"Ez da zuzena. Aztertu mapa eta berrikusi erantzunak.";save();render()});
+ verify.addEventListener("click",()=>{if(!loaded||passed||!ready(state))return;passed=check(state,polygon);message=passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":"Ez da zuzena. Aztertu mapa eta berrikusi erantzunak.";save();render()});
  reset.addEventListener("click",()=>{state=emptyState();passed=false;message="";cursor={x:448,y:395};save();render()});
  function render(){
   for(const {area,shape,cross,pin} of maps){area.disabled=!loaded||passed;area.setAttribute("aria-pressed",String(!!state.point));shape.style.display=passed?"":"none";cross.setAttribute("transform","translate("+cursor.x+" "+cursor.y+")");pin.style.display=state.point?"":"none";if(state.point)pin.setAttribute("transform","translate("+state.point.x+" "+state.point.y+")")}
@@ -73,8 +75,18 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!dialog.hidden)closeZoom();else onBack?.()}};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);render();
  image.onload=async()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
-  try{stage.style.setProperty("--wx-paper",'url("'+crop(image,[1045,382,35,92])+'")');enlarged.src=mapArtwork;await enlarged.decode();if(!stage.isConnected)return}catch{message="Mapa ezin izan da kargatu.";render();return}
-  try{const printed=paintBosniaSheets(image,enlarged);if(printed)stage.insertBefore(printed,overlay)}catch{/* Retain the approved PNG if canvas is unavailable. */}
+  try{stage.style.setProperty("--wx-paper",'url("'+crop(image,[1045,382,35,92])+'")');// Prefer the approved original illustration when available, otherwise retain the current SVG.
+  try{enlarged.src=illustratedMapArtwork;await enlarged.decode();if(enlarged.naturalWidth!==1536||enlarged.naturalHeight!==1024)throw Error("Unexpected map dimensions");mapVersion=2}catch{enlarged.src=mapArtwork;await enlarged.decode()}
+  if(!stage.isConnected)return;
+  if(mapVersion===2){
+   mapRect=ILLUSTRATED_MAP_RECT;polygon=ILLUSTRATED_BOSNIA;
+   box(mainMap,mapRect);mainMap.style.backgroundImage='url("'+illustratedMapArtwork+'")';
+   box(zoom,[550,348,38,38]);zoomPaper.style.width="76%";frame.style.aspectRatio="3 / 2";
+   enlarged.alt="Ekialdeko Auziaren mapa ilustratua, 1908; Balkanetako estatuak eta inperioak euskaraz";
+   for(const {shape} of maps)shape.setAttribute("points",polygon.map(q=>q.join(",")).join(" "));
+  }
+  ({state,passed}=restoreMapState(saved,mapVersion));if(state.point)cursor={...state.point};if(saved)save();}catch{message="Mapa ezin izan da kargatu.";render();return}
+  try{const printed=paintBosniaSheets(image,enlarged,mapRect);if(printed)stage.insertBefore(printed,overlay)}catch{/* Retain the approved PNG if canvas is unavailable. */}
   loaded=true;render();overlay.hidden=false;image.hidden=false;
  };
  image.onerror=()=>{if(stage.isConnected){message="1908ko irudia ezin izan da kargatu.";render()}};image.src=artwork;back.focus({preventScroll:true});

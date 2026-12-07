@@ -10,3 +10,15 @@ test("Euskarazko mapa: jatorrizko hautaketa-eremuarekin bat dator",()=>{
  assert.doesNotMatch(svg,/LA CUESTI[ÓO]N DE ORIENTE|MAR NEGRO|IMPERIO RUSO/);
  assert.ok(preview.includes("backgroundImage:")&&preview.includes("enlarged.src=mapArtwork"));
 });
+
+import {ILLUSTRATED_BOSNIA,ILLUSTRATED_MAP_RECT,restoreMapState} from "../js/ww1-bosnia-logic.mjs";
+test("Illustrated map: correct normalized coordinates and legacy fallback",()=>{
+ const old={point:{x:220,y:280},empire:"austria",event:"anexioa"};
+ const current={point:{x:257,y:386},empire:"austria",event:"anexioa"};
+ assert.equal(verify(old),true);assert.equal(verify(current,ILLUSTRATED_BOSNIA),true);
+ for(const point of [{x:360,y:410},{x:120,y:310},{x:250,y:180},{x:420,y:550}])assert.equal(insideBosnia(point,ILLUSTRATED_BOSNIA),false);
+ assert.equal(restoreMapState({state:old,passed:true},2).passed,true);
+ assert.equal(restoreMapState({state:current,passed:true,mapVersion:2},1).passed,true);
+ assert.equal(restoreMapState({state:old,passed:false},2).state.point,null);
+ assert.ok(Math.abs(ILLUSTRATED_MAP_RECT[2]/ILLUSTRATED_MAP_RECT[3]-1.5)<1e-8);
+});
