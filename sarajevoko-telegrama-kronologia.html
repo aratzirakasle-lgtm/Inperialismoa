@@ -23,8 +23,6 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .rank{border-radius:50%}
 .rank input{background:transparent;color:#71251d;font-size:2.22cqw;font-weight:bold;caret-color:#71251d}
 .slot input:focus-visible{outline:.16cqw solid #e1b85e;outline-offset:.12cqw;box-shadow:0 0 .55cqw #e4b85c99}
-.slot input[aria-invalid="true"]{outline:.16cqw solid #e64c35;outline-offset:.1cqw}
-.slot input[data-correct="true"]{outline:.16cqw solid #487443;outline-offset:.1cqw}
 .date input:disabled,.rank input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .instructions{position:absolute;left:84.65%;top:24.38%;width:14.45%;height:36.55%;z-index:3;display:flex;flex-direction:column;justify-content:space-between;padding:.3cqw .25cqw .12cqw .12cqw;color:#231a13;background:radial-gradient(ellipse at 70% 22%,#ffedcb88,transparent 65%),linear-gradient(105deg,#eed5aa,#f6dfb8 72%,#eed4a7);font-size:1.22cqw;line-height:1.16;text-align:left}
 .instructions ol{display:flex;flex-direction:column;justify-content:space-between;height:91%;list-style:none;padding:0;margin:0}
@@ -56,7 +54,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 <ol>
 <li><span class="step" aria-hidden="true">1</span><span>Irakurri gertakariak. <strong>Idatzi datak</strong> lauki gorrietan.<br><strong class="format">UUUU-HH-EE</strong><br>(urtea-hila-eguna).</span></li>
 <li><span class="step" aria-hidden="true">2</span><span>Ordenatu gertakariak kronologikoki. Idatzi <strong>1etik 6ra</strong> zirkuluetan.</span></li>
-<li><span class="step" aria-hidden="true">3</span><span>Sakatu <strong>EGIAZTATU</strong> eta zuzendu okerrak.</span></li>
+<li><span class="step" aria-hidden="true">3</span><span>Sakatu <strong>EGIAZTATU</strong> eta, beharrezkoa bada, saiatu berriro.</span></li>
 </ol>
 </section>
 <button class="verify" type="submit" aria-label="Egiaztatu datak eta ordena">EGIAZTATU</button>
@@ -95,7 +93,7 @@ function inputFor(card,kind,coords){
  input.maxLength=kind==="date"?10:1;input.inputMode=kind==="date"?"text":"numeric";input.pattern=kind==="date"?"[0-9]{4}-[0-9]{2}-[0-9]{2}":"[1-6]";
  input.setAttribute("aria-label",card.label+" · "+(kind==="date"?"Data (UUUU-HH-EE)":"Ordena (1etik 6ra)"));
  if(kind==="date")input.placeholder="UUUU-HH-EE";
- input.addEventListener("input",()=>{input.value=kind==="date"?input.value.replace(/[^0-9-]/g,"").slice(0,10):input.value.replace(/[^1-6]/g,"").slice(0,1);input.removeAttribute("aria-invalid");input.removeAttribute("data-correct");updateCount();save()});
+ input.addEventListener("input",()=>{input.value=kind==="date"?input.value.replace(/[^0-9-]/g,"").slice(0,10):input.value.replace(/[^1-6]/g,"").slice(0,1);updateCount();save()});
  wrap.append(input);form.insertBefore(wrap,verifyButton);return input;
 }
 for(const card of cards){fields.set(card.id,{rank:inputFor(card,"rank",card.r),date:inputFor(card,"date",card.d)})}
@@ -109,13 +107,12 @@ function send(action){if(window.parent!==window)window.parent.postMessage({type:
 window.addEventListener("message",e=>{if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=="ww1-sarajevo-chronology-init")return;teacherPreview=e.data.preview===true;updateNext();if(typeof e.data.scope==="string"&&e.data.scope&&!e.data.preview){storageKey="inperialismoa:ww1:sarajevo:chronology:v1:"+e.data.scope;restore()}});
 form.addEventListener("submit",e=>{
  e.preventDefault();if(!loaded||passed)return;
- const answers=read();let correct=0,firstBad=null;
- for(const [i,c] of cards.entries()){const a=answers[i],p=fields.get(c.id);for(const kind of ["date","rank"]){const ok=a[kind]===c[kind],input=p[kind];input.setAttribute("aria-invalid",String(!ok));input.dataset.correct=String(ok);if(ok)correct++;else if(!firstBad)firstBad=input}}
- if(correct===12){setPassed(true);status.textContent="✓ Bikain! Sei datak eta ordena zuzenak dira. 2. atala gaindituta.";send("passed")}
- else{const invalid=answers.some(a=>!validDate(a.date)||!a.rank);const duplicate=new Set(answers.map(a=>a.rank)).size!==6;status.textContent=correct+"/12 zuzen. "+(invalid?"Bete eremu guztiak: UUUU-HH-EE eta 1etik 6ra.":duplicate?"Zenbaki bakoitza behin bakarrik erabili.":"Berrikusi markatutako eremuak eta saiatu berriz.");firstBad?.focus({preventScroll:true})}
+ const answers=read();
+ if(isCorrect(answers)){setPassed(true);status.textContent="2. atala gaindituta.";send("passed")}
+ else{status.textContent="Berrikusi erantzun guztiak eta saiatu berriro."}
  save();
 });
-document.getElementById("reset").addEventListener("click",()=>{setPassed(false);for(const p of fields.values())for(const input of Object.values(p)){input.value="";input.removeAttribute("aria-invalid");input.removeAttribute("data-correct")}updateCount();save()});
+document.getElementById("reset").addEventListener("click",()=>{setPassed(false);for(const p of fields.values())for(const input of Object.values(p)){input.value="";}updateCount();save()});
 document.getElementById("back").addEventListener("click",()=>send("back"));
 document.getElementById("exit").addEventListener("click",()=>send("exit"));
 nextExercise.addEventListener("click",()=>{if(loaded&&(passed||teacherPreview))send("next")});
