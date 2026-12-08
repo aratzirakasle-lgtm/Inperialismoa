@@ -109,16 +109,15 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  function ready(){return loaded===2&&!failed&&!!selected[7]&&!!selected[9]&&visited&&!!mapPoint}
  function render(){
   const active=loaded===2&&!failed;
-  for(const {q,id,b,mark} of choices){const sel=selected[q]===id;b.disabled=!active;b.setAttribute("aria-pressed",String(sel));if(checked&&sel)b.dataset.result=id===correct[q]?"correct":"wrong";else delete b.dataset.result;mark.hidden=false;mark.textContent=sel?(checked?(id===correct[q]?"✓":"×"):"●"):"○"}
+  for(const {q,id,b,mark} of choices){const sel=selected[q]===id;b.disabled=!active;b.setAttribute("aria-pressed",String(sel));delete b.dataset.result;mark.hidden=false;mark.textContent=sel?"●":"○"}
   range.disabled=!active;grip.disabled=!active;before.disabled=!active||!visited;verify.disabled=!ready();reset.disabled=!active;next.disabled=!active||(!passed&&!preview);
   mark.hidden=!mapPoint;locate(cross,cursor);
-  if(mapPoint){locate(mark,mapPoint);mark.textContent=checked?(inLost(mapPoint)?"✓":"×"):"●";if(checked)mark.dataset.result=inLost(mapPoint)?"correct":"wrong";else delete mark.dataset.result}
+  if(mapPoint){locate(mark,mapPoint);mark.textContent="●";delete mark.dataset.result}
   delete instruction.dataset.result;
-  if(checked&&mapPoint){instruction.textContent=inLost(mapPoint)?"✓ Zuzen! Lurralde hori galdu zuen.":"× Alderatu berriro: gorria 1911n, ez 1913an.";instruction.dataset.result=inLost(mapPoint)?"correct":"wrong"}
-  else instruction.textContent=!visited?"1. Erakutsi 1913ko mapa.":!mapPoint?"2. Markatu galdutako eremu bat 1911ko mapan.":"✓ Eremua markatuta. Sakatu Egiaztatu.";
+  instruction.textContent=!visited?"1. Erakutsi 1913ko mapa.":!mapPoint?"2. Markatu galdutako eremu bat 1911ko mapan.":"Eremua markatuta. Sakatu Egiaztatu.";
 
   const count=Number(!!selected[7])+Number(!!mapPoint)+Number(!!selected[9]);
-  status.textContent=failed?"Irudia ezin izan da kargatu.":!active?"Irudia kargatzen…":passed?"✓ Bikain! Balkanetako Gerrak gaindituta."+" Azken hausnarketa prest.":checked?"Berrikusi gorriz markatutako erantzuna eta saiatu berriz.":"1912–1913 · Interaktiboa · "+count+"/3 galdera beteta"+(mapPoint?" · 8. eremua markatuta.":visited?" · 8. Hautatu galdutako eremu bat.":" · 8. Mugitu graduatzailea 1913ra.");
+  status.textContent=failed?"Irudia ezin izan da kargatu.":!active?"Irudia kargatzen…":passed?"✓ Bikain! Balkanetako Gerrak gaindituta."+" Azken hausnarketa prest.":checked?"Berrikusi erantzun guztiak eta saiatu berriro.":"1912–1913 · Interaktiboa · "+count+"/3 galdera beteta"+(mapPoint?" · 8. eremua markatuta.":visited?" · 8. Hautatu galdutako eremu bat.":" · 8. Mugitu graduatzailea 1913ra.");
   status.classList.toggle("success",passed);
  }
  stage.append(header,art,overlay,css);root.setAttribute("aria-label","4. ariketa · 3. oroitzapena · Balkanetako Gerrak");root.replaceChildren(stage,bar);
