@@ -43,7 +43,11 @@ button:focus-visible{outline:.2cqw solid #ffdc7f;outline-offset:.1cqw}
 .links path{fill:none;stroke:#8b2e26;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #fff0c6);stroke-dasharray:12 8}
 .links.valid path{stroke:#416c55;stroke-dasharray:none}.links .actual{stroke:#862923;stroke-dasharray:5 6}
 .evidence{display:flex;flex-direction:column;padding:.24cqw;gap:.15cqw;overflow:hidden}
-.evidence .thumb{width:100%;flex:1;min-height:0;border-radius:.12cqw;display:grid;place-items:center;background-color:#f1ddba}
+.evidence .thumb{width:100%;flex:1;min-height:0;border-radius:.12cqw;display:grid;place-items:center;background-color:#f1ddba;overflow:hidden}
+.evidence[aria-pressed="true"],.statement[aria-pressed="true"]{outline:.2cqw solid #d5a548;outline-offset:-.1cqw;box-shadow:0 0 .45cqw #ffd584}
+.evidence-photo{display:block;width:auto;max-width:100%;height:100%;max-height:100%;border-radius:.12cqw;background-repeat:no-repeat;filter:sepia(.18)}
+.evidence .thumb .doc-mini{font-size:.77cqw;line-height:1.04}
+.evidence .thumb .mini-map{min-height:0}
 .evidence .caption{font-size:.91cqw;font-weight:bold;line-height:1.1;text-align:center}
 .evidence .kind{font-size:.66cqw;font-style:italic;color:#684c33;text-align:center}
 .zoom{color:#6b3924;font-size:1.04cqw;border:1px solid #9a6e43;background:#f3dfb8;border-radius:50%;box-shadow:0 .1cqw .15cqw #50372377}
@@ -98,7 +102,7 @@ const planSlots=[[740,300,172,78],[690,590,216,86],[1100,263,210,82]];
 const realSlots=[[1381,328,232,61],[1381,415,232,61],[1381,526,232,61],[1381,613,232,61]];
 const claims=["Parisko taxiak erabili zituzten.","Errefortzuko soldaduak frontera eraman zituzten.","Marneko gudua Parisko inguruan gertatu zen.","Frantziarrek alemaniarren aurrerapena geldiarazi zuten."];
 const docs={
- taxi:{label:"Parisko taxiak",kind:"Irudi berreraikia",crop:[405,169,290,450],description:"Erreparatu 1914ko Pariseko taxiaren itxurari: karrozeria, gurpilak eta bidaiarientzako lekua. Irudia berreraikuntza didaktikoa da; 66. diapositibako argazkietan oinarrituta."},
+ taxi:{label:"Parisko taxiak",kind:"Irudi berreraikia",crop:[425,286,300,290],description:"Erreparatu 1914ko Pariseko taxiaren itxurari: karrozeria, gurpilak eta bidaiarientzako lekua. Irudia berreraikuntza didaktikoa da; 66. diapositibako argazkietan oinarrituta."},
  troops:{label:"Soldaduen garraioa",kind:"Irudi berreraikia",crop:[730,295,443,275],description:"Ikusi nola doazen soldaduak ibilgailuen barruan, ekipamendua aldean. Berreraikuntza didaktikoa, 66. diapositibako edukian oinarrituta."},
  map:{label:"Marneko mapa",kind:"Mapa eskematikoa",description:"Paris eta Marne inguruko eremua kokatzen dituen eskema orientagarria; 64–66. diapositibetako geografian oinarrituta."},
  report:{label:"Gerrako txostena",kind:"Laburpen didaktikoa",description:"1914ko irailean, frantziarrek alemaniarren aurrerapena geldiarazi zuten Marneko guduan. 65. diapositibako azalpenaren laburpena; ez da jatorrizko agiri militarra."}
@@ -151,21 +155,21 @@ function drawPlan(){
  mapArt();
  panel([1375,217,240,470],step===0?"Aurreikusitako plana":"Benetan gertatutakoa",step===0?["Aztertu mapa.","Kokatu hiru kartelak: ibilbidea, lehen helburua eta hurrengoa.","Egiaztatu plana."]:["Lotu bi kausa eta haien ondorioak."]);
  if(step===0){planSlots.forEach((r,j)=>slot(j,r,["Ibilbidea","Lehen helburua","Ondorengo helburua"][j]));add("div","paper note",[1369,516,249,153],"«Zergatik eraso diote Frantziari Belgikan barrena?» — Jean");}
- else{realSlots.forEach((r,j)=>slot(j,r,j%2===0?"Gertakaria":"Ondorioa"));add("span","map-label",[1432,391,130,23],"↓");add("span","map-label",[1432,590,130,23],"↓");}
+ else{planSlots.forEach((r,j)=>{const c=sets[0].find(x=>x.id===answers[0][j]);add("div","paper note",r,c.label)});realSlots.forEach((r,j)=>slot(j,r,j%2===0?"Gertakaria":"Ondorioa"));add("span","map-label",[1432,391,130,23],"↓");add("span","map-label",[1432,590,130,23],"↓");}
  tray(orders[step],[510,774,821,128]);verifyButton([1367,706,251,56]);
  if(st.passed[step]&&step===1)add("div","paper note",[650,720,665,42],"Belgikako atzerapena eta Marneko gudua: gerra azkarraren porrota.");
 }
 function miniMap(){const n=el("div","mini-map");n.innerHTML='<svg viewBox="0 0 300 145" xmlns="http://www.w3.org/2000/svg" aria-label="Paris eta Marne, mapa eskematikoa" role="img"><rect width="300" height="145" rx="4" fill="#ecd7ad"/><path d="M5 38Q50 56 70 66T145 78T200 45T295 56" fill="none" stroke="#698a9a" stroke-width="4"/><path d="M8 104Q75 96 118 105T290 81" fill="none" stroke="#ad9468" stroke-width="2"/><ellipse cx="204" cy="79" rx="63" ry="25" fill="#ae6e5744" stroke="#a76b53" stroke-dasharray="4 3"/><circle cx="74" cy="90" r="5" fill="#742b21"/><text x="52" y="115" font-size="15" font-weight="bold" fill="#503421">PARIS</text><text x="177" y="84" font-size="14" font-weight="bold" fill="#503421">MARNE</text><text x="12" y="18" font-size="11" fill="#6a4b30">1914 · Eskema</text></svg>';n.style.width="100%";n.style.height="100%";n.firstChild.style.width="100%";n.firstChild.style.height="100%";return n}
-function evidenceVisual(id,n){const d=docs[id];if(d.crop)crop(n,1,d.crop);else if(id==="map")n.append(miniMap());else n.append(el("div","doc-mini","1914ko iraila · Marneko gudua\nFrantziarrek alemaniarren aurrerapena geldiarazi zuten."))}
+function evidenceVisual(id,n){const d=docs[id];if(d.crop){const pic=el("span","evidence-photo");pic.style.aspectRatio=d.crop[2]+" / "+d.crop[3];crop(pic,1,d.crop);n.append(pic)}else if(id==="map")n.append(miniMap());else n.append(el("div","doc-mini","1914ko iraila · Marneko gudua\nFrantziarrek alemaniarren aurrerapena geldiarazi zuten."))}
 function openDoc(id,trigger){const d=docs[id],b=$("doc-body");modalTrigger=trigger;$("doc-title").textContent=d.label;b.replaceChildren();const large=el("div","large");evidenceVisual(id,large);b.append(large,el("p","",d.kind),el("p","",d.description));$("doc").showModal();$("close-doc").focus()}
 function drawMarne(){
  panel([1279,176,345,551],"Zer gertatu zen Marnen?",["Ireki dokumentuak (+).","Hautatu froga eta lotu baieztapenarekin."]);
  const r=[[335,672,250,104],[608,672,244,104],[308,788,278,111],[615,788,278,111]];
- orders[2].forEach((id,i)=>{const d=docs[id],n=button("evidence paper",r[i],d.label,"s"+id,()=>choose(id));n.setAttribute("aria-pressed",String(selected===id));n.disabled=st.passed[2];const t=el("div","thumb");evidenceVisual(id,t);n.append(t,el("span","caption",d.label),el("span","kind",d.kind));const z=button("zoom",[r[i][0]+r[i][2]-30,r[i][1]+3,26,26],d.label+" handitu","z"+id,()=>openDoc(id,z));z.textContent="+";});
- claims.forEach((t,j)=>{const c=byId(st.a[2][j]),n=button("statement",[1291,305+j*92,321,84],t+" · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.disabled=st.passed[2];n.append(el("span","",t),el("span","assigned",c?c.label:"Hautatu froga…"));if(c)drag(n,c.id);drop(n,v=>place(v,j));mark(n,j)});
+ orders[2].forEach((id,i)=>{const d=docs[id],n=button("evidence paper",r[i],d.label,"s"+id,()=>choose(id));n.setAttribute("aria-pressed",String(selected===id));n.disabled=st.passed[2];drag(n,id);const t=el("div","thumb");evidenceVisual(id,t);n.append(t,el("span","caption",d.label),el("span","kind",d.kind));const z=button("zoom",[r[i][0]+r[i][2]-30,r[i][1]+3,26,26],d.label+" handitu","z"+id,()=>openDoc(id,z));z.textContent="+";});
+ claims.forEach((t,j)=>{const c=byId(st.a[2][j]),n=button("statement",[1291,305+j*92,321,84],t+" · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.disabled=st.passed[2];n.setAttribute("aria-pressed",String(Boolean(c&&selected===c.id)));n.append(el("span","",t),el("span","assigned",c?c.label:"Hautatu froga…"));if(c)drag(n,c.id);drop(n,v=>place(v,j));mark(n,j)});
  add("div","paper note",[1290,755,333,52],"«Zertarako erabiltzen dituzte taxiak?» — Jean");verifyButton([1300,829,313,62]);
 }
-function diaryBlank(j){const id=st.a[3][j],c=byId(id),n=button("blank"+(c?" filled":""),null,(j+1)+". hutsunea · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.textContent=c?c.label:"________";n.disabled=st.passed[3];if(c)drag(n,c.id);drop(n,v=>place(v,j));if(feedback?.results)n.dataset.result=feedback.results[j]?"good":"bad";return n}
+function diaryBlank(j){const id=st.a[3][j],c=byId(id),n=button("blank"+(c?" filled":""),null,(j+1)+". hutsunea · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.textContent=c?c.label:"________";n.disabled=st.passed[3];if(c)drag(n,c.id);drop(n,v=>place(v,j));if(feedback?.results){n.dataset.result=feedback.results[j]?"good":"bad";n.setAttribute("aria-invalid",String(!feedback.results[j]));if(!feedback.results[j])n.textContent+=" ×";else n.textContent+=" ✓"}return n}
 function drawDiary(){
  const p=add("section","diary-page",[784,486,370,392]);p.append(el("h2","","Jeanen egunkaria · 1914"));
  const a=el("p");a.append("Alemaniak ",diaryBlank(0)," egunetan konkistatu nahi zuen Frantzia.");p.append(a);
