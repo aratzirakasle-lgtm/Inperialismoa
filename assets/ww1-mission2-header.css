@@ -1,0 +1,9 @@
+/* Shared Mission 2 header. Uses the approved PNG as a cropped, unchanged visual reference. */
+.m2-header{position:absolute;inset:0 0 auto;height:13.5%;z-index:10;background:url("./ww1-m2-e1-01.png") center top/100% auto no-repeat;pointer-events:none}
+.m2-header-title{position:absolute;left:25%;top:13%;width:55%;height:7.7%;z-index:11;background:linear-gradient(100deg,#e3c18f,#f4e3bf 50%,#e0c395);border:.12cqw solid #9a6e3e;border-radius:.22cqw;box-shadow:0 .2cqw .5cqw #321c1566;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#701f18;pointer-events:none;line-height:1.04}
+.m2-header-title strong{font-size:2.05cqw}
+.m2-header-title span{font-size:1.19cqw;color:#49311f;font-weight:bold}
+.m2-header[data-exercise]:not([data-exercise="1"]) .m2-progress{display:flex}
+.m2-progress{display:none;position:absolute;left:38.2%;top:38%;width:40.1%;height:60%;align-items:center;justify-content:space-between;background:linear-gradient(#84241d,#7a201b);padding:0 1.1cqw}
+.m2-progress span{display:grid;place-items:center;position:relative;width:3.3cqw;aspect-ratio:1;border:.13cqw solid #bb9d6f;border-radius:50%;background:#34251d;color:#ddc8a7;font:bold 1.9cqw Georgia,serif}
+.m2-progress span.active{background:#a76714;color:#fff4ce;box-shadow:0 0 .7cqw #ffb82e;border-color:#ffe8a0}
