@@ -89,7 +89,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
   if(!loaded)return;
   if(b.dataset.nextExercise==="2"){openSecond();return}
   if(b.hasAttribute("data-reset")){state=emptyResearch();selected=null;passed=false;message="";save();render();return}
-  if(b.hasAttribute("data-verify")){if(!researchReady(state)||passed)return;passed=verifyResearch(state);selected=null;message=passed?"✓ Proba gaindituta.":"Ez da zuzena. Saiatu berriro.";render();return}
+  if(b.hasAttribute("data-verify")){if(!researchReady(state)||passed)return;passed=verifyResearch(state);selected=null;message=passed?"✓ Proba gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";render();return}
   if(passed)return;
   const kind=b.dataset.kind;
   if(b.dataset.source){const id=b.dataset.source;if(state[kind].includes(id)){change(kind,id,-1);return}selected=selected?.kind===kind&&selected.id===id?null:{kind,id};message="";render();return}
