@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1-aula-sin-pistas-1";
 import {W,H,CARDS,ORDER,BANK,SLOTS,empty,clean,place,remove,ready,verify} from "./ww1-reflection-logic.mjs?v=2";
 const artwork=new URL("../assets/azken-hausnarketa-kontzeptua.png",import.meta.url).href;
@@ -11,8 +12,8 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
  const label="4. ariketa · Azken hausnarketa · Jean-en gogoeta";
  const key=!preview&&scope?KEY+scope:null;
  let state=empty(),passed=false,selected=null,message="",loaded=false,failed=false,checked=false;
- try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=clean(saved?.state);passed=saved?.passed===true&&verify(state)}}catch{}
- function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}}
+ try{if(key){const saved=JSON.parse(readDraft(key));state=clean(saved?.state);passed=saved?.passed===true&&verify(state)}}catch{}
+ function save(){try{if(key)writeDraft(key,JSON.stringify({state,passed}))}catch{}}
  const stage=el("div","wa-static-stage wa-crisis-stage wj-stage");
  const art=el("img","wj-art");art.alt=label+" · "+QUESTION;art.draggable=false;
  // A single painted surface contains every visible change. The original artwork
