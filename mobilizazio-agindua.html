@@ -41,8 +41,6 @@ button{font-family:inherit}
 .target.event.filled.compact .answer{font-size:.70cqw}
 .target.event.filled.compact .vignette{width:39%}
 .target.filled{border-style:solid;border-color:#946a3b;box-shadow:inset 0 0 0 .1cqw #fff0c9}
-.target[data-result="bad"]{outline:.18cqw solid #b12d25;outline-offset:.06cqw}
-.target[data-result="good"]{outline:.18cqw solid #4d7844;outline-offset:.06cqw}
 .target:disabled,.source:disabled{cursor:default}
 .fixed{display:grid;place-items:center;pointer-events:none;text-align:center;font-size:.99cqw;font-weight:bold;line-height:1.08;color:#4f3924;padding:.18cqw}
 .fixed small{display:block;font-size:.75cqw;font-style:italic;font-weight:normal}
@@ -61,9 +59,6 @@ button{font-family:inherit}
 .country-tray-empty:disabled{cursor:default}
 .country.target.filled,.country.fixed.placed-country{background:transparent;border:0;box-shadow:none;border-radius:0;padding:.1cqw .12cqw;gap:.22cqw}
 .country.target .flag,.country.fixed .flag{width:auto;height:56%;max-width:90%;max-height:2.8cqw;margin:0 auto;border:0;border-radius:0;box-shadow:none;background-repeat:no-repeat;flex:none}
-.country.target.filled[data-result="bad"],.country.target.filled[data-result="good"]{outline:none;box-shadow:none}
-.country.target.filled[data-result="bad"] .answer{color:#8f241e;text-decoration:underline;text-decoration-thickness:.12cqw;text-underline-offset:.14cqw}
-.country.target.filled[data-result="good"] .answer{color:#345d32;text-decoration:underline;text-decoration-thickness:.12cqw;text-underline-offset:.14cqw}
 .country.target.filled:focus-visible,.country.target.filled[aria-pressed="true"],.country.target.filled.drag-over{outline:.16cqw solid #d5a548;outline-offset:-.1cqw}
 .country.target .answer,.country.fixed .answer{font-size:.86cqw;font-weight:bold;line-height:1.03;max-width:100%;overflow-wrap:normal}
 .country.target .empty{font-size:1.25cqw;opacity:.65}
@@ -221,9 +216,9 @@ function targetCard(s,country){
  const n=btn("target"+(country?" country":" event")+(c?" filled":"")+(!country&&s.rect[2]<=120?" compact":""),name+" · "+(c?c.label:"Hutsik"),s.rect,"t-"+s.id,()=>targetClick(s));
  n.disabled=passed(phase);n.setAttribute("aria-pressed",String(Boolean(c&&selected===id)));
  if(country){if(c)n.append(flag(c),make("span","answer",c.label));else n.append(make("span","empty","+"))}
- else if(c){n.append(eventPicture(c),make("span","answer",c.short))}else{n.append(make("span","clue",s.clue),make("span","empty","—"))}
+ else if(c){n.append(eventPicture(c),make("span","answer",c.short))}else{n.append(make("span","empty","—"))}
  if(c)draggable(n,c.id);dropzone(n,id=>edit(id,s.id));
- if(feedback?.results&&id)n.dataset.result=feedback.results[s.id]?"good":"bad";
+
 }
 function drawFirst(){
  // The two excess printed slots are resolved context, not additional questions.
@@ -267,10 +262,8 @@ function verify(){
  if(!loaded||phase===3||passed(phase))return;
  const rec=record(phase),filled=Object.values(rec).filter(Boolean).length,total=slotsFor(phase).length;
  if(filled!==total){feedback={text:"Bete hutsune guztiak egiaztatu aurretik ("+filled+"/"+total+")."};render("verify");return}
- const results=Object.fromEntries(slotsFor(phase).map(s=>[s.id,phase===1?rec[s.id]===s.answer:currentItem(rec[s.id])?.group===s.group]));
- const count=Object.values(results).filter(Boolean).length;
- if(count===total){if(phase===1)state.passed1=true;else state.passed2=true;feedback={results,text:phase===1?"✓ Bikain! Belgikaren inbasioak Erresuma Batuaren sarrera eragin zuen.":"✓ Bikain! Bi bandoak eta parte-hartze uneak zuzen sailkatu dituzu."};send(phase===1?"part1-passed":"complete");save();render();next.focus({preventScroll:true})}
- else{feedback={results,text:count+"/"+total+" zuzen. Berrikusi gorriz markatutako kartelak eta saiatu berriz."};render("verify")}
+ if(correct(phase,rec)){if(phase===1)state.passed1=true;else state.passed2=true;feedback={text:"Atala gaindituta."};send(phase===1?"part1-passed":"complete");save();render();next.focus({preventScroll:true})}
+ else{feedback={text:"Berrikusi erantzun guztiak eta saiatu berriro."};render("verify")}
 }
 function updateBar(){
  $("back").textContent=phase===1?"← 5. ariketa":"← Aurreko atala";
