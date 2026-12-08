@@ -36,7 +36,7 @@ button{font-family:inherit}
 .target .answer{font-size:1.03cqw;font-weight:bold;line-height:1.03;display:block}
 .target .empty{color:#89633c;font-size:.95cqw;font-weight:bold}
 .target.event.filled{flex-direction:row;align-items:stretch;justify-content:center;gap:.18cqw;padding:.11cqw .15cqw;background:linear-gradient(115deg,#f3ddb5,#e8ca98);border-radius:.32cqw}
-.target.event.filled .vignette{display:block;width:45%;height:100%;flex:none;border:0;border-radius:.12cqw}
+.target.event.filled .vignette{display:block;width:45%;height:auto;max-height:100%;align-self:center;flex:none;border:0;border-radius:.12cqw}
 .target.event.filled .answer{align-self:center;flex:1;min-width:0;font-size:.81cqw;line-height:1.08;overflow-wrap:normal;hyphens:manual}
 .target.event.filled.compact .answer{font-size:.70cqw}
 .target.event.filled.compact .vignette{width:39%}
@@ -174,7 +174,7 @@ function flagSvg(id){
  return null;
 }
 function flag(c){const n=make("span","flag");n.setAttribute("aria-hidden","true");const svg=flagSvg(c.id);n.style.aspectRatio=c.id==="us"?"76 / 40":c.id==="de"?"60 / 40":c.flag[2]+" / "+c.flag[3];if(svg){n.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';n.style.backgroundSize="100% 100%"}else crop(n,2,c.flag);return n}
-function eventPicture(c){const n=make("span","vignette");n.setAttribute("aria-hidden","true");crop(n,1,c.crop);return n}
+function eventPicture(c){const n=make("span","vignette");n.setAttribute("aria-hidden","true");n.style.aspectRatio=c.crop[2]+" / "+c.crop[3];crop(n,1,c.crop);return n}
 function currentItem(id){return itemsFor(phase).find(i=>i.id===id)}
 function focus(k){if(k)layer.querySelector('[data-key="'+k+'"]')?.focus({preventScroll:true})}
 function edit(id,dest){
