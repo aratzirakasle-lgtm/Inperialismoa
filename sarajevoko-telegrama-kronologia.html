@@ -69,6 +69,8 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 </footer>
 <script>
 "use strict";
+function readDraft(key){try{const v=localStorage.getItem(key);if(v!==null)return v}catch{}try{return sessionStorage.getItem(key)}catch{return null}}
+function writeDraft(key,value){try{localStorage.setItem(key,value)}catch{}try{sessionStorage.setItem(key,value)}catch{}}
 const W=1648,H=928;
 const cards=[
  {id:"atentatua",label:"Sarajevoko atentatua",date:"1914-06-28",rank:"1",d:[588,223,116,29,-2.8],r:[428,207,52,52]},
@@ -98,11 +100,11 @@ function inputFor(card,kind,coords){
 }
 for(const card of cards){fields.set(card.id,{rank:inputFor(card,"rank",card.r),date:inputFor(card,"date",card.d)})}
 function read(){return cards.map(c=>({id:c.id,date:fields.get(c.id).date.value.trim(),rank:fields.get(c.id).rank.value}))}
-function save(){try{if(storageKey)sessionStorage.setItem(storageKey,JSON.stringify({answers:read(),passed}))}catch{}}
+function save(){try{if(storageKey)writeDraft(storageKey,JSON.stringify({answers:read(),passed}))}catch{}}
 function isCorrect(answers){return cards.every((c,i)=>answers[i]?.date===c.date&&answers[i]?.rank===c.rank)}
 function setPassed(value){passed=value;verifyButton.dataset.passed=String(value);for(const pair of fields.values())for(const input of Object.values(pair))input.disabled=value;status.classList.toggle("success",value);updateNext()}
 function updateCount(){if(passed)return;const n=read().reduce((s,c)=>s+Number(validDate(c.date))+Number(/^[1-6]$/.test(c.rank)),0);status.textContent=n+"/12 eremu beteta · Datak: UUUU-HH-EE."}
-function restore(){try{if(!storageKey)return;const v=JSON.parse(sessionStorage.getItem(storageKey));if(!v||!Array.isArray(v.answers))return;for(const c of cards){const a=v.answers.find(x=>x.id===c.id);if(!a)continue;const p=fields.get(c.id);p.date.value=String(a.date??"").replace(/[^0-9-]/g,"").slice(0,10);p.rank.value=/^[1-6]$/.test(a.rank)?a.rank:""}if(v.passed===true&&isCorrect(read())){setPassed(true);status.textContent="✓ Bikain! Telegramen kronologia osatu duzu."}else updateCount()}catch{}}
+function restore(){try{if(!storageKey)return;const v=JSON.parse(readDraft(storageKey));if(!v||!Array.isArray(v.answers))return;for(const c of cards){const a=v.answers.find(x=>x.id===c.id);if(!a)continue;const p=fields.get(c.id);p.date.value=String(a.date??"").replace(/[^0-9-]/g,"").slice(0,10);p.rank.value=/^[1-6]$/.test(a.rank)?a.rank:""}if(v.passed===true&&isCorrect(read())){setPassed(true);status.textContent="✓ Bikain! Telegramen kronologia osatu duzu."}else updateCount()}catch{}}
 function send(action){if(window.parent!==window)window.parent.postMessage({type:"ww1-sarajevo-chronology",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds");else if(action==="next")location.assign("./mobilizazio-agindua.html")}
 window.addEventListener("message",e=>{if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=="ww1-sarajevo-chronology-init")return;teacherPreview=e.data.preview===true;updateNext();if(typeof e.data.scope==="string"&&e.data.scope&&!e.data.preview){storageKey="inperialismoa:ww1:sarajevo:chronology:v1:"+e.data.scope;restore()}});
 form.addEventListener("submit",e=>{
