@@ -1,5 +1,5 @@
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-aula-sin-pistas-1";
+import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-4b-aula-2";
 import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1908polish3";
 import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=2";
 import {MAP_RECT,BOSNIA,ILLUSTRATED_MAP_RECT,ILLUSTRATED_BOSNIA,OPTIONS,emptyState,restoreMapState,cleanPoint,mapPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1908polish3";
