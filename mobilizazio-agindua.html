@@ -98,7 +98,7 @@ const E=[
  {id:"uk-war",label:"Erresuma Batuak Alemaniari gerra deklaratu zion",short:"Gerra deklarazioa",crop:[1327,661,137,100]}
 ];
 const ES=[
- {id:"uk",label:"Erresuma Batua → Alemania",clue:"Belgikaren ostean",rect:[366,522,146,49],answer:"uk-war"},
+ {id:"uk",label:"Erresuma Batua → Alemania",clue:"Belgikaren neutraltasuna",rect:[366,522,146,49],answer:"uk-war"},
  {id:"be",label:"Alemania → Belgika",clue:"Belgika",rect:[490,614,110,46],answer:"be-inv"},
  {id:"fr",label:"Frantziaren erabaki militarra",clue:"Frantzia",rect:[374,725,165,66],answer:"fr-mob"},
  {id:"de",label:"Alemaniaren erabaki militarra",clue:"Alemania",rect:[682,570,167,68],answer:"de-mob"},
@@ -149,7 +149,7 @@ function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify(state))}cat
 function send(action){if(parent!==window)parent.postMessage({type:"ww1-mobilization",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama-kronologia.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
 function pos(el,[x,y,w,h]){Object.assign(el.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return el}
 function make(tag,cls,txt){const n=document.createElement(tag);n.className=cls||"";if(txt!==undefined)n.textContent=txt;return n}
-function btn(cls,label,coords,keyName,fn){const n=pos(make("button",cls),coords);n.type="button";n.dataset.key=keyName;n.setAttribute("aria-label",label);n.addEventListener("click",fn);layer.append(n);return n}
+function btn(cls,label,coords,keyName,fn){const n=pos(make("button",cls),coords);n.type="button";n.dataset.key=keyName;n.title=label;n.setAttribute("aria-label",label);n.addEventListener("click",fn);layer.append(n);return n}
 function panel(cls,coords,txt){const n=pos(make("div",cls,txt),coords);layer.append(n);return n}
 function crop(n,p,[x,y,w,h]){
  n.style.backgroundImage="url("+ASSETS[p]+")";n.style.backgroundSize=100*W/w+"% "+100*H/h+"%";n.style.backgroundPosition=100*x/(W-w)+"% "+100*y/(H-h)+"%";n.style.backgroundRepeat="no-repeat";
@@ -251,7 +251,7 @@ function updateBar(){
  if(!loaded){status.textContent="Irudia kargatzen…";return}
  if(phase===3){status.textContent="✓ 1. MISIOA GAINDITUTA · Jean Moreau";return}
  const count=Object.values(record(phase)).filter(Boolean).length,total=slotsFor(phase).length;
- const base=phase===1?"Hautatu edo arrastatu telegrama; klikatu hutsunea.":contextText;
+ const base=phase===1?"Hautatu edo arrastatu telegrama; klikatu hutsunea.":("Hautatu edo arrastatu fitxa. "+contextText);
  status.textContent=feedback?.text||(passed(phase)?"✓ Atala gaindituta.":selected?currentItem(selected).label+" · Hautatu hutsunea.":count+"/"+total+" kartela kokatuta · "+base);
 }
 function render(k){
@@ -263,7 +263,7 @@ function render(k){
 function show(p){
  if(p===2&&!state.passed1||p===3&&(!state.passed1||!state.passed2))return;
  phase=p;state.phase=p;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.phase=String(p);stage.setAttribute("aria-label","6. ariketa · "+["","Nola hedatu zen gerra?","Aliatuak eta aurkariak","Mobilizazio-agindua"][p]);loading.hidden=false;loading.textContent="Irudia kargatzen…";save();updateBar();
- const version=++loadingVersion;art.onload=()=>{if(version!==loadingVersion)return;loaded=true;stage.dataset.ready="true";loading.hidden=true;render()};art.onerror=()=>{if(version!==loadingVersion)return;loading.textContent="Ezin izan da irudia kargatu. Berrikusi assets karpeta.";status.textContent="Irudia falta da."};art.src=ASSETS[p];if(art.complete&&art.naturalWidth)art.onload();
+ const version=++loadingVersion;art.onload=()=>{if(version!==loadingVersion||loaded)return;loaded=true;stage.dataset.ready="true";loading.hidden=true;render()};art.onerror=()=>{if(version!==loadingVersion)return;loading.textContent="Ezin izan da irudia kargatu. Berrikusi assets karpeta.";status.textContent="Irudia falta da."};art.alt=p===3?"Jean Moreau · Frantzia · 1914ko abuztua. Gerra hasi da. Orain badakit nola iritsi garen egoera honetara. Frontera joateko unea iritsi da. 1. MISIOA GAINDITUTA":"";art.src=ASSETS[p];if(art.complete&&art.naturalWidth)art.onload();
 }
 $("back").addEventListener("click",()=>phase===1?send("back"):show(phase-1));
 $("exit").addEventListener("click",()=>send("exit"));
