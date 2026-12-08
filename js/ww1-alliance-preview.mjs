@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-aula-sin-pistas-1";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
 import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=3";
@@ -51,8 +52,8 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  root.setAttribute("aria-label","3. ariketa · Aliantza sekretuak");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),selected=null,dragged=null,passed=false,loaded=false,message="";
- try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=cleanState(saved?.state);passed=saved?.passed===true&&check(state)}}catch{}
- const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
+ try{if(key){const saved=JSON.parse(readDraft(key));state=cleanState(saved?.state);passed=saved?.passed===true&&check(state)}}catch{}
+ const save=()=>{try{if(key)writeDraft(key,JSON.stringify({state,passed}))}catch{}};
  // The original illustration is unchanged. Mask the revealing colors only in
  // the map area. Its printed boundaries are schematic, not assessed polygons.
  const mapArt=svg("svg",{class:"wa-map-neutral",viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});
