@@ -31,6 +31,8 @@ export function showBalkanPreview(root,{onBack,onExit,onNext}={}){
  .bk-overlay .bk-action:disabled{cursor:not-allowed;background:#2e1e1547}
  .bk-overlay .bk-map-instruction{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .3cqw;font:bold .94cqw/1.1 Georgia,serif;color:#653a22;background:linear-gradient(100deg,#eed5a800,#ead2a6e8 8%,#ead2a6e8 92%,#eed5a800);pointer-events:none}
  .bk-overlay .bk-mapframe{pointer-events:auto}
+ .bk-overlay .bk-original-grip{appearance:none;padding:0;margin:0;border:1px solid transparent;border-radius:50%;background:transparent;box-shadow:none;cursor:ew-resize;touch-action:none;pointer-events:auto;z-index:6}
+ .bk-overlay .bk-original-grip:hover,.bk-overlay .bk-original-grip:focus-visible{outline:2px solid #f3d9a0;outline-offset:1px}
  .bk-overlay .bk-territory{appearance:none;display:block;padding:0;margin:0;border:1px solid transparent;border-radius:4px;background:transparent;box-shadow:none;cursor:crosshair;pointer-events:auto;touch-action:manipulation;min-width:0;min-height:0}
  .bk-overlay .bk-territory:disabled{cursor:default}
  .bk-overlay .bk-territory:not(:disabled):hover,.bk-overlay .bk-territory:focus-visible{border:2px solid #d5b36a;outline:1px solid #fff2cc;outline-offset:1px}
@@ -50,7 +52,7 @@ export function showBalkanPreview(root,{onBack,onExit,onNext}={}){
  const bar=el("footer","wr-toolbar wa-crisis-toolbar");
  const back=button("← 1908",onBack),exit=button("Operazio gelara",onExit);
  const status=el("p","wr-status","Irudia kargatzen…");status.setAttribute("role","status");status.setAttribute("aria-live","polite");bar.append(back,status,exit);
- let loaded=0,failed=false,selected={7:null,9:null},position=0,visited=false,mapPoint=null,cursor={x:920,y:415},checked=false,passed=false;
+ let loaded=0,failed=false,selected={7:null,9:null},position=0,visited=false,mapPoint=null,cursor={x:944,y:446},checked=false,passed=false;
  const choices=[];
  const groups=[
  [7,[[747,86,260,160,"liga","Balkanetako Liga"],[1033,87,250,159,"austria","Austria-Hungariar Inperioa"],[1308,87,250,159,"errusia","Errusiar Inperioa"]]],
@@ -86,17 +88,27 @@ export function showBalkanPreview(root,{onBack,onExit,onNext}={}){
  const control=el("div","bk-slide-control");Object.assign(control.style,{position:"absolute",left:100*430/822+"%",bottom:"1%",width:100*392/822+"%"});mapframe.append(control);
  const startYear=el("span","","1911"),endYear=el("span","","1913");control.append(startYear);
  const range=el("input","bk-range");range.type="range";range.min="0";range.max="100";range.step="1";range.value="0";range.dataset.balkanSlider="";range.setAttribute("aria-label","8. Erakutsi 1913ko mapa");control.append(range,endYear);
- function compare(){curtain.style.clipPath="inset(0 0 0 "+position+"%)";curtainLabel.style.opacity=position>45?"0":"1";range.setAttribute("aria-valuetext",position+"% · 1913");if(position>=95)visited=true}
+ function compare(){curtain.style.clipPath="inset(0 0 0 "+position+"%)";curtainLabel.style.opacity=position>45?"0":"1";range.setAttribute("aria-valuetext",position+"% · 1913");if(position===100)visited=true}
  range.addEventListener("input",()=>{position=Number(range.value);compare();render()});
+ // The handle painted between the original maps is also a real drag target.
+ const grip=box(el("button","bk-original-grip"),[1128,407,62,69]);grip.type="button";grip.setAttribute("aria-label","1913ko mapa erakusteko heldulekua");grip.title="Arrastatu eskuinera";overlay.append(grip);
+ let drag=null;
+ function setPosition(v){position=Math.max(0,Math.min(100,Math.round(v)));range.value=String(position);compare();render()}
+ grip.addEventListener("pointerdown",e=>{drag={id:e.pointerId,x:e.clientX,from:position};grip.setPointerCapture(e.pointerId)});
+ grip.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const w=mapframe.getBoundingClientRect().width*392/822;if(w>0)setPosition(drag.from+(e.clientX-drag.x)*100/w)});
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])grip.addEventListener(type,()=>{drag=null});
+ grip.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"||e.key==="Home"||e.key==="End"){e.preventDefault();setPosition(e.key==="Home"?0:e.key==="End"?100:position+(e.key==="ArrowRight"?10:-10))}});
+ grip.addEventListener("click",e=>{if(e.detail===0)range.focus()});
+
  const printedBack=hit([67,793,286,77],"Aurreko oroitzapena (1908)",onBack);printedBack.dataset.balkanBack="";
  const verify=hit([640,794,270,77],"Egiaztatu",()=>{if(!ready())return;checked=true;passed=selected[7]===correct[7]&&selected[9]===correct[9]&&inLost(mapPoint);render()});verify.classList.add("bk-action");verify.dataset.balkanVerify="";
- const reset=hit([982,806,194,52],"Berriz saiatu",()=>{selected={7:null,9:null};position=0;visited=false;mapPoint=null;cursor={x:920,y:415};checked=false;passed=false;range.value="0";compare();render()});reset.dataset.balkanReset="";
+ const reset=hit([982,806,194,52],"Berriz saiatu",()=>{selected={7:null,9:null};position=0;visited=false;mapPoint=null;cursor={x:944,y:446};checked=false;passed=false;range.value="0";compare();render()});reset.dataset.balkanReset="";
  const next=hit([1320,794,301,77],"Hurrengo urratsa (Azken hausnarketa)",()=>{if(passed&&onNext)onNext()});next.classList.add("bk-action");next.dataset.balkanNext="";
  function ready(){return loaded===2&&!failed&&!!selected[7]&&!!selected[9]&&visited&&!!mapPoint}
  function render(){
   const active=loaded===2&&!failed;
   for(const {q,id,b,mark} of choices){const sel=selected[q]===id;b.disabled=!active;b.setAttribute("aria-pressed",String(sel));if(checked&&sel)b.dataset.result=id===correct[q]?"correct":"wrong";else delete b.dataset.result;mark.hidden=false;mark.textContent=sel?(checked?(id===correct[q]?"✓":"×"):"●"):"○"}
-  range.disabled=!active;before.disabled=!active||!visited;verify.disabled=!ready();reset.disabled=!active;next.disabled=!passed||!onNext;
+  range.disabled=!active;grip.disabled=!active;before.disabled=!active||!visited;verify.disabled=!ready();reset.disabled=!active;next.disabled=!passed||!onNext;
   mark.hidden=!mapPoint;locate(cross,cursor);
   if(mapPoint){locate(mark,mapPoint);mark.textContent=checked?(inLost(mapPoint)?"✓":"×"):"●";if(checked)mark.dataset.result=inLost(mapPoint)?"correct":"wrong";else delete mark.dataset.result}
   delete instruction.dataset.result;
