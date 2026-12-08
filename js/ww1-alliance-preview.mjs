@@ -126,7 +126,7 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  reset.addEventListener("click",()=>{state=emptyState();passed=false;selected=null;dragged=null;message="";save();render()});
  overlay.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!loaded||passed)return;
-  if(b.hasAttribute("data-wa-verify")){if(!ready(state))return;passed=check(state);selected=null;message=passed?"✓ Proba gaindituta. · 1. atala":"Ez da zuzena. Saiatu berriro.";save();render();return}
+  if(b.hasAttribute("data-wa-verify")){if(!ready(state))return;passed=check(state);selected=null;message=passed?"✓ Proba gaindituta. · 1. atala":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render();return}
   if(b.dataset.waCountry){const id=b.dataset.waCountry;if(b.dataset.waOrigin==="flag"&&location(state,id)){state=remove(state,id);selected=null;save()}else selected=selected===id?null:id;message="";render();return}
   if(b.dataset.waGroup){const g=b.dataset.waGroup,i=Number(b.dataset.waIndex);if(selected){change(g,i,selected);return}if(state[g][i]){selected=state[g][i];message="";render()}}
  });
