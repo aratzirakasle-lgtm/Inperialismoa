@@ -116,7 +116,7 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
   const b=e.target.closest("button");if(!b||!loaded||passed)return;
   if(dateMenu&&!dateMenu.menu.contains(b))closeMenu();
   if(b.hasAttribute("data-wd-verify")){
-   if(!isReady(state))return;passed=verifyState(state);selected=null;message=passed?"✓ Proba gaindituta.":"Ez da zuzena. Saiatu berriro.";save();render();return;
+   if(!isReady(state))return;passed=verifyState(state);selected=null;message=passed?"✓ Proba gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render();return;
   }
   if(b.dataset.wdSource){const id=b.dataset.wdSource;if(location(state,id)){state=removeCard(state,id);selected=null;save()}else selected=selected===id?null:id;message="";render();return}
   if(b.dataset.wdZone){
