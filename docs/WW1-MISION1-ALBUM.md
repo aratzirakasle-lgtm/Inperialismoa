@@ -72,3 +72,6 @@ Maqueta aprobada `assets/ekialdeko-auzia-kontzeptua.png` (PNG 1672 × 941, pendi
 
 ### Ekialdeko Auzia · preguntas 6–8
 PNG original intacto. Selección de punto sobre el mapa del PDF 56 con chincheta, contorno trazado de Bosnia-Herzegovina visible tras acertar, ampliación de la misma cartografía y teclado. Preguntas 7–8 sobre el PDF 54, activadas sobre los textos y círculos impresos. Corrección conjunta, reinicio, persistencia de sesión por ámbito. No se toca Supabase.
+
+### 4. ariketa · 3. oroitzapena · Balkanetako Gerrak (1912–1913) — aurrebista
+Se incorpora exactamente el cuerpo PNG de la maqueta HTML aprobada, con la cabecera del ejercicio 4 tomada de `assets/europa-bolbora-upela.webp` y la misma composición 19,2 % / 80,8 % de la vista revisada. Acceso «1912–1913 →» desde el segundo recuerdo superado o desde la vista docente; regreso a 1908 sin perder el estado. También existe una vista directa `balkanetako-gerrak.html`. La numeración 7–9 y el contenido impreso se mantienen tal cual por ahora. Las preguntas, respuestas impresas y mapas son únicamente parte de la maqueta; el mapa debe contrastarse con el PDF 57 y la numeración revisarse antes de activar la evaluación. No se conceden progreso ni sellos, ni se cambia Supabase.

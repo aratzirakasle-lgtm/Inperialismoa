@@ -1,3 +1,4 @@
+import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=1";
 import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1908polish3";
 import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=2";
 import {MAP_RECT,BOSNIA,ILLUSTRATED_MAP_RECT,ILLUSTRATED_BOSNIA,OPTIONS,emptyState,restoreMapState,cleanPoint,mapPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1908polish3";
@@ -20,7 +21,11 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  const status=el("p","wr-status","Irudia kargatzen…");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  const reset=button("wa-static-back","Berriro hasi");reset.textContent="↺ Berriro hasi";reset.dataset.bosniaReset="";
  const exit=button("wa-static-back","Operazio gelara");exit.textContent="Operazio gelara";exit.addEventListener("click",()=>onExit?.());
- bar.append(back,status,reset,exit);stage.append(image,overlay);
+ const next=button("wa-static-back wr-next","1912–1913 · Balkanetako Gerrak");next.textContent="1912–1913 →";next.dataset.bosniaNextMemory="1912-1913";next.hidden=true;
+ next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;
+  showBalkanPreview(root,{onBack:()=>{root.setAttribute("aria-label","4. ariketa · 2. oroitzapena · Ekialdeko Auzia");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})},onExit});
+ });
+ bar.append(back,status,reset,exit,next);stage.append(image,overlay);
  root.setAttribute("aria-label","4. ariketa · 2. oroitzapena · Ekialdeko Auzia");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),passed=false,loaded=false,message="",cursor={x:448,y:395};
@@ -70,6 +75,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
   for(const {area,shape,cross,pin} of maps){area.disabled=!loaded||passed;area.setAttribute("aria-pressed",String(!!state.point));shape.style.display=passed?"":"none";cross.setAttribute("transform","translate("+cursor.x+" "+cursor.y+")");pin.style.display=state.point?"":"none";if(state.point)pin.setAttribute("transform","translate("+state.point.x+" "+state.point.y+")")}
   for(const {b,group,id} of answers){const selected=state[group]===id;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));b.disabled=!loaded||passed;b.classList.toggle("wx-correct",passed&&selected)}
   verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);zoom.disabled=!loaded;reset.disabled=!loaded;
+  next.hidden=!(loaded&&(passed||preview));bar.style.gridTemplateColumns=next.hidden?"":"auto minmax(0,1fr) auto auto auto";
   const count=Number(!!state.point)+Number(!!state.empire)+Number(!!state.event);
   status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"1908 · "+count+"/3 galdera beteta");status.classList.toggle("success",passed);
  }
