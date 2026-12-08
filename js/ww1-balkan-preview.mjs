@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showReflection} from "./ww1-reflection.mjs?v=m1-aula-sin-pistas-1";
 // Interactive overlays on the approved original artwork; coordinates refer to its 1672 × 880 body.
 const headerArtwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
@@ -106,6 +107,18 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  const reset=hit([982,806,194,52],"Berriz saiatu",()=>{selected={7:null,9:null};position=0;visited=false;mapPoint=null;cursor={x:944,y:446};checked=false;passed=false;range.value="0";compare();render()});reset.dataset.balkanReset="";
  const openReflection=()=>{if(loaded!==2||failed||(!passed&&!preview))return;if(onNext){onNext();return}showReflection(root,{scope,preview,onExit,onBack:()=>{root.setAttribute("aria-label","4. ariketa · 3. oroitzapena · Balkanetako Gerrak");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}})};
  const next=hit([1320,794,301,77],"Hurrengo urratsa (Azken hausnarketa)",openReflection);next.classList.add("bk-action");next.dataset.balkanNext="";
+ const key=!preview&&scope?"inperialismoa:ww1:bolbora:1913:v1:"+scope:null;
+ function save(){if(key)writeDraft(key,JSON.stringify({selected,position,visited,mapPoint,passed}))}
+ function restore(){
+  try{const v=JSON.parse(readDraft(key));if(!v)return;
+   for(const [q,items] of groups)if(items.some(i=>i[4]===v.selected?.[q]))selected[q]=v.selected[q];
+   position=Number.isFinite(v.position)?Math.min(100,Math.max(0,v.position)):0;visited=v.visited===true||position===100;
+   if(visited&&Number.isFinite(v.mapPoint?.x)&&Number.isFinite(v.mapPoint?.y)&&v.mapPoint.x>=737&&v.mapPoint.x<=1151&&v.mapPoint.y>=350&&v.mapPoint.y<=542){mapPoint={x:v.mapPoint.x,y:v.mapPoint.y};cursor={...mapPoint}}
+   passed=v.passed===true&&selected[7]===correct[7]&&selected[9]===correct[9]&&visited&&!!mapPoint&&inLost(mapPoint);
+   range.value=String(position);
+  }catch{}
+ }
+ restore();
  function ready(){return loaded===2&&!failed&&!!selected[7]&&!!selected[9]&&visited&&!!mapPoint}
  function render(){
   const active=loaded===2&&!failed;
@@ -118,7 +131,7 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
 
   const count=Number(!!selected[7])+Number(!!mapPoint)+Number(!!selected[9]);
   status.textContent=failed?"Irudia ezin izan da kargatu.":!active?"Irudia kargatzen…":passed?"✓ Bikain! Balkanetako Gerrak gaindituta."+" Azken hausnarketa prest.":checked?"Berrikusi erantzun guztiak eta saiatu berriro.":"1912–1913 · Interaktiboa · "+count+"/3 galdera beteta"+(mapPoint?" · 8. eremua markatuta.":visited?" · 8. Hautatu galdutako eremu bat.":" · 8. Mugitu graduatzailea 1913ra.");
-  status.classList.toggle("success",passed);
+  status.classList.toggle("success",passed);if(active)save();
  }
  stage.append(header,art,overlay,css);root.setAttribute("aria-label","4. ariketa · 3. oroitzapena · Balkanetako Gerrak");root.replaceChildren(stage,bar);
  const completed=new Set();
