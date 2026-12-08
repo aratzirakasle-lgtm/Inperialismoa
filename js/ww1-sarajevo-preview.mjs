@@ -87,7 +87,10 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
    }else if(mobilization&&e.source===mobilization.contentWindow&&e.data?.type==="ww1-mobilization"){
     if(e.data.action==="back"){mobilization.remove();mobilization=null;frame.hidden=false;frame.style.display="block";root.setAttribute("aria-label","5. ariketa · Sarajevoko telegrama · 2. atala");frame.focus()}
     else if(e.data.action==="exit"){cleanup();onExit?.()}
-    // Official mission completions require a trusted server evaluator; do not write from the browser.
+    else if(e.data.action==="complete"){
+     const target=e.source;
+     root.dispatchEvent(new CustomEvent("ww1-m1-complete",{bubbles:true,detail:{reply:(state,stamp)=>target.postMessage({type:"ww1-mobilization-registration",state,stamp},location.origin)}}));
+    }
    }
   };
   const observer=new MutationObserver(()=>{if(!frame.isConnected)cleanup()});
