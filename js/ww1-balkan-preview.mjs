@@ -1,4 +1,4 @@
-import {showReflection} from "./ww1-reflection.mjs?v=2";
+import {showReflection} from "./ww1-reflection.mjs?v=3";
 // Interactive overlays on the approved original artwork; coordinates refer to its 1672 × 880 body.
 const headerArtwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
 const bodyArtwork=new URL("../assets/balkanetako-gerrak-kontzeptua.png",import.meta.url).href;

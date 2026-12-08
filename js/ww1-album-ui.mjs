@@ -1,4 +1,4 @@
-import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=1908polish3";
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=reflection4";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
 const css=new URL("../assets/ww1-album.css?v=30",import.meta.url).href;

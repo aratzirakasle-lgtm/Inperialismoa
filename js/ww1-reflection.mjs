@@ -42,6 +42,39 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
  const exit=button("wa-static-back","Operazio gelara",()=>onExit?.());exit.textContent="Operazio gelara";
  bar.append(back,status,exit);
  function crop(src,dst){const sx=art.naturalWidth/W,sy=art.naturalHeight/H;ctx.drawImage(art,src[0]*sx,src[1]*sy,src[2]*sx,src[3]*sy,...dst)}
+ // Keep the original header artwork and its painted numbered medallions.
+ // Move the gold emphasis from exercise 1 to exercise 4, using the same artwork.
+ function paintExerciseFour(){
+  const y=37.5,one=973,four=1166;
+  const sky=document.createElement("canvas");sky.width=132;sky.height=132;
+  const p=sky.getContext("2d"),sx=art.naturalWidth/W,sy=art.naturalHeight/H;
+  p.drawImage(art,918*sx,4*sy,28*sx,66*sy,0,0,132,132);
+  p.globalCompositeOperation="destination-in";
+  const fade=p.createRadialGradient(66,66,50,66,66,66);fade.addColorStop(0,"#fff");fade.addColorStop(1,"transparent");p.fillStyle=fade;p.fillRect(0,0,132,132);
+  ctx.drawImage(sky,one-33,y-33,66,66);
+  // Restore the neutral connector previously tinted by the gold marker.
+  crop([1061,32,15,12],[one,32,49,12]);
+  function medallion(src,dst,r,active,digit){
+   ctx.save();ctx.beginPath();ctx.arc(dst,y,r,0,Math.PI*2);ctx.clip();
+   crop([src-r,y-r,2*r,2*r],[dst-r,y-r,2*r,2*r]);
+   // Sample the empty ink beside the original numeral, then print the new one.
+   const px=Math.round((dst-11)*2),py=Math.round((y-12)*2),pw=44,ph=48;
+   const ink=ctx.getImageData(px,py,pw,ph),pixels=ink.data;
+   for(let row=0;row<ph;row++){
+    const left=row*pw*4,right=left+(pw-1)*4;
+    for(let col=1;col<pw-1;col++){
+     const blend=Math.min(1,col/5,(pw-1-col)/5,row/3,(ph-1-row)/3),t=col/(pw-1),i=left+col*4;
+     for(let k=0;k<3;k++)pixels[i+k]=Math.round(pixels[i+k]*(1-blend)+(pixels[left+k]*(1-t)+pixels[right+k]*t)*blend);
+    }
+   }
+   ctx.putImageData(ink,px,py);
+   ctx.font="bold 24px Georgia, serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.shadowColor=active?"#51350d":"#1f3444";ctx.shadowBlur=1;ctx.fillStyle=active?"#fff1c8":"#f1f1e7";
+   ctx.fillText(digit,dst,y+1);ctx.restore();
+  }
+  medallion(four,one,19.5,false,"1");
+  medallion(one,four,25.5,true,"4");
+ }
  function outline(rect,color,alpha=1){const [x,y,w,h]=rect;ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+2,y+2,w-4,h-4,7);ctx.stroke();ctx.restore()}
  function paperCard(rect,id){
   const [x,y,w,h]=rect,c=CARDS[id],r=3;
@@ -67,7 +100,7 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
  }
  function paint(){
   if(!loaded)return;
-  ctx.clearRect(0,0,W,H);crop([0,0,W,H],[0,0,W,H]);
+  ctx.clearRect(0,0,W,H);crop([0,0,W,H],[0,0,W,H]);paintExerciseFour();
   ORDER.forEach((id,i)=>{
    const rect=BANK[i];crop(CARDS[id].rect,rect);
    if(state.includes(id)){
