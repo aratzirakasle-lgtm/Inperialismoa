@@ -659,7 +659,11 @@ try{
      await page.locator('[data-wx-answer="austria"]').click();
      await page.locator('[data-wx-answer="anexioa"]').click();
      await page.locator('[data-wx-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
-     await wxmap.click({position:{x:wxbounds.width*220/896,y:wxbounds.height*280/790}});
+     const illustrated=await wxmap.getAttribute("data-wx-map-version")==="2";
+     await page.locator('[data-wx-zoom]').click();
+     const large=page.locator('[data-wx-zoom-map]'),largeBounds=await large.boundingBox();
+     await large.click({position:{x:largeBounds.width*(illustrated?257:220)/896,y:largeBounds.height*(illustrated?386:280)/790}});
+     await page.locator('.wx-zoom-done').click();
      await page.locator('[data-wx-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ekialdeko Auziaren oroitzapena gaindituta/);
      await page.locator('[data-bosnia-back]').click();
      await page.locator('[data-crisis-back]').click();

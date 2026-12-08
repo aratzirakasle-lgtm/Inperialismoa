@@ -1,6 +1,6 @@
 // 1908: print the three question sheets into the train artwork at 2x density.
 // Preserve the train artwork and answer logic; print the localized vector map.
-import {MAP_RECT,OPTIONS} from "./ww1-bosnia-logic.mjs?v=1908map2";
+import {MAP_RECT,OPTIONS} from "./ww1-bosnia-logic.mjs?v=1908polish3";
 const W=1648,H=928,S=2;
 function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 function edge(ctx,x,y,w,h,seed){
@@ -52,8 +52,59 @@ function row(ctx,x,y,w,h,label){
  let size=21.5;ctx.save();while(size>17){ctx.font='bold '+size+'px Georgia, serif';if(ctx.measureText(label).width<w-52)break;size-=.5}ctx.restore();
  ink(ctx,label,x+41,y+h*.68,size);
 }
-export function paintBosniaSheets(image,mapImage,mapRect=MAP_RECT){
+// Re-use the original, unpatched header of the train artwork. Coordinates here
+// are in the 1672 × 941 reference image, independent of the canvas density.
+function sourceCrop(ctx,img,sx,sy,sw,sh,dx,dy,dw,dh){
+ ctx.drawImage(img,sx*img.naturalWidth/1672,sy*img.naturalHeight/941,sw*img.naturalWidth/1672,sh*img.naturalHeight/941,dx,dy,dw,dh);
+}
+function feather(ctx,canvas,x,y,w,h,fade){
+ const q=canvas.getContext("2d");q.save();q.globalCompositeOperation="destination-in";
+ for(const axis of [0,1]){
+  const n=axis?canvas.height:canvas.width,f=Math.min(.49,fade/(axis?h:w));
+  const g=q.createLinearGradient(0,0,axis?0:n,axis?n:0);
+  g.addColorStop(0,"transparent");g.addColorStop(f,"black");g.addColorStop(1-f,"black");g.addColorStop(1,"transparent");
+  q.fillStyle=g;q.fillRect(0,0,canvas.width,canvas.height);
+ }
+ q.restore();ctx.drawImage(canvas,x,y,w,h);
+}
+function softPatch(ctx,img,sx,sy,sw,sh,x,y,w=sw,h=sh,fade=4){
+ const c=document.createElement("canvas");c.width=Math.ceil(w*2);c.height=Math.ceil(h*2);
+ sourceCrop(c.getContext("2d"),img,sx,sy,sw,sh,0,0,c.width,c.height);feather(ctx,c,x,y,w,h,fade);
+}
+function titlePaper(ctx,original){
+ // Use the blank portion of the same original strip; alternate the texture
+ // to avoid a rectangular flat-colour label over the aged parchment.
+ const c=document.createElement("canvas");c.width=584;c.height=84;const q=c.getContext("2d");
+ for(let i=0;i<13;i++){
+  q.save();q.translate(i*46+(i%2?46:0),0);q.scale(i%2?-1:1,1);
+  sourceCrop(q,original,963,241,23,42,0,0,46,84);q.restore();
+ }
+ feather(ctx,c,683,240,292,42,4);
+}
+export function paintBosniaHeader(ctx,base,original){
+ if(!original?.naturalWidth)return;
+ ctx.save();ctx.scale(W/1672,H/941);
+ // Restore the contiguous parchment, sky and original plaque connectors.
+ softPatch(ctx,original,388,226,1199,72,388,226,1199,72,3);
+ // Replace the numeral only; leave the original ribbon lettering intact.
+ softPatch(ctx,original,424,244,14,34,438,244,30,34,3);
+ ctx.save();ctx.font='28px Georgia, "Times New Roman", serif';ctx.textBaseline="alphabetic";
+ ctx.fillStyle="#f9e9c9";ctx.shadowColor="#57231b99";ctx.shadowOffsetY=1;ctx.shadowBlur=.8;
+ ctx.fillText("2.",441,271);ctx.restore();
+ titlePaper(ctx,original);
+ ctx.save();ctx.font='bold italic 33px Georgia, "Times New Roman", serif';ctx.textBaseline="alphabetic";ctx.fillStyle="#6a2d20";
+ ctx.globalCompositeOperation="multiply";ctx.fillText("Ekialdeko Auzia",693,271);ctx.restore();
+ // Swap the original illuminated and resting plaques, including their soft
+ // shadows, and transfer just the correct digits from the existing 1908 art.
+ softPatch(ctx,original,1267,230,127,63,1107,230,127,63,5);
+ softPatch(ctx,original,1107,230,127,63,1267,230,127,63,5);
+ softPatch(ctx,base,1139,247,68,31,1139,247,68,31,4);
+ softPatch(ctx,base,1298,247,68,31,1298,247,68,31,4);
+ ctx.restore();
+}
+export function paintBosniaSheets(image,mapImage,mapRect=MAP_RECT,headerImage=null){
  const c=document.createElement("canvas");c.width=W*S;c.height=H*S;c.className="wx-printed-sheets";c.setAttribute("aria-hidden","true");const ctx=c.getContext("2d");if(!ctx)return null;ctx.scale(S,S);ctx.imageSmoothingQuality="high";
+ paintBosniaHeader(ctx,image,headerImage);
  // Extend past the original rectangular artwork by a few pixels to conceal its edges.
  sheet(ctx,532,304,575,465,1908);
  sheet(ctx,1109,304,473,225,1909);

@@ -1,7 +1,8 @@
-import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1908map2";
+import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1908polish3";
 import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=2";
-import {MAP_RECT,BOSNIA,ILLUSTRATED_MAP_RECT,ILLUSTRATED_BOSNIA,OPTIONS,emptyState,restoreMapState,cleanPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1908map2";
+import {MAP_RECT,BOSNIA,ILLUSTRATED_MAP_RECT,ILLUSTRATED_BOSNIA,OPTIONS,emptyState,restoreMapState,cleanPoint,mapPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1908polish3";
 const artwork=new URL("../assets/ekialdeko-auzia-kontzeptua.png",import.meta.url).href;
+const headerArtwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
 const mapArtwork=new URL("../assets/ww1-bolbora/1908/ekialdeko-auzia-mapa-eu.svg",import.meta.url).href;
 const illustratedMapArtwork=new URL("../assets/ww1-bolbora/1908/ekialdeko-auzia-ilustrazioa.png",import.meta.url).href;
 const W=1648,H=928,NS="http://www.w3.org/2000/svg",KEY="inperialismoa:ww1:bolbora:1908:v1:";
@@ -35,7 +36,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
   const cross=svg("g",{class:"wx-cursor"});cross.append(svg("circle",{r:12,fill:"none",stroke:"#fff4d3","stroke-width":4}),svg("path",{d:"M-19 0H19M0 -19V19",stroke:"#77331f","stroke-width":3}));
   const pin=svg("g",{class:"wx-pin"});pin.append(svg("ellipse",{cx:2,cy:1,rx:11,ry:4,fill:"#432b1e",opacity:".26"}),svg("path",{d:"M0 0L-3 -21L3 -21Z",fill:"#673a23",stroke:"#fff0c1","stroke-width":1}),svg("circle",{cx:0,cy:-23,r:8,fill:"#8f3025",stroke:"#f5dba4","stroke-width":2.5}),svg("circle",{cx:-2.5,cy:-26,r:2.4,fill:"#f1ab80"}));
   ink.append(shape,cross,pin);area.append(ink);maps.push({area,shape,cross,pin});
-  area.addEventListener("click",e=>{if(e.detail===0){choosePoint(cursor);return}const r=area.getBoundingClientRect();choosePoint({x:(e.clientX-r.left)/r.width*896,y:(e.clientY-r.top)/r.height*790})});
+  area.addEventListener("click",e=>{if(e.detail===0){choosePoint(cursor);return}const point=mapPoint(e.clientX,e.clientY,ink.getBoundingClientRect());if(point)choosePoint(point)});
   area.addEventListener("keydown",e=>{if(!loaded||passed)return;const d=e.shiftKey?30:8;const delta={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[e.key];if(delta){e.preventDefault();cursor={x:Math.max(4,Math.min(892,cursor.x+delta[0])),y:Math.max(4,Math.min(786,cursor.y+delta[1]))};render()}});
   return area;
  }
@@ -79,14 +80,15 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
   try{enlarged.src=illustratedMapArtwork;await enlarged.decode();if(enlarged.naturalWidth!==1536||enlarged.naturalHeight!==1024)throw Error("Unexpected map dimensions");mapVersion=2}catch{enlarged.src=mapArtwork;await enlarged.decode()}
   if(!stage.isConnected)return;
   if(mapVersion===2){
-   mapRect=ILLUSTRATED_MAP_RECT;polygon=ILLUSTRATED_BOSNIA;
+   mapRect=ILLUSTRATED_MAP_RECT;polygon=ILLUSTRATED_BOSNIA;mainMap.dataset.wxMapVersion="2";
    box(mainMap,mapRect);mainMap.style.backgroundImage='url("'+illustratedMapArtwork+'")';
    box(zoom,[550,348,38,38]);zoomPaper.style.width="76%";frame.style.aspectRatio="3 / 2";
    enlarged.alt="Ekialdeko Auziaren mapa ilustratua, 1908; Balkanetako estatuak eta inperioak euskaraz";
    for(const {shape} of maps)shape.setAttribute("points",polygon.map(q=>q.join(",")).join(" "));
   }
   ({state,passed}=restoreMapState(saved,mapVersion));if(state.point)cursor={...state.point};if(saved)save();}catch{message="Mapa ezin izan da kargatu.";render();return}
-  try{const printed=paintBosniaSheets(image,enlarged,mapRect);if(printed)stage.insertBefore(printed,overlay)}catch{/* Retain the approved PNG if canvas is unavailable. */}
+  const header=new Image();header.src=headerArtwork;try{await header.decode()}catch{}if(!stage.isConnected)return;
+  try{const printed=paintBosniaSheets(image,enlarged,mapRect,header.naturalWidth?header:null);if(printed)stage.insertBefore(printed,overlay)}catch{/* Retain the approved PNG if canvas is unavailable. */}
   loaded=true;render();overlay.hidden=false;image.hidden=false;
  };
  image.onerror=()=>{if(stage.isConnected){message="1908ko irudia ezin izan da kargatu.";render()}};image.src=artwork;back.focus({preventScroll:true});
