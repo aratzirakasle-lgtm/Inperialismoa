@@ -55,6 +55,10 @@ button{font-family:inherit}
 .flag{display:block;flex:none;object-fit:fill;box-shadow:0 .06cqw .11cqw #4a2d2344;border:.055cqw solid #8a6c494d}
 .country.source .flag{width:31%;height:84%}
 .country.source .name{font-size:1.25cqw}
+.country-tray-cover{background:repeating-linear-gradient(3deg,#3b211819 0 .11cqw,transparent .11cqw .65cqw),linear-gradient(90deg,#4c2b1c,#795035 12%,#563421 50%,#785035 88%,#432719);box-shadow:inset .16cqw 0 .42cqw #29170f99,inset -.16cqw 0 .42cqw #29170f99;border-radius:.2cqw;pointer-events:none}
+.country-tray-empty{pointer-events:auto;display:flex;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(180deg,#392318,#583822 45%,#654329 80%,#372116);border:.12cqw solid #8a6040;border-radius:.23cqw;box-shadow:inset 0 .18cqw .3cqw #24160eaa;color:#d9b78c;font-size:.81cqw;font-style:italic;letter-spacing:.04em}
+.country-tray-empty:hover:not(:disabled),.country-tray-empty.drag-over,.country-tray-empty:focus-visible{outline:.16cqw solid #d5a548;outline-offset:-.1cqw}
+.country-tray-empty:disabled{cursor:default}
 .country.target.filled,.country.fixed.placed-country{background:transparent;border:0;box-shadow:none;border-radius:0;padding:.1cqw .12cqw;gap:.22cqw}
 .country.target .flag,.country.fixed .flag{width:auto;height:56%;max-width:90%;max-height:2.8cqw;margin:0 auto;border:0;border-radius:0;box-shadow:none;background-repeat:no-repeat;flex:none}
 .country.target.filled[data-result="bad"],.country.target.filled[data-result="good"]{outline:none;box-shadow:none}
@@ -228,6 +232,16 @@ function drawFirst(){
  for(const s of ES)targetCard(s,false);
  ORDER1.forEach((id,i)=>sourceCard(E.find(c=>c.id===id),ETRAY[i],false));
 }
+function countryTraySlot(id,i){
+ const coords=CTRAY[i],c=C.find(c=>c.id===id);
+ if(!Object.values(record(2)).includes(id)){sourceCard(c,coords,true);return}
+ // The printed flag is covered by the wooden tray; only an empty recess remains.
+ const empty=btn("country-tray-empty","Hutsik · Itzuli fitxa hona",coords,"s-"+id,()=>{
+  if(selected&&Object.values(record(2)).includes(selected))edit(selected,null);
+ });
+ empty.textContent="—";empty.disabled=passed(2);
+ dropzone(empty,cardId=>edit(cardId,null));
+}
 function drawSecond(){
  // Six Allied positions incl. France: fit four initial positions into the printed row.
  for(const row of [[512,612,368,90],[566,750,290,92],[965,614,289,92],[966,752,288,92]])panel("row-cover",row);
@@ -236,7 +250,9 @@ function drawSecond(){
  const inset=panel("us-inset paper",[550,398,117,43]);inset.append(flag(C.find(c=>c.id==="us")),make("b","","Estatu Batuak"));
  const placed=record(2);
  for(const s of CS)targetCard(s,true);
- ORDER2.forEach((id,i)=>sourceCard(C.find(c=>c.id===id),CTRAY[i],true));
+ // Cover the entire printed tray, including the underlying original cards and their edges.
+ panel("country-tray-cover",[1337,151,295,556]);
+ ORDER2.forEach(countryTraySlot);
  // Neutral map stays neutral; pins reflect only the learner's current assignment.
  const fp=panel("pin allies",[790,381,12,12]);fp.setAttribute("aria-hidden","true");
  for(const s of CS){const c=C.find(i=>i.id===placed[s.id]);if(c?.pin){const n=panel("pin "+(s.group[0]==="a"?"allies":"central"),[...c.pin,12,12]);n.setAttribute("aria-hidden","true")}}
