@@ -15,6 +15,9 @@ try{
  async function select(q,id){
   await page.locator('[data-sarajevo-question="'+q+'"]').click();
   assert.equal(await menu.isVisible(),true);assert.equal(await menu.locator("button").count(),4);
+  assert.deepEqual(await menu.locator(".sj-letter").allTextContents(),["A)","B)","C)","D)"]);
+  await page.waitForFunction(()=>[...document.querySelectorAll(".sj-menu img")].every(i=>i.complete&&i.naturalWidth===384&&i.naturalHeight===336));
+  assert.ok(await menu.locator("button").evaluateAll(nodes=>nodes.every(n=>n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1)));
   const transparent=await menu.locator("img").evaluateAll(images=>images.every(im=>{if(!im.complete||!im.naturalWidth)return false;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;return d.some((v,i)=>i%4===3&&v===0)}));
   if(!transparent){await page.waitForFunction(()=>[...document.querySelectorAll(".sj-menu img")].every(i=>i.complete&&i.naturalWidth));assert.ok(await menu.locator("img").evaluateAll(images=>images.every(im=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);return g.getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v===0)})))}
   await menu.locator('[data-sarajevo-option="'+id+'"]').click();assert.equal(await menu.isVisible(),false);

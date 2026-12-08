@@ -1,4 +1,4 @@
-import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=sarajevo5";
+import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=sarajevoHD";
 import {CARDS,TARGETS,ZONES,getCard,allowed,emptyState,cleanState,location,removeCard,moveCard,isReady,verifyState} from "./ww1-diplomazia-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 const artwork=new URL("../assets/diplomaziaren-artxiboa.png",import.meta.url).href;
