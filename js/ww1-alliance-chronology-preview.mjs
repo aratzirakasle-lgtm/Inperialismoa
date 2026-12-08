@@ -1,4 +1,4 @@
-import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=1908polish3";
+import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=reflection4";
 import {TREATIES,YEARS,SOURCE_ORDER,treaty,emptyState,cleanState,move,remove,ready,verify as check} from "./ww1-alliance-chronology-logic.mjs?v=1";
 import {COUNTRIES,country} from "./ww1-alliance-logic.mjs?v=1";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
