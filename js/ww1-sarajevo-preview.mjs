@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {W,H,QUESTIONS,empty,clean,ready,verify,choose} from "./ww1-sarajevo-logic.mjs?v=1";
 import {illustrationUrl,loadOriginalIllustrations} from "./ww1-sarajevo-illustrations.mjs?v=2";
 // GitHub's uploaded filename literally contains percent signs; encode each percent once.
@@ -10,8 +11,8 @@ function box(n,[x,y,w,h]){Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%
 export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext}={}){
  const key=!preview&&scope?KEY+scope:null;
  let state=empty(),passed=false,loaded=false,failed=false,openId=null,message="";
- try{if(key){const v=JSON.parse(sessionStorage.getItem(key));state=clean(v?.state);passed=v?.passed===true&&verify(state)}}catch{}
- const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
+ try{if(key){const v=JSON.parse(readDraft(key));state=clean(v?.state);passed=v?.passed===true&&verify(state)}}catch{}
+ const save=()=>{try{if(key)writeDraft(key,JSON.stringify({state,passed}))}catch{}};
  const stage=el("div","wa-static-stage wa-crisis-stage sj-stage");
  const art=el("img","sj-art");art.alt="Soldadu baten egunkaria · 5. ariketa · Sarajevoko telegrama";art.draggable=false;
  const canvas=el("canvas","sj-paint");canvas.width=W*2;canvas.height=H*2;canvas.setAttribute("aria-hidden","true");const ctx=canvas.getContext("2d");ctx.scale(2,2);ctx.imageSmoothingQuality="high";
