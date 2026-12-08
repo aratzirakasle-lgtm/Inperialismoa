@@ -27,7 +27,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .slot input[data-correct="true"]{outline:.16cqw solid #487443;outline-offset:.1cqw}
 .date input:disabled,.rank input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .instructions{position:absolute;left:84.65%;top:24.38%;width:14.45%;height:36.55%;z-index:3;display:flex;flex-direction:column;justify-content:space-between;padding:.3cqw .25cqw .12cqw .12cqw;color:#231a13;background:radial-gradient(ellipse at 70% 22%,#ffedcb88,transparent 65%),linear-gradient(105deg,#eed5aa,#f6dfb8 72%,#eed4a7);font-size:1.22cqw;line-height:1.16;text-align:left}
-.instructions ol{display:flex;flex-direction:column;justify-content:space-between;height:100%;list-style:none;padding:0;margin:0}
+.instructions ol{display:flex;flex-direction:column;justify-content:space-between;height:91%;list-style:none;padding:0;margin:0}
 .instructions li{display:grid;grid-template-columns:2.1cqw 1fr;gap:.55cqw;align-items:start;padding:.48cqw .12cqw .63cqw;border-bottom:1px solid #9a7a4d99}
 .instructions li:last-child{border-bottom:0}
 .instructions .step{display:grid;place-items:center;width:1.95cqw;height:1.95cqw;border-radius:50%;background:#8c2924;color:#fff0d7;font-weight:bold;box-shadow:inset 0 0 .1cqw #51211c}
@@ -53,9 +53,9 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 <form class="fields" id="fields" novalidate>
 <section class="instructions" aria-label="Jarraibideak">
 <ol>
-<li><span class="step" aria-hidden="true">1</span><span>Irakurri sei gertakariak. <strong>Idatzi data</strong> bakoitza lauki gorrian.<br><strong class="format">UUUU-HH-EE</strong> (urtea-hila-eguna).</span></li>
-<li><span class="step" aria-hidden="true">2</span><span>Idatzi zirkuluetan <strong>1etik 6ra</strong> bitarteko zenbakiak, gertakariak kronologikoki ordenatuz.</span></li>
-<li><span class="step" aria-hidden="true">3</span><span>Sakatu <strong>EGIAZTATU</strong>. Zuzendu okerrak eta saiatu berriz.</span></li>
+<li><span class="step" aria-hidden="true">1</span><span>Irakurri gertakariak. <strong>Idatzi datak</strong> lauki gorrietan.<br><strong class="format">UUUU-HH-EE</strong><br>(urtea-hila-eguna).</span></li>
+<li><span class="step" aria-hidden="true">2</span><span>Ordenatu gertakariak kronologikoki. Idatzi <strong>1etik 6ra</strong> zirkuluetan.</span></li>
+<li><span class="step" aria-hidden="true">3</span><span>Sakatu <strong>EGIAZTATU</strong> eta zuzendu okerrak.</span></li>
 </ol>
 </section>
 <button class="verify" type="submit" aria-label="Egiaztatu datak eta ordena">EGIAZTATU</button>
