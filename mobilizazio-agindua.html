@@ -99,6 +99,8 @@ button{font-family:inherit}
 </footer>
 <script>
 "use strict";
+function readDraft(key){try{const v=localStorage.getItem(key);if(v!==null)return v}catch{}try{return sessionStorage.getItem(key)}catch{return null}}
+function writeDraft(key,value){try{localStorage.setItem(key,value)}catch{}try{sessionStorage.setItem(key,value)}catch{}}
 // Original PNGs are kept byte-identical; coordinates use the approved 1648 x 928 reference.
 const W=1648,H=928,ASSETS=["","./assets/ww1-m1-e6-01.png","./assets/ww1-m1-e6-02.png","./assets/ww1-m1-e6-03.png"];
 const $=id=>document.getElementById(id);
@@ -156,9 +158,9 @@ function correct(p,v){
  return slotsFor(p).every(s=>p===1?v[s.id]===s.answer:itemsFor(p).find(c=>c.id===v[s.id])?.group===s.group);
 }
 function restore(){
- try{if(!key)return;const v=JSON.parse(sessionStorage.getItem(key));if(!v)return;state.one=normalize(1,v.one);state.two=normalize(2,v.two);state.passed1=v.passed1===true&&correct(1,state.one);state.passed2=state.passed1&&v.passed2===true&&correct(2,state.two);state.phase=v.phase===3&&state.passed2?3:v.phase===2&&state.passed1?2:1}catch{}
+ try{if(!key)return;const v=JSON.parse(readDraft(key));if(!v)return;state.one=normalize(1,v.one);state.two=normalize(2,v.two);state.passed1=v.passed1===true&&correct(1,state.one);state.passed2=state.passed1&&v.passed2===true&&correct(2,state.two);state.phase=v.phase===3&&state.passed2?3:v.phase===2&&state.passed1?2:1}catch{}
 }
-function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify(state))}catch{}}
+function save(){try{if(key)writeDraft(key,JSON.stringify(state))}catch{}}
 function send(action){if(parent!==window)parent.postMessage({type:"ww1-mobilization",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama-kronologia.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
 function pos(el,[x,y,w,h]){Object.assign(el.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return el}
 function make(tag,cls,txt){const n=document.createElement(tag);n.className=cls||"";if(txt!==undefined)n.textContent=txt;return n}
