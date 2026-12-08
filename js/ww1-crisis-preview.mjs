@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-aula-sin-pistas-1";
 const protectorateMap=new URL("../assets/ww1-bolbora/maroko-1912.svg",import.meta.url).href;
 import {PROTECTORATES,PROTECTORATE_LABELS,emptyProtectorates,cleanProtectorates,readyProtectorates,checkProtectorates} from "./ww1-crisis-protectorates.mjs?v=1";
@@ -59,8 +60,8 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  root.setAttribute("aria-label","4. ariketa · 1. oroitzapena · Marokoko gatazka");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),passed=false,loaded=false,message="",dragging=false,openKey=null,openTrigger=null,phase=0,extra=emptyProtectorates(),extraPassed=false;
- try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=cleanState(saved?.state);passed=saved?.passed===true&&check(state);extra=passed?cleanProtectorates(saved?.extra):emptyProtectorates();extraPassed=passed&&saved?.extraPassed===true&&checkProtectorates(extra)}}catch{}
- const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed,extra,extraPassed}))}catch{}};
+ try{if(key){const saved=JSON.parse(readDraft(key));state=cleanState(saved?.state);passed=saved?.passed===true&&check(state);extra=passed?cleanProtectorates(saved?.extra):emptyProtectorates();extraPassed=passed&&saved?.extraPassed===true&&checkProtectorates(extra)}}catch{}
+ const save=()=>{try{if(key)writeDraft(key,JSON.stringify({state,passed,extra,extraPassed}))}catch{}};
  // Replace only the printed instructions, solution card and right-hand answers.
  // The original illustration, portrait, diary, window, map and outer frames stay in place.
  const instruction=element("div","wb-paper wb-instruction");
