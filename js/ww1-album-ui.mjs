@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1-aula-sin-pistas-1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
@@ -33,8 +34,8 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
  bar.append(back,status,reset,next);root.append(stage,bar);host.append(root);
  const scopeKey=!preview&&scope?keyPrefix+scope:null;
  let state=emptyResearch(),selected=null,dragged=null,passed=false,message="",loaded=false,exercise2=false;
- try{if(scopeKey)state=cleanResearch(JSON.parse(sessionStorage.getItem(scopeKey)))}catch{}
- const save=()=>{try{if(scopeKey)sessionStorage.setItem(scopeKey,JSON.stringify(state))}catch{}};
+ try{if(scopeKey){const saved=JSON.parse(readDraft(scopeKey));state=cleanResearch(saved?.state??saved);passed=saved?.passed===true&&verifyResearch(state)}}catch{}
+ const save=()=>{try{if(scopeKey)writeDraft(scopeKey,JSON.stringify({state,passed}))}catch{}};
  const close=()=>{root.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true});onClose?.()};
  function returnToFirst(){exercise2=false;root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true});}
  function openSecond(){if(!loaded||(!passed&&!preview))return;exercise2=true;showDiplomacyPreview(root,{scope,preview,onBack:returnToFirst,onExit:close});}
@@ -75,7 +76,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
    }
   }
   verify.disabled=!loaded||passed||!researchReady(state);verify.classList.toggle("verified",passed);
-  status.textContent=message||(!loaded?"Irudia kargatzen…":preview?"Irakaslearen aurrebista · Hautatu edo arrastatu fitxak.":"Hautatu edo arrastatu fitxak · Berriz sakatu jatorrizko fitxa kentzeko.");
+  status.textContent=message||(passed?"Proba gaindituta.":!loaded?"Irudia kargatzen…":preview?"Irakaslearen aurrebista · Hautatu edo arrastatu fitxak.":"Hautatu edo arrastatu fitxak · Berriz sakatu jatorrizko fitxa kentzeko.");
   status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(kind,id,i){
@@ -89,7 +90,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
   if(!loaded)return;
   if(b.dataset.nextExercise==="2"){openSecond();return}
   if(b.hasAttribute("data-reset")){state=emptyResearch();selected=null;passed=false;message="";save();render();return}
-  if(b.hasAttribute("data-verify")){if(!researchReady(state)||passed)return;passed=verifyResearch(state);selected=null;message=passed?"✓ Proba gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";render();return}
+  if(b.hasAttribute("data-verify")){if(!researchReady(state)||passed)return;passed=verifyResearch(state);selected=null;message=passed?"✓ Proba gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render();return}
   if(passed)return;
   const kind=b.dataset.kind;
   if(b.dataset.source){const id=b.dataset.source;if(state[kind].includes(id)){change(kind,id,-1);return}selected=selected?.kind===kind&&selected.id===id?null:{kind,id};message="";render();return}
