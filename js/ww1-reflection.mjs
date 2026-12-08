@@ -1,98 +1,123 @@
-import {CARDS,ORDER,empty,clean,place,remove,ready,verify} from "./ww1-reflection-logic.mjs";
-const artwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
-const KEY="inperialismoa:ww1:bolbora:reflection:v1:";
+import {W,H,CARDS,ORDER,BANK,SLOTS,empty,clean,place,remove,ready,verify} from "./ww1-reflection-logic.mjs?v=2";
+const artwork=new URL("../assets/azken-hausnarketa-kontzeptua.png",import.meta.url).href;
+const KEY="inperialismoa:ww1:bolbora:reflection:v2:";
+const QUESTION="10. Zer lotura zegoen potentzia tradizionalen, estatu berrien eta hedapen inperialistaren artean?";
+const SENTENCES=["kolonia eta itsasbide nagusiak kontrolatzen zituzten.","beren indarra eta prestigioa handitu nahi zituzten.","Horren ondorioz, … bizkortu zen.","Gainera, … areagotu egin zen.","Azkenean, Europa … bihurtu zen."];
 function el(tag,cls,text){const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n}
-function button(cls,label,fn){const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b}
+function button(cls,label,fn){const b=el("button",cls);b.type="button";b.setAttribute("aria-label",label);b.addEventListener("click",fn);return b}
+function box(n,[x,y,w,h]){Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n}
 export function showReflection(root,{scope=null,preview=false,onBack,onExit}={}){
  const label="4. ariketa · Azken hausnarketa · Jean-en gogoeta";
  const key=!preview&&scope?KEY+scope:null;
- let state=empty(),passed=false,selected=null,message="";
+ let state=empty(),passed=false,selected=null,message="",loaded=false,failed=false,checked=false;
  try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=clean(saved?.state);passed=saved?.passed===true&&verify(state)}}catch{}
  function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}}
  const stage=el("div","wa-static-stage wa-crisis-stage wj-stage");
- const art=el("img","wj-art");art.src=artwork;art.alt="Soldadu baten egunkaria · 1. misioa · 4. ariketa · Europa, bolbora-upela. Jean Moreau trenean.";art.draggable=false;
- const caption=el("aside","wj-portrait-caption");
- caption.append(el("small","","JEAN MOREAU · EGUNKARIA"),el("h3","","Hiru oroitzapen, gogoeta bat"),el("p","","Maroko, Bosnia eta Balkanak… Zer lotura zegoen gertakari horien artean?"));
- const panel=el("section","wj-paper");
- const head=el("header","wj-heading");
- head.append(el("span","wj-kicker","4. AZKEN HAUSNARKETA"),el("h2","","Jean-en gogoeta"));
- const question=el("p","wj-question","10. Zer lotura zegoen potentzia tradizionalen, estatu berrien eta hedapen inperialistaren artean?");
- const directions=el("p","wj-directions","Osatu Jean-en egunkaria. Arrastatu txartela bat hutsune bakoitzera, edo hautatu eta sakatu hutsunea.");
- const journal=el("div","wj-journal");
- journal.append(el("div","wj-date","Jean Moreauren egunkaria"));
- const slots=[];
- function change(id,i){if(passed)return;state=place(state,id,i);selected=null;message="";save();render()}
- function slot(i){
-  const b=button("wj-slot","",()=>{if(passed)return;if(selected){change(selected,i)}else if(state[i]){state=remove(state,i);message="";save();render()}});
-  b.dataset.reflectionSlot=String(i);b.addEventListener("dragover",e=>{if(!passed)e.preventDefault()});
-  b.addEventListener("drop",e=>{e.preventDefault();change(e.dataTransfer?.getData("text/plain"),i)});
-  slots.push(b);return b;
- }
- const p1=el("p","");p1.append(slot(0),document.createTextNode(" beren nagusitasun koloniala mantendu nahi zuten. "));
- const p2=el("p","");p2.append(slot(1),document.createTextNode(", berriz, koloniak eta eragin-eremuak eskuratu nahi zituzten."));
- const p3=el("p","");p3.append(document.createTextNode("Horren ondorioz, "),slot(2),document.createTextNode(", eta Europako tentsioak handitu ziren."));
- journal.append(p1,p2,p3,el("div","wj-signature","Jean"));
- const bank=el("div","wj-bank");bank.setAttribute("role","group");bank.setAttribute("aria-label","Txartelak");
- const cards=ORDER.map(id=>{
-  const b=button("wj-card",CARDS[id],()=>{if(passed||state.includes(id))return;selected=selected===id?null:id;render()});
-  b.dataset.reflectionCard=id;b.draggable=true;
-  b.addEventListener("dragstart",e=>{if(passed||state.includes(id)){e.preventDefault();return}e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move";selected=id;render()});
-  b.addEventListener("dragend",()=>{selected=null;render()});
-  bank.append(b);return [id,b];
- });
- const actions=el("div","wj-actions");
- const check=button("wj-check","Egiaztatu",()=>{if(!ready(state)||passed)return;passed=verify(state);selected=null;message=passed?"✓ Bikain! Jean-en gogoeta osatu duzu.":"Erantzuna ez da zuzena. Berrikusi txartelak eta saiatu berriz.";save();render()});
- check.dataset.reflectionVerify="";
- const reset=button("wj-reset","↺ Berriro hasi",()=>{state=empty();passed=false;selected=null;message="";save();render()});reset.dataset.reflectionReset="";
- actions.append(reset,check);
- const feedback=el("p","wj-feedback");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");
- panel.append(head,question,directions,journal,el("h3","wj-bank-title","TXARTELAK"),bank,actions,feedback);
- const style=el("style","");
- style.textContent=`
- .wj-stage{overflow:hidden;background:#422618;color:#3b2417;font-family:Georgia,"Times New Roman",serif}
- .wj-stage .wj-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
- .wj-stage .wj-portrait-caption{position:absolute;left:1.6%;top:65%;width:36.4%;bottom:3%;padding:1.5cqw 2cqw;background:linear-gradient(125deg,#d9ba84,#f4dfb6 45%,#d1ac76);border:.3cqw double #815127;box-shadow:0 .4cqw 1cqw #25160fcc;color:#56331c}
- .wj-portrait-caption small{font:bold 1cqw Georgia;letter-spacing:.13em;color:#79512f}
- .wj-portrait-caption h3{margin:.65cqw 0;font:bold 1.8cqw/1.1 Georgia}
- .wj-portrait-caption p{font:italic 1.5cqw/1.35 Georgia;margin:.4cqw 0}
- .wj-stage .wj-paper{position:absolute;left:39%;right:1.4%;top:19.2%;bottom:2%;display:flex;flex-direction:column;gap:.45cqw;padding:1.15cqw 1.5cqw .8cqw;overflow:auto;background:radial-gradient(ellipse at center,#f7e6be 0,#e8ca96 70%,#cda46b 100%);border:.45cqw ridge #87552c;box-shadow:inset 0 0 1.4cqw #8a542b55,0 .4cqw 1.1cqw #1d100bbb}
- .wj-heading{text-align:center;border-bottom:1px solid #977244;padding-bottom:.35cqw}
- .wj-kicker{display:block;color:#843c28;font:bold 1.1cqw Georgia;letter-spacing:.13em}
- .wj-heading h2{font:bold 2.45cqw/1.05 Georgia;margin:.12cqw 0}
- .wj-question{font:bold 1.42cqw/1.22 Georgia;margin:0;color:#60331e}
- .wj-directions{font:1.03cqw/1.2 Georgia;margin:0}
- .wj-journal{position:relative;background:repeating-linear-gradient(to bottom,#f6e5bb 0,#f6e5bb 2.35cqw,#c4a577 2.4cqw,#f6e5bb 2.45cqw);padding:.6cqw 1.2cqw .25cqw;border:1px solid #b98e54;border-left:.42cqw double #996134;box-shadow:0 .17cqw .45cqw #6b452a44}
- .wj-journal .wj-date{font:italic bold 1.15cqw Georgia;color:#82502a;margin-bottom:.3cqw}
- .wj-journal p{font:italic 1.39cqw/1.5 Georgia;margin:.25cqw 0}
- .wj-stage .wj-slot{display:inline-block;vertical-align:baseline;min-width:12cqw;min-height:1.95cqw;padding:.15cqw .45cqw;border:1px dashed #956c39;border-radius:.2cqw;background:#e2c89b99;color:#633f24;font:bold 1.24cqw/1.2 Georgia;cursor:pointer;white-space:normal}
- .wj-stage .wj-slot[data-filled=true]{border-style:solid;background:linear-gradient(#f6e1b4,#d6ad70);box-shadow:0 .1cqw .18cqw #57351a55}
- .wj-stage .wj-slot[data-target=true]{outline:2px solid #986a32;outline-offset:1px}
- .wj-signature{text-align:right;font:italic 1.45cqw Georgia;color:#704321}
- .wj-bank-title{font:bold 1.05cqw Georgia;letter-spacing:.12em;margin:.2cqw 0 0;color:#76502b}
- .wj-bank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45cqw}
- .wj-stage .wj-card{position:relative;min-height:2.55cqw;padding:.35cqw .45cqw;border:.18cqw double #906334;border-radius:.24cqw;background:linear-gradient(140deg,#f9e8c0,#dfbc81);box-shadow:0 .15cqw .28cqw #6c492849;color:#472e1c;font:bold 1.04cqw/1.12 Georgia;white-space:normal;cursor:grab}
- .wj-stage .wj-card[aria-pressed=true]{outline:2px solid #824d24;background:#f7d999}
- .wj-stage .wj-card:disabled{opacity:.42;cursor:default}
- .wj-actions{display:flex;justify-content:space-between;gap:.5cqw;margin-top:auto}
- .wj-stage .wj-actions button{border:.2cqw double #926333;border-radius:.25cqw;padding:.35cqw 1.3cqw;font:bold 1.2cqw Georgia;cursor:pointer;background:linear-gradient(#f4dfb5,#d4ad75);color:#4d2e19}
- .wj-stage .wj-actions .wj-check{background:linear-gradient(#9b713a,#63401f);color:#fff3d4}
- .wj-stage .wj-actions button:disabled{opacity:.45;cursor:default}
- .wj-feedback{font:bold 1.03cqw/1.15 Georgia;margin:0;min-height:1.2cqw;text-align:center;color:#733423}
- .wj-feedback[data-passed=true]{color:#35572f}
- .wj-stage button:focus-visible{outline:3px solid #7e4525;outline-offset:2px}
+ const art=el("img","wj-art");art.alt=label+" · "+QUESTION;art.draggable=false;
+ // A single painted surface contains every visible change. The original artwork
+ // remains untouched; transparent native buttons only supply hit regions.
+ const canvas=el("canvas","wj-paint");canvas.width=W*2;canvas.height=H*2;canvas.setAttribute("aria-hidden","true");
+ const ctx=canvas.getContext("2d");ctx.scale(2,2);ctx.imageSmoothingQuality="high";
+ const layer=el("div","wj-layer");
+ const css=el("style","");
+ css.textContent=`
+ .wj-stage{position:relative;overflow:hidden;background:#2d261d;aspect-ratio:1672/941}
+ .wj-stage .wj-art,.wj-stage .wj-paint,.wj-stage .wj-layer{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+ .wj-stage .wj-art,.wj-stage .wj-paint{pointer-events:none;object-fit:fill}
+ .wj-stage .wj-layer{z-index:5}
+ .wj-stage .wj-hit{position:absolute;display:block;appearance:none;margin:0;padding:0;min-width:0;min-height:0;border:0;border-radius:4px;background:transparent;box-shadow:none;color:transparent;cursor:pointer;touch-action:manipulation}
+ .wj-stage .wj-hit[data-reflection-card],.wj-stage .wj-hit[data-reflection-slot]{touch-action:none;cursor:grab}
+ .wj-stage .wj-hit:disabled{cursor:default;opacity:1;background:transparent}
+ .wj-stage .wj-hit:focus-visible{outline:2px solid #fff4cd;outline-offset:2px;box-shadow:0 0 0 4px #764722}
+ .wj-stage .wj-hit:hover:not(:disabled){box-shadow:inset 0 0 0 2px #a2703566}
+ .wj-stage .wj-hit:active:not(:disabled){cursor:grabbing}
+ .wj-stage .wj-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .wj-stage [hidden]{display:none!important}
  `;
+ const question=el("p","wj-sr",QUESTION+" Osatu Jean-en egunkaria, kartelak egokituz.");
+ stage.append(art,canvas,layer,question,css);
+ const status=el("p","wr-status","Irudia kargatzen…");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  const bar=el("footer","wr-toolbar wa-crisis-toolbar");
- const back=button("wa-static-back","← 1912–1913",()=>onBack?.());
- const status=el("p","wr-status","10. galdera · Azken hausnarketa");
- const exit=button("wa-static-back","Operazio gelara",()=>onExit?.());bar.append(back,status,exit);
- function render(){
-  for(let i=0;i<slots.length;i++){const b=slots[i],id=state[i];b.textContent=id?CARDS[id]:"— "+(i+1)+" —";b.dataset.filled=String(!!id);b.dataset.target=String(!!selected);b.setAttribute("aria-label",(i+1)+". hutsunea: "+(id?CARDS[id]:"hutsik"));b.disabled=passed}
-  for(const [id,b] of cards){b.disabled=passed||state.includes(id);b.draggable=!b.disabled;b.setAttribute("aria-pressed",String(selected===id))}
-  check.disabled=passed||!ready(state);
-  feedback.textContent=message||(passed?"✓ Bikain! Jean-en gogoeta osatu duzu.":"");feedback.dataset.passed=String(passed);
-  status.textContent=passed?"✓ Azken hausnarketa gaindituta.":state.filter(Boolean).length+"/3 hutsune beteta";status.classList.toggle("success",passed);
+ const back=button("wa-static-back","Aurreko oroitzapena",()=>onBack?.());back.textContent="← 1912–1913";
+ const exit=button("wa-static-back","Operazio gelara",()=>onExit?.());exit.textContent="Operazio gelara";
+ bar.append(back,status,exit);
+ function crop(src,dst){const sx=art.naturalWidth/W,sy=art.naturalHeight/H;ctx.drawImage(art,src[0]*sx,src[1]*sy,src[2]*sx,src[3]*sy,...dst)}
+ function outline(rect,color,alpha=1){const [x,y,w,h]=rect;ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+2,y+2,w-4,h-4,7);ctx.stroke();ctx.restore()}
+ function paperCard(rect,id){
+  const [x,y,w,h]=rect,c=CARDS[id],r=3;
+  ctx.save();
+  // Chamfered paper edge and warm printed-paper texture sampled from the art.
+  ctx.beginPath();ctx.moveTo(x+r,y+1);ctx.lineTo(x+w-r,y+1);ctx.lineTo(x+w-1,y+r);ctx.lineTo(x+w-1,y+h-r);ctx.lineTo(x+w-r,y+h-1);ctx.lineTo(x+r,y+h-1);ctx.lineTo(x+1,y+h-r);ctx.lineTo(x+1,y+r);ctx.closePath();
+  ctx.shadowColor="#4a301866";ctx.shadowBlur=3;ctx.shadowOffsetY=1;ctx.fillStyle="#eac68b";ctx.fill();ctx.shadowColor="transparent";ctx.clip();
+  crop([1222,418,101,6],[x+1,y+1,w-2,h-2]);
+  const iconW=Math.min(43,Math.round((h-6)*c.icon[2]/c.icon[3]));
+  crop(c.icon,[x+5,y+3,iconW,h-6]);
+  const tx=x+iconW+9,max=w-iconW-14;
+  let size=21;ctx.font="bold "+size+"px Georgia, serif";
+  while(size>14&&ctx.measureText(c.label).width>max){size--;ctx.font="bold "+size+"px Georgia, serif"}
+  ctx.fillStyle="#302317";ctx.textAlign="center";ctx.textBaseline="middle";
+  if(ctx.measureText(c.label).width<=max){ctx.fillText(c.label,tx+max/2,y+h/2+1)}
+  else{
+   const words=c.label.split(" ");let best=[c.label,""],score=Infinity;
+   for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(" "),b=words.slice(i).join(" "),v=Math.max(ctx.measureText(a).width,ctx.measureText(b).width);if(v<score){score=v;best=[a,b]}}
+   ctx.fillText(best[0],tx+max/2,y+h/2-7,max);ctx.fillText(best[1],tx+max/2,y+h/2+8,max);
+  }
+  ctx.restore();outline(rect,"#9f7641");
  }
- stage.append(art,caption,panel,style);root.setAttribute("aria-label",label);root.replaceChildren(stage,bar);
+ function paint(){
+  if(!loaded)return;
+  ctx.clearRect(0,0,W,H);crop([0,0,W,H],[0,0,W,H]);
+  ORDER.forEach((id,i)=>{
+   const rect=BANK[i];crop(CARDS[id].rect,rect);
+   if(state.includes(id)){
+    // Leave the original printed position visible as a subdued card silhouette.
+    ctx.save();ctx.fillStyle="#e8c99a";ctx.globalAlpha=.72;const [x,y,w,h]=rect;ctx.beginPath();ctx.roundRect(x+2,y+2,w-4,h-4,8);ctx.fill();ctx.restore();
+   }
+   if(selected===id&&!state.includes(id))outline(rect,"#89501f");
+  });
+  SLOTS.forEach((rect,i)=>{if(state[i])paperCard(rect,state[i]);if(selected&&!passed&&!state[i])outline(rect,"#a36f36",.75);if(selected&&state[i]===selected)outline(rect,"#89501f")});
+  if(passed){outline([1102,812,285,79],"#53713d");ctx.save();ctx.fillStyle="#426b36";ctx.beginPath();ctx.arc(1366,828,13,0,Math.PI*2);ctx.fill();ctx.font="bold 19px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff4d3";ctx.fillText("✓",1366,828);ctx.restore()}
+ }
+ function change(id,i){if(!loaded||passed||!ORDER.includes(id))return;state=place(state,id,i);selected=null;message="";checked=false;save();render()}
+ function giveBack(id){if(!loaded||passed||!ORDER.includes(id))return;const i=state.indexOf(id);if(i>=0){state=remove(state,i);selected=null;message="";checked=false;save();render()}}
+ function choose(id){if(!loaded||passed)return;selected=selected===id?null:id;render()}
+ const hits=[],slots=[],cards=[];
+ function hit(rect,label,fn){const b=box(button("wj-hit",label,fn),rect);layer.append(b);hits.push(b);return b}
+ function drag(b,id){
+  b.addEventListener("dragstart",e=>{const value=id();if(!loaded||passed||!value){e.preventDefault();return}e.dataTransfer.setData("text/plain",value);e.dataTransfer.effectAllowed="move";
+   const c=CARDS[value],ghost=document.createElement("canvas");ghost.width=180;ghost.height=68;const g=ghost.getContext("2d"),[x,y,w,h]=c.rect;g.drawImage(art,x*art.naturalWidth/W,y*art.naturalHeight/H,w*art.naturalWidth/W,h*art.naturalHeight/H,0,0,180,68);ghost.style.cssText="position:fixed;left:-1000px;top:0";document.body.append(ghost);e.dataTransfer.setDragImage(ghost,90,34);setTimeout(()=>ghost.remove(),0);
+   selected=value;render()});
+  b.addEventListener("dragend",()=>{selected=null;render()});
+  // Touch/pen drag as well as native mouse drag; a short tap remains a click.
+  let start=null;
+  b.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!id()||passed||!loaded)return;start={id:e.pointerId,x:e.clientX,y:e.clientY,value:id(),moved:false};b.setPointerCapture(e.pointerId)});
+  b.addEventListener("pointermove",e=>{if(!start||start.id!==e.pointerId)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>8){start.moved=true;selected=start.value;render()}});
+  b.addEventListener("pointerup",e=>{if(!start||start.id!==e.pointerId)return;const s=start;start=null;if(!s.moved)return;e.preventDefault();const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".wj-hit");if(target?.dataset.reflectionSlot!==undefined)change(s.value,Number(target.dataset.reflectionSlot));else if(target?.dataset.reflectionCard!==undefined)giveBack(s.value);else{selected=null;render()}suppressClick=true;setTimeout(()=>{suppressClick=false},300)});
+  b.addEventListener("pointercancel",()=>{start=null;selected=null;render()});
+ }
+ let suppressClick=false;
+ function drop(b,fn){b.addEventListener("dragover",e=>{if(loaded&&!passed)e.preventDefault()});b.addEventListener("drop",e=>{e.preventDefault();fn(e.dataTransfer?.getData("text/plain"))})}
+ ORDER.forEach((id,i)=>{
+  const b=hit(BANK[i],CARDS[id].label,()=>{if(suppressClick)return;if(state.includes(id)){if(selected)giveBack(selected);else giveBack(id)}else if(selected&&state.includes(selected))giveBack(selected);else choose(id)});
+  b.dataset.reflectionCard=id;drag(b,()=>state.includes(id)?null:id);drop(b,giveBack);cards.push([id,b]);
+ });
+ SLOTS.forEach((rect,i)=>{
+  const b=hit(rect,"",()=>{if(suppressClick||passed)return;if(selected&&selected!==state[i])change(selected,i);else if(state[i])giveBack(state[i])});
+  b.dataset.reflectionSlot=String(i);drag(b,()=>state[i]);drop(b,id=>change(id,i));
+  b.addEventListener("keydown",e=>{if((e.key==="Delete"||e.key==="Backspace")&&state[i]){e.preventDefault();giveBack(state[i])}});slots.push(b);
+ });
+ const check=hit([1103,812,284,80],"Egiaztatu",()=>{if(!ready(state)||passed)return;checked=true;passed=verify(state);selected=null;message=passed?"✓ Bikain! Jean-en gogoeta osatu duzu.":"Erantzuna ez da zuzena. Berrikusi kartelak eta saiatu berriz.";save();render()});check.dataset.reflectionVerify="";
+ const reset=hit([1412,821,222,62],"Berriro hasi",()=>{state=empty();passed=false;checked=false;selected=null;message="";save();render()});reset.dataset.reflectionReset="";
+ function render(){
+  const active=loaded&&!failed;
+  cards.forEach(([id,b])=>{b.disabled=!active||passed;b.draggable=active&&!passed&&!state.includes(id);b.setAttribute("aria-pressed",String(selected===id));b.setAttribute("aria-label",CARDS[id].label+(state.includes(id)?" · erabilita":""))});
+  slots.forEach((b,i)=>{b.disabled=!active||passed;b.draggable=active&&!passed&&!!state[i];b.setAttribute("aria-label",(i+1)+". hutsunea · "+SENTENCES[i]+" · "+(state[i]?CARDS[state[i]].label:"hutsik"))});
+  check.disabled=!active||passed||!ready(state);reset.disabled=!active;
+  status.textContent=failed?"Irudia ezin izan da kargatu.":!loaded?"Irudia kargatzen…":message||(passed?"✓ Azken hausnarketa gaindituta.":state.filter(Boolean).length+"/5 hutsune beteta");
+  status.classList.toggle("success",passed);paint();
+ }
+ root.setAttribute("aria-label",label);root.replaceChildren(stage,bar);
  stage.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();if(selected){selected=null;render()}else onBack?.()}});
- render();back.focus({preventScroll:true});
+ art.addEventListener("load",()=>{loaded=true;render()},{once:true});art.addEventListener("error",()=>{failed=true;render()},{once:true});art.src=artwork;
+ if(art.complete&&art.naturalWidth){loaded=true}render();back.focus({preventScroll:true});
 }
