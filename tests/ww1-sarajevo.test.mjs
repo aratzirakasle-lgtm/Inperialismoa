@@ -4,3 +4,6 @@ test("Combined checking, replacement, incomplete and restored answers",()=>{let 
 
 import {ILLUSTRATIONS,illustrationUrl} from "../js/ww1-sarajevo-illustrations.mjs";
 test("Independent scalable transparent artwork for every option",()=>{for(const q of QUESTIONS)for(const o of q.options)for(const id of o.icons){assert.ok(ILLUSTRATIONS[id]);assert.match(ILLUSTRATIONS[id],/width="384" height="336"/);assert.match(illustrationUrl(id),/^data:image\/svg\+xml/)}assert.equal(Object.keys(ILLUSTRATIONS).length,15)});
+
+import {ORIGINAL_OPTIONS,ORIGINAL_TILE} from "../js/ww1-sarajevo-illustrations.mjs";
+test("All 16 exact generated artwork cells map to their answer IDs",()=>{const ids=QUESTIONS.flatMap(q=>q.options.map(o=>o.id));assert.equal(ORIGINAL_TILE,300);assert.equal(new Set(ORIGINAL_OPTIONS).size,16);assert.deepEqual([...ORIGINAL_OPTIONS].sort(),ids.sort());assert.equal(ORIGINAL_OPTIONS[0],"bikotea");assert.equal(ORIGINAL_OPTIONS[4],"sarajevo");assert.equal(ORIGINAL_OPTIONS[8],"princip");assert.equal(ORIGINAL_OPTIONS[12],"tentsioa")});

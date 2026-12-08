@@ -1,5 +1,5 @@
 import {W,H,QUESTIONS,empty,clean,ready,verify,choose} from "./ww1-sarajevo-logic.mjs?v=1";
-import {illustrationUrl} from "./ww1-sarajevo-illustrations.mjs?v=1";
+import {illustrationUrl,loadOriginalIllustrations} from "./ww1-sarajevo-illustrations.mjs?v=2";
 // GitHub's uploaded filename literally contains percent signs; encode each percent once.
 export const ARTWORK=new URL("../assets/telegrama_sarajevotarra_infografia_historikoa_%25D0%25B8%25D0%25BD%25D1%2582.png",import.meta.url).href;
 const KEY="inperialismoa:ww1:sarajevo:reading:v1:";
@@ -58,7 +58,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
  const exit=button("wa-static-back","Operazio gelara",()=>onExit?.());exit.textContent="Operazio gelara";
  const next=button("wa-static-back wr-next","Telegramen kronologia",()=>{if(loaded&&(passed||preview))onNext?.()});next.textContent="Telegramen kronologia →";next.hidden=true;
  bar.append(back,status,reset,exit,next);
- let texture="";
+ let texture="",originals=new Map(),loading=false;
  function crop(src,dst){const sx=art.naturalWidth/W,sy=art.naturalHeight/H;ctx.drawImage(art,src[0]*sx,src[1]*sy,src[2]*sx,src[3]*sy,...dst)}
  // Retain every original outer frame; cover only the printed, permanently open options.
  function paint(){
@@ -78,7 +78,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
  function prepare(){
   const c=document.createElement("canvas");c.width=180;c.height=90;const g=c.getContext("2d");g.drawImage(art,1122*art.naturalWidth/W,524*art.naturalHeight/H,105*art.naturalWidth/W,19*art.naturalHeight/H,0,0,180,90);texture=c.toDataURL("image/png");
  }
- function iconset(ids){const n=el("span","sj-iconset"+(ids.length>1?" sj-pair":""));n.setAttribute("aria-hidden","true");for(const id of ids){const i=el("img");i.alt="";i.draggable=false;i.src=illustrationUrl(id);n.append(i)}return n}
+ function iconset(option){const original=originals.get(option.id),ids=option.icons;const n=el("span","sj-iconset"+(!original&&ids.length>1?" sj-pair":""));n.setAttribute("aria-hidden","true");for(const src of original?[original]:ids.map(illustrationUrl)){const i=el("img");i.alt="";i.draggable=false;i.src=src;n.append(i)}return n}
  const letter=(q,o)=>String.fromCharCode(65+q.options.indexOf(o))+")";
   const fields=new Map();
  const menu=el("div","sj-menu");menu.hidden=true;menu.id="sj-options";menu.setAttribute("role","group");layer.append(menu);
@@ -88,7 +88,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   if(openId===q.id){closeMenu();return}closeMenu(false);openId=q.id;
   const [x,y,w,h]=q.rect;const mh=336,mw=404;const top=Math.min(y+22,H-mh-18);box(menu,[x+w-mw,top,mw,mh]);menu.style.backgroundImage="url("+texture+")";menu.style.backgroundSize="100% 100%";
   menu.setAttribute("aria-label",q.question);const head=el("div","sj-menu-title","Aukeratu erantzuna…");menu.append(head);
-  for(const o of q.options){const b=button("sj-option",letter(q,o)+" "+o.label,()=>{state=choose(state,q.id,o.id);message="";save();closeMenu();render()});b.dataset.sarajevoOption=o.id;b.setAttribute("aria-pressed",String(state[q.id]===o.id));b.append(el("span","sj-letter",letter(q,o)),iconset(o.icons),el("span","sj-option-label",o.label));menu.append(b)}
+  for(const o of q.options){const b=button("sj-option",letter(q,o)+" "+o.label,()=>{state=choose(state,q.id,o.id);message="";save();closeMenu();render()});b.dataset.sarajevoOption=o.id;b.setAttribute("aria-pressed",String(state[q.id]===o.id));b.append(el("span","sj-letter",letter(q,o)),iconset(o),el("span","sj-option-label",o.label));menu.append(b)}
   menu.hidden=false;fields.get(q.id).b.setAttribute("aria-expanded","true");if(focus)menu.querySelector("button")?.focus({preventScroll:true});
  }
  for(const q of QUESTIONS){
@@ -102,12 +102,12 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
  stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId){e.preventDefault();e.stopPropagation();closeMenu()}});
  function render(){
   const active=loaded&&!failed;
-  for(const q of QUESTIONS){const {b,content}=fields.get(q.id),o=q.options.find(o=>o.id===state[q.id]);b.disabled=!active||passed;b.setAttribute("aria-label",q.question+" · "+(o?o.label:"Aukeratu erantzuna"));content.replaceChildren();if(o){content.append(el("span","sj-letter",letter(q,o)),iconset(o.icons),el("span","sj-option-label",o.label))}else content.append(el("span","sj-placeholder","—"))}
+  for(const q of QUESTIONS){const {b,content}=fields.get(q.id),o=q.options.find(o=>o.id===state[q.id]);b.disabled=!active||passed;b.setAttribute("aria-label",q.question+" · "+(o?o.label:"Aukeratu erantzuna"));content.replaceChildren();if(o){content.append(el("span","sj-letter",letter(q,o)),iconset(o),el("span","sj-option-label",o.label))}else content.append(el("span","sj-placeholder","—"))}
   check.disabled=!active||!ready(state)||passed;reset.disabled=!active;next.hidden=!onNext||!active||(!preview&&!passed);
   status.textContent=failed?"Irudia ezin izan da kargatu.":!loaded?"Irudia kargatzen…":message||(passed?"✓ Sarajevoko albistea gaindituta.":Object.values(state).filter(Boolean).length+"/4 galdera beteta");
   status.classList.toggle("success",passed);paint();
  }
  root.setAttribute("aria-label",LABEL);root.replaceChildren(stage,bar);
- const load=()=>{if(loaded)return;try{prepare();loaded=true;render()}catch(e){failed=true;render();console.error(e)}};
+ const load=async()=>{if(loaded||loading)return;loading=true;try{prepare();try{originals=await loadOriginalIllustrations()}catch{originals=new Map()}stage.dataset.sarajevoIllustrations=originals.size===16?"original":"fallback";loaded=true;render()}catch(e){failed=true;render();console.error(e)}finally{loading=false}};
  art.addEventListener("load",load,{once:true});art.addEventListener("error",()=>{failed=true;render()},{once:true});art.src=ARTWORK;if(art.complete&&art.naturalWidth)load();render();back.focus({preventScroll:true});
 }

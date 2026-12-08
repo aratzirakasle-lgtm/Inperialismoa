@@ -6,17 +6,24 @@ const browser=await chromium.launch({headless:true,channel:process.env.SMOKE_USE
 try{
  const page=await browser.newPage({viewport:{width:1672,height:1000}});
  const errors=[];page.on("pageerror",e=>errors.push(String(e)));
+ // Prefer the actual atlas; use a transparent, deterministic fixture if it has not yet been uploaded.
+ await page.route("**/assets/sarajevo-ilustrazioak.png",async route=>{
+  const response=await route.fetch();
+  if(response.ok()){await route.fulfill({response});return}
+  const circles=Array.from({length:16},(_,i)=>'<circle cx="'+((i%4)*300+150)+'" cy="'+(Math.floor(i/4)*300+150)+'" r="115" fill="hsl('+(i*21)+',70%,45%)"/>').join("");
+  await route.fulfill({status:200,contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200">'+circles+'</svg>'});
+ });
  await page.goto(new URL("sarajevoko-telegrama.html",BASE).href);
  const fields=page.locator("[data-sarajevo-question]"),menu=page.locator(".sj-menu"),check=page.locator("[data-sarajevo-verify]");
  await fields.first().waitFor();await page.waitForFunction(()=>!document.querySelector("[data-sarajevo-question]").disabled);
- assert.equal(await fields.count(),4);assert.equal(await menu.isVisible(),false);assert.equal(await check.isDisabled(),true);
+ assert.equal(await fields.count(),4);assert.equal(await page.locator(".sj-stage").getAttribute("data-sarajevo-illustrations"),"original");assert.equal(await menu.isVisible(),false);assert.equal(await check.isDisabled(),true);
  assert.equal(await page.locator(".sj-art").evaluate(n=>n.naturalWidth),1672);
  await mkdir("test-output",{recursive:true});await page.screenshot({path:"test-output/ww1-sarajevo-start.png"});
  async function select(q,id){
   await page.locator('[data-sarajevo-question="'+q+'"]').click();
   assert.equal(await menu.isVisible(),true);assert.equal(await menu.locator("button").count(),4);
-  assert.deepEqual(await menu.locator(".sj-letter").allTextContents(),["A)","B)","C)","D)"]);
-  await page.waitForFunction(()=>[...document.querySelectorAll(".sj-menu img")].every(i=>i.complete&&i.naturalWidth===384&&i.naturalHeight===336));
+  assert.deepEqual(await menu.locator(".sj-letter").allTextContents(),["A)","B)","C)","D)"]);assert.equal(await menu.locator("img").count(),4);
+  await page.waitForFunction(()=>[...document.querySelectorAll(".sj-menu img")].every(i=>i.complete&&i.naturalWidth===300&&i.naturalHeight===300));
   assert.ok(await menu.locator("button").evaluateAll(nodes=>nodes.every(n=>n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1)));
   const transparent=await menu.locator("img").evaluateAll(images=>images.every(im=>{if(!im.complete||!im.naturalWidth)return false;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;return d.some((v,i)=>i%4===3&&v===0)}));
   if(!transparent){await page.waitForFunction(()=>[...document.querySelectorAll(".sj-menu img")].every(i=>i.complete&&i.naturalWidth));assert.ok(await menu.locator("img").evaluateAll(images=>images.every(im=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);return g.getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v===0)})))}

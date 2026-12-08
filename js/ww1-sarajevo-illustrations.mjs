@@ -54,3 +54,31 @@ const body={
 };
 export const ILLUSTRATIONS=Object.freeze(Object.fromEntries(Object.entries(body).map(([id,b])=>[id,svg(b)])));
 export function illustrationUrl(id){const s=ILLUSTRATIONS[id];if(!s)throw Error("Unknown Sarajevo illustration: "+id);return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)}
+
+
+// Original generated color artwork, normalized into sixteen 300 × 300 RGBA cells.
+// Each cell corresponds to an entire option (including paired portraits).
+export const ORIGINAL_OPTIONS=Object.freeze([
+ "bikotea","enperadorea-sofia","princip-fernando","fernando-jose",
+ "sarajevo","paris","viena","konstantinopla",
+ "princip","eskubeltza","armada","zerbitzua",
+ "tentsioa","ituna","gutxitu","bakea"
+]);
+export const ORIGINAL_TILE=300;
+export const ORIGINAL_ARTWORK=new URL("../assets/sarajevo-ilustrazioak.png",import.meta.url).href;
+export async function loadOriginalIllustrations(){
+ const response=await fetch(ORIGINAL_ARTWORK,{cache:"no-store",signal:AbortSignal.timeout(6000)});
+ if(!response.ok)return new Map();
+ const image=new Image(),url=URL.createObjectURL(await response.blob());
+ try{
+  image.src=url;await image.decode();
+  if(image.naturalWidth!==1200||image.naturalHeight!==1200)throw Error("Sarajevo artwork must be a 1200 x 1200 RGBA atlas");
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=ORIGINAL_TILE;
+  const ctx=canvas.getContext("2d"),options=new Map();
+  ORIGINAL_OPTIONS.forEach((id,index)=>{
+   ctx.clearRect(0,0,ORIGINAL_TILE,ORIGINAL_TILE);
+   ctx.drawImage(image,(index%4)*ORIGINAL_TILE,Math.floor(index/4)*ORIGINAL_TILE,ORIGINAL_TILE,ORIGINAL_TILE,0,0,ORIGINAL_TILE,ORIGINAL_TILE);
+   options.set(id,canvas.toDataURL("image/png"));
+  });return options;
+ }finally{URL.revokeObjectURL(url)}
+}
