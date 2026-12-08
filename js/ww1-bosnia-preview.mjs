@@ -1,4 +1,4 @@
-import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=5";
+import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=6";
 import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1908polish3";
 import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=2";
 import {MAP_RECT,BOSNIA,ILLUSTRATED_MAP_RECT,ILLUSTRATED_BOSNIA,OPTIONS,emptyState,restoreMapState,cleanPoint,mapPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1908polish3";
@@ -23,7 +23,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  const exit=button("wa-static-back","Operazio gelara");exit.textContent="Operazio gelara";exit.addEventListener("click",()=>onExit?.());
  const next=button("wa-static-back wr-next","1912–1913 · Balkanetako Gerrak");next.textContent="1912–1913 →";next.dataset.bosniaNextMemory="1912-1913";next.hidden=true;
  next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;
-  showBalkanPreview(root,{onBack:()=>{root.setAttribute("aria-label","4. ariketa · 2. oroitzapena · Ekialdeko Auzia");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})},onExit});
+  showBalkanPreview(root,{scope,preview,onBack:()=>{root.setAttribute("aria-label","4. ariketa · 2. oroitzapena · Ekialdeko Auzia");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})},onExit});
  });
  bar.append(back,status,reset,exit,next);stage.append(image,overlay);
  root.setAttribute("aria-label","4. ariketa · 2. oroitzapena · Ekialdeko Auzia");root.replaceChildren(stage,bar);
