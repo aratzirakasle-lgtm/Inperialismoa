@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="eu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Fronterako bidean · Lubakien infernua</title>
+<link rel="stylesheet" href="./assets/ww1-mission2-header.css?v=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#211913;color:#f5e4bd;font-family:Georgia,"Times New Roman",serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;gap:6px}
+.stage,.bar{width:min(100vw,calc((100dvh - 64px)*1648/928));flex:none}
+.stage{position:relative;aspect-ratio:1648/928;container-type:inline-size;overflow:hidden;isolation:isolate;background:#35291d}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
+.layer{position:absolute;inset:0;pointer-events:none}.layer>*{position:absolute}.stage:not([data-ready="true"]) .layer{visibility:hidden}
+.paper{color:#39271b;background:radial-gradient(ellipse at 30% 20%,#fff0c966,transparent 65%),repeating-linear-gradient(105deg,#7e501605 0 1px,transparent 1px 5px),linear-gradient(115deg,#ecd0a0,#f6dfb4 65%,#e0bc88);border:.12cqw solid #987343;border-radius:.32cqw;box-shadow:inset 0 0 0 .11cqw #fff1ce,0 .15cqw .35cqw #35211688}
+.ink{color:#38261a}.plain{color:#39271b}
+h2,h3,p{margin:0}
+button{font-family:inherit;cursor:pointer;min-width:0;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible{outline:.2cqw solid #ffdc7f;outline-offset:.1cqw}
+.layer button,.layer [data-interactive]{pointer-events:auto}
+.panel{display:flex;flex-direction:column;gap:.45cqw;padding:.7cqw;font-size:1.04cqw;line-height:1.17}
+.panel h2,.panel h3{color:#762a20;font-size:1.43cqw;text-align:center;border-bottom:1px solid #ae8152;padding-bottom:.35cqw}
+.panel ol{padding-left:1.2em;margin:.1cqw 0}.panel li{margin:.25cqw 0}
+.panel .instruction{font-style:italic;font-size:.98cqw}
+.note{display:flex;align-items:center;justify-content:center;text-align:center;padding:.3cqw;font-size:1.02cqw;font-style:italic;line-height:1.15}
+.card,.slot{font-weight:bold;font-size:1.12cqw;line-height:1.12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2cqw;text-align:center;padding:.32cqw;overflow:hidden}
+.card:hover:not(:disabled),.slot:hover:not(:disabled){filter:brightness(1.05)}
+.card[aria-pressed="true"],.slot[aria-pressed="true"],.drag-over{outline:.19cqw solid #e8ba59;outline-offset:-.11cqw;box-shadow:0 0 .6cqw #ffdb8588}
+.card .symbol,.slot .symbol{font-size:1.4cqw;color:#782b21;line-height:1}
+.card .label,.slot .label{display:block}
+.slot{border:.13cqw dashed #806044;background:linear-gradient(105deg,#f6e1b8,#e8cca0);color:#4b3525;border-radius:.28cqw}
+.slot small{font-size:.76cqw;color:#735238;font-style:italic;font-weight:normal}
+.slot.filled{border-style:solid;border-color:#a17441}
+.slot[data-result="bad"],.statement[data-result="bad"]{outline:.15cqw solid #a52520;outline-offset:-.11cqw}
+.slot[data-result="good"],.statement[data-result="good"]{outline:.15cqw solid #507943;outline-offset:-.11cqw}
+.slot .result,.statement .result{font-size:.85cqw;color:#8f241e;line-height:1}
+.slot[data-result="good"] .result,.statement[data-result="good"] .result{color:#365f35}
+.empty-tray{pointer-events:auto;display:grid;place-items:center;cursor:pointer;background:linear-gradient(#3c291fdd,#65462cdd);color:#e2c99e;border:.12cqw solid #a77f4b;border-radius:.28cqw;font-style:italic;font-size:1cqw}
+.tray{background:linear-gradient(90deg,#51311f,#785133 50%,#4c2c1f);box-shadow:inset 0 .2cqw .5cqw #29190d99;border:.12cqw solid #a1774b;border-radius:.4cqw}
+.verify,.advance{background:linear-gradient(#963b2d,#651c17);color:#fff2d6;border:.15cqw solid #d6af72;border-radius:.35cqw;box-shadow:inset 0 0 0 .11cqw #e3c88a66,0 .18cqw .25cqw #26180f99;font-size:1.3cqw;font-weight:bold}
+.verify:disabled{background:linear-gradient(#586646,#344b2e);border-color:#b9c597}
+.map-label{font-size:1.05cqw;font-weight:bold;color:#382b20;text-align:center;display:grid;place-items:center;text-shadow:0 0 .4cqw #fff4d6,0 0 .3cqw #fff4d6}
+.map-dot{display:grid;place-items:center;font-size:.88cqw;font-weight:bold;color:#43251e;text-shadow:0 0 .35cqw #fbe0ad}
+.map-caption{font-size:.79cqw;line-height:1.1;text-align:center;color:#62482e}
+.links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.links path{fill:none;stroke:#8b2e26;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #fff0c6);stroke-dasharray:12 8}
+.links.valid path{stroke:#416c55;stroke-dasharray:none}.links .actual{stroke:#862923;stroke-dasharray:5 6}
+.evidence{display:flex;flex-direction:column;padding:.24cqw;gap:.15cqw;overflow:hidden}
+.evidence .thumb{width:100%;flex:1;min-height:0;border-radius:.12cqw;display:grid;place-items:center;background-color:#f1ddba}
+.evidence .caption{font-size:.91cqw;font-weight:bold;line-height:1.1;text-align:center}
+.evidence .kind{font-size:.66cqw;font-style:italic;color:#684c33;text-align:center}
+.zoom{color:#6b3924;font-size:1.04cqw;border:1px solid #9a6e43;background:#f3dfb8;border-radius:50%;box-shadow:0 .1cqw .15cqw #50372377}
+.statement{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:.2cqw;border:1px solid #b78b59;background:#f2dcb5;color:#3b271b;border-radius:.25cqw;padding:.38cqw .47cqw;font-size:.98cqw;line-height:1.12}
+.statement .assigned{font-size:.83cqw;color:#762a20;font-weight:bold}.statement .result{margin-left:auto}
+.doc-mini{font-size:.93cqw;text-align:center;line-height:1.15;color:#5f3c28;padding:.28cqw;font-style:italic}
+.diary-page{color:#37271d;font-size:1.34cqw;line-height:1.58;padding:.15cqw .6cqw;text-align:left}
+.diary-page h2{color:#7a2a20;font-size:1.5cqw;line-height:1.1;margin:0 0 .5cqw;border-bottom:1px solid #ae8756;padding-bottom:.28cqw}
+.diary-page p{margin:0 .1cqw .35cqw}
+.blank{display:inline-flex;vertical-align:baseline;align-items:center;justify-content:center;min-width:4.7cqw;max-width:100%;padding:.08cqw .3cqw;border:0;border-bottom:.13cqw dashed #8d5d34;background:#d1ad7450;color:#7a301e;border-radius:.18cqw;font-size:1.17cqw;font-weight:bold;line-height:1.2;cursor:pointer}
+.blank.filled{background:#e8c994a0;border-bottom-style:solid}.blank[data-result="good"]{color:#365f35;border-bottom-color:#365f35}.blank[data-result="bad"]{color:#8f241e;border-bottom-color:#8f241e;outline:.12cqw solid #a52520}
+.wordbank{display:flex;flex-direction:column;gap:.37cqw;font-size:1.15cqw;color:#38271b}
+.wordbank h3{font-size:1.24cqw;color:#77281e;text-align:center}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:.3cqw;min-height:7.2cqw}
+.words button{font-size:1cqw;padding:.38cqw;min-height:1.9cqw}.words .empty-tray{opacity:.55}
+.reflection{color:#472d20;font-style:italic;font-size:1.42cqw;line-height:1.43;padding:.45cqw}
+.stamp{display:grid;place-items:center;color:#943128;border:.26cqw double #943128;border-radius:50%;font-weight:bold;text-align:center;font-size:1.16cqw;transform:rotate(-8deg);animation:stamp .5s ease-out both}
+@keyframes stamp{from{opacity:0;scale:1.2}to{opacity:1;scale:1}}
+.bar{display:flex;align-items:center;gap:7px;min-height:49px;padding:0 7px}.bar button{font:bold 14px Georgia,serif;color:#f7e5c4;background:#462e21;border:1px solid #ad8b59;border-radius:5px;padding:8px 10px;white-space:nowrap}.bar button.next{background:#7d2c24;border-color:#d5b170}
+#status{flex:1;font-size:14px;line-height:1.18;color:#ecd5a9}.success{color:#c3e6a5!important}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#32271f;font-size:1.4rem}
+dialog{max-width:min(780px,90vw);width:720px;color:#39271b;background:#f0d7ae;border:3px double #8e6337;border-radius:10px;padding:20px;box-shadow:0 10px 40px #0008;font-size:17px}
+dialog::backdrop{background:#160f0cbb}dialog h2{margin-bottom:12px;color:#76251c}dialog .large{width:100%;height:min(40vh,280px);background:#dcc29a;border:1px solid #a57c4d;margin-bottom:12px;display:grid;place-items:center}dialog .large svg{width:100%;height:100%}dialog p{margin:8px 0;line-height:1.4}dialog .close{float:right;padding:8px 15px;color:#fff4d9;background:#742b22;border:1px solid #a17b4b;border-radius:4px;font-size:16px}
+[hidden]{display:none!important}
+@media(max-aspect-ratio:1/1){body{align-items:flex-start;justify-content:flex-start}.stage,.bar{width:max(100vw,1120px)}.bar{position:sticky;left:0}}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none}}
+</style></head>
+<body>
+<main id="stage" class="stage" aria-label="1. ariketa · Fronterako bidean">
+<img id="art" class="art" alt="" draggable="false">
+<div id="layer" class="layer"></div>
+<div class="m2-header" data-exercise="1" aria-hidden="true"><div class="m2-progress"></div></div>
+<div class="m2-header-title"><strong>1. Fronterako bidean</strong><span id="subtitle">Schlieffen plana</span></div>
+<p id="loading" role="status">Irudia kargatzen…</p>
+</main>
+<footer class="bar"><button id="back">← Operazio gelara</button><p id="status" role="status" aria-live="polite"></p><button id="reset">↺ Berriro hasi</button><button id="exit">Operazio gelara</button><button id="next" class="next" hidden>Hurrengoa →</button></footer>
+<dialog id="doc" aria-labelledby="doc-title"><h2 id="doc-title"></h2><div id="doc-body"></div><button class="close" id="close-doc">Itxi</button></dialog>
+<script>
+"use strict";
+const W=1648,H=928,A=["./assets/ww1-m2-e1-01.png","./assets/ww1-m2-e1-02.png","./assets/ww1-m2-e1-03.png"];
+const $=id=>document.getElementById(id),layer=$("layer"),stage=$("stage"),art=$("art"),status=$("status"),next=$("next");
+const screens=[0,0,1,2],titles=["Schlieffen plana","Schlieffen plana","Marnerako bidean","Jeanen egunkaria"];
+const sets=[
+ [{id:"bel",label:"Belgikan barrena",symbol:"↙"},{id:"fra",label:"Frantzia 40 egunetan konkistatzea",symbol:"40"},{id:"rus",label:"Errusiari fronte bakarrean erasotzea",symbol:"→"}],
+ [{id:"delay",label:"Alemaniarren atzerapena",symbol:"⌛"},{id:"marne",label:"Marneko gudua",symbol:"✦"},{id:"stop",label:"Alemaniarren aurrerapena geldiaraztea",symbol:"‖"},{id:"bel-res",label:"Belgikaren erresistentzia",symbol:"◆"}],
+ [{id:"taxi",label:"Parisko taxiak"},{id:"troops",label:"Soldaduen garraioa"},{id:"map",label:"Marneko mapa"},{id:"report",label:"Gerrako txostena"}],
+ [{id:"1914",label:"1914"},{id:"belg",label:"Belgikaren"},{id:"tax",label:"Parisko taxiak"},{id:"rus",label:"Errusiaren"},{id:"mar",label:"Marneko"},{id:"40",label:"40"}]
+];
+const answers=[["bel","fra","rus"],["bel-res","delay","marne","stop"],["taxi","troops","map","report"],["40","belg","mar","tax"]];
+const orders=[["rus","bel","fra"],["stop","marne","delay","bel-res"],["map","taxi","report","troops"],["1914","belg","tax","rus","mar","40"]];
+const planSlots=[[740,300,172,78],[690,590,216,86],[1100,263,210,82]];
+const realSlots=[[1381,328,232,61],[1381,415,232,61],[1381,526,232,61],[1381,613,232,61]];
+const claims=["Parisko taxiak erabili zituzten.","Errefortzuko soldaduak frontera eraman zituzten.","Marneko gudua Parisko inguruan gertatu zen.","Frantziarrek alemaniarren aurrerapena geldiarazi zuten."];
+const docs={
+ taxi:{label:"Parisko taxiak",kind:"Irudi berreraikia",crop:[405,169,290,450],description:"Erreparatu 1914ko Pariseko taxiaren itxurari: karrozeria, gurpilak eta bidaiarientzako lekua. Irudia berreraikuntza didaktikoa da; 66. diapositibako argazkietan oinarrituta."},
+ troops:{label:"Soldaduen garraioa",kind:"Irudi berreraikia",crop:[730,295,443,275],description:"Ikusi nola doazen soldaduak ibilgailuen barruan, ekipamendua aldean. Berreraikuntza didaktikoa, 66. diapositibako edukian oinarrituta."},
+ map:{label:"Marneko mapa",kind:"Mapa eskematikoa",description:"Paris eta Marne inguruko eremua kokatzen dituen eskema orientagarria; 64–66. diapositibetako geografian oinarrituta."},
+ report:{label:"Gerrako txostena",kind:"Laburpen didaktikoa",description:"1914ko irailean, frantziarrek alemaniarren aurrerapena geldiarazi zuten Marneko guduan. 65. diapositibako azalpenaren laburpena; ez da jatorrizko agiri militarra."}
+};
+const blankState=()=>({step:0,a:answers.map(a=>a.map(()=>null)),passed:[false,false,false,false]});
+let st=blankState(),step=0,selected=null,feedback=null,loaded=false,key=null,version=0,initialized=false,modalTrigger=null;
+const byId=id=>sets[step].find(c=>c.id===id);
+const correct=(i,a)=>answers[i].every((v,j)=>a[j]===v);
+function restore(){try{const v=JSON.parse(sessionStorage.getItem(key));if(!v)return;const safe=blankState();for(let i=0;i<4;i++){const seen=new Set(),allowed=new Set(sets[i].map(c=>c.id));safe.a[i]=safe.a[i].map((_,j)=>{const x=v.a?.[i]?.[j];if(allowed.has(x)&&!seen.has(x)){seen.add(x);return x}return null});safe.passed[i]=Boolean(v.passed?.[i]&&correct(i,safe.a[i])&&(i===0||safe.passed[i-1]))}safe.step=Math.min(Math.max(0,Number.isInteger(v.step)?v.step:0),safe.passed.findIndex(x=>!x)<0?3:safe.passed.findIndex(x=>!x));st=safe}catch{}}
+function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify(st))}catch{}}
+function send(action){if(parent!==window)parent.postMessage({type:"ww1-m2-e1",action},location.origin);else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
+function pos(n,[x,y,w,h]){Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n}
+function el(tag,cls,txt){const n=document.createElement(tag);n.className=cls||"";if(txt!==undefined)n.textContent=txt;return n}
+function add(tag,cls,r,txt){const n=pos(el(tag,cls,txt),r);layer.append(n);return n}
+function button(cls,r,label,id,fn){const n=r?add("button",cls,r):el("button",cls);n.type="button";n.dataset.key=id;n.setAttribute("aria-label",label);n.title=label;n.addEventListener("click",fn);return n}
+function focus(id){if(id)layer.querySelector('[data-key="'+id+'"]')?.focus({preventScroll:true})}
+function crop(n,p,[x,y,w,h]){n.style.backgroundImage="url("+A[p]+")";n.style.backgroundSize=100*W/w+"% "+100*H/h+"%";n.style.backgroundPosition=100*x/(W-w)+"% "+100*y/(H-h)+"%";n.style.backgroundRepeat="no-repeat"}
+function drop(n,fn){n.addEventListener("dragover",e=>{if(!st.passed[step]){e.preventDefault();n.classList.add("drag-over");e.dataTransfer.dropEffect="move"}});n.addEventListener("dragleave",()=>n.classList.remove("drag-over"));n.addEventListener("drop",e=>{e.preventDefault();n.classList.remove("drag-over");const id=e.dataTransfer.getData("text/plain");if(byId(id))fn(id)})}
+function drag(n,id){n.draggable=!st.passed[step];n.addEventListener("dragstart",e=>{if(st.passed[step]){e.preventDefault();return}selected=id;e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move"});n.addEventListener("dragend",()=>layer.querySelectorAll(".drag-over").forEach(x=>x.classList.remove("drag-over")))}
+function place(id,j){if(st.passed[step]||!byId(id))return;const a=st.a[step],old=a.indexOf(id);if(j!==null&&(j<0||j>=a.length))return;if(old===j){selected=null;feedback=null;render("t"+j);return}const displaced=j===null?null:a[j];if(old>=0)a[old]=displaced||null;if(j!==null)a[j]=id;selected=null;feedback=null;save();render(j===null?"s"+id:"t"+j)}
+function choose(id){if(st.passed[step])return;selected=selected===id?null:id;feedback=null;render("s"+id)}
+function target(j){if(st.passed[step])return;if(selected)place(selected,j);else if(st.a[step][j])place(st.a[step][j],null);else{feedback={text:"Hautatu kartela bat lehenik."};render("t"+j)}}
+function mark(n,j){if(feedback?.results){n.dataset.result=feedback.results[j]?"good":"bad";const r=el("span","result",feedback.results[j]?"✓":"×");n.append(r)}}
+function source(id,r,parentNode=null){
+ const c=byId(id),used=st.a[step].includes(id),cls=used?"empty-tray":"card paper";
+ const n=button(cls,r,used?"Hutsik · itzuli kartela":c.label,"s"+id,()=>{if(used){if(selected&&st.a[step].includes(selected))place(selected,null)}else choose(id)});
+ if(parentNode)parentNode.append(n);
+ n.disabled=st.passed[step];n.setAttribute("aria-pressed",String(!used&&selected===id));
+ if(used)n.textContent="—";else {if(c.symbol)n.append(el("span","symbol",c.symbol));n.append(el("span","label",c.label));drag(n,id)}
+ drop(n,v=>place(v,null));return n;
+}
+function slot(j,r,hint){const id=st.a[step][j],c=byId(id),n=button("slot"+(c?" filled":""),r,hint+" · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.disabled=st.passed[step];n.setAttribute("aria-pressed",String(Boolean(c&&selected===id)));if(c){n.append(el("span","label",c.label));drag(n,id)}else{n.append(el("small","",hint),el("span","label","+"))}drop(n,v=>place(v,j));mark(n,j);return n}
+function panel(r,title,lines){const p=add("section","panel paper",r);p.append(el("h2","",title));const ol=el("ol");for(const line of lines)ol.append(el("li","",line));p.append(ol);return p}
+function verifyButton(r){const b=button("verify",r,st.passed[step]?"Atala gaindituta":"Egiaztatu","verify",verify);b.textContent=st.passed[step]?"✓ GAINDITUTA":"EGIAZTATU";b.disabled=st.passed[step];return b}
+function svg(tag,attrs){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);return n}
+function mapArt(){
+ const coords=[["ALEMANIA",963,391,143,28],["BELGIKA",839,407,112,25],["FRANTZIA",755,515,125,27],["ERRUSIA",1158,379,135,27]];
+ for(const [t,x,y,w,h] of coords)add("span","map-label",[x,y,w,h],t);
+ add("span","map-dot",[771,471,91,22],"● Paris");add("span","map-dot",[850,495,102,22],"● Marne");
+ add("span","paper map-caption",[974,685,335,29],"1914 · Mapa eskematikoa (ez eskalan)");
+ const g=svg("svg",{viewBox:"0 0 1648 928","aria-hidden":"true",class:"links"+(st.passed[0]?" valid":"")});
+ const defs=svg("defs"),m=svg("marker",{id:"arr",markerWidth:"7",markerHeight:"7",refX:"6",refY:"3.5",orient:"auto"});m.append(svg("path",{d:"M0 0L7 3.5L0 7Z",style:"fill:#6b3928;stroke:none;filter:none"}));defs.append(m);g.append(defs);
+ const active=step===0?st.a[0]:answers[0];const paths=["M1015 424 Q961 395 920 423","M910 437 Q855 451 818 494","M1027 439 Q1100 428 1211 403"];
+ active.forEach((v,i)=>{if(v)g.append(svg("path",{d:paths[i],"marker-end":"url(#arr)"}))});
+ if(step===1&&st.passed[1]){g.append(svg("path",{d:"M910 445Q886 475 874 499",class:"actual","marker-end":"url(#arr)"}));g.append(svg("circle",{cx:"874",cy:"499",r:"10",fill:"#923326",stroke:"#f8ddb0","stroke-width":"2"}))}
+ layer.append(g);
+}
+function tray(ids,r){add("div","tray",r);const gap=9,pad=10,w=(r[2]-2*pad-gap*(ids.length-1))/ids.length;ids.forEach((id,i)=>source(id,[r[0]+pad+i*(w+gap),r[1]+8,w,r[3]-16]))}
+function drawPlan(){
+ mapArt();
+ panel([1375,217,240,470],step===0?"Aurreikusitako plana":"Benetan gertatutakoa",step===0?["Aztertu mapa.","Kokatu hiru kartelak: ibilbidea, lehen helburua eta hurrengoa.","Egiaztatu plana."]:["Lotu bi kausa eta haien ondorioak."]);
+ if(step===0){planSlots.forEach((r,j)=>slot(j,r,["Ibilbidea","Lehen helburua","Ondorengo helburua"][j]));add("div","paper note",[1369,516,249,153],"«Zergatik eraso diote Frantziari Belgikan barrena?» — Jean");}
+ else{realSlots.forEach((r,j)=>slot(j,r,j%2===0?"Gertakaria":"Ondorioa"));add("span","map-label",[1432,391,130,23],"↓");add("span","map-label",[1432,590,130,23],"↓");}
+ tray(orders[step],[510,774,821,128]);verifyButton([1367,706,251,56]);
+ if(st.passed[step]&&step===1)add("div","paper note",[650,720,665,42],"Belgikako atzerapena eta Marneko gudua: gerra azkarraren porrota.");
+}
+function miniMap(){const n=el("div","mini-map");n.innerHTML='<svg viewBox="0 0 300 145" xmlns="http://www.w3.org/2000/svg" aria-label="Paris eta Marne, mapa eskematikoa" role="img"><rect width="300" height="145" rx="4" fill="#ecd7ad"/><path d="M5 38Q50 56 70 66T145 78T200 45T295 56" fill="none" stroke="#698a9a" stroke-width="4"/><path d="M8 104Q75 96 118 105T290 81" fill="none" stroke="#ad9468" stroke-width="2"/><ellipse cx="204" cy="79" rx="63" ry="25" fill="#ae6e5744" stroke="#a76b53" stroke-dasharray="4 3"/><circle cx="74" cy="90" r="5" fill="#742b21"/><text x="52" y="115" font-size="15" font-weight="bold" fill="#503421">PARIS</text><text x="177" y="84" font-size="14" font-weight="bold" fill="#503421">MARNE</text><text x="12" y="18" font-size="11" fill="#6a4b30">1914 · Eskema</text></svg>';n.style.width="100%";n.style.height="100%";n.firstChild.style.width="100%";n.firstChild.style.height="100%";return n}
+function evidenceVisual(id,n){const d=docs[id];if(d.crop)crop(n,1,d.crop);else if(id==="map")n.append(miniMap());else n.append(el("div","doc-mini","1914ko iraila · Marneko gudua\nFrantziarrek alemaniarren aurrerapena geldiarazi zuten."))}
+function openDoc(id,trigger){const d=docs[id],b=$("doc-body");modalTrigger=trigger;$("doc-title").textContent=d.label;b.replaceChildren();const large=el("div","large");evidenceVisual(id,large);b.append(large,el("p","",d.kind),el("p","",d.description));$("doc").showModal();$("close-doc").focus()}
+function drawMarne(){
+ panel([1279,176,345,551],"Zer gertatu zen Marnen?",["Ireki dokumentuak (+).","Hautatu froga eta lotu baieztapenarekin."]);
+ const r=[[335,672,250,104],[608,672,244,104],[308,788,278,111],[615,788,278,111]];
+ orders[2].forEach((id,i)=>{const d=docs[id],n=button("evidence paper",r[i],d.label,"s"+id,()=>choose(id));n.setAttribute("aria-pressed",String(selected===id));n.disabled=st.passed[2];const t=el("div","thumb");evidenceVisual(id,t);n.append(t,el("span","caption",d.label),el("span","kind",d.kind));const z=button("zoom",[r[i][0]+r[i][2]-30,r[i][1]+3,26,26],d.label+" handitu","z"+id,()=>openDoc(id,z));z.textContent="+";});
+ claims.forEach((t,j)=>{const c=byId(st.a[2][j]),n=button("statement",[1291,305+j*92,321,84],t+" · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.disabled=st.passed[2];n.append(el("span","",t),el("span","assigned",c?c.label:"Hautatu froga…"));if(c)drag(n,c.id);drop(n,v=>place(v,j));mark(n,j)});
+ add("div","paper note",[1290,755,333,52],"«Zertarako erabiltzen dituzte taxiak?» — Jean");verifyButton([1300,829,313,62]);
+}
+function diaryBlank(j){const id=st.a[3][j],c=byId(id),n=button("blank"+(c?" filled":""),null,(j+1)+". hutsunea · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.textContent=c?c.label:"________";n.disabled=st.passed[3];if(c)drag(n,c.id);drop(n,v=>place(v,j));if(feedback?.results)n.dataset.result=feedback.results[j]?"good":"bad";return n}
+function drawDiary(){
+ const p=add("section","diary-page",[784,486,370,392]);p.append(el("h2","","Jeanen egunkaria · 1914"));
+ const a=el("p");a.append("Alemaniak ",diaryBlank(0)," egunetan konkistatu nahi zuen Frantzia.");p.append(a);
+ const b=el("p");b.append("Hala ere, ",diaryBlank(1)," erresistentziak alemaniarren aurrerapena atzeratu zuen.");p.append(b);
+ const c=el("p");c.append("Frantziarrek ",diaryBlank(2)," guduan geldiarazi zituzten alemaniarrak.");p.append(c);
+ const d=el("p");d.append(diaryBlank(3)," erabili zituzten errefortzuko soldaduak frontera eramateko.");p.append(d);
+ if(st.passed[3]){const right=add("section","reflection",[1197,497,363,282]);right.append(el("h3","","Nire gogoeta"),el("p","","«Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.»"));add("div","stamp",[1265,777,220,89],"1. ARIKETA GAINDITUTA")}
+ else{const bank=add("section","wordbank",[1195,492,355,276]);bank.append(el("h3","","Osatu egunkaria"),el("p","","Hautatu hitzak eta kokatu hutsuneetan. Bi aukera soberan daude."));const g=el("div","words");bank.append(g);orders[3].forEach(id=>source(id,null,g));verifyButton([1207,797,340,65])}
+}
+function verify(){if(!loaded||st.passed[step])return;const a=st.a[step];if(a.some(x=>!x)){feedback={text:"Osatu hutsune guztiak egiaztatu aurretik."};render("verify");return}const results=a.map((v,j)=>v===answers[step][j]),n=results.filter(Boolean).length;st.passed[step]=n===a.length;feedback={results,text:st.passed[step]?["✓ Plana zuzen osatu duzu.","✓ Schlieffen planak porrot egin zuela ulertu duzu.","✓ Dokumentu guztiak zuzen lotu dituzu.","✓ Zorionak! Lehen ariketa gainditu duzu."][step]:n+"/"+a.length+" zuzen. Berrikusi × markatutako erantzunak."};selected=null;save();if(step===3&&st.passed[3])send("complete");render();if(st.passed[step]&&step<3)next.focus({preventScroll:true})}
+function render(k){layer.replaceChildren();if(!loaded)return;step<2?drawPlan():step===2?drawMarne():drawDiary();const count=st.a[step].filter(Boolean).length;status.textContent=feedback?.text||(st.passed[step]?"✓ Atala gaindituta.":selected?byId(selected).label+" · Hautatu hutsunea.":count+"/"+answers[step].length+" erantzun · "+(step===2?"Ireki eta lotu dokumentuak.":"Hautatu edo arrastatu kartela."));status.classList.toggle("success",st.passed[step]);next.hidden=!st.passed[step]||step===3;next.textContent=["Benetan gertatutakoa →","Marnerako bidean →","Jeanen egunkaria →",""][step];$("back").textContent=step===0?"← Operazio gelara":"← Aurreko atala";$("reset").disabled=false;focus(k)}
+function show(i){if(i<0||i>3||i>0&&!st.passed[i-1])return;step=i;st.step=i;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";$("subtitle").textContent=titles[i];stage.setAttribute("aria-label","1. ariketa · "+titles[i]);$("loading").hidden=false;$("loading").textContent="Irudia kargatzen…";next.hidden=true;$("reset").disabled=true;status.textContent="Irudia kargatzen…";save();const v=++version;art.onload=()=>{if(v!==version||loaded)return;loaded=true;stage.dataset.ready="true";$("loading").hidden=true;render()};art.onerror=()=>{if(v!==version)return;$("loading").textContent="Irudia ezin izan da kargatu.";status.textContent="Berrikusi assets karpeta."};art.src=A[screens[i]];if(art.complete&&art.naturalWidth)art.onload()}
+$("back").addEventListener("click",()=>step===0?send("exit"):show(step-1));$("exit").addEventListener("click",()=>send("exit"));next.addEventListener("click",()=>{if(st.passed[step]&&step<3)show(step+1)});
+$("reset").addEventListener("click",()=>{for(let i=step;i<4;i++){st.a[i]=answers[i].map(()=>null);st.passed[i]=false}selected=null;feedback=null;save();render()});
+$("close-doc").addEventListener("click",()=>$("doc").close());$("doc").addEventListener("close",()=>modalTrigger?.focus());stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
+window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-e1-init"||initialized)return;initialized=true;if(!e.data.preview&&typeof e.data.scope==="string"&&e.data.scope){key="inperialismoa:ww1:m2:e1:v1:"+e.data.scope;restore()}show(st.step)});
+if(parent===window){key="inperialismoa:ww1:m2:e1:standalone";restore()}show(st.step);
+</script></body></html>
