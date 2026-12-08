@@ -97,6 +97,39 @@ const STYLE = `
 .world-honor-list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 0}
 .world-honor-list span{opacity:.6;font-size:24px}
 @media(max-width:600px){#world-screen .world-controls{position:fixed;top:4px;right:4px}#world-screen .world-small{font-size:12px;padding:6px 8px}#world-screen .world-hotspot:focus-visible{outline-offset:-2px}}
+
+/* Keep the original soldier portrait and identity; replace the printed awards panel only. */
+#world-screen .jean-archive-patch{position:absolute;left:25.1%;top:49.5%;width:68.1%;height:33.1%;display:flex;align-items:stretch;background:radial-gradient(ellipse at 30% 20%,#ead0a4 0,transparent 70%),radial-gradient(ellipse at 85% 85%,#cda36c 0,transparent 80%),#dfbb88;box-shadow:inset 0 0 1.1cqw #a9783b44;color:#503019;padding:.7cqw 1cqw;isolation:isolate;text-align:left}
+#world-screen .jean-archive-patch::before,#world-screen .honors-album::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.38' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.48'/%3E%3C/svg%3E");background-size:180px;mix-blend-mode:multiply;opacity:.34}
+#world-screen .jean-archive{width:100%;display:flex;flex-direction:column;justify-content:space-between;color:#4e301d;gap:.45cqw}
+#world-screen .jean-archive h3{margin:0;text-align:center;letter-spacing:.08em;font-size:1.55cqw;border-bottom:1px solid #91683c;padding-bottom:.35cqw;color:#713728}
+#world-screen .jean-keepsakes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9cqw}
+#world-screen .jean-keepsakes article{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.24cqw;padding:.45cqw .25cqw;border:1px solid #93704388;border-radius:2px;box-shadow:inset 0 0 .4cqw #9a6b3444;background:#e8c99a55}
+#world-screen .keepsake-icon{font-size:2.5cqw;line-height:1;color:#805234}
+#world-screen .jean-keepsakes strong{font-size:1.25cqw;line-height:1.1}
+#world-screen .jean-keepsakes small{font-size:1.04cqw;font-style:italic;line-height:1.1}
+#world-screen .jean-archive blockquote{margin:.25cqw 0 0;padding:.5cqw 1cqw;border-top:1px solid #91683c;color:#62402a;font-size:1.25cqw;line-height:1.28;font-style:italic}
+#world-screen .jean-archive cite{display:block;text-align:right;font-size:1.03cqw;margin-top:.25cqw}
+#world-screen .soldier-fallback .jean-archive{container-type:inline-size}
+#world-screen .soldier-fallback .jean-archive h3{font-size:clamp(16px,2.4cqw,26px)}
+#world-screen .soldier-fallback .jean-keepsakes strong{font-size:clamp(12px,1.8cqw,20px)}
+#world-screen .soldier-fallback .jean-keepsakes small,#world-screen .soldier-fallback .jean-archive cite{font-size:clamp(11px,1.4cqw,16px)}
+#world-screen .soldier-fallback .jean-archive blockquote{font-size:clamp(14px,2cqw,22px)}
+#world-screen .world-dialog.honors-dialog{width:min(94vw,960px);max-width:94vw}
+#world-screen .honors-album{position:relative;container-type:inline-size;isolation:isolate;padding:4%;border:5px double #815832;border-radius:4px;background:radial-gradient(ellipse at 45% 20%,#efdbb4 0,transparent 75%),#d3ad79;color:#51311e;box-shadow:inset 0 0 26px #8e633e88}
+#world-screen .honors-album header{border-bottom:2px solid #946637;padding-bottom:2%;margin-bottom:3%;color:#65341f}
+#world-screen .honors-album header span{font-size:1.7cqw;letter-spacing:.15em}
+#world-screen .honors-album h3{font-size:4cqw;margin:1% 0;letter-spacing:.08em;color:#752b22}
+#world-screen .honors-album header p{font-size:2.2cqw;margin:0;font-style:italic}
+#world-screen .honors-album .soldier-stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5cqw;min-height:29cqw}
+#world-screen .honors-album .soldier-stamp-slot{padding:1cqw .2cqw;border:1px solid #9a714c77;gap:.9cqw;background:#f4dfb322}
+#world-screen .honors-album .soldier-earned-seal,#world-screen .honors-album .soldier-empty-seal{width:18cqw;height:18cqw}
+#world-screen .honors-album .soldier-empty-seal span{font-size:4cqw}
+#world-screen .honors-album .soldier-mission-label{font-size:2.1cqw}
+#world-screen .honors-album .soldier-pending-text,#world-screen .honors-album .soldier-stamp-slot time{font-size:1.75cqw}
+#world-screen .honors-album .soldier-progress-count{margin:3% auto 1%;padding:1.4% 2%;background:#743b29;color:#f5ddb0;font-size:2.4cqw;font-weight:bold;letter-spacing:.05em}
+#world-screen .honors-album .soldier-caption{color:#654a32;font-size:1.75cqw;opacity:1}
+@media(max-width:600px){#world-screen .honors-album .soldier-stamps{grid-template-columns:repeat(2,minmax(0,1fr))}#world-screen .honors-album .soldier-earned-seal,#world-screen .honors-album .soldier-empty-seal{width:29cqw;height:29cqw}#world-screen .honors-album .soldier-mission-label,#world-screen .honors-album .soldier-pending-text,#world-screen .honors-album .soldier-stamp-slot time{font-size:3cqw}}
 `;
 let host;
 let active=null;
@@ -138,17 +171,23 @@ function showInfo(action){
  if(action==="mission2"&&handlers.warPreview){openMission2();return;}
  const dialog=host.querySelector("dialog");
  const title=dialog.querySelector("h2"),body=dialog.querySelector(".world-dialog-body");
- dialog.classList.toggle("soldier-dialog",action==="helmet");
- if(action==="honors"){title.textContent="OHOREAK";body.innerHTML='<p>0 / 4 misio osatuta</p><div class="world-honor-list" aria-label="Lau ohore lortzeko"><span>♢</span><span>♢</span><span>♢</span><span>♢</span></div><p>Misioak osatutakoan, hemen agertuko dira lortutako ohoreak.</p>'}
+ dialog.classList.toggle("soldier-dialog",action==="helmet"||action==="honors");
+ dialog.classList.toggle("honors-dialog",action==="honors");
+ const personalArchive='<section class="jean-archive" aria-label="Jeanen oroitzapen pertsonalak"><h3>JEANEN OROITZAPENAK</h3><div class="jean-keepsakes"><article><span aria-hidden="true" class="keepsake-icon">✉</span><strong>Reimseko gutuna</strong><small>Etxekoen oroitzapena</small></article><article><span aria-hidden="true" class="keepsake-icon">⚙</span><strong>Tailerreko oroigarria</strong><small>Mekanika-ikaslearen bizitza</small></article><article><span aria-hidden="true" class="keepsake-icon">✎</span><strong>Kanpainako egunkaria</strong><small>Idatzitako bizipenak</small></article></div><blockquote>«Etxetik urrun nago, baina Reims beti daramat gogoan. Egunkari honetan bizitakoa idatziko dut.»<cite>Jean Moreau · 1914ko abuztua</cite></blockquote></section>';
+ if(action==="honors"){
+  title.textContent="OHOREAK · JEAN MOREAU";
+  body.innerHTML='<section class="honors-album"><header><span>FRANTZIA · 1914–1918</span><h3>OHOREEN KOADERNOA</h3><p>Soldadu baten egunkaria</p></header><div class="soldier-stamps" aria-label="Misioen zigilu ofizialak"></div><div class="soldier-progress-count" role="status"></div><p class="soldier-caption"></p></section>';
+  const album=body.querySelector(".honors-album");
+  updateSoldierProgress(body,[],"loading");
+  Promise.resolve().then(()=>handlers.readWarProgress?.()??[]).then(rows=>{if(album.isConnected)updateSoldierProgress(body,rows);}).catch(()=>{if(album.isConnected)updateSoldierProgress(body,[],"error");});
+ }
  else if(action==="helmet"){
   title.textContent="KASKOA · SOLDADUAREN FITXA";
-  body.innerHTML='<div class="soldier-sheet" hidden><img class="soldier-image" alt="Jean Moreauren soldaduaren fitxa: Frantzia, 21 urte, 1914. Misioen benetako aurrerapena behean."><div class="soldier-stamps" aria-label="Misioen zigiluak"></div><div class="soldier-progress-count" role="status"></div></div><section class="soldier-fallback"><h3>Jean Moreau · Soldaduaren fitxa</h3><p>Frantzia · 21 urte · 1914</p><dl><div><dt>Jaioterria</dt><dd>Reims</dd></div><div><dt>Lanbidea</dt><dd>Mekanika-ikaslea</dd></div><div><dt>Erregimentua</dt><dd>47. infanteria-erregimentua</dd></div><div><dt>Mobilizazio-data</dt><dd>1914ko abuztuaren 2a</dd></div><div><dt>Egoera</dt><dd>Mobilizatua</dd></div><div><dt>Altuera</dt><dd>1,74 m</dd></div></dl><h3>Misioen aurrerapena</h3><div class="soldier-stamps" aria-label="Misioen zigiluak"></div><div class="soldier-progress-count" role="status"></div><p class="soldier-load-status" role="status">Fitxaren irudia kargatzen…</p></section><p class="soldier-caption">Fikziozko pertsonaia · Aurrerapena kargatzen…</p>';
+  body.innerHTML='<div class="soldier-sheet" hidden><img class="soldier-image" alt="Jean Moreauren soldaduaren fitxa: Frantzia, 21 urte, 1914."><div class="jean-archive-patch">'+personalArchive+'</div></div><section class="soldier-fallback"><h3>Jean Moreau · Soldaduaren fitxa</h3><p>Frantzia · 21 urte · 1914</p><dl><div><dt>Jaioterria</dt><dd>Reims</dd></div><div><dt>Lanbidea</dt><dd>Mekanika-ikaslea</dd></div><div><dt>Erregimentua</dt><dd>47. infanteria-erregimentua</dd></div><div><dt>Mobilizazio-data</dt><dd>1914ko abuztuaren 2a</dd></div><div><dt>Egoera</dt><dd>Mobilizatua</dd></div><div><dt>Altuera</dt><dd>1,74 m</dd></div></dl>'+personalArchive+'<p class="soldier-load-status" role="status">Fitxaren irudia kargatzen…</p></section><p class="soldier-caption">Fikziozko pertsonaia · Oroitzapen pertsonalak, narraziorako sortuak.</p>';
   const img=body.querySelector(".soldier-image"),sheet=body.querySelector(".soldier-sheet"),fallback=body.querySelector(".soldier-fallback"),status=body.querySelector(".soldier-load-status");
-  updateSoldierProgress(body,[],"loading");
   img.addEventListener("load",()=>{sheet.hidden=false;fallback.hidden=true;},{once:true});
   img.addEventListener("error",()=>{sheet.hidden=true;fallback.hidden=false;status.textContent="Fitxaren irudia ezin izan da kargatu.";},{once:true});
   img.src=asset("soldaduaren_fitxa_militarra.png");
-  Promise.resolve().then(()=>handlers.readWarProgress?.()??[]).then(rows=>{if(sheet.isConnected)updateSoldierProgress(body,rows);}).catch(()=>{if(sheet.isConnected)updateSoldierProgress(body,[],"error");});
  }
  else{title.textContent=action.slice(-1)+". misioa";body.textContent="Misio hau prestatzen ari gara. Oraindik ez dago eskuragarri."}
  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
