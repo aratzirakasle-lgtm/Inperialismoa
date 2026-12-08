@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-aula-sin-pistas-1";
 import {TREATIES,YEARS,SOURCE_ORDER,treaty,emptyState,cleanState,move,remove,ready,verify as check} from "./ww1-alliance-chronology-logic.mjs?v=1";
 import {COUNTRIES,country} from "./ww1-alliance-logic.mjs?v=1";
@@ -77,8 +78,8 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
  root.setAttribute("aria-label","3. ariketa · 2. atala · Aliantzen sorrera");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),selected=null,dragged=null,passed=false,loaded=false,message="",art;
- try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=cleanState(saved?.state);passed=saved?.passed===true&&check(state)}}catch{}
- const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
+ try{if(key){const saved=JSON.parse(readDraft(key));state=cleanState(saved?.state);passed=saved?.passed===true&&check(state)}}catch{}
+ const save=()=>{try{if(key)writeDraft(key,JSON.stringify({state,passed}))}catch{}};
  // Replace the printed map objective, and cover every printed solution.
  const objective=document.createElement("div");objective.className="wc-paper wc-objective";
  objective.textContent="Ordenatu hitzarmenak kronologikoki, bi aliantza-blokeak nola sortu ziren ulertzeko.";
