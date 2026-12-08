@@ -1,5 +1,5 @@
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-aula-sin-pistas-1";
+import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-4b-aula-2";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
 import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=3";
 import {MAP_RECT,createTerritoryPaint} from "./ww1-alliance-paint.mjs?v=1";
