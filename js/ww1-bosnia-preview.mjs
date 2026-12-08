@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-aula-sin-pistas-1";
 import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1908polish3";
 import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=2";
@@ -30,8 +31,8 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),passed=false,loaded=false,message="",cursor={x:448,y:395};
  let saved=null,mapVersion=1,mapRect=MAP_RECT,polygon=BOSNIA;
- try{if(key)saved=JSON.parse(sessionStorage.getItem(key))}catch{}
- const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed,mapVersion}))}catch{}};
+ try{if(key)saved=JSON.parse(readDraft(key))}catch{}
+ const save=()=>{try{if(key)writeDraft(key,JSON.stringify({state,passed,mapVersion}))}catch{}};
  const maps=[];
  function choosePoint(p){if(!loaded||passed||!cleanPoint(p))return;state={...state,point:p};cursor={...p};message="";save();render()}
  function mapSurface(cls){
