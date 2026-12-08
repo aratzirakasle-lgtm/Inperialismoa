@@ -489,7 +489,7 @@ try{
        await source('chain',id).click();await target('chain',i).click();
      }
      await page.locator('.wr-verify').click();
-     assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     assert.match(await page.locator('.wr-status').innerText(),/Berrikusi erantzun guztiak eta saiatu berriro/);
      await target('chrono',0).click();await target('chrono',1).click();
      await page.locator('.wr-verify').click();
      assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
@@ -511,7 +511,7 @@ try{
      await portraits.evaluateAll(async nodes=>{for(const n of nodes){await n.decode();if(n.naturalWidth<50||n.naturalHeight<90)throw Error('Missing transparent portrait')}});
      await page.locator('[data-wd-event="dimisioa"]').click();
      await wdTarget('dates',1).click();await page.locator('[data-wd-event="tronua"]').click();
-     await page.locator('[data-wd-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await page.locator('[data-wd-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Berrikusi erantzun guztiak eta saiatu berriro/);
      await wdTarget('dates',0).click();await page.locator('[data-wd-event="tronua"]').click();
      await page.locator('[data-wd-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
      await page.locator('.wd-toolbar button').first().click();
@@ -546,7 +546,7 @@ try{
      }
      assert.equal(await page.locator('.wa-alliance-target.filled').count(),6);
      assert.equal(await page.locator('.wa-map-connections line').count(),0);
-     await page.locator('[data-wa-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await page.locator('[data-wa-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Berrikusi erantzun guztiak eta saiatu berriro/);
      await waTarget('aliantza',0).click();await waTarget('entente',0).click();
      assert.equal(await paintLayer.getAttribute('data-frantzia'),'entente');
      assert.equal(await paintLayer.getAttribute('data-italia'),'aliantza');
@@ -574,7 +574,7 @@ try{
      }
      assert.equal(await page.locator('.wc-target.filled').count(),6);
      assert.equal(await page.locator('.wc-token .wc-flag-fabric').count(),14);
-     await page.locator('[data-wc-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await page.locator('[data-wc-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Berrikusi erantzun guztiak eta saiatu berriro/);
      await wcTarget(0).click();await wcTarget(1).click();
      await page.locator('[data-wc-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/3. ariketa gaindituta/);
      await page.locator('[data-chronology-back]').click();
@@ -612,7 +612,7 @@ try{
      await page.locator('[data-wb-drag]').dragTo(page.locator('[data-wb-target]'));
      assert.equal(await page.locator('.wb-target.filled').count(),1);
      await page.locator('[data-wb-event="algeciras"]').click();
-     await page.locator('[data-wb-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await page.locator('[data-wb-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Berrikusi erantzun guztiak eta saiatu berriro/);
      await page.locator('[data-wb-choice="actor"]').click();
      await page.locator('[data-wb-option="gilen"]').click();
      assert.equal(await page.locator('.wb-target.filled').count(),0);
@@ -633,7 +633,7 @@ try{
      assert.equal(await page.locator('[data-wb-verify]').isDisabled(),true);
      await page.locator('[data-wb-extra="iparra"][data-wb-extra-answer="frantsesa"]').click();
      await page.locator('[data-wb-extra="hedadura"][data-wb-extra-answer="frantsesa"]').click();
-     await page.locator('[data-wb-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await page.locator('[data-wb-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Berrikusi erantzun guztiak eta saiatu berriro/);
      await page.locator('[data-wb-extra="iparra"][data-wb-extra-answer="espainiarra"]').click();
      await page.locator('[data-wb-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Marokoko oroitzapena gaindituta/);
      assert.equal(await page.locator('.wa-crisis-toolbar .wr-status').count(),1);
@@ -658,7 +658,7 @@ try{
      await wxmap.click({position:{x:wxbounds.width*320/896,y:wxbounds.height*280/790}});
      await page.locator('[data-wx-answer="austria"]').click();
      await page.locator('[data-wx-answer="anexioa"]').click();
-     await page.locator('[data-wx-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Ez da zuzena/);
+     await page.locator('[data-wx-verify]').click();assert.match(await page.locator('.wr-status').innerText(),/Berrikusi erantzun guztiak eta saiatu berriro/);
      const illustrated=await wxmap.getAttribute("data-wx-map-version")==="2";
      await page.locator('[data-wx-zoom]').click();
      const large=page.locator('[data-wx-zoom-map]'),largeBounds=await large.boundingBox();
