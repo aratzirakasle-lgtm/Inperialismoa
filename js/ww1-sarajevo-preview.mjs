@@ -63,7 +63,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   closeMenu(false);
   const frame=el("iframe","sj-chronology-frame");
   frame.title="5. ariketa · Sarajevoko telegrama · 2. atala";
-  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1-aula-sin-pistas-1",import.meta.url).href;
+  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1-4b-aula-2",import.meta.url).href;
   Object.assign(frame.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
   let mobilization=null;
   const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
@@ -71,7 +71,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
    if(mobilization)return;
    mobilization=el("iframe","sj-mobilization-frame");
    mobilization.title="6. ariketa · Mobilizazio-agindua";
-   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1-aula-sin-pistas-1",import.meta.url).href;
+   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1-4b-aula-2",import.meta.url).href;
    Object.assign(mobilization.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
    mobilization.addEventListener("load",()=>mobilization?.contentWindow?.postMessage({type:"ww1-mobilization-init",scope,preview},location.origin),{once:true});
    frame.hidden=true;frame.style.display="none";root.append(mobilization);
