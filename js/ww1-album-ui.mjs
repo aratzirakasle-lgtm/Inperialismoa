@@ -1,5 +1,5 @@
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1-aula-sin-pistas-1";
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1-4b-aula-2";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
 const css=new URL("../assets/ww1-album.css?v=30",import.meta.url).href;
