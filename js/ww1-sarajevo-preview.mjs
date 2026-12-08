@@ -62,13 +62,32 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   closeMenu(false);
   const frame=el("iframe","sj-chronology-frame");
   frame.title="5. ariketa · Sarajevoko telegrama · 2. atala";
-  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=1",import.meta.url).href;
+  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=2",import.meta.url).href;
   Object.assign(frame.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
+  let mobilization=null;
   const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
+  function openMobilization(){
+   if(mobilization)return;
+   mobilization=el("iframe","sj-mobilization-frame");
+   mobilization.title="6. ariketa · Mobilizazio-agindua";
+   mobilization.src=new URL("../mobilizazio-agindua.html?v=1",import.meta.url).href;
+   Object.assign(mobilization.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
+   mobilization.addEventListener("load",()=>mobilization?.contentWindow?.postMessage({type:"ww1-mobilization-init",scope,preview},location.origin),{once:true});
+   frame.hidden=true;frame.style.display="none";root.append(mobilization);
+   root.setAttribute("aria-label","6. ariketa · Mobilizazio-agindua");
+  }
   const receive=e=>{
-   if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data?.type!=="ww1-sarajevo-chronology")return;
-   if(e.data.action==="back"){cleanup();root.setAttribute("aria-label",LABEL);root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}
-   else if(e.data.action==="exit"){cleanup();onExit?.()}
+   if(e.origin!==location.origin)return;
+   if(e.source===frame.contentWindow&&e.data?.type==="ww1-sarajevo-chronology"){
+    if(mobilization)return;
+    if(e.data.action==="back"){cleanup();root.setAttribute("aria-label",LABEL);root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}
+    else if(e.data.action==="exit"){cleanup();onExit?.()}
+    else if(e.data.action==="next")openMobilization();
+   }else if(mobilization&&e.source===mobilization.contentWindow&&e.data?.type==="ww1-mobilization"){
+    if(e.data.action==="back"){mobilization.remove();mobilization=null;frame.hidden=false;frame.style.display="block";root.setAttribute("aria-label","5. ariketa · Sarajevoko telegrama · 2. atala");frame.focus()}
+    else if(e.data.action==="exit"){cleanup();onExit?.()}
+    // Official mission completions require a trusted server evaluator; do not write from the browser.
+   }
   };
   const observer=new MutationObserver(()=>{if(!frame.isConnected)cleanup()});
   frame.addEventListener("load",()=>frame.contentWindow?.postMessage({type:"ww1-sarajevo-chronology-init",scope,preview},location.origin),{once:true});
