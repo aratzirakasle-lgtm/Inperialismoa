@@ -17,7 +17,7 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
  const head=el("header","wj-heading");
  head.append(el("span","wj-kicker","4. AZKEN HAUSNARKETA"),el("h2","","Jean-en gogoeta"));
  const question=el("p","wj-question","10. Zer lotura zegoen potentzia tradizionalen, estatu berrien eta hedapen inperialistaren artean?");
- const directions=el("p","wj-directions","Osatu Jean-en egunkaria. Arrastatu cartela bat hutsune bakoitzera, edo hautatu eta sakatu hutsunea.");
+ const directions=el("p","wj-directions","Osatu Jean-en egunkaria. Arrastatu txartela bat hutsune bakoitzera, edo hautatu eta sakatu hutsunea.");
  const journal=el("div","wj-journal");
  journal.append(el("div","wj-date","Jean Moreauren egunkaria"));
  const slots=[];
@@ -32,7 +32,7 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
  const p2=el("p","");p2.append(slot(1),document.createTextNode(", berriz, koloniak eta eragin-eremuak eskuratu nahi zituzten."));
  const p3=el("p","");p3.append(document.createTextNode("Horren ondorioz, "),slot(2),document.createTextNode(", eta Europako tentsioak handitu ziren."));
  journal.append(p1,p2,p3,el("div","wj-signature","Jean"));
- const bank=el("div","wj-bank");bank.setAttribute("role","group");bank.setAttribute("aria-label","Cartelak");
+ const bank=el("div","wj-bank");bank.setAttribute("role","group");bank.setAttribute("aria-label","Txartelak");
  const cards=ORDER.map(id=>{
   const b=button("wj-card",CARDS[id],()=>{if(passed||state.includes(id))return;selected=selected===id?null:id;render()});
   b.dataset.reflectionCard=id;b.draggable=true;
@@ -41,12 +41,12 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
   bank.append(b);return [id,b];
  });
  const actions=el("div","wj-actions");
- const check=button("wj-check","Egiaztatu",()=>{if(!ready(state)||passed)return;passed=verify(state);selected=null;message=passed?"✓ Bikain! Jean-en gogoeta osatu duzu.":"Erantzuna ez da zuzena. Berrikusi cartelak eta saiatu berriz.";save();render()});
+ const check=button("wj-check","Egiaztatu",()=>{if(!ready(state)||passed)return;passed=verify(state);selected=null;message=passed?"✓ Bikain! Jean-en gogoeta osatu duzu.":"Erantzuna ez da zuzena. Berrikusi txartelak eta saiatu berriz.";save();render()});
  check.dataset.reflectionVerify="";
  const reset=button("wj-reset","↺ Berriro hasi",()=>{state=empty();passed=false;selected=null;message="";save();render()});reset.dataset.reflectionReset="";
  actions.append(reset,check);
  const feedback=el("p","wj-feedback");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");
- panel.append(head,question,directions,journal,el("h3","wj-bank-title","CARTELAK"),bank,actions,feedback);
+ panel.append(head,question,directions,journal,el("h3","wj-bank-title","TXARTELAK"),bank,actions,feedback);
  const style=el("style","");
  style.textContent=`
  .wj-stage{overflow:hidden;background:#422618;color:#3b2417;font-family:Georgia,"Times New Roman",serif}
