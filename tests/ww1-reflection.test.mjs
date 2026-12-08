@@ -1,24 +1,4 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import {CARDS,ORDER,ANSWER,empty,clean,place,remove,ready,verify} from "../js/ww1-reflection-logic.mjs";
-test("Question 10 requires all three historical relationships",()=>{
- assert.equal(ORDER.length,6);assert.equal(new Set(ORDER).size,6);
- assert.ok(ORDER.every(id=>CARDS[id]));
- assert.equal(ready(empty()),false);assert.equal(verify(empty()),false);
- assert.equal(ready(ANSWER),true);assert.equal(verify(ANSWER),true);
- assert.equal(verify(["berriak","tradizionalak","gatazka"]),false);
- assert.equal(verify(["tradizionalak","berriak","bakea"]),false);
-});
-test("Invalid and duplicate cards cannot be restored",()=>{
- assert.deepEqual(clean(["tradizionalak","tradizionalak","invalid"]),["tradizionalak",null,null]);
- assert.deepEqual(clean(null),empty());
- assert.equal(ready(["tradizionalak","tradizionalak","gatazka"]),false);
-});
-test("Cards can be placed, replaced and removed",()=>{
- let s=place(empty(),"bakea",2);s=place(s,"tradizionalak",0);s=place(s,"berriak",1);
- assert.equal(ready(s),true);assert.equal(verify(s),false);
- s=place(s,"gatazka",2);assert.equal(verify(s),true);
- s=remove(s,1);assert.equal(ready(s),false);
- assert.deepEqual(place(s,"unknown",1),s);
- assert.deepEqual(place(s,"berriak",3),s);
-});
+import test from "node:test";import assert from "node:assert/strict";
+import {W,H,CARDS,ORDER,BANK,SLOTS,ANSWER,empty,clean,place,remove,ready,verify} from "../js/ww1-reflection-logic.mjs";
+test("Eight printed cards and five printed slots",()=>{assert.equal(ORDER.length,8);assert.equal(new Set(ORDER).size,8);assert.equal(SLOTS.length,5);assert.equal(BANK.length,8);assert.ok(ORDER.every(id=>CARDS[id]));for(const [x,y,w,h] of [...BANK,...SLOTS])assert.ok(x>=0&&y>=0&&x+w<=W&&y+h<=H);assert.notDeepEqual(ORDER.slice(0,5),ANSWER);assert.equal(verify(ANSWER),true);assert.equal(verify(empty()),false);assert.equal(verify([...ANSWER.slice(0,4),"bakea"]),false)});
+test("Complete, swap, remove, restore without duplicate cards",()=>{let s=empty();ANSWER.forEach((id,i)=>s=place(s,id,i));assert.equal(ready(s),true);assert.equal(verify(s),true);s=place(s,"berriak",0);assert.equal(s[1],"tradizionalak");assert.equal(verify(s),false);s=place(s,"tradizionalak",0);assert.equal(verify(s),true);s=remove(s,4);assert.equal(ready(s),false);assert.deepEqual(clean(["berriak","berriak","invalid"]),["berriak",null,null,null,null]);assert.deepEqual(place(s,"unknown",1),s);assert.deepEqual(place(s,"berriak",5),s)});
