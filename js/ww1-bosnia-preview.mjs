@@ -69,7 +69,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  });
  const verify=button("wr-verify wx-verify","Erantzuna egiaztatu");verify.dataset.wxVerify="";overlay.append(box(verify,[1280,750,350,113]));
  overlay.append(dialog);
- verify.addEventListener("click",()=>{if(!loaded||passed||!ready(state))return;passed=check(state,polygon);message=passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":"Ez da zuzena. Aztertu mapa eta berrikusi erantzunak.";save();render()});
+ verify.addEventListener("click",()=>{if(!loaded||passed||!ready(state))return;passed=check(state,polygon);message=passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render()});
  reset.addEventListener("click",()=>{state=emptyState();passed=false;message="";cursor={x:448,y:395};save();render()});
  function render(){
   for(const {area,shape,cross,pin} of maps){area.disabled=!loaded||passed;area.setAttribute("aria-pressed",String(!!state.point));shape.style.display=passed?"":"none";cross.setAttribute("transform","translate("+cursor.x+" "+cursor.y+")");pin.style.display=state.point?"":"none";if(state.point)pin.setAttribute("transform","translate("+state.point.x+" "+state.point.y+")")}
