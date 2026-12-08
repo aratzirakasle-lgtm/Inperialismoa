@@ -21,6 +21,9 @@ button{font-family:inherit}
 .source,.target,.verify,.final-action{pointer-events:auto;cursor:pointer;margin:0;padding:0;min-width:0;min-height:0;touch-action:manipulation}
 .source{display:flex;align-items:center;text-align:left;overflow:hidden;gap:.45cqw;padding:.24cqw .36cqw}
 .source .vignette{height:94%;width:43%;flex:none;border:.07cqw solid #987248;border-radius:.12cqw}
+.source.event-source{padding:0;border:0;border-radius:.13cqw;box-shadow:none;background-color:#ead0a1;background-origin:border-box;background-clip:border-box}
+.source.event-source[data-used="true"]{opacity:1;filter:saturate(.6)}
+.source.event-source[data-used="true"]::after{background:#e8d2a9;border-radius:50%;right:.28cqw;top:.19cqw;width:1.12cqw;height:1.12cqw;text-align:center;line-height:1.12cqw}
 .source .name{flex:1;min-width:0;font-size:1.28cqw;font-weight:bold;font-style:italic;line-height:1.08;overflow-wrap:normal}
 .source.long .name{font-size:1.10cqw;line-height:1.05}
 .source[data-used="true"]{filter:saturate(.58);opacity:.84}
@@ -32,7 +35,11 @@ button{font-family:inherit}
 .target .clue{font-size:.77cqw;font-style:italic;color:#67462a;line-height:1;display:block}
 .target .answer{font-size:1.03cqw;font-weight:bold;line-height:1.03;display:block}
 .target .empty{color:#89633c;font-size:.95cqw;font-weight:bold}
-.target.filled:not(.country) .clue{display:none}
+.target.event.filled{flex-direction:row;align-items:stretch;justify-content:center;gap:.18cqw;padding:.11cqw .15cqw;background:linear-gradient(115deg,#f3ddb5,#e8ca98);border-radius:.32cqw}
+.target.event.filled .vignette{display:block;width:45%;height:100%;flex:none;border:0;border-radius:.12cqw}
+.target.event.filled .answer{align-self:center;flex:1;min-width:0;font-size:.81cqw;line-height:1.08;overflow-wrap:normal;hyphens:manual}
+.target.event.filled.compact .answer{font-size:.70cqw}
+.target.event.filled.compact .vignette{width:39%}
 .target.filled{border-style:solid;border-color:#946a3b;box-shadow:inset 0 0 0 .1cqw #fff0c9}
 .target[data-result="bad"]{outline:.18cqw solid #b12d25;outline-offset:.06cqw}
 .target[data-result="good"]{outline:.18cqw solid #4d7844;outline-offset:.06cqw}
@@ -48,7 +55,12 @@ button{font-family:inherit}
 .flag{display:block;flex:none;object-fit:fill;box-shadow:0 .06cqw .11cqw #4a2d2344;border:.055cqw solid #8a6c494d}
 .country.source .flag{width:31%;height:84%}
 .country.source .name{font-size:1.25cqw}
-.country.target .flag,.country.fixed .flag{width:54%;height:50%;max-height:2.55cqw;margin:0 auto}
+.country.target.filled,.country.fixed.placed-country{background:transparent;border:0;box-shadow:none;border-radius:0;padding:.1cqw .12cqw;gap:.22cqw}
+.country.target .flag,.country.fixed .flag{width:auto;height:56%;max-width:90%;max-height:2.8cqw;margin:0 auto;border:0;border-radius:0;box-shadow:none;background-repeat:no-repeat;flex:none}
+.country.target.filled[data-result="bad"],.country.target.filled[data-result="good"]{outline:none;box-shadow:none}
+.country.target.filled[data-result="bad"] .answer{color:#8f241e;text-decoration:underline;text-decoration-thickness:.12cqw;text-underline-offset:.14cqw}
+.country.target.filled[data-result="good"] .answer{color:#345d32;text-decoration:underline;text-decoration-thickness:.12cqw;text-underline-offset:.14cqw}
+.country.target.filled:focus-visible,.country.target.filled[aria-pressed="true"],.country.target.filled.drag-over{outline:.16cqw solid #d5a548;outline-offset:-.1cqw}
 .country.target .answer,.country.fixed .answer{font-size:.86cqw;font-weight:bold;line-height:1.03;max-width:100%;overflow-wrap:normal}
 .country.target .empty{font-size:1.25cqw;opacity:.65}
 .country.fixed{display:flex;flex-direction:column;justify-content:center;gap:.15cqw}
@@ -93,11 +105,11 @@ const W=1648,H=928,ASSETS=["","./assets/ww1-m1-e6-01.png","./assets/ww1-m1-e6-02
 const $=id=>document.getElementById(id);
 const stage=$("stage"),art=$("art"),layer=$("layer"),status=$("status"),loading=$("loading"),next=$("next"),reset=$("reset");
 const E=[
- {id:"de-mob",label:"Alemaniar mobilizazioa",short:"Alemaniar mobilizazioa",crop:[1334,190,135,94]},
- {id:"ult",label:"Alemaniar ultimatuma Errusiari eta Frantziari",short:"Alemaniar ultimatuma",crop:[1330,307,138,105]},
- {id:"fr-mob",label:"Frantziar mobilizazioa",short:"Frantziar mobilizazioa",crop:[1330,438,135,95]},
- {id:"be-inv",label:"Belgikako inbasioa",short:"Belgikako inbasioa",crop:[1330,555,137,80]},
- {id:"uk-war",label:"Erresuma Batuak Alemaniari gerra deklaratu zion",short:"Gerra deklarazioa",crop:[1327,661,137,100]}
+ {id:"de-mob",label:"Alemaniar mobilizazioa",short:"Alemaniar mobilizazioa",crop:[1339,215,132,65],card:[1327,180,304,111]},
+ {id:"ult",label:"Alemaniar ultimatuma Errusiari eta Frantziari",short:"Alemaniar ultimatuma",crop:[1337,326,130,88],card:[1325,298,305,124]},
+ {id:"fr-mob",label:"Frantziar mobilizazioa",short:"Frantziar mobilizazioa",crop:[1335,455,132,75],card:[1322,427,306,112]},
+ {id:"be-inv",label:"Belgikako inbasioa",short:"Belgikako inbasioa",crop:[1330,575,140,62],card:[1319,545,308,100]},
+ {id:"uk-war",label:"Erresuma Batuak Alemaniari gerra deklaratu zion",short:"Gerra deklarazioa",crop:[1328,681,141,83],card:[1317,650,309,124]}
 ];
 const ES=[
  {id:"uk",label:"Erresuma Batua → Alemania",clue:"Belgikaren neutraltasuna",rect:[366,522,146,49],answer:"uk-war"},
@@ -106,7 +118,7 @@ const ES=[
  {id:"de",label:"Alemaniaren erabaki militarra",clue:"Alemania",rect:[682,570,167,68],answer:"de-mob"},
  {id:"ru",label:"Alemania → Errusia eta Frantzia",clue:"Errusia / Frantzia",rect:[1019,502,176,66],answer:"ult"}
 ];
-const ETRAY=[[1330,184,295,105],[1327,304,298,115],[1325,433,300,104],[1324,549,300,92],[1322,656,303,110]];
+const ETRAY=E.map(c=>c.card);
 const C=[
  {id:"fr",label:"Frantzia",group:"ai",flag:[548,621,66,40]},
  {id:"ru",label:"Errusia",group:"ai",flag:[1386,167,65,41],pin:[1153,268]},
@@ -161,7 +173,7 @@ function flagSvg(id){
  if(id==="us"){let lines="",stars="";for(let i=0;i<13;i++)lines+='<rect x="0" y="'+i*40/13+'" width="76" height="'+40/13+'" fill="'+(i%2?"#f4ead6":"#a83236")+'"/>';for(let r=0;r<6;r++)for(let c=0;c<8;c++){const x=2+c*3.35,y=1.9+r*3.15,pts=Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,d=i%2?.34:.81;return (x+Math.cos(a)*d).toFixed(2)+','+(y+Math.sin(a)*d).toFixed(2)}).join(' ');stars+='<polygon points="'+pts+'" fill="#f4ead6"/>'}return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 40">'+lines+'<rect width="29.5" height="'+40*7/13+'" fill="#28436a"/>'+stars+'</svg>'}
  return null;
 }
-function flag(c){const n=make("span","flag");n.setAttribute("aria-hidden","true");const svg=flagSvg(c.id);if(svg){n.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';n.style.backgroundSize="100% 100%"}else crop(n,2,c.flag);return n}
+function flag(c){const n=make("span","flag");n.setAttribute("aria-hidden","true");const svg=flagSvg(c.id);n.style.aspectRatio=c.id==="us"?"76 / 40":c.id==="de"?"60 / 40":c.flag[2]+" / "+c.flag[3];if(svg){n.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';n.style.backgroundSize="100% 100%"}else crop(n,2,c.flag);return n}
 function eventPicture(c){const n=make("span","vignette");n.setAttribute("aria-hidden","true");crop(n,1,c.crop);return n}
 function currentItem(id){return itemsFor(phase).find(i=>i.id===id)}
 function focus(k){if(k)layer.querySelector('[data-key="'+k+'"]')?.focus({preventScroll:true})}
@@ -195,17 +207,17 @@ function dropzone(n,fn){
 }
 function sourceCard(c,coords,country){
  const used=Object.values(record(phase)).includes(c.id);
- const n=btn("source paper"+(country?" country":c.label.length>30?" long":""),c.label+(used?" · kokatuta":""),coords,"s-"+c.id,()=>pick(c.id));
+ const n=btn(country?"source paper country":"source event-source",c.label+(used?" · kokatuta":""),coords,"s-"+c.id,()=>pick(c.id));
  n.dataset.used=String(used);n.setAttribute("aria-pressed",String(selected===c.id));n.disabled=passed(phase);
- n.append(country?flag(c):eventPicture(c),make("span","name",c.label));
+ if(country)n.append(flag(c),make("span","name",c.label));else crop(n,1,c.card);
  draggable(n,c.id);dropzone(n,id=>edit(id,null));return n;
 }
 function targetCard(s,country){
  const id=record(phase)[s.id],c=currentItem(id),name=country?GROUPS[s.group]:s.label;
- const n=btn("target"+(country?" country":"")+(c?" filled":""),name+" · "+(c?c.label:"Hutsik"),s.rect,"t-"+s.id,()=>targetClick(s));
+ const n=btn("target"+(country?" country":" event")+(c?" filled":"")+(!country&&s.rect[2]<=120?" compact":""),name+" · "+(c?c.label:"Hutsik"),s.rect,"t-"+s.id,()=>targetClick(s));
  n.disabled=passed(phase);n.setAttribute("aria-pressed",String(Boolean(c&&selected===id)));
  if(country){if(c)n.append(flag(c),make("span","answer",c.label));else n.append(make("span","empty","+"))}
- else {n.append(make("span","clue",s.clue));n.append(make("span",c?"answer":"empty",c?c.short:"—"))}
+ else if(c){n.append(eventPicture(c),make("span","answer",c.short))}else{n.append(make("span","clue",s.clue),make("span","empty","—"))}
  if(c)draggable(n,c.id);dropzone(n,id=>edit(id,s.id));
  if(feedback?.results&&id)n.dataset.result=feedback.results[s.id]?"good":"bad";
 }
@@ -218,8 +230,8 @@ function drawFirst(){
 }
 function drawSecond(){
  // Six Allied positions incl. France: fit four initial positions into the printed row.
- panel("row-cover",[515,614,365,85]);
- const fr=C.find(c=>c.id==="fr"),f=panel("country fixed paper",[518,620,87,73]);
+ for(const row of [[512,612,368,90],[566,750,290,92],[965,614,289,92],[966,752,288,92]])panel("row-cover",row);
+ const fr=C.find(c=>c.id==="fr"),f=panel("country fixed placed-country",[518,620,87,73]);
  f.append(flag(fr),make("span","answer","Frantzia"));f.setAttribute("aria-label","Frantzia · aurrez kokatuta");
  const inset=panel("us-inset paper",[550,398,117,43]);inset.append(flag(C.find(c=>c.id==="us")),make("b","","Estatu Batuak"));
  const placed=record(2);
