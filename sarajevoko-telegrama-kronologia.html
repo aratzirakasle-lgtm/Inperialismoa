@@ -41,6 +41,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .toolbar button:focus-visible{outline:2px solid #f5d399;outline-offset:2px}
 .status{flex:1;font-size:14px;line-height:1.2;margin:0;color:#ead2a4}
 .status.success{color:#bce19f}
+#next-exercise{background:#742b24;border-color:#d0aa67}
 .loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2rem;color:#f1d8ae;font-size:clamp(16px,2.1cqw,26px)}
 [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){body{align-items:flex-start;justify-content:flex-start}.stage,.toolbar{width:max(100vw,1000px)}.toolbar{position:sticky;left:0;min-height:52px}}
@@ -66,6 +67,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 <p id="status" class="status" role="status" aria-live="polite">Idatzi 6 datak eta 6 zenbakiak.</p>
 <button id="reset" type="button">↺ Berriro hasi</button>
 <button id="exit" type="button">Operazio gelara</button>
+<button id="next-exercise" type="button" hidden>6. ariketa →</button>
 </footer>
 <script>
 "use strict";
@@ -80,7 +82,9 @@ const cards=[
 ];
 const stage=document.getElementById("stage"),form=document.getElementById("fields"),art=document.getElementById("art"),status=document.getElementById("status"),loading=document.getElementById("loading"),verifyButton=form.querySelector(".verify");
 const fields=new Map();
-let passed=false,storageKey=null,loaded=false;
+let passed=false,storageKey=null,loaded=false,teacherPreview=false;
+const nextExercise=document.getElementById("next-exercise");
+function updateNext(){nextExercise.hidden=!loaded||(!passed&&!teacherPreview)}
 const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value);
 function place(node,[x,y,w,h,angle=0]){
  Object.assign(node.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%",transform:"rotate("+angle+"deg)"});
@@ -98,11 +102,11 @@ for(const card of cards){fields.set(card.id,{rank:inputFor(card,"rank",card.r),d
 function read(){return cards.map(c=>({id:c.id,date:fields.get(c.id).date.value.trim(),rank:fields.get(c.id).rank.value}))}
 function save(){try{if(storageKey)sessionStorage.setItem(storageKey,JSON.stringify({answers:read(),passed}))}catch{}}
 function isCorrect(answers){return cards.every((c,i)=>answers[i]?.date===c.date&&answers[i]?.rank===c.rank)}
-function setPassed(value){passed=value;verifyButton.dataset.passed=String(value);for(const pair of fields.values())for(const input of Object.values(pair))input.disabled=value;status.classList.toggle("success",value)}
+function setPassed(value){passed=value;verifyButton.dataset.passed=String(value);for(const pair of fields.values())for(const input of Object.values(pair))input.disabled=value;status.classList.toggle("success",value);updateNext()}
 function updateCount(){if(passed)return;const n=read().reduce((s,c)=>s+Number(validDate(c.date))+Number(/^[1-6]$/.test(c.rank)),0);status.textContent=n+"/12 eremu beteta · Datak: UUUU-HH-EE."}
 function restore(){try{if(!storageKey)return;const v=JSON.parse(sessionStorage.getItem(storageKey));if(!v||!Array.isArray(v.answers))return;for(const c of cards){const a=v.answers.find(x=>x.id===c.id);if(!a)continue;const p=fields.get(c.id);p.date.value=String(a.date??"").replace(/[^0-9-]/g,"").slice(0,10);p.rank.value=/^[1-6]$/.test(a.rank)?a.rank:""}if(v.passed===true&&isCorrect(read())){setPassed(true);status.textContent="✓ Bikain! Telegramen kronologia osatu duzu."}else updateCount()}catch{}}
-function send(action){if(window.parent!==window)window.parent.postMessage({type:"ww1-sarajevo-chronology",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
-window.addEventListener("message",e=>{if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=="ww1-sarajevo-chronology-init")return;if(typeof e.data.scope==="string"&&e.data.scope&&!e.data.preview){storageKey="inperialismoa:ww1:sarajevo:chronology:v1:"+e.data.scope;restore()}});
+function send(action){if(window.parent!==window)window.parent.postMessage({type:"ww1-sarajevo-chronology",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds");else if(action==="next")location.assign("./mobilizazio-agindua.html")}
+window.addEventListener("message",e=>{if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=="ww1-sarajevo-chronology-init")return;teacherPreview=e.data.preview===true;updateNext();if(typeof e.data.scope==="string"&&e.data.scope&&!e.data.preview){storageKey="inperialismoa:ww1:sarajevo:chronology:v1:"+e.data.scope;restore()}});
 form.addEventListener("submit",e=>{
  e.preventDefault();if(!loaded||passed)return;
  const answers=read();let correct=0,firstBad=null;
@@ -114,7 +118,8 @@ form.addEventListener("submit",e=>{
 document.getElementById("reset").addEventListener("click",()=>{setPassed(false);for(const p of fields.values())for(const input of Object.values(p)){input.value="";input.removeAttribute("aria-invalid");input.removeAttribute("data-correct")}updateCount();save()});
 document.getElementById("back").addEventListener("click",()=>send("back"));
 document.getElementById("exit").addEventListener("click",()=>send("exit"));
-art.addEventListener("load",()=>{loaded=true;stage.dataset.ready="true";loading.hidden=true;updateCount()});
+nextExercise.addEventListener("click",()=>{if(loaded&&(passed||teacherPreview))send("next")});
+art.addEventListener("load",()=>{loaded=true;stage.dataset.ready="true";loading.hidden=true;updateCount();updateNext()});
 art.addEventListener("error",()=>{loading.textContent="Telegramen irudia ezin izan da kargatu. Irakasleak assets/ww1-m1-e5-kronologia.webp fitxategia gehitu behar du.";status.textContent="Irudia falta da."});
 art.src="./assets/ww1-m1-e5-kronologia.webp";
 </script>
