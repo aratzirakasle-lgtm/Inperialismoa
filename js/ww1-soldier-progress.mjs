@@ -26,7 +26,8 @@ export function updateSoldierProgress(body,rows=[],state="ready"){
  for(const [i,node] of Array.from(body.querySelectorAll(".soldier-stamps")).entries())node.innerHTML=soldierStampsMarkup(rows,"panel"+i);
  for(const node of body.querySelectorAll(".soldier-progress-count"))node.textContent=state==="loading"?"AURRERAPENA KARGATZEN…":state==="error"?"AURRERAPENA EGIAZTATU GABE":count+"/4 MISIO GAINDITUTA";
  const note=body.querySelector(".soldier-caption");
- if(note)note.textContent=state==="error"?"Fikziozko pertsonaia · Ezin izan da aurrerapena egiaztatu.":state==="loading"?"Fikziozko pertsonaia · Aurrerapena kargatzen…":"Fikziozko pertsonaia · Zigilu bakoitza misioa gainditzean agertuko da.";
+ if(note)note.textContent=state==="error"?"Ezin izan dira ohoreak egiaztatu.":state==="loading"?"Ohoreak kargatzen…":"Zigilu bakoitza misioa gainditzean agertuko da, data eta orduarekin.";
+ for(const node of body.querySelectorAll(".soldier-pending-text"))if(state!=="ready")node.textContent=state==="loading"?"…":"EGIAZTATU GABE";
 }
 export async function readWarMissionCompletions(db,teamId){
  if(!db||!teamId)return [];
