@@ -1,5 +1,5 @@
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-aula-sin-pistas-1";
+import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-4b-aula-2";
 const protectorateMap=new URL("../assets/ww1-bolbora/maroko-1912.svg",import.meta.url).href;
 import {PROTECTORATES,PROTECTORATE_LABELS,emptyProtectorates,cleanProtectorates,readyProtectorates,checkProtectorates} from "./ww1-crisis-protectorates.mjs?v=1";
 import {QUESTIONS,emptyState,cleanState,choose,place,unplace,ready,verify as check,statement} from "./ww1-crisis-1906-logic.mjs?v=1";
