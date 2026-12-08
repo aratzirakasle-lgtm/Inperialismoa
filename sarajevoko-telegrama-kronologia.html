@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sarajevoko telegrama · 2. atala</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#201813;color:#f5e1b5;font-family:Georgia,"Times New Roman",serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;gap:6px}
+.stage,.toolbar{width:min(100vw,calc((100dvh - 60px)*1648/928));flex:none}
+.stage{position:relative;aspect-ratio:1648/928;container-type:inline-size;overflow:hidden;background:#2c2118;isolation:isolate}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;visibility:hidden}
+.stage[data-ready="true"] .art{visibility:visible}
+.fields{position:absolute;inset:0}
+.stage:not([data-ready="true"]) .fields{visibility:hidden}
+.slot{position:absolute;display:flex;align-items:center;justify-content:center;margin:0;padding:0;z-index:2}
+.slot input{appearance:none;display:block;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;border-radius:inherit;text-align:center;outline:none;font-family:Georgia,"Times New Roman",serif}
+.date{border-radius:.10cqw;background:linear-gradient(115deg,#76251e,#8c3026 55%,#6e201b);box-shadow:inset 0 0 .11cqw #4c140e,0 .07cqw .13cqw #3c231840}
+.date input{background:transparent;color:#fff4d9;font-size:1.04cqw;font-weight:bold;letter-spacing:-.025em;font-variant-numeric:tabular-nums;caret-color:#ffedc5}
+.date input::placeholder{color:#e7c7a6;opacity:1;font-size:.87cqw;font-weight:normal;letter-spacing:.015em}
+.rank{border-radius:50%}
+.rank input{background:transparent;color:#71251d;font-size:2.22cqw;font-weight:bold;caret-color:#71251d}
+.slot input:focus-visible{outline:.16cqw solid #e1b85e;outline-offset:.12cqw;box-shadow:0 0 .55cqw #e4b85c99}
+.slot input[aria-invalid="true"]{outline:.16cqw solid #e64c35;outline-offset:.1cqw}
+.slot input[data-correct="true"]{outline:.16cqw solid #487443;outline-offset:.1cqw}
+.date input:disabled,.rank input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.instructions{position:absolute;left:84.65%;top:24.38%;width:14.45%;height:36.55%;z-index:3;display:flex;flex-direction:column;justify-content:space-between;padding:.3cqw .25cqw .12cqw .12cqw;color:#231a13;background:radial-gradient(ellipse at 70% 22%,#ffedcb88,transparent 65%),linear-gradient(105deg,#eed5aa,#f6dfb8 72%,#eed4a7);font-size:1.22cqw;line-height:1.16;text-align:left}
+.instructions ol{display:flex;flex-direction:column;justify-content:space-between;height:100%;list-style:none;padding:0;margin:0}
+.instructions li{display:grid;grid-template-columns:2.1cqw 1fr;gap:.55cqw;align-items:start;padding:.48cqw .12cqw .63cqw;border-bottom:1px solid #9a7a4d99}
+.instructions li:last-child{border-bottom:0}
+.instructions .step{display:grid;place-items:center;width:1.95cqw;height:1.95cqw;border-radius:50%;background:#8c2924;color:#fff0d7;font-weight:bold;box-shadow:inset 0 0 .1cqw #51211c}
+.instructions strong{color:#792820}
+.instructions .format{white-space:nowrap;font-size:1.14cqw;letter-spacing:.02em}
+.verify{position:absolute;left:80.05%;top:72.4%;width:19%;height:9.25%;border:0;border-radius:.55cqw;background:transparent;cursor:pointer;color:transparent}
+.verify:hover,.verify:focus-visible{outline:.18cqw solid #f5d399;outline-offset:-.3cqw;box-shadow:inset 0 0 1.3cqw #ffd99955}
+.verify[data-passed="true"]{outline:.18cqw solid #a4ca8b;outline-offset:-.3cqw;box-shadow:inset 0 0 1.2cqw #94bd8055}
+.toolbar{display:flex;gap:8px;align-items:center;padding:0 8px;min-height:44px}
+.toolbar button{font: bold 14px Georgia,serif;color:#f6e2b9;background:#432b20;border:1px solid #a27a49;border-radius:5px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.toolbar button:focus-visible{outline:2px solid #f5d399;outline-offset:2px}
+.status{flex:1;font-size:14px;line-height:1.2;margin:0;color:#ead2a4}
+.status.success{color:#bce19f}
+.loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2rem;color:#f1d8ae;font-size:clamp(16px,2.1cqw,26px)}
+[hidden]{display:none!important}
+@media(max-aspect-ratio:1/1){body{align-items:flex-start;justify-content:flex-start}.stage,.toolbar{width:max(100vw,1000px)}.toolbar{position:sticky;left:0;min-height:52px}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="5. ariketa · Sarajevoko telegrama · 2. atala">
+<img id="art" class="art" alt="" draggable="false">
+<p class="loading" id="loading" role="status">Telegramen irudia kargatzen…</p>
+<form class="fields" id="fields" novalidate>
+<section class="instructions" aria-label="Jarraibideak">
+<ol>
+<li><span class="step" aria-hidden="true">1</span><span>Irakurri sei gertakariak. <strong>Idatzi data</strong> bakoitza lauki gorrian.<br><strong class="format">UUUU-HH-EE</strong> (urtea-hila-eguna).</span></li>
+<li><span class="step" aria-hidden="true">2</span><span>Idatzi zirkuluetan <strong>1etik 6ra</strong> bitarteko zenbakiak, gertakariak kronologikoki ordenatuz.</span></li>
+<li><span class="step" aria-hidden="true">3</span><span>Sakatu <strong>EGIAZTATU</strong>. Zuzendu okerrak eta saiatu berriz.</span></li>
+</ol>
+</section>
+<button class="verify" type="submit" aria-label="Egiaztatu datak eta ordena">EGIAZTATU</button>
+</form>
+</main>
+<footer class="toolbar">
+<button id="back" type="button">← 1. atala</button>
+<p id="status" class="status" role="status" aria-live="polite">Idatzi 6 datak eta 6 zenbakiak.</p>
+<button id="reset" type="button">↺ Berriro hasi</button>
+<button id="exit" type="button">Operazio gelara</button>
+</footer>
+<script>
+"use strict";
+const W=1648,H=928;
+const cards=[
+ {id:"atentatua",label:"Sarajevoko atentatua",date:"1914-06-28",rank:"1",d:[588,223,116,29,-2.8],r:[428,207,52,52]},
+ {id:"ultimatuma",label:"Austria-Hungariak Serbiari ultimatuma bidali zion",date:"1914-07-23",rank:"2",d:[1058,222,130,31,5],r:[899,194,50,51]},
+ {id:"serbia",label:"Austria-Hungariak Serbiari gerra deklaratu zion",date:"1914-07-28",rank:"3",d:[1230,439,129,30,4],r:[1077,406,50,49]},
+ {id:"errusia",label:"Errusiak Serbiaren alde egin eta mobilizazioa agindu zuen",date:"1914-07-30",rank:"4",d:[1040,654,137,32,1.8],r:[875,634,47,49]},
+ {id:"alemania",label:"Alemaniak Errusiari gerra deklaratu zion",date:"1914-08-01",rank:"5",d:[585,658,133,31,2.5],r:[428,635,50,49]},
+ {id:"frantzia",label:"Alemaniak Frantziari gerra deklaratu zion",date:"1914-08-03",rank:"6",d:[448,432,128,31,1.7],r:[298,410,50,50]}
+];
+const stage=document.getElementById("stage"),form=document.getElementById("fields"),art=document.getElementById("art"),status=document.getElementById("status"),loading=document.getElementById("loading"),verifyButton=form.querySelector(".verify");
+const fields=new Map();
+let passed=false,storageKey=null,loaded=false;
+const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value);
+function place(node,[x,y,w,h,angle=0]){
+ Object.assign(node.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%",transform:"rotate("+angle+"deg)"});
+}
+function inputFor(card,kind,coords){
+ const wrap=document.createElement("label");wrap.className="slot "+kind;place(wrap,coords);
+ const input=document.createElement("input");input.type="text";input.name=card.id+"-"+kind;input.autocomplete="off";input.spellcheck=false;input.required=true;
+ input.maxLength=kind==="date"?10:1;input.inputMode=kind==="date"?"text":"numeric";input.pattern=kind==="date"?"[0-9]{4}-[0-9]{2}-[0-9]{2}":"[1-6]";
+ input.setAttribute("aria-label",card.label+" · "+(kind==="date"?"Data (UUUU-HH-EE)":"Ordena (1etik 6ra)"));
+ if(kind==="date")input.placeholder="UUUU-HH-EE";
+ input.addEventListener("input",()=>{input.value=kind==="date"?input.value.replace(/[^0-9-]/g,"").slice(0,10):input.value.replace(/[^1-6]/g,"").slice(0,1);input.removeAttribute("aria-invalid");input.removeAttribute("data-correct");updateCount();save()});
+ wrap.append(input);form.insertBefore(wrap,verifyButton);return input;
+}
+for(const card of cards){fields.set(card.id,{rank:inputFor(card,"rank",card.r),date:inputFor(card,"date",card.d)})}
+function read(){return cards.map(c=>({id:c.id,date:fields.get(c.id).date.value.trim(),rank:fields.get(c.id).rank.value}))}
+function save(){try{if(storageKey)sessionStorage.setItem(storageKey,JSON.stringify({answers:read(),passed}))}catch{}}
+function isCorrect(answers){return cards.every((c,i)=>answers[i]?.date===c.date&&answers[i]?.rank===c.rank)}
+function setPassed(value){passed=value;verifyButton.dataset.passed=String(value);for(const pair of fields.values())for(const input of Object.values(pair))input.disabled=value;status.classList.toggle("success",value)}
+function updateCount(){if(passed)return;const n=read().reduce((s,c)=>s+Number(validDate(c.date))+Number(/^[1-6]$/.test(c.rank)),0);status.textContent=n+"/12 eremu beteta · Datak: UUUU-HH-EE."}
+function restore(){try{if(!storageKey)return;const v=JSON.parse(sessionStorage.getItem(storageKey));if(!v||!Array.isArray(v.answers))return;for(const c of cards){const a=v.answers.find(x=>x.id===c.id);if(!a)continue;const p=fields.get(c.id);p.date.value=String(a.date??"").replace(/[^0-9-]/g,"").slice(0,10);p.rank.value=/^[1-6]$/.test(a.rank)?a.rank:""}if(v.passed===true&&isCorrect(read())){setPassed(true);status.textContent="✓ Bikain! Telegramen kronologia osatu duzu."}else updateCount()}catch{}}
+function send(action){if(window.parent!==window)window.parent.postMessage({type:"ww1-sarajevo-chronology",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
+window.addEventListener("message",e=>{if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=="ww1-sarajevo-chronology-init")return;if(typeof e.data.scope==="string"&&e.data.scope&&!e.data.preview){storageKey="inperialismoa:ww1:sarajevo:chronology:v1:"+e.data.scope;restore()}});
+form.addEventListener("submit",e=>{
+ e.preventDefault();if(!loaded||passed)return;
+ const answers=read();let correct=0,firstBad=null;
+ for(const [i,c] of cards.entries()){const a=answers[i],p=fields.get(c.id);for(const kind of ["date","rank"]){const ok=a[kind]===c[kind],input=p[kind];input.setAttribute("aria-invalid",String(!ok));input.dataset.correct=String(ok);if(ok)correct++;else if(!firstBad)firstBad=input}}
+ if(correct===12){setPassed(true);status.textContent="✓ Bikain! Sei datak eta ordena zuzenak dira. 2. atala gaindituta.";send("passed")}
+ else{const invalid=answers.some(a=>!validDate(a.date)||!a.rank);const duplicate=new Set(answers.map(a=>a.rank)).size!==6;status.textContent=correct+"/12 zuzen. "+(invalid?"Bete eremu guztiak: UUUU-HH-EE eta 1etik 6ra.":duplicate?"Zenbaki bakoitza behin bakarrik erabili.":"Berrikusi markatutako eremuak eta saiatu berriz.");firstBad?.focus({preventScroll:true})}
+ save();
+});
+document.getElementById("reset").addEventListener("click",()=>{setPassed(false);for(const p of fields.values())for(const input of Object.values(p)){input.value="";input.removeAttribute("aria-invalid");input.removeAttribute("data-correct")}updateCount();save()});
+document.getElementById("back").addEventListener("click",()=>send("back"));
+document.getElementById("exit").addEventListener("click",()=>send("exit"));
+art.addEventListener("load",()=>{loaded=true;stage.dataset.ready="true";loading.hidden=true;updateCount()});
+art.addEventListener("error",()=>{loading.textContent="Telegramen irudia ezin izan da kargatu. Irakasleak assets/ww1-m1-e5-kronologia.webp fitxategia gehitu behar du.";status.textContent="Irudia falta da."});
+art.src="./assets/ww1-m1-e5-kronologia.webp";
+</script>
+</body>
+</html>
