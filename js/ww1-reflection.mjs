@@ -54,13 +54,14 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
   crop(c.icon,[x+5,y+3,iconW,h-6]);
   const tx=x+iconW+9,max=w-iconW-14;
   let size=21;ctx.font="bold "+size+"px Georgia, serif";
-  while(size>14&&ctx.measureText(c.label).width>max){size--;ctx.font="bold "+size+"px Georgia, serif"}
+  while(size>16&&ctx.measureText(c.label).width>max){size--;ctx.font="bold "+size+"px Georgia, serif"}
   ctx.fillStyle="#302317";ctx.textAlign="center";ctx.textBaseline="middle";
   if(ctx.measureText(c.label).width<=max){ctx.fillText(c.label,tx+max/2,y+h/2+1)}
   else{
+   size=Math.min(18,Math.floor((h-5)/2));ctx.font="bold "+size+"px Georgia, serif";
    const words=c.label.split(" ");let best=[c.label,""],score=Infinity;
    for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(" "),b=words.slice(i).join(" "),v=Math.max(ctx.measureText(a).width,ctx.measureText(b).width);if(v<score){score=v;best=[a,b]}}
-   ctx.fillText(best[0],tx+max/2,y+h/2-7,max);ctx.fillText(best[1],tx+max/2,y+h/2+8,max);
+   ctx.fillText(best[0],tx+max/2,y+h/2-size*.46,max);ctx.fillText(best[1],tx+max/2,y+h/2+size*.46,max);
   }
   ctx.restore();outline(rect,"#9f7641");
  }
