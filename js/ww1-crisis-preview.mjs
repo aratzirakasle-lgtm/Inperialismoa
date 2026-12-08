@@ -206,11 +206,11 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   if(phase===1){
    if(!passed||extraPassed||!readyProtectorates(extra))return;
    extraPassed=checkProtectorates(extra);
-   message=extraPassed?"✓ Marokoko oroitzapena gaindituta.":"Ez da zuzena. Aztertu berriro 1912ko mapa.";
+   message=extraPassed?"✓ Marokoko oroitzapena gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";
   }else{
    if(passed||!ready(state))return;
    passed=check(state);
-   message=passed?"✓ 1–3. galderak gaindituta. Jarraitu 4–5. galderekin.":"Ez da zuzena. Berrikusi erantzunak eta saiatu berriro.";
+   message=passed?"✓ 1–3. galderak gaindituta. Jarraitu 4–5. galderekin.":"Berrikusi erantzun guztiak eta saiatu berriro.";
   }
   save();render();
  });
