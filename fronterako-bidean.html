@@ -145,6 +145,22 @@ dialog::backdrop{background:#160f0cbb}dialog h2{margin-bottom:12px;color:#76251c
  background-position:96.2111% 55.3936%;
 }
 
+/* Analytical dossier: original parchment, readable two-part reasoning tasks. */
+.stage[data-screen="1"] .card .label{font-size:clamp(11px,1.02cqw,19px)}
+.review-dossier{display:flex;flex-direction:column;gap:.45cqw;padding:.7cqw .85cqw;color:#39271b}
+.review-dossier h2,.review-evidence h2{color:#71271c;font-size:1.35cqw;text-align:center;border-bottom:1px solid #8a563666;padding-bottom:.3cqw}
+.review-intro{font-size:1.05cqw;font-style:italic;line-height:1.15}
+.review-row{border-top:1px solid #8a563666;padding:.38cqw 0;display:grid;grid-template-columns:1fr 1fr;gap:.22cqw .55cqw}
+.review-row h3{grid-column:1/-1;font-size:1.1cqw;line-height:1.15;color:#5e2e20}
+.review-row label{display:flex;flex-direction:column;gap:.14cqw;min-width:0;font-size:.85cqw;font-weight:bold}
+.review-select{pointer-events:auto;font:inherit;font-weight:normal;font-size:.95cqw;color:#38251a;min-width:0;width:100%;height:2.1cqw;border:1px solid #99754c;background:#d9bd8c;border-radius:.16cqw;padding:.15cqw;cursor:pointer}
+.review-select:focus-visible{outline:.16cqw solid #7b471e}
+.review-select[data-result="bad"]{border:2px solid #a52520}.review-select[data-result="good"]{border:2px solid #507943}
+.review-result{grid-column:1/-1;font-size:.79cqw;font-weight:bold;color:#633621}
+.review-evidence{display:flex;flex-direction:column;gap:.45cqw;padding:.4cqw;color:#38251a;line-height:1.14}
+.review-source{font-style:italic;font-size:.83cqw}
+.review-proof{border-top:1px solid #8a563666;padding-top:.32cqw;font-size:.94cqw}
+.review-proof strong{display:block;color:#762a20;font-size:1.02cqw;margin-bottom:.1cqw}
 </style></head>
 <body>
 <main id="stage" class="stage" aria-label="1. ariketa · Fronterako bidean">
@@ -162,13 +178,13 @@ const W=1648,H=928,A=["./assets/ww1-m2-e1-01.png","./assets/ww1-m2-e1-02.png",".
 const $=id=>document.getElementById(id),layer=$("layer"),stage=$("stage"),art=$("art"),status=$("status"),next=$("next");
 const screens=[0,0,1,2],titles=["Schlieffen plana","Schlieffen plana","Marnerako bidean","Jeanen egunkaria"];
 const sets=[
- [{id:"bel",label:"Belgikan barrena",symbol:"↙"},{id:"fra",label:"Frantzia 40 egunetan konkistatzea",symbol:"40"},{id:"rus",label:"Errusiari fronte bakarrean erasotzea",symbol:"→"}],
+ [{id:"bel",label:"Belgikan barrena",symbol:"↙"},{id:"fra",label:"Frantzia 40 egunetan konkistatzea",symbol:"40"},{id:"rus",label:"Errusiari fronte bakarrean erasotzea",symbol:"→"},{id:"east-first",label:"Errusiari lehenik erasotzea",symbol:"←"},{id:"both",label:"Bi fronteetan aldi berean gerra luzatzea",symbol:"↔"}],
  [{id:"delay",label:"Alemaniarren atzerapena",symbol:"⌛"},{id:"marne",label:"Marneko gudua",symbol:"✦"},{id:"stop",label:"Alemaniarren aurrerapena geldiaraztea",symbol:"‖"},{id:"bel-res",label:"Belgikaren erresistentzia",symbol:"◆"}],
  [{id:"taxi",label:"Parisko taxiak"},{id:"troops",label:"Soldaduen garraioa"},{id:"map",label:"Marneko mapa"},{id:"report",label:"Gerrako txostena"}],
  [{id:"1914",label:"1914"},{id:"belg",label:"Belgikaren"},{id:"tax",label:"Parisko taxiak"},{id:"rus",label:"Errusiaren"},{id:"mar",label:"Marneko"},{id:"40",label:"40"}]
 ];
 const answers=[["bel","fra","rus"],["bel-res","delay","marne","stop"],["taxi","troops","map","report"],["40","belg","mar","tax"]];
-const orders=[["rus","bel","fra"],["stop","marne","delay","bel-res"],["map","taxi","report","troops"],["1914","belg","tax","rus","mar","40"]];
+const orders=[["both","rus","bel","east-first","fra"],["stop","marne","delay","bel-res"],["map","taxi","report","troops"],["1914","belg","tax","rus","mar","40"]];
 const planSlots=[[740,300,172,78],[690,590,216,86],[1100,263,210,82]];
 const realSlots=[[1381,328,232,61],[1381,415,232,61],[1381,526,232,61],[1381,613,232,61]];
 const claims=["Parisko taxiak erabili zituzten.","Errefortzuko soldaduak frontera eraman zituzten.","Marneko gudua Parisko inguruan gertatu zen.","Frantziarrek alemaniarren aurrerapena geldiarazi zuten."];
@@ -178,11 +194,24 @@ const docs={
  map:{label:"Marneko mapa",kind:"Mapa eskematikoa",description:"Paris eta Marne inguruko eremua kokatzen dituen eskema orientagarria; 64–66. diapositibetako geografian oinarrituta."},
  report:{label:"Gerrako txostena",kind:"Laburpen didaktikoa",description:"1914ko irailean, frantziarrek alemaniarren aurrerapena geldiarazi zuten Marneko guduan. 65. diapositibako azalpenaren laburpena; ez da jatorrizko agiri militarra."}
 };
-const blankState=()=>({step:0,a:answers.map(a=>a.map(()=>null)),passed:[false,false,false,false]});
+// Historical inferences based exclusively on the teacher's slide 65.
+const PROOFS=[
+ {id:"B",label:"Belgikako atzerapena",text:"Belgika konkistatzeko aurreikusitakoa baino denbora gehiago behar izan zuten."},
+ {id:"D",label:"Ibilbidea",text:"Alemaniako aurrerapenaren aurreikusitako ibilbidea Belgikan barrena zihoan."},
+ {id:"A",label:"40 eguneko helburua",text:"Frantzia 40 egunetan konkistatu eta gero Errusiari fronte bakarrean erasotzea zen helburua."},
+ {id:"C",label:"Marneko gudua",text:"Frantziarrek alemaniarrak geldiarazi zituzten Marneko guduan."}
+];
+const REVIEW=[
+ {q:"Zergatik zen denbora funtsezkoa Alemaniaren planean?",options:["Frantziako frontea lehenbailehen itxi eta Errusiakoan indarrak biltzeko.","Belgikarekin aliantza militarra osatzeko.","Bi fronteetan gerra luzea mantentzeko."],correct:0,proof:"A"},
+ {q:"Zer arriskutan jarri zuen Belgikako atzerapenak?",options:["Frantziaren aurkako gerraren beharra desagertzea.","Frantzia azkar garaitzeko aurreikusitako epea betetzea.","Errusia gerran ez sartzea ziurtatzea."],correct:1,proof:"B"},
+ {q:"Zein ondorio atera daiteke Marneko gudutik?",options:["Alemaniak 1914an gerra osoa galdu zuela.","Alemaniak aurreikusitako helburu guztiak bete zituela.","Frantzia azkar garaitzeko plana ez zela aurreikusi bezala bete."],correct:2,proof:"C"}
+];
+const blankState=()=>({step:0,a:answers.map(a=>a.map(()=>null)),passed:[false,false,false,false],causalPassed:false,review:REVIEW.map(()=>[null,null])});
+function reviewCorrect(v){return REVIEW.every((q,i)=>v[i]?.[0]===q.correct&&v[i]?.[1]===q.proof)}
 let st=blankState(),step=0,selected=null,feedback=null,loaded=false,key=null,version=0,initialized=false,modalTrigger=null;
 const byId=id=>sets[step].find(c=>c.id===id);
 const correct=(i,a)=>answers[i].every((v,j)=>a[j]===v);
-function restore(){try{const v=JSON.parse(sessionStorage.getItem(key));if(!v)return;const safe=blankState();for(let i=0;i<4;i++){const seen=new Set(),allowed=new Set(sets[i].map(c=>c.id));safe.a[i]=safe.a[i].map((_,j)=>{const x=v.a?.[i]?.[j];if(allowed.has(x)&&!seen.has(x)){seen.add(x);return x}return null});safe.passed[i]=Boolean(v.passed?.[i]&&correct(i,safe.a[i])&&(i===0||safe.passed[i-1]))}safe.step=Math.min(Math.max(0,Number.isInteger(v.step)?v.step:0),safe.passed.findIndex(x=>!x)<0?3:safe.passed.findIndex(x=>!x));st=safe}catch{}}
+function restore(){try{const v=JSON.parse(sessionStorage.getItem(key));if(!v)return;const safe=blankState();for(let i=0;i<4;i++){const seen=new Set(),allowed=new Set(sets[i].map(c=>c.id));safe.a[i]=safe.a[i].map((_,j)=>{const x=v.a?.[i]?.[j];if(allowed.has(x)&&!seen.has(x)){seen.add(x);return x}return null});if(i===1){safe.causalPassed=Boolean(v.causalPassed&&safe.passed[0]&&correct(1,safe.a[1]));safe.review=REVIEW.map((q,j)=>{const a=v.review?.[j];return[Number.isInteger(a?.[0])&&a[0]>=0&&a[0]<q.options.length?a[0]:null,PROOFS.some(p=>p.id===a?.[1])?a[1]:null]})}safe.passed[i]=Boolean(v.passed?.[i]&&correct(i,safe.a[i])&&(i===0||safe.passed[i-1])&&(i!==1||safe.causalPassed&&reviewCorrect(safe.review)))}safe.step=Math.min(Math.max(0,Number.isInteger(v.step)?v.step:0),safe.passed.findIndex(x=>!x)<0?3:safe.passed.findIndex(x=>!x));st=safe}catch{}}
 function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify(st))}catch{}}
 function send(action){if(parent!==window)parent.postMessage({type:"ww1-m2-e1",action},location.origin);else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
 function pos(n,[x,y,w,h]){Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n}
@@ -223,12 +252,43 @@ function mapArt(){
 }
 function tray(ids,r){add("div","tray",r);const gap=9,pad=10,w=(r[2]-2*pad-gap*(ids.length-1))/ids.length;ids.forEach((id,i)=>source(id,[r[0]+pad+i*(w+gap),r[1]+8,w,r[3]-16]))}
 function drawPlan(){
+ if(step===1&&st.causalPassed){drawReview();return}
  mapArt();
- panel([1375,217,240,470],step===0?"Aurreikusitako plana":"Benetan gertatutakoa",step===0?["Aztertu mapa.","Kokatu hiru kartelak: ibilbidea, lehen helburua eta hurrengoa.","Egiaztatu plana."]:["Lotu bi kausa eta haien ondorioak."]);
+ panel([1375,217,240,470],step===0?"Aurreikusitako plana":"Benetan gertatutakoa",step===0?["Aztertu mapa.","Kokatu hiru kartela: ibilbidea, lehen helburua eta hurrengoa. Bi aukera soberan daude.","Egiaztatu plana."]:["Lotu bi kausa eta haien ondorioak."]);
  if(step===0){planSlots.forEach((r,j)=>slot(j,r,["Ibilbidea","Lehen helburua","Ondorengo helburua"][j]));add("div","paper note",[1377,516,230,153],"«Zergatik eraso diote Frantziari Belgikan barrena?» — Jean").dataset.nativePaper="true";}
  else{planSlots.forEach((r,j)=>{const c=sets[0].find(x=>x.id===answers[0][j]);add("div","paper note",r,c.label)});realSlots.forEach((r,j)=>slot(j,r,j%2===0?"Gertakaria":"Ondorioa"));add("span","map-label",[1432,391,130,23],"↓");add("span","map-label",[1432,590,130,23],"↓");}
  tray(orders[step],[510,774,821,128]);verifyButton([1367,706,251,56]);
  if(st.passed[step]&&step===1)add("div","paper note",[650,720,665,42],"Belgikako atzerapena eta Marneko gudua: gerra azkarraren porrota.");
+}
+function chooseReview(i,k,v){
+ if(st.passed[1])return;
+ st.review[i][k]=k===0?(v===""?null:Number(v)):(v||null);
+ feedback=null;save();render("review-"+i+"-"+k);
+}
+function reviewSelect(i,k){
+ const q=REVIEW[i],n=el("select","review-select");
+ n.dataset.key="review-"+i+"-"+k;n.setAttribute("aria-label",(i+1)+". "+(k===0?"Ondorioa":"Froga"));n.disabled=st.passed[1];
+ const items=k===0?q.options.map((v,j)=>({value:String(j),label:v})):PROOFS.map(p=>({value:p.id,label:p.id+" · "+p.label}));
+ const placeholder=el("option","",k===0?"Hautatu ondorioa…":"Hautatu froga…");placeholder.value="";n.append(placeholder);
+ for(const item of items){const o=el("option","",item.label);o.value=item.value;n.append(o)}
+ n.value=st.review[i][k]===null?"":String(st.review[i][k]);n.addEventListener("change",()=>chooseReview(i,k,n.value));
+ if(feedback?.reviewResults){const good=feedback.reviewResults[i][k];n.dataset.result=good?"good":"bad";n.setAttribute("aria-invalid",String(!good))}
+ return n;
+}
+function drawReview(){
+ const dossier=add("section","paper review-dossier",[650,225,690,524]);
+ dossier.append(el("h2","","JEANEN TXOSTENA · Planaren azterketa"),el("p","review-intro","«Plana ez da bete. Lagundu zergatia azaltzen: ondorio bakoitza froga batekin justifikatu.»"));
+ REVIEW.forEach((q,i)=>{const row=el("section","review-row");row.append(el("h3","",(i+1)+". "+q.q));const a=el("label","","Ondorioa"),b=el("label","","Froga historikoa");a.append(reviewSelect(i,0));b.append(reviewSelect(i,1));row.append(a,b);if(feedback?.reviewResults)row.append(el("span","review-result",feedback.reviewResults[i].every(Boolean)?"✓ Lotura zuzena":"× Berrikusi ondorioa eta froga"));dossier.append(row)});
+ const evidence=add("section","review-evidence",[1374,219,240,469]);evidence.append(el("h2","","FROGAK"),el("p","review-source","65. diapositibako datuak eta mapa, egokituta."));
+ for(const p of PROOFS){const entry=el("article","review-proof");entry.append(el("strong","",p.id+" · "+p.label),el("p","",p.text));evidence.append(entry)}
+ add("div","paper note",[656,767,670,77],st.passed[1]?"✓ Jeanen txostena osatuta: planaren helburua, atzerapena eta porrota arrazoitu dituzu.":"Ez da nahikoa ondorio zuzena aukeratzea: dagokion frogarekin lotu behar duzu.");
+ verifyButton([1367,706,251,56]);
+}
+function verifyReview(){
+ if(st.review.some(v=>v.some(x=>x===null))){feedback={text:"Hautatu hiru ondorioak eta haien frogak."};render();return}
+ const results=REVIEW.map((q,i)=>[st.review[i][0]===q.correct,st.review[i][1]===q.proof]);
+ const count=results.flat().filter(Boolean).length;st.passed[1]=count===REVIEW.length*2;
+ feedback={reviewResults:results,text:st.passed[1]?"✓ Bikain! Schlieffen planaren porrota frogetan oinarrituta azaldu duzu.":count+"/6 zuzen. Berrikusi × markatutako loturak."};save();render();if(st.passed[1])next.focus({preventScroll:true});
 }
 function miniMap(){const n=el("div","mini-map");n.innerHTML='<svg viewBox="0 0 300 145" xmlns="http://www.w3.org/2000/svg" aria-label="Paris eta Marne, mapa eskematikoa" role="img"><rect width="300" height="145" rx="4" fill="#ecd7ad"/><path d="M5 38Q50 56 70 66T145 78T200 45T295 56" fill="none" stroke="#698a9a" stroke-width="4"/><path d="M8 104Q75 96 118 105T290 81" fill="none" stroke="#ad9468" stroke-width="2"/><ellipse cx="204" cy="79" rx="63" ry="25" fill="#ae6e5744" stroke="#a76b53" stroke-dasharray="4 3"/><circle cx="74" cy="90" r="5" fill="#742b21"/><text x="52" y="115" font-size="15" font-weight="bold" fill="#503421">PARIS</text><text x="177" y="84" font-size="14" font-weight="bold" fill="#503421">MARNE</text><text x="12" y="18" font-size="11" fill="#6a4b30">1914 · Eskema</text></svg>';n.style.width="100%";n.style.height="100%";n.firstChild.style.width="100%";n.firstChild.style.height="100%";return n}
 function evidenceVisual(id,n){const d=docs[id];if(d.crop){const pic=el("span","evidence-photo");pic.style.aspectRatio=d.crop[2]+" / "+d.crop[3];crop(pic,1,d.crop);n.append(pic)}else if(id==="map")n.append(miniMap());else n.append(el("div","doc-mini","1914ko iraila · Marneko gudua\nFrantziarrek alemaniarren aurrerapena geldiarazi zuten."))}
@@ -250,12 +310,12 @@ function drawDiary(){
  if(st.passed[3]){const right=add("section","reflection",[1197,497,363,282]);right.append(el("h3","","Nire gogoeta"),el("p","","«Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.»"));add("div","stamp",[1265,777,220,89],"1. ARIKETA GAINDITUTA")}
  else{const bank=add("section","wordbank",[1195,492,355,276]);bank.append(el("h3","","Osatu egunkaria"),el("p","","Hautatu hitzak eta kokatu hutsuneetan. Bi aukera soberan daude."));const g=el("div","words");bank.append(g);orders[3].forEach(id=>source(id,null,g));verifyButton([1207,797,340,65])}
 }
-function verify(){if(!loaded||st.passed[step])return;const a=st.a[step];if(a.some(x=>!x)){feedback={text:"Osatu hutsune guztiak egiaztatu aurretik."};render("verify");return}const results=a.map((v,j)=>v===answers[step][j]),n=results.filter(Boolean).length;st.passed[step]=n===a.length;feedback={results,text:st.passed[step]?["✓ Plana zuzen osatu duzu.","✓ Schlieffen planak porrot egin zuela ulertu duzu.","✓ Dokumentu guztiak zuzen lotu dituzu.","✓ Zorionak! Lehen ariketa gainditu duzu."][step]:n+"/"+a.length+" zuzen. Berrikusi × markatutako erantzunak."};selected=null;save();if(step===3&&st.passed[3])send("complete");render();if(st.passed[step]&&step<3)next.focus({preventScroll:true})}
-function render(k){layer.replaceChildren();if(!loaded)return;step<2?drawPlan():step===2?drawMarne():drawDiary();const count=st.a[step].filter(Boolean).length;status.textContent=feedback?.text||(st.passed[step]?"✓ Atala gaindituta.":selected?byId(selected).label+" · Hautatu hutsunea.":count+"/"+answers[step].length+" erantzun · "+(step===2?"Ireki eta lotu dokumentuak.":"Hautatu edo arrastatu kartela."));status.classList.toggle("success",st.passed[step]);next.hidden=!st.passed[step]||step===3;next.textContent=["Benetan gertatutakoa →","Marnerako bidean →","Jeanen egunkaria →",""][step];$("back").textContent=step===0?"← Operazio gelara":"← Aurreko atala";$("reset").disabled=false;focus(k)}
+function verify(){if(!loaded||st.passed[step])return;if(step===1&&st.causalPassed){verifyReview();return}const a=st.a[step];if(a.some(x=>!x)){feedback={text:"Osatu hutsune guztiak egiaztatu aurretik."};render("verify");return}const results=a.map((v,j)=>v===answers[step][j]),n=results.filter(Boolean).length;if(step===1&&n===a.length){st.causalPassed=true;selected=null;feedback=null;save();render("review-0-0");return}st.passed[step]=n===a.length;feedback={results,text:st.passed[step]?["✓ Plana zuzen osatu duzu.","✓ Schlieffen planak porrot egin zuela ulertu duzu.","✓ Dokumentu guztiak zuzen lotu dituzu.","✓ Zorionak! Lehen ariketa gainditu duzu."][step]:n+"/"+a.length+" zuzen. Berrikusi × markatutako erantzunak."};selected=null;save();if(step===3&&st.passed[3])send("complete");render();if(st.passed[step]&&step<3)next.focus({preventScroll:true})}
+function render(k){layer.replaceChildren();if(!loaded)return;step<2?drawPlan():step===2?drawMarne():drawDiary();const count=st.a[step].filter(Boolean).length;status.textContent=feedback?.text||(step===1&&st.causalPassed&&!st.passed[1]?"Jeanen txostena · "+st.review.flat().filter(x=>x!==null).length+"/6 erantzun · Lotu ondorioak eta frogak.":null)||(st.passed[step]?"✓ Atala gaindituta.":selected?byId(selected).label+" · Hautatu hutsunea.":count+"/"+answers[step].length+" erantzun · "+(step===2?"Ireki eta lotu dokumentuak.":"Hautatu edo arrastatu kartela."));status.classList.toggle("success",st.passed[step]);next.hidden=!st.passed[step]||step===3;next.textContent=["Benetan gertatutakoa →","Marnerako bidean →","Jeanen egunkaria →",""][step];$("back").textContent=step===0?"← Operazio gelara":"← Aurreko atala";$("reset").disabled=false;focus(k)}
 function show(i){if(i<0||i>3||i>0&&!st.passed[i-1])return;step=i;st.step=i;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.screen=String(screens[i]+1);$("subtitle").textContent=titles[i];stage.setAttribute("aria-label","1. ariketa · "+titles[i]);$("loading").hidden=false;$("loading").textContent="Irudia kargatzen…";next.hidden=true;$("reset").disabled=true;status.textContent="Irudia kargatzen…";save();const v=++version;art.onload=()=>{if(v!==version||loaded)return;loaded=true;stage.dataset.ready="true";$("loading").hidden=true;render()};art.onerror=()=>{if(v!==version)return;$("loading").textContent="Irudia ezin izan da kargatu.";status.textContent="Berrikusi assets karpeta."};art.src=A[screens[i]];if(art.complete&&art.naturalWidth)art.onload()}
 $("back").addEventListener("click",()=>step===0?send("exit"):show(step-1));$("exit").addEventListener("click",()=>send("exit"));next.addEventListener("click",()=>{if(st.passed[step]&&step<3)show(step+1)});
-$("reset").addEventListener("click",()=>{for(let i=step;i<4;i++){st.a[i]=answers[i].map(()=>null);st.passed[i]=false}selected=null;feedback=null;save();render()});
+$("reset").addEventListener("click",()=>{for(let i=step;i<4;i++){st.a[i]=answers[i].map(()=>null);st.passed[i]=false}if(step<=1){st.causalPassed=false;st.review=REVIEW.map(()=>[null,null])}selected=null;feedback=null;save();render()});
 $("close-doc").addEventListener("click",()=>$("doc").close());$("doc").addEventListener("close",()=>modalTrigger?.focus());stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
-window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-e1-init"||initialized)return;initialized=true;if(!e.data.preview&&typeof e.data.scope==="string"&&e.data.scope){key="inperialismoa:ww1:m2:e1:v1:"+e.data.scope;restore()}show(st.step)});
-if(parent===window){key="inperialismoa:ww1:m2:e1:standalone";restore()}show(st.step);
+window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-e1-init"||initialized)return;initialized=true;if(!e.data.preview&&typeof e.data.scope==="string"&&e.data.scope){key="inperialismoa:ww1:m2:e1:v2:"+e.data.scope;restore()}show(st.step)});
+if(parent===window){key="inperialismoa:ww1:m2:e1:standalone:v2";restore()}show(st.step);
 </script></body></html>
