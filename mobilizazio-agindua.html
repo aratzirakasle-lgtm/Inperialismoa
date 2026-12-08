@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mobilizazio-agindua · 6. ariketa</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#201813;color:#f6e1bb;font-family:Georgia,"Times New Roman",serif}
+body{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100dvh;gap:6px}
+.stage,.toolbar{width:min(100vw,calc((100dvh - 70px)*1648/928));flex:none}
+.stage{position:relative;aspect-ratio:1648/928;container-type:inline-size;overflow:hidden;isolation:isolate;background:#2c2118}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;visibility:hidden}
+.stage[data-ready="true"] .art{visibility:visible}
+.layer{position:absolute;inset:0;pointer-events:none}
+.stage:not([data-ready="true"]) .layer{visibility:hidden}
+.layer>*{position:absolute}
+button{font-family:inherit}
+.paper{background:radial-gradient(ellipse at 30% 20%,#fff0c966,transparent 65%),repeating-linear-gradient(105deg,#7e501605 0 1px,transparent 1px 5px),linear-gradient(115deg,#ecd0a0,#f6dfb4 65%,#e0bc88);color:#322216;border:.13cqw solid #a87b45;border-radius:.28cqw;box-shadow:inset 0 0 0 .11cqw #fff1ce,0 .12cqw .22cqw #422b2366}
+.source,.target,.verify,.final-action{pointer-events:auto;cursor:pointer;margin:0;padding:0;min-width:0;min-height:0;touch-action:manipulation}
+.source{display:flex;align-items:center;text-align:left;overflow:hidden;gap:.45cqw;padding:.24cqw .36cqw}
+.source .vignette{height:94%;width:43%;flex:none;border:.07cqw solid #987248;border-radius:.12cqw}
+.source .name{flex:1;min-width:0;font-size:1.28cqw;font-weight:bold;font-style:italic;line-height:1.08;overflow-wrap:normal}
+.source[data-used="true"]{filter:saturate(.58);opacity:.84}
+.source[data-used="true"]::after{content:"✓";position:absolute;right:.12cqw;top:.05cqw;font-size:1cqw;color:#435936}
+.source[aria-pressed="true"],.target[aria-pressed="true"],.source.drag-over,.target.drag-over{outline:.2cqw solid #d5a548;outline-offset:-.1cqw;box-shadow:inset 0 0 .45cqw #d8a74b,0 0 .7cqw #eac15eaa}
+.source:hover:not(:disabled),.target:hover:not(:disabled){filter:brightness(1.055)}
+.source:focus-visible,.target:focus-visible,.verify:focus-visible,.final-action:focus-visible{outline:.19cqw solid #ffd66f;outline-offset:.1cqw}
+.target{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.11cqw;background:radial-gradient(ellipse at 40% 30%,#ffebc5,#ead0a1);border:.12cqw dashed #65513a;border-radius:.42cqw;color:#37271d;padding:.12cqw .13cqw;line-height:1.06;text-align:center;overflow:hidden}
+.target .clue{font-size:.77cqw;font-style:italic;color:#67462a;line-height:1;display:block}
+.target .answer{font-size:1.03cqw;font-weight:bold;line-height:1.03;display:block}
+.target .empty{color:#89633c;font-size:.95cqw;font-weight:bold}
+.target.filled{border-style:solid;border-color:#946a3b;box-shadow:inset 0 0 0 .1cqw #fff0c9}
+.target[data-result="bad"]{outline:.18cqw solid #b12d25;outline-offset:.06cqw}
+.target[data-result="good"]{outline:.18cqw solid #4d7844;outline-offset:.06cqw}
+.target:disabled,.source:disabled{cursor:default}
+.fixed{display:grid;place-items:center;pointer-events:none;text-align:center;font-size:.99cqw;font-weight:bold;line-height:1.08;color:#4f3924;padding:.18cqw}
+.fixed small{display:block;font-size:.75cqw;font-style:italic;font-weight:normal}
+.verify{background:transparent;border:0;border-radius:.48cqw;color:transparent}
+.verify:hover:not(:disabled){box-shadow:inset 0 0 0 .18cqw #ffe2aa99}
+.verify[data-passed="true"]{outline:.2cqw solid #b4d598;outline-offset:-.42cqw;box-shadow:inset 0 0 1cqw #b6d59c55}
+.verify:disabled{cursor:default}
+.row-cover{border:0;border-radius:.1cqw;background:radial-gradient(ellipse at 22% 30%,#fff1c8b0,transparent 75%),repeating-linear-gradient(115deg,#85592706 0 1px,transparent 1px 5px),linear-gradient(110deg,#f0d7aa,#ead0a0)}
+.country.source{gap:.65cqw;padding:.22cqw .55cqw}
+.flag{display:block;flex:none;object-fit:fill;box-shadow:0 .06cqw .11cqw #4a2d2344;border:.055cqw solid #8a6c494d}
+.country.source .flag{width:31%;height:84%}
+.country.source .name{font-size:1.25cqw}
+.country.target .flag,.country.fixed .flag{width:54%;height:50%;max-height:2.55cqw;margin:0 auto}
+.country.target .answer,.country.fixed .answer{font-size:.86cqw;font-weight:bold;line-height:1.03;max-width:100%;overflow-wrap:normal}
+.country.target .empty{font-size:1.25cqw;opacity:.65}
+.country.fixed{display:flex;flex-direction:column;justify-content:center;gap:.15cqw}
+.pin{border-radius:50%;width:.88cqw;height:.88cqw;border:.09cqw solid #fff1c9;box-shadow:0 0 .23cqw #432c23b3;transform:translate(-50%,-50%);pointer-events:none}
+.pin.allies{background:#264b79}.pin.central{background:#9e342b}
+.us-inset{display:flex;align-items:center;gap:.3cqw;font-size:.76cqw;line-height:1.05;padding:.2cqw .3cqw}
+.us-inset .flag{width:35%;height:60%}
+.us-inset b{display:block;font-size:.83cqw}
+.phase-note{font-size:.95cqw;font-style:italic;color:#6b4227;text-align:center;display:grid;place-items:center;padding:.14cqw;box-shadow:none}
+.stamp{pointer-events:none;transform-origin:center;animation:stamp .65s cubic-bezier(.2,.8,.25,1) both}
+@keyframes stamp{0%{opacity:0;transform:scale(1.22) rotate(-4deg)}65%{opacity:1;transform:scale(.97)}100%{opacity:1;transform:none}}
+.final-action{border:.15cqw solid #d7b16e;border-radius:.35cqw;background:linear-gradient(#8b302a,#611e1a);box-shadow:inset 0 0 0 .13cqw #f0d5a66b,0 .2cqw .35cqw #23161099;color:#fff0d4;font-size:1.22cqw;font-weight:bold}
+.toolbar{display:flex;gap:8px;align-items:center;min-height:54px;padding:0 8px}
+.toolbar button{font:bold 14px Georgia,serif;color:#f5e1bb;background:#432b20;border:1px solid #a27a49;border-radius:5px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.toolbar button:focus-visible{outline:2px solid #f5d399;outline-offset:2px}
+.toolbar button.next{background:#742b24;border-color:#d0aa67}
+.status{flex:1;font-size:14px;line-height:1.25;margin:0;color:#ead2a4}
+.status.success{color:#bce19f}
+.loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:2rem;color:#f1d8ae;font-size:clamp(16px,2.1cqw,26px)}
+[hidden]{display:none!important}
+@media(max-aspect-ratio:1/1){body{align-items:flex-start;justify-content:flex-start}.stage,.toolbar{width:max(100vw,1120px)}.toolbar{position:sticky;left:0}}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none}}
+</style>
+</head>
+<body>
+<main id="stage" class="stage" aria-label="6. ariketa · Mobilizazio-agindua">
+<img id="art" class="art" alt="" draggable="false">
+<p class="loading" id="loading" role="status">Irudia kargatzen…</p>
+<div id="layer" class="layer"></div>
+</main>
+<footer class="toolbar">
+<button id="back" type="button">← 5. ariketa</button>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<button id="reset" type="button">↺ Berriro hasi</button>
+<button id="exit" type="button">Operazio gelara</button>
+<button id="next" class="next" type="button" hidden>Hurrengoa →</button>
+</footer>
+<script>
+"use strict";
+// Original PNGs are kept byte-identical; coordinates use the approved 1648 x 928 reference.
+const W=1648,H=928,ASSETS=["","./assets/ww1-m1-e6-01.png","./assets/ww1-m1-e6-02.png","./assets/ww1-m1-e6-03.png"];
+const $=id=>document.getElementById(id);
+const stage=$("stage"),art=$("art"),layer=$("layer"),status=$("status"),loading=$("loading"),next=$("next"),reset=$("reset");
+const E=[
+ {id:"de-mob",label:"Alemaniar mobilizazioa",short:"Alemaniar mobilizazioa",crop:[1334,190,135,94]},
+ {id:"ult",label:"Alemaniar ultimatuma Errusiari eta Frantziari",short:"Alemaniar ultimatuma",crop:[1330,307,138,105]},
+ {id:"fr-mob",label:"Frantziar mobilizazioa",short:"Frantziar mobilizazioa",crop:[1330,438,135,95]},
+ {id:"be-inv",label:"Belgikako inbasioa",short:"Belgikako inbasioa",crop:[1330,555,137,80]},
+ {id:"uk-war",label:"Erresuma Batuak Alemaniari gerra deklaratu zion",short:"Gerra deklarazioa",crop:[1327,661,137,100]}
+];
+const ES=[
+ {id:"uk",label:"Erresuma Batua → Alemania",clue:"Belgikaren ostean",rect:[366,522,146,49],answer:"uk-war"},
+ {id:"be",label:"Alemania → Belgika",clue:"Belgika",rect:[490,614,110,46],answer:"be-inv"},
+ {id:"fr",label:"Frantziaren erabaki militarra",clue:"Frantzia",rect:[374,725,165,66],answer:"fr-mob"},
+ {id:"de",label:"Alemaniaren erabaki militarra",clue:"Alemania",rect:[682,570,167,68],answer:"de-mob"},
+ {id:"ru",label:"Alemania → Errusia eta Frantzia",clue:"Errusia / Frantzia",rect:[1019,502,176,66],answer:"ult"}
+];
+const ETRAY=[[1330,184,295,105],[1327,304,298,115],[1325,433,300,104],[1324,549,300,92],[1322,656,303,110]];
+const C=[
+ {id:"fr",label:"Frantzia",group:"ai",flag:[548,621,66,40]},
+ {id:"ru",label:"Errusia",group:"ai",flag:[1386,167,65,41],pin:[1153,268]},
+ {id:"uk",label:"Erresuma Batua",group:"ai",flag:[1387,224,64,43],pin:[744,280]},
+ {id:"rs",label:"Serbia",group:"ai",flag:[1385,284,64,41],pin:[1018,420]},
+ {id:"it",label:"Italia",group:"al",flag:[1382,345,65,42],pin:[909,410]},
+ {id:"us",label:"Estatu Batuak",group:"al",pin:[656,423]},
+ {id:"de",label:"Alemania",group:"ci",pin:[920,311]},
+ {id:"ah",label:"Austria-Hungaria",group:"ci",flag:[1380,526,65,42],pin:[1009,367]},
+ {id:"ot",label:"Otomandar Inperioa",group:"cl",flag:[1380,590,65,42],pin:[1204,453]},
+ {id:"bg",label:"Bulgaria",group:"cl",flag:[1379,656,65,40],pin:[1105,429]}
+];
+const CS=[
+ {id:"ai1",group:"ai",rect:[608,620,87,73]}, {id:"ai2",group:"ai",rect:[698,620,87,73]}, {id:"ai3",group:"ai",rect:[788,620,87,73]},
+ {id:"al1",group:"al",rect:[577,759,120,75]}, {id:"al2",group:"al",rect:[729,759,120,75]},
+ {id:"ci1",group:"ci",rect:[975,625,120,72]}, {id:"ci2",group:"ci",rect:[1125,625,119,72]},
+ {id:"cl1",group:"cl",rect:[975,762,120,72]}, {id:"cl2",group:"cl",rect:[1125,762,119,72]}
+];
+const GROUPS={ai:"Aliatuak · hasierako parte-hartzaileak",al:"Aliatuak · geroago batu zirenak",ci:"Erdialdeko potentziak · hasierako parte-hartzaileak",cl:"Erdialdeko potentziak · geroago batu zirenak"};
+const CTRAY=[[1373,159,230,54],[1371,219,232,54],[1368,279,235,54],[1365,340,238,54],[1361,401,242,54],[1358,462,245,54],[1355,524,248,53],[1351,585,252,54],[1348,646,255,54]];
+const ORDER1=["be-inv","de-mob","uk-war","ult","fr-mob"];
+const ORDER2=["bg","uk","de","it","ah","ru","us","ot","rs"];
+const contextText="1914ko uztailaren amaiera eta abuztuaren lehen egunak: hasierakoak. Geroago sartu zirenak: ondorengoak.";
+const slotsFor=p=>p===1?ES:CS;
+const itemsFor=p=>p===1?E:C.filter(c=>c.id!=="fr");
+const blank=p=>Object.fromEntries(slotsFor(p).map(s=>[s.id,null]));
+const fresh=()=>({phase:1,one:blank(1),two:blank(2),passed1:false,passed2:false});
+let state=fresh(),phase=1,selected=null,feedback=null,loaded=false,key=null,preview=true,loadingVersion=0,stampDone=false;
+const record=p=>p===1?state.one:state.two;
+const passed=p=>p===1?state.passed1:state.passed2;
+function normalize(p,v){
+ const found=new Set(),allowed=new Set(itemsFor(p).map(i=>i.id));
+ return Object.fromEntries(slotsFor(p).map(s=>{const x=v?.[s.id];if(allowed.has(x)&&!found.has(x)){found.add(x);return[s.id,x]}return[s.id,null]}));
+}
+function correct(p,v){
+ return slotsFor(p).every(s=>p===1?v[s.id]===s.answer:itemsFor(p).find(c=>c.id===v[s.id])?.group===s.group);
+}
+function restore(){
+ try{if(!key)return;const v=JSON.parse(sessionStorage.getItem(key));if(!v)return;state.one=normalize(1,v.one);state.two=normalize(2,v.two);state.passed1=v.passed1===true&&correct(1,state.one);state.passed2=state.passed1&&v.passed2===true&&correct(2,state.two);state.phase=v.phase===3&&state.passed2?3:v.phase===2&&state.passed1?2:1}catch{}
+}
+function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify(state))}catch{}}
+function send(action){if(parent!==window)parent.postMessage({type:"ww1-mobilization",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama-kronologia.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
+function pos(el,[x,y,w,h]){Object.assign(el.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return el}
+function make(tag,cls,txt){const n=document.createElement(tag);n.className=cls||"";if(txt!==undefined)n.textContent=txt;return n}
+function btn(cls,label,coords,keyName,fn){const n=pos(make("button",cls),coords);n.type="button";n.dataset.key=keyName;n.setAttribute("aria-label",label);n.addEventListener("click",fn);layer.append(n);return n}
+function panel(cls,coords,txt){const n=pos(make("div",cls,txt),coords);layer.append(n);return n}
+function crop(n,p,[x,y,w,h]){
+ n.style.backgroundImage="url("+ASSETS[p]+")";n.style.backgroundSize=100*W/w+"% "+100*H/h+"%";n.style.backgroundPosition=100*x/(W-w)+"% "+100*y/(H-h)+"%";n.style.backgroundRepeat="no-repeat";
+}
+function flagSvg(id){
+ if(id==="de")return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><path fill="#181818" d="M0 0h60v14H0z"/><path fill="#f3efe3" d="M0 14h60v13H0z"/><path fill="#9b292b" d="M0 27h60v13H0z"/></svg>';
+ if(id==="us"){let lines="",stars="";for(let i=0;i<13;i++)lines+='<rect x="0" y="'+i*40/13+'" width="76" height="'+40/13+'" fill="'+(i%2?"#f4ead6":"#a83236")+'"/>';for(let r=0;r<6;r++)for(let c=0;c<8;c++)stars+='<circle cx="'+(2+c*3.35)+'" cy="'+(1.9+r*3.15)+'" r=".66" fill="#f4ead6"/>';return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 40">'+lines+'<rect width="29.5" height="'+40*7/13+'" fill="#28436a"/>'+stars+'</svg>'}
+ return null;
+}
+function flag(c){const n=make("span","flag");n.setAttribute("aria-hidden","true");const svg=flagSvg(c.id);if(svg){n.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';n.style.backgroundSize="100% 100%"}else crop(n,2,c.flag);return n}
+function eventPicture(c){const n=make("span","vignette");n.setAttribute("aria-hidden","true");crop(n,1,c.crop);return n}
+function currentItem(id){return itemsFor(phase).find(i=>i.id===id)}
+function focus(k){if(k)layer.querySelector('[data-key="'+k+'"]')?.focus({preventScroll:true})}
+function edit(id,dest){
+ if(phase===3||passed(phase)||!currentItem(id))return;
+ const rec=record(phase),old=Object.keys(rec).find(k=>rec[k]===id);
+ if(dest!==null&&!slotsFor(phase).some(s=>s.id===dest))return;
+ if(old===dest){selected=null;feedback=null;render("t-"+dest);return}
+ const displaced=dest===null?null:rec[dest];
+ if(old)rec[old]=displaced||null;
+ if(dest!==null)rec[dest]=id;
+ selected=null;feedback=null;save();render(dest===null?"s-"+id:"t-"+dest);
+}
+function pick(id){
+ if(passed(phase))return;selected=selected===id?null:id;feedback=null;render("s-"+id);
+}
+function targetClick(slot){
+ if(passed(phase))return;
+ if(selected){edit(selected,slot.id);return}
+ const id=record(phase)[slot.id];if(id)edit(id,null);else {feedback={text:"Hautatu kartela bat lehenik, edo arrastatu hutsunera."};render("t-"+slot.id)}
+}
+function draggable(n,id){
+ n.draggable=!passed(phase);
+ n.addEventListener("dragstart",e=>{if(passed(phase)){e.preventDefault();return}selected=id;e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move";for(const b of layer.querySelectorAll(".source"))b.setAttribute("aria-pressed",String(b.dataset.key==="s-"+id))});
+ n.addEventListener("dragend",()=>{for(const b of layer.querySelectorAll(".drag-over"))b.classList.remove("drag-over")});
+}
+function dropzone(n,fn){
+ n.addEventListener("dragover",e=>{if(!passed(phase)){e.preventDefault();e.dataTransfer.dropEffect="move";n.classList.add("drag-over")}});
+ n.addEventListener("dragleave",()=>n.classList.remove("drag-over"));
+ n.addEventListener("drop",e=>{e.preventDefault();n.classList.remove("drag-over");const id=e.dataTransfer.getData("text/plain");if(currentItem(id))fn(id)});
+}
+function sourceCard(c,coords,country){
+ const used=Object.values(record(phase)).includes(c.id);
+ const n=btn("source paper"+(country?" country":""),c.label+(used?" · kokatuta":""),coords,"s-"+c.id,()=>pick(c.id));
+ n.dataset.used=String(used);n.setAttribute("aria-pressed",String(selected===c.id));n.disabled=passed(phase);
+ n.append(country?flag(c):eventPicture(c),make("span","name",c.label));
+ draggable(n,c.id);dropzone(n,id=>edit(id,null));return n;
+}
+function targetCard(s,country){
+ const id=record(phase)[s.id],c=currentItem(id),name=country?GROUPS[s.group]:s.label;
+ const n=btn("target"+(country?" country":"")+(c?" filled":""),name+" · "+(c?c.label:"Hutsik"),s.rect,"t-"+s.id,()=>targetClick(s));
+ n.disabled=passed(phase);n.setAttribute("aria-pressed",String(Boolean(c&&selected===id)));
+ if(country){if(c)n.append(flag(c),make("span","answer",c.label));else n.append(make("span","empty","+"))}
+ else {n.append(make("span","clue",s.clue));n.append(make("span",c?"answer":"empty",c?c.short:"—"))}
+ if(c)draggable(n,c.id);dropzone(n,id=>edit(id,s.id));
+ if(feedback?.results&&id)n.dataset.result=feedback.results[s.id]?"good":"bad";
+}
+function drawFirst(){
+ // The two excess printed slots are resolved context, not additional questions.
+ const a=panel("fixed paper",[900,666,204,59]);a.append(make("span","","Alemaniaren aliatua"),make("small","","Austria-Hungaria"));
+ const b=panel("fixed paper",[869,782,171,62]);b.append(make("span","","Gerraren hasiera"),make("small","","Austria-Hungaria → Serbia"));
+ for(const s of ES)targetCard(s,false);
+ ORDER1.forEach((id,i)=>sourceCard(E.find(c=>c.id===id),ETRAY[i],false));
+}
+function drawSecond(){
+ // Six Allied positions incl. France: fit four initial positions into the printed row.
+ panel("row-cover",[515,614,365,85]);
+ const fr=C.find(c=>c.id==="fr"),f=panel("country fixed paper",[518,620,87,73]);
+ f.append(flag(fr),make("span","answer","Frantzia"));f.setAttribute("aria-label","Frantzia · aurrez kokatuta");
+ const inset=panel("us-inset paper",[550,398,117,43]);inset.append(flag(C.find(c=>c.id==="us")),make("b","","Estatu Batuak"));
+ const placed=record(2);
+ for(const s of CS)targetCard(s,true);
+ ORDER2.forEach((id,i)=>sourceCard(C.find(c=>c.id===id),CTRAY[i],true));
+ // Neutral map stays neutral; pins reflect only the learner's current assignment.
+ const fp=panel("pin allies",[790,381,12,12]);fp.setAttribute("aria-hidden","true");
+ for(const s of CS){const c=C.find(i=>i.id===placed[s.id]);if(c?.pin){const n=panel("pin "+(s.group[0]==="a"?"allies":"central"),[...c.pin,12,12]);n.setAttribute("aria-hidden","true")}}
+}
+function drawFinal(){
+ // The entire third image is gated. Animate its original printed seal only on first reveal.
+ if(!stampDone){const cover=panel("row-cover",[1300,636,348,292]);cover.style.clipPath="ellipse(49% 49% at 50% 50%)";cover.style.opacity="1";
+ const seal=panel("stamp",[1300,636,348,292]);crop(seal,3,[1300,636,348,292]);seal.style.clipPath="ellipse(49% 49% at 50% 50%)";
+ seal.addEventListener("animationend",()=>{cover.remove();seal.remove()},{once:true});if(matchMedia("(prefers-reduced-motion: reduce)").matches){cover.remove();seal.remove()}stampDone=true}
+}
+function verify(){
+ if(!loaded||phase===3||passed(phase))return;
+ const rec=record(phase),filled=Object.values(rec).filter(Boolean).length,total=slotsFor(phase).length;
+ if(filled!==total){feedback={text:"Bete hutsune guztiak egiaztatu aurretik ("+filled+"/"+total+")."};render("verify");return}
+ const results=Object.fromEntries(slotsFor(phase).map(s=>[s.id,phase===1?rec[s.id]===s.answer:currentItem(rec[s.id])?.group===s.group]));
+ const count=Object.values(results).filter(Boolean).length;
+ if(count===total){if(phase===1)state.passed1=true;else state.passed2=true;feedback={results,text:phase===1?"✓ Bikain! Belgikaren inbasioak Erresuma Batuaren sarrera eragin zuen.":"✓ Bikain! Bi bandoak eta parte-hartze uneak zuzen sailkatu dituzu."};send(phase===1?"part1-passed":"complete");save();render();next.focus({preventScroll:true})}
+ else{feedback={results,text:count+"/"+total+" zuzen. Berrikusi gorriz markatutako kartelak eta saiatu berriz."};render("verify")}
+}
+function updateBar(){
+ $("back").textContent=phase===1?"← 5. ariketa":"← Aurreko atala";
+ reset.hidden=phase===3;reset.disabled=!loaded;
+ next.hidden=!loaded||phase===3||!passed(phase);
+ next.textContent=phase===1?"2. atala →":"Mobilizazio-agindua →";
+ status.classList.toggle("success",phase===3||passed(phase));
+ if(!loaded){status.textContent="Irudia kargatzen…";return}
+ if(phase===3){status.textContent="✓ 1. MISIOA GAINDITUTA · Jean Moreau";return}
+ const count=Object.values(record(phase)).filter(Boolean).length,total=slotsFor(phase).length;
+ const base=phase===1?"Hautatu edo arrastatu telegrama; klikatu hutsunea.":contextText;
+ status.textContent=feedback?.text||(passed(phase)?"✓ Atala gaindituta.":selected?currentItem(selected).label+" · Hautatu hutsunea.":count+"/"+total+" kartela kokatuta · "+base);
+}
+function render(k){
+ layer.replaceChildren();if(!loaded){updateBar();return}
+ if(phase===1)drawFirst();else if(phase===2)drawSecond();else drawFinal();
+ if(phase!==3){const v=btn("verify","Egiaztatu",phase===1?[1284,805,339,94]:[1323,775,313,89],"verify",verify);v.disabled=passed(phase);v.dataset.passed=String(passed(phase))}
+ updateBar();focus(k);
+}
+function show(p){
+ if(p===2&&!state.passed1||p===3&&(!state.passed1||!state.passed2))return;
+ phase=p;state.phase=p;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.phase=String(p);stage.setAttribute("aria-label","6. ariketa · "+["","Nola hedatu zen gerra?","Aliatuak eta aurkariak","Mobilizazio-agindua"][p]);loading.hidden=false;loading.textContent="Irudia kargatzen…";save();updateBar();
+ const version=++loadingVersion;art.onload=()=>{if(version!==loadingVersion)return;loaded=true;stage.dataset.ready="true";loading.hidden=true;render()};art.onerror=()=>{if(version!==loadingVersion)return;loading.textContent="Ezin izan da irudia kargatu. Berrikusi assets karpeta.";status.textContent="Irudia falta da."};art.src=ASSETS[p];if(art.complete&&art.naturalWidth)art.onload();
+}
+$("back").addEventListener("click",()=>phase===1?send("back"):show(phase-1));
+$("exit").addEventListener("click",()=>send("exit"));
+next.addEventListener("click",()=>{if(phase<3&&passed(phase))show(phase+1)});
+reset.addEventListener("click",()=>{if(phase===1)state=fresh();else{state.two=blank(2);state.passed2=false;state.phase=2}stampDone=false;selected=null;feedback=null;save();render()});
+stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
+let initialized=false;
+window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-mobilization-init"||initialized)return;initialized=true;preview=e.data.preview===true;if(!preview&&typeof e.data.scope==="string"&&e.data.scope){key="inperialismoa:ww1:mobilization:v1:"+e.data.scope;restore()}show(state.phase)});
+show(1);
+</script>
+</body>
+</html>
