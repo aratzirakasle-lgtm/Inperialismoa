@@ -74,6 +74,77 @@ dialog::backdrop{background:#160f0cbb}dialog h2{margin-bottom:12px;color:#76251c
 [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){body{align-items:flex-start;justify-content:flex-start}.stage,.bar{width:max(100vw,1120px)}.bar{position:sticky;left:0}}
 @media(prefers-reduced-motion:reduce){.stamp{animation:none}}
+
+/* Parchment sampled directly from blank areas of the approved backgrounds.
+   Coordinates are on the 1648 x 928 reference; no modification to the PNGs. */
+.stage{
+ --paper-url:url("./assets/ww1-m2-e1-01.png");
+ --paper-size:969.4118% 384.2329%;
+ --paper-position:96.2111% 55.3936%;
+}
+.stage[data-screen="2"]{
+ --paper-url:url("./assets/ww1-m2-e1-02.png");
+ --paper-size:549.3333% 296.4856%;
+ --paper-position:95.6973% 48.7805%;
+}
+.stage[data-screen="3"]{
+ --paper-url:url("./assets/ww1-m2-e1-03.png");
+ --paper-size:551.1706% 299.3548%;
+ --paper-position:65.5299% 82.0388%;
+}
+.paper,.slot,.statement,.evidence .thumb,.zoom,.m2-header-title{
+ background-color:#c8a576;
+ background-image:var(--paper-url);
+ background-size:var(--paper-size);
+ background-position:var(--paper-position);
+ background-repeat:no-repeat;
+}
+.paper,.slot.filled,.statement,.m2-header-title{
+ border:.07cqw solid #87623d;
+ border-radius:.14cqw .22cqw .13cqw .19cqw;
+ box-shadow:inset 0 0 .45cqw #76502d30,0 .12cqw .22cqw #24140965;
+}
+.card.paper{
+ font-style:normal;color:#38251a;
+ border:.08cqw solid #8a6743;
+ box-shadow:inset 0 0 .55cqw #75502c40,0 .13cqw .25cqw #26170d88;
+}
+.card .symbol{color:#78372b;text-shadow:none}
+.slot:not(.filled){
+ background-image:linear-gradient(#60421c13,#60421c13),var(--paper-url);
+ background-size:100% 100%,var(--paper-size);
+ background-position:center,var(--paper-position);
+ border:.11cqw dashed #805c37;
+ box-shadow:inset 0 .09cqw .3cqw #583d2333;
+}
+.slot.filled{color:#3a2618}
+.slot small{color:#684b31}
+.panel.paper{
+ /* Original painted parchment remains visible underneath the ink. */
+ background:none;border:0;border-radius:0;box-shadow:none;
+ padding:.68cqw .68cqw;color:#38251a;
+}
+.panel h2,.panel h3{color:#71271c;border-bottom:1px solid #8a563666;padding-bottom:.42cqw}
+.panel li{padding-left:.1cqw;margin:.39cqw 0}
+.note{color:#4b3021}
+.stage[data-screen="1"] .note[data-native-paper="true"]{
+ background:none;border:0;box-shadow:none;border-top:1px solid #96684188;padding:.55cqw;
+}
+.statement{background-color:#d0ad7b;box-shadow:inset 0 0 .25cqw #68462320}
+.evidence .thumb{border:1px solid #99754c66}
+.evidence .caption{color:#38261b}
+.evidence .kind{color:#5d432c}
+.zoom{box-shadow:0 .08cqw .17cqw #4b2d1f99}
+.wordbank .card.paper{box-shadow:inset 0 0 .28cqw #6b462b40,0 .08cqw .1cqw #52321e55}
+.blank{background:#9e73421c;color:#753623;border-radius:0}
+.blank.filled{background:#9e734227}
+.m2-header-title{
+ /* Fixed paper sample on all three screens, matching the shared header. */
+ background-image:url("./assets/ww1-m2-e1-01.png");
+ background-size:969.4118% 384.2329%;
+ background-position:96.2111% 55.3936%;
+}
+
 </style></head>
 <body>
 <main id="stage" class="stage" aria-label="1. ariketa · Fronterako bidean">
@@ -154,7 +225,7 @@ function tray(ids,r){add("div","tray",r);const gap=9,pad=10,w=(r[2]-2*pad-gap*(i
 function drawPlan(){
  mapArt();
  panel([1375,217,240,470],step===0?"Aurreikusitako plana":"Benetan gertatutakoa",step===0?["Aztertu mapa.","Kokatu hiru kartelak: ibilbidea, lehen helburua eta hurrengoa.","Egiaztatu plana."]:["Lotu bi kausa eta haien ondorioak."]);
- if(step===0){planSlots.forEach((r,j)=>slot(j,r,["Ibilbidea","Lehen helburua","Ondorengo helburua"][j]));add("div","paper note",[1369,516,249,153],"«Zergatik eraso diote Frantziari Belgikan barrena?» — Jean");}
+ if(step===0){planSlots.forEach((r,j)=>slot(j,r,["Ibilbidea","Lehen helburua","Ondorengo helburua"][j]));add("div","paper note",[1377,516,230,153],"«Zergatik eraso diote Frantziari Belgikan barrena?» — Jean").dataset.nativePaper="true";}
  else{planSlots.forEach((r,j)=>{const c=sets[0].find(x=>x.id===answers[0][j]);add("div","paper note",r,c.label)});realSlots.forEach((r,j)=>slot(j,r,j%2===0?"Gertakaria":"Ondorioa"));add("span","map-label",[1432,391,130,23],"↓");add("span","map-label",[1432,590,130,23],"↓");}
  tray(orders[step],[510,774,821,128]);verifyButton([1367,706,251,56]);
  if(st.passed[step]&&step===1)add("div","paper note",[650,720,665,42],"Belgikako atzerapena eta Marneko gudua: gerra azkarraren porrota.");
@@ -181,7 +252,7 @@ function drawDiary(){
 }
 function verify(){if(!loaded||st.passed[step])return;const a=st.a[step];if(a.some(x=>!x)){feedback={text:"Osatu hutsune guztiak egiaztatu aurretik."};render("verify");return}const results=a.map((v,j)=>v===answers[step][j]),n=results.filter(Boolean).length;st.passed[step]=n===a.length;feedback={results,text:st.passed[step]?["✓ Plana zuzen osatu duzu.","✓ Schlieffen planak porrot egin zuela ulertu duzu.","✓ Dokumentu guztiak zuzen lotu dituzu.","✓ Zorionak! Lehen ariketa gainditu duzu."][step]:n+"/"+a.length+" zuzen. Berrikusi × markatutako erantzunak."};selected=null;save();if(step===3&&st.passed[3])send("complete");render();if(st.passed[step]&&step<3)next.focus({preventScroll:true})}
 function render(k){layer.replaceChildren();if(!loaded)return;step<2?drawPlan():step===2?drawMarne():drawDiary();const count=st.a[step].filter(Boolean).length;status.textContent=feedback?.text||(st.passed[step]?"✓ Atala gaindituta.":selected?byId(selected).label+" · Hautatu hutsunea.":count+"/"+answers[step].length+" erantzun · "+(step===2?"Ireki eta lotu dokumentuak.":"Hautatu edo arrastatu kartela."));status.classList.toggle("success",st.passed[step]);next.hidden=!st.passed[step]||step===3;next.textContent=["Benetan gertatutakoa →","Marnerako bidean →","Jeanen egunkaria →",""][step];$("back").textContent=step===0?"← Operazio gelara":"← Aurreko atala";$("reset").disabled=false;focus(k)}
-function show(i){if(i<0||i>3||i>0&&!st.passed[i-1])return;step=i;st.step=i;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";$("subtitle").textContent=titles[i];stage.setAttribute("aria-label","1. ariketa · "+titles[i]);$("loading").hidden=false;$("loading").textContent="Irudia kargatzen…";next.hidden=true;$("reset").disabled=true;status.textContent="Irudia kargatzen…";save();const v=++version;art.onload=()=>{if(v!==version||loaded)return;loaded=true;stage.dataset.ready="true";$("loading").hidden=true;render()};art.onerror=()=>{if(v!==version)return;$("loading").textContent="Irudia ezin izan da kargatu.";status.textContent="Berrikusi assets karpeta."};art.src=A[screens[i]];if(art.complete&&art.naturalWidth)art.onload()}
+function show(i){if(i<0||i>3||i>0&&!st.passed[i-1])return;step=i;st.step=i;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.screen=String(screens[i]+1);$("subtitle").textContent=titles[i];stage.setAttribute("aria-label","1. ariketa · "+titles[i]);$("loading").hidden=false;$("loading").textContent="Irudia kargatzen…";next.hidden=true;$("reset").disabled=true;status.textContent="Irudia kargatzen…";save();const v=++version;art.onload=()=>{if(v!==version||loaded)return;loaded=true;stage.dataset.ready="true";$("loading").hidden=true;render()};art.onerror=()=>{if(v!==version)return;$("loading").textContent="Irudia ezin izan da kargatu.";status.textContent="Berrikusi assets karpeta."};art.src=A[screens[i]];if(art.complete&&art.naturalWidth)art.onload()}
 $("back").addEventListener("click",()=>step===0?send("exit"):show(step-1));$("exit").addEventListener("click",()=>send("exit"));next.addEventListener("click",()=>{if(st.passed[step]&&step<3)show(step+1)});
 $("reset").addEventListener("click",()=>{for(let i=step;i<4;i++){st.a[i]=answers[i].map(()=>null);st.passed[i]=false}selected=null;feedback=null;save();render()});
 $("close-doc").addEventListener("click",()=>$("doc").close());$("doc").addEventListener("close",()=>modalTrigger?.focus());stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
