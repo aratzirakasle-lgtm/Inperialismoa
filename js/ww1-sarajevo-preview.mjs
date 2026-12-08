@@ -60,8 +60,8 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   for(const q of QUESTIONS){const [x,y,w,h]=q.rect;ctx.save();ctx.beginPath();ctx.roundRect(x+5,y+23,w-10,h-29,3);ctx.clip();ctx.fillStyle="#ead1a8";ctx.fillRect(x+5,y+23,w-10,h-29);crop([1122,524,105,19],[x+5,y+23,w-10,h-29]);ctx.restore()}
   // The generated mockup accidentally printed 1940. Correct the date on the newspaper,
   // not the original PNG, with a matching sample of the newspaper's own paper.
-  crop([438,283,208,10],[438,289,218,19]);
-  ctx.save();ctx.fillStyle="#35271c";ctx.font="bold 13px 'Times New Roman',serif";ctx.textBaseline="middle";ctx.fillText("1914KO EKAINAREN 29A, ASTELHENA",443,298);
+  crop([662,286,29,13],[442,293,29,14]);
+  ctx.save();ctx.fillStyle="#35271c";ctx.font="bold 14px 'Times New Roman',serif";ctx.textBaseline="middle";ctx.fillText("1914",443,300,28);
   // Repair the malformed fourth question without disturbing its printed number/icon/frame.
   crop([1136,826,90,16],[1023,759,212,80]);ctx.fillStyle="#302419";ctx.font="bold 17px 'Times New Roman',serif";
   ["Zer eragin izan zuen atentatuak","Austria-Hungariaren eta Serbiaren","arteko harremanetan?"].forEach((s,i)=>ctx.fillText(s,1028,778+i*19,204));ctx.restore();
