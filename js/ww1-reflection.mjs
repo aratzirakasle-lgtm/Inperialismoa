@@ -1,5 +1,5 @@
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1-aula-sin-pistas-1";
+import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1-4b-aula-2";
 import {W,H,CARDS,ORDER,BANK,SLOTS,empty,clean,place,remove,ready,verify} from "./ww1-reflection-logic.mjs?v=2";
 const artwork=new URL("../assets/azken-hausnarketa-kontzeptua.png",import.meta.url).href;
 const KEY="inperialismoa:ww1:bolbora:reflection:v2:";
