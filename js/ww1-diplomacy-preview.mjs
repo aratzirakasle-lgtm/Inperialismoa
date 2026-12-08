@@ -1,3 +1,4 @@
+import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-aula-sin-pistas-1";
 import {CARDS,TARGETS,ZONES,getCard,allowed,emptyState,cleanState,location,removeCard,moveCard,isReady,verifyState} from "./ww1-diplomazia-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
@@ -55,8 +56,8 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
  root.setAttribute("aria-label","2. ariketa · Diplomaziaren artxiboa");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),selected=null,dragged=null,passed=false,loaded=false,message="",dateMenu=null;
- try{if(key){const saved=JSON.parse(sessionStorage.getItem(key));state=cleanState(saved?.state);passed=saved?.passed===true&&verifyState(state)}}catch{}
- const save=()=>{try{if(key)sessionStorage.setItem(key,JSON.stringify({state,passed}))}catch{}};
+ try{if(key){const saved=JSON.parse(readDraft(key));state=cleanState(saved?.state);passed=saved?.passed===true&&verifyState(state)}}catch{}
+ const save=()=>{try{if(key)writeDraft(key,JSON.stringify({state,passed}))}catch{}};
  function returnToSecond(){root.setAttribute("aria-label","2. ariketa · Diplomaziaren artxiboa");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}
  next.addEventListener("click",()=>{if(!loaded||(!passed&&!preview))return;closeMenu();selected=null;showAlliancePreview(root,{scope,preview,onBack:returnToSecond,onExit})});
  const sources=[],targets=[];
