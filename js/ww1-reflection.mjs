@@ -145,7 +145,7 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
   b.dataset.reflectionSlot=String(i);drag(b,()=>state[i]);drop(b,id=>change(id,i));
   b.addEventListener("keydown",e=>{if((e.key==="Delete"||e.key==="Backspace")&&state[i]){e.preventDefault();giveBack(state[i])}});slots.push(b);
  });
- const check=hit([1103,812,284,80],"Egiaztatu",()=>{if(!ready(state)||passed)return;checked=true;passed=verify(state);selected=null;message=passed?"✓ Bikain! Jean-en gogoeta osatu duzu.":"Erantzuna ez da zuzena. Berrikusi kartelak eta saiatu berriz.";save();render()});check.dataset.reflectionVerify="";
+ const check=hit([1103,812,284,80],"Egiaztatu",()=>{if(!ready(state)||passed)return;checked=true;passed=verify(state);selected=null;message=passed?"✓ Bikain! Jean-en gogoeta osatu duzu.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render()});check.dataset.reflectionVerify="";
  const reset=hit([1412,821,222,62],"Berriro hasi",()=>{state=empty();passed=false;checked=false;selected=null;message="";save();render()});reset.dataset.reflectionReset="";
  function render(){
   const active=loaded&&!failed;
