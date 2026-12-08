@@ -17,7 +17,7 @@ function crop(node,[x,y,w,h]){
  return node;
 }
 function patch(overlay,cls,rect,text){const n=document.createElement("div");n.className=cls;n.textContent=text;overlay.append(box(n,rect));return n}
-export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
+export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}={}){
  if(host.querySelector(".ww1-album"))return;
  ensureStyle();
  const trigger=document.activeElement,older=[...host.children].map(node=>({node,inert:node.inert}));
@@ -36,6 +36,13 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose}={}){
  let state=emptyResearch(),selected=null,dragged=null,passed=false,message="",loaded=false,exercise2=false;
  try{if(scopeKey){const saved=JSON.parse(readDraft(scopeKey));state=cleanResearch(saved?.state??saved);passed=saved?.passed===true&&verifyResearch(state)}}catch{}
  const save=()=>{try{if(scopeKey)writeDraft(scopeKey,JSON.stringify({state,passed}))}catch{}};
+ root.addEventListener("ww1-m1-complete",async event=>{
+  const reply=event.detail?.reply;
+  if(typeof reply!=="function")return;
+  if(preview){reply("preview");return}
+  if(!scope||typeof onComplete!=="function"){reply("error");return}
+  try{const stamp=await onComplete();reply(stamp?"registered":"unverified",stamp||null)}catch{reply("error")}
+ });
  const close=()=>{root.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true});onClose?.()};
  function returnToFirst(){exercise2=false;root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true});}
  function openSecond(){if(!loaded||(!passed&&!preview))return;exercise2=true;showDiplomacyPreview(root,{scope,preview,onBack:returnToFirst,onExit:close});}
