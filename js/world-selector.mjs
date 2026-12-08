@@ -134,8 +134,8 @@ function openMission2(){
  host.append(frame);observer.observe(document.documentElement,{childList:true,subtree:true});frame.focus();
 }
 function showInfo(action){
- if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview});return;}
- if(action==="mission2"){openMission2();return;}
+ if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview,onComplete:handlers.completeWarMission1});return;}
+ if(action==="mission2"&&handlers.warPreview){openMission2();return;}
  const dialog=host.querySelector("dialog");
  const title=dialog.querySelector("h2"),body=dialog.querySelector(".world-dialog-body");
  dialog.classList.toggle("soldier-dialog",action==="helmet");
