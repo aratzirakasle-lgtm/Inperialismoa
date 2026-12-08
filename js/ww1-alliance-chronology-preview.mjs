@@ -119,7 +119,7 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
  reset.addEventListener("click",()=>{state=emptyState();passed=false;selected=null;dragged=null;message="";save();render()});
  overlay.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!loaded||passed)return;
-  if(b.hasAttribute("data-wc-verify")){if(!ready(state))return;passed=check(state);selected=null;message=passed?"✓ 3. ariketa gaindituta.":"Ez da zuzena. Saiatu berriro.";save();render();return}
+  if(b.hasAttribute("data-wc-verify")){if(!ready(state))return;passed=check(state);selected=null;message=passed?"✓ 3. ariketa gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render();return}
   if(b.dataset.wcSource){const id=b.dataset.wcSource;if(state.includes(id)){state=remove(state,id);selected=null;save()}else selected=selected===id?null:id;message="";render();return}
   if(b.dataset.wcTarget!==undefined){const i=Number(b.dataset.wcTarget);if(selected){change(i,selected);return}if(state[i]){selected=state[i];message="";render()}}
  });
