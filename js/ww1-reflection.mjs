@@ -1,3 +1,4 @@
+import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=1";
 import {W,H,CARDS,ORDER,BANK,SLOTS,empty,clean,place,remove,ready,verify} from "./ww1-reflection-logic.mjs?v=2";
 const artwork=new URL("../assets/azken-hausnarketa-kontzeptua.png",import.meta.url).href;
 const KEY="inperialismoa:ww1:bolbora:reflection:v2:";
@@ -40,7 +41,11 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
  const bar=el("footer","wr-toolbar wa-crisis-toolbar");
  const back=button("wa-static-back","Aurreko oroitzapena",()=>onBack?.());back.textContent="← 1912–1913";
  const exit=button("wa-static-back","Operazio gelara",()=>onExit?.());exit.textContent="Operazio gelara";
- bar.append(back,status,exit);
+ const next=button("wa-static-back wr-next","5. ariketa · Sarajevoko telegrama",()=>{
+  if(!loaded||failed||(!passed&&!preview))return;
+  showSarajevo(root,{scope,preview,onExit,onBack:()=>{root.setAttribute("aria-label",label);root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}});
+ });next.textContent="5. ariketa →";next.dataset.reflectionNext="";next.hidden=true;
+ bar.style.display="flex";bar.style.alignItems="center";status.style.flex="1";bar.append(back,status,exit,next);
  function crop(src,dst){const sx=art.naturalWidth/W,sy=art.naturalHeight/H;ctx.drawImage(art,src[0]*sx,src[1]*sy,src[2]*sx,src[3]*sy,...dst)}
  // Keep the original header artwork and its painted numbered medallions.
  // Move the gold emphasis from exercise 1 to exercise 4, using the same artwork.
@@ -146,7 +151,7 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
   const active=loaded&&!failed;
   cards.forEach(([id,b])=>{b.disabled=!active||passed;b.draggable=active&&!passed&&!state.includes(id);b.setAttribute("aria-pressed",String(selected===id));b.setAttribute("aria-label",CARDS[id].label+(state.includes(id)?" · erabilita":""))});
   slots.forEach((b,i)=>{b.disabled=!active||passed;b.draggable=active&&!passed&&!!state[i];b.setAttribute("aria-label",(i+1)+". hutsunea · "+SENTENCES[i]+" · "+(state[i]?CARDS[state[i]].label:"hutsik"))});
-  check.disabled=!active||passed||!ready(state);reset.disabled=!active;
+  check.disabled=!active||passed||!ready(state);reset.disabled=!active;next.hidden=!active||(!preview&&!passed);
   status.textContent=failed?"Irudia ezin izan da kargatu.":!loaded?"Irudia kargatzen…":message||(passed?"✓ Azken hausnarketa gaindituta.":state.filter(Boolean).length+"/5 hutsune beteta");
   status.classList.toggle("success",passed);paint();
  }
