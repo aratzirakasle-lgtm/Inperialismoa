@@ -32,6 +32,8 @@ try{
  await fields.first().click();await page.screenshot({path:"test-output/ww1-sarajevo-dropdown.png"});await page.keyboard.press("Escape");assert.equal(await menu.isVisible(),false);
  await select("victims","bikotea");await select("city","paris");await select("author","princip");await select("effect","tentsioa");assert.equal(await check.isEnabled(),true);
  await check.click();assert.match(await page.locator(".wr-status").innerText(),/Berrikusi erantzun guztiak/);
+ assert.equal(await page.locator(".sj-stage [aria-invalid=true], .sj-stage [data-result], .sj-stage .wrong, .sj-stage .incorrect").count(),0);
+ assert.equal(await fields.first().isEnabled(),true);
  await select("city","sarajevo");await check.click();assert.match(await page.locator(".wr-status").innerText(),/Bikain/);assert.equal(await fields.first().isDisabled(),true);
  await page.screenshot({path:"test-output/ww1-sarajevo-complete.png"});
  await page.locator("[data-sarajevo-reset]").click();assert.equal(await fields.first().isEnabled(),true);assert.equal(await check.isDisabled(),true);
@@ -77,6 +79,9 @@ try{
  assert.match(await first.getAttribute("aria-label"),/^2\. ariketa/);
  await first.getByRole("button",{name:"1. ariketara itzuli",exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('[data-next-exercise="2"]')?.hidden===false);
+ assert.match(await first.locator(".wr-status").innerText(),/gaindituta/);
+ page.once("dialog",dialog=>dialog.dismiss());
+ await first.locator("[data-reset]").click();
  assert.match(await first.locator(".wr-status").innerText(),/gaindituta/);
  await page.keyboard.press("Escape");await first.waitFor({state:"detached"});
  await page.evaluate(async()=>{
