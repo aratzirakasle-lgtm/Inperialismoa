@@ -1,6 +1,7 @@
+import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {inLost,verifyBalkanDraft} from "./ww1-balkan-logic.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showReflection} from "./ww1-reflection.mjs?v=m1-resume1";
+import {showReflection} from "./ww1-reflection.mjs?v=m1-flow2";
 // Interactive overlays on the approved original artwork; coordinates refer to its 1672 × 880 body.
 const headerArtwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
 const bodyArtwork=new URL("../assets/balkanetako-gerrak-kontzeptua.png",import.meta.url).href;
@@ -95,20 +96,23 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  // The handle painted between the original maps is also a real drag target.
  const grip=box(el("button","bk-original-grip"),[1128,407,62,69]);grip.type="button";grip.setAttribute("aria-label","1913ko mapa erakusteko heldulekua");grip.title="Arrastatu eskuinera";overlay.append(grip);
  let drag=null;
- function setPosition(v){position=Math.max(0,Math.min(100,Math.round(v)));range.value=String(position);compare();render()}
+ function setPosition(v){const nextPosition=Math.max(0,Math.min(100,Math.round(v)));if(nextPosition===position)return;position=nextPosition;range.value=String(position);compare();render()}
  grip.addEventListener("pointerdown",e=>{drag={id:e.pointerId,x:e.clientX,from:position};grip.setPointerCapture(e.pointerId)});
- grip.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const w=mapframe.getBoundingClientRect().width*392/822;if(w>0)setPosition(drag.from+(e.clientX-drag.x)*100/w)});
- for(const type of ["pointerup","pointercancel","lostpointercapture"])grip.addEventListener(type,()=>{drag=null});
+ let pendingPosition=null,frameId=0;
+ function flushPosition(){if(frameId)cancelAnimationFrame(frameId);frameId=0;if(pendingPosition!==null){const value=pendingPosition;pendingPosition=null;setPosition(value)}}
+ grip.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const w=mapframe.getBoundingClientRect().width*392/822;if(w<=0)return;pendingPosition=drag.from+(e.clientX-drag.x)*100/w;if(!frameId)frameId=requestAnimationFrame(flushPosition)});
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])grip.addEventListener(type,()=>{flushPosition();drag=null});
  grip.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"||e.key==="Home"||e.key==="End"){e.preventDefault();setPosition(e.key==="Home"?0:e.key==="End"?100:position+(e.key==="ArrowRight"?10:-10))}});
  grip.addEventListener("click",e=>{if(e.detail===0)range.focus()});
 
  const printedBack=hit([67,793,286,77],"Aurreko oroitzapena (1908)",onBack);printedBack.dataset.balkanBack="";
  const verify=hit([640,794,270,77],"Egiaztatu",()=>{if(!ready())return;checked=true;passed=selected[7]===correct[7]&&selected[9]===correct[9]&&inLost(mapPoint);render()});verify.classList.add("bk-action");verify.dataset.balkanVerify="";
- const reset=hit([982,806,194,52],"Berriz saiatu",()=>{selected={7:null,9:null};position=0;visited=false;mapPoint=null;cursor={x:944,y:446};checked=false;passed=false;range.value="0";compare();render()});reset.dataset.balkanReset="";
+ const reset=hit([982,806,194,52],"Berriz saiatu",()=>{if(!confirmReset(passed,preview))return;selected={7:null,9:null};position=0;visited=false;mapPoint=null;cursor={x:944,y:446};checked=false;passed=false;range.value="0";compare();render()});reset.dataset.balkanReset="";
  const openReflection=()=>{if(loaded!==2||failed||(!passed&&!preview))return;if(onNext){onNext();return}showReflection(root,{scope,preview,onExit,onBack:()=>{root.setAttribute("aria-label","4. ariketa · 3. oroitzapena · Balkanetako Gerrak");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}})};
  const next=hit([1320,794,301,77],"Hurrengo urratsa (Azken hausnarketa)",openReflection);next.classList.add("bk-action");next.dataset.balkanNext="";
  const key=!preview&&scope?"inperialismoa:ww1:bolbora:1913:v1:"+scope:null;
- function save(){if(key)writeDraft(key,JSON.stringify({selected,position,visited,mapPoint,passed}))}
+ let lastSaved=null;
+ function save(){if(!key)return;const value=JSON.stringify({selected,position,visited,mapPoint,passed});if(value===lastSaved)return;writeDraft(key,value);lastSaved=value;}
  function restore(){
   try{const v=JSON.parse(readDraft(key));if(!v)return;
    for(const [q,items] of groups)if(items.some(i=>i[4]===v.selected?.[q]))selected[q]=v.selected[q];
@@ -135,8 +139,9 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  }
  stage.append(header,art,overlay,css);root.setAttribute("aria-label","4. ariketa · 3. oroitzapena · Balkanetako Gerrak");root.replaceChildren(stage,bar);
  const completed=new Set();
- function imageReady(im){if(completed.has(im))return;completed.add(im);loaded=completed.size;render()}
- function loadArtwork(im,src){im.addEventListener("load",()=>imageReady(im),{once:true});im.addEventListener("error",()=>{failed=true;render()},{once:true});im.src=src;if(im.complete&&im.naturalWidth>0)imageReady(im)}
+ function imageReady(im){if(completed.has(im))return;completed.add(im);loaded=completed.size;if(loaded===2){failed=false;retry.hide();preloadNext(stage,"azken-hausnarketa-kontzeptua.png")}render()}
+ const retry=imageRetry(bar,()=>{failed=false;render();for(const [im,src] of [[top,headerArtwork],[art,bodyArtwork]])if(!completed.has(im)){im.removeAttribute("src");im.src=src}});
+ function loadArtwork(im,src){im.addEventListener("load",()=>imageReady(im));im.addEventListener("error",()=>{failed=true;retry.show();render()});im.src=src;if(im.complete&&im.naturalWidth>0)imageReady(im)}
  loadArtwork(top,headerArtwork);loadArtwork(art,bodyArtwork);
  const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();onBack?.()}};stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  compare();render();back.focus({preventScroll:true});
