@@ -2,7 +2,7 @@ import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-const pages=['index.html','bi-sistema.html','inperialismoaren-definizioa.html','inperioen-aztarnak.html','esaldiak-osatu.html'];
+const pages=['index.html','bi-sistema.html','inperialismoaren-definizioa.html','inperioen-aztarnak.html','esaldiak-osatu.html','sarajevoko-telegrama-kronologia.html','mobilizazio-agindua.html'];
 const temp=mkdtempSync(join(tmpdir(),'inperialismoa-html-'));
 let checked=0;
 try{
