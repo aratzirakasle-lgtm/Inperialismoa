@@ -1,4 +1,4 @@
-import {openWarAlbum} from "./ww1-album-ui.mjs?v=m1-4b-aula-2";
+import {openWarAlbum} from "./ww1-album-ui.mjs?v=m1-resume1";
 // Selector de mundos: solo presentación; la sesión y el progreso pertenecen a app.js.
 import {updateSoldierProgress} from "./ww1-soldier-progress.mjs?v=ohoreak1";
 const ROOT = new URL("../assets/", import.meta.url);
