@@ -138,7 +138,8 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
  overlay.addEventListener("dragleave",e=>e.target.closest("[data-wd-zone]")?.classList.remove("over"));
  overlay.addEventListener("drop",e=>{const b=e.target.closest("[data-wd-zone]");if(!b||!dragged||passed||!allowed(b.dataset.wdZone,dragged))return;e.preventDefault();b.classList.remove("over");change(b.dataset.wdZone,Number(b.dataset.wdIndex),dragged);dragged=null});
  overlay.addEventListener("dragend",()=>{dragged=null;overlay.querySelectorAll(".over").forEach(n=>n.classList.remove("over"));render()});
- stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&(dateMenu||selected)){e.preventDefault();e.stopPropagation();if(dateMenu)closeMenu(true);else{selected=null;render()}}});
+ const escape=e=>{if(e.key!=="Escape"||e.defaultPrevented)return;e.preventDefault();e.stopPropagation();if(dateMenu)closeMenu(true);else if(selected){selected=null;message="";render()}else onBack?.()};
+ stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  render();
  image.onload=()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}loaded=true;overlay.hidden=false;render();const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
  image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";render()}};
