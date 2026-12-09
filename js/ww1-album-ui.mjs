@@ -1,5 +1,13 @@
-import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1-4b-aula-2";
+import {readDraft,writeDraft,collectMission1} from "./ww1-m1-storage.mjs?v=1";
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1-resume1";
+import {resumeCheckpoint,CHECKPOINTS} from "./ww1-m1-resume.mjs";
+import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-resume1";
+import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-resume1";
+import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-resume1";
+import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-resume1";
+import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-resume1";
+import {showReflection} from "./ww1-reflection.mjs?v=m1-resume1";
+import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1-resume1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
 const css=new URL("../assets/ww1-album.css?v=30",import.meta.url).href;
@@ -45,8 +53,16 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
   try{const stamp=await onComplete();reply(stamp?"registered":"unverified",stamp||null)}catch{reply("error")}
  });
  const close=()=>{root.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true});onClose?.()};
- function returnToFirst(){root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true});}
+ function returnToFirst(){root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();(next.hidden?back:next).focus({preventScroll:true});}
  function openSecond(){if(!loaded||(!passed&&!preview))return;selected=null;dragged=null;showDiplomacyPreview(root,{scope,preview,onBack:returnToFirst,onExit:close});}
+ const screens={diplomacy:showDiplomacyPreview,alliances:showAlliancePreview,treaties:showAllianceChronologyPreview,morocco:showCrisisPreview,bosnia:showBosniaPreview,balkans:showBalkanPreview,reflection:showReflection,sarajevo:showSarajevo,chronology:showSarajevo};
+ const order=[...CHECKPOINTS.map(([name])=>name),"chronology"];
+ function openCheckpoint(name){
+  if(name==="research"||!screens[name]){returnToFirst();return}
+  const index=order.indexOf(name);
+  // Back reconstructs the preceding screen from the same scoped draft.
+  screens[name](root,{scope,preview,onBack:()=>openCheckpoint(order[index-1]),onExit:close,...(name==="chronology"?{resumeChronology:true,onBack:()=>openCheckpoint("reflection")}:{})});
+ }
  const sources=[],targets=[];
  // The art stays untouched. The only copy adjustments are paper/ink overlays to
  // avoid assessing information that is not supported by the PDF.
@@ -123,7 +139,8 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
  overlay.addEventListener("drop",event=>{const b=event.target.closest("[data-target]");if(!b||passed||!dragged||b.dataset.kind!==dragged.kind)return;event.preventDefault();b.classList.remove("over");change(dragged.kind,dragged.id,Number(b.dataset.target));dragged=null});
  overlay.addEventListener("dragend",()=>{dragged=null;overlay.querySelectorAll(".over").forEach(b=>b.classList.remove("over"));render()});
  overlay.hidden=true;render();
- image.onload=()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}loaded=true;overlay.hidden=false;render();const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
+ image.onload=()=>{if(!root.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}loaded=true;overlay.hidden=false;render();const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
  image.onerror=()=>{message="Irudia ezin izan da kargatu. Itzuli operazio gelara eta saiatu berriro.";render()};
  image.src=art;back.focus({preventScroll:true});
+ if(scopeKey){const checkpoint=resumeCheckpoint(collectMission1(scope));if(checkpoint!=="research")openCheckpoint(checkpoint)}
 }
