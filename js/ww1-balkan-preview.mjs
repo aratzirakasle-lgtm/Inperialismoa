@@ -112,7 +112,7 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  const next=hit([1320,794,301,77],"Hurrengo urratsa (Azken hausnarketa)",openReflection);next.classList.add("bk-action");next.dataset.balkanNext="";
  const key=!preview&&scope?"inperialismoa:ww1:bolbora:1913:v1:"+scope:null;
  let lastSaved=null;
- function save(){if(!key)return;const value=JSON.stringify({selected,position,visited,mapPoint,passed});if(value===lastSaved)return;writeDraft(key,value);lastSaved=value;}
+ function save(){if(!key)return;const value=JSON.stringify({selected,position,visited,mapPoint,passed});if(value===lastSaved)return;if(writeDraft(key,value))lastSaved=value;}
  function restore(){
   try{const v=JSON.parse(readDraft(key));if(!v)return;
    for(const [q,items] of groups)if(items.some(i=>i[4]===v.selected?.[q]))selected[q]=v.selected[q];
