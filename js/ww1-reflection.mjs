@@ -157,7 +157,8 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
   status.classList.toggle("success",passed);paint();
  }
  root.setAttribute("aria-label",label);root.replaceChildren(stage,bar);
- stage.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();if(selected){selected=null;render()}else onBack?.()}});
+ const escape=e=>{if(e.key==="Escape"&&!e.defaultPrevented){e.preventDefault();e.stopPropagation();if(selected){selected=null;message="";render()}else onBack?.()}};
+ stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  art.addEventListener("load",()=>{loaded=true;render()},{once:true});art.addEventListener("error",()=>{failed=true;render()},{once:true});art.src=artwork;
  if(art.complete&&art.naturalWidth){loaded=true}render();back.focus({preventScroll:true});
 }
