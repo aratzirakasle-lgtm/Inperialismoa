@@ -1,13 +1,14 @@
+import {preloadNext,confirmReset,imageRetry,singleFlight} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft,collectMission1} from "./ww1-m1-storage.mjs?v=1";
-import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1-resume1";
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1-flow2";
 import {resumeCheckpoint,CHECKPOINTS} from "./ww1-m1-resume.mjs";
-import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-resume1";
-import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-resume1";
-import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-resume1";
-import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-resume1";
-import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-resume1";
-import {showReflection} from "./ww1-reflection.mjs?v=m1-resume1";
-import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1-resume1";
+import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-flow2";
+import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-flow2";
+import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-flow2";
+import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-flow2";
+import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-flow2";
+import {showReflection} from "./ww1-reflection.mjs?v=m1-flow2";
+import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1-flow2";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
 const css=new URL("../assets/ww1-album.css?v=30",import.meta.url).href;
@@ -45,12 +46,13 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
  const isFirstScreen=()=>stage.parentNode===root;
  try{if(scopeKey){const saved=JSON.parse(readDraft(scopeKey));state=cleanResearch(saved?.state??saved);passed=saved?.passed===true&&verifyResearch(state)}}catch{}
  const save=()=>{try{if(scopeKey)writeDraft(scopeKey,JSON.stringify({state,passed}))}catch{}};
+ const register=singleFlight(()=>onComplete());
  root.addEventListener("ww1-m1-complete",async event=>{
   const reply=event.detail?.reply;
   if(typeof reply!=="function")return;
   if(preview){reply("preview");return}
   if(!scope||typeof onComplete!=="function"){reply("error");return}
-  try{const stamp=await onComplete();reply(stamp?"registered":"unverified",stamp||null)}catch{reply("error")}
+  try{const stamp=await register();reply(stamp?"registered":"unverified",stamp||null)}catch{reply("error")}
  });
  const close=()=>{root.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true});onClose?.()};
  function returnToFirst(){root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();(next.hidden?back:next).focus({preventScroll:true});}
@@ -113,12 +115,12 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
   if(b.hasAttribute("data-close")){close();return}
   if(!loaded)return;
   if(b.dataset.nextExercise==="2"){openSecond();return}
-  if(b.hasAttribute("data-reset")){state=emptyResearch();selected=null;passed=false;message="";save();render();return}
+  if(b.hasAttribute("data-reset")){if(!confirmReset(passed,preview))return;state=emptyResearch();selected=null;passed=false;message="";save();render();return}
   if(b.hasAttribute("data-verify")){if(!researchReady(state)||passed)return;passed=verifyResearch(state);selected=null;message=passed?"✓ Proba gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render();if(passed)next.focus({preventScroll:true});return}
   if(passed)return;
   const kind=b.dataset.kind;
   if(b.dataset.source){const id=b.dataset.source;if(state[kind].includes(id)){change(kind,id,-1);return}selected=selected?.kind===kind&&selected.id===id?null:{kind,id};message="";render();return}
-  if(b.dataset.target!==undefined){const i=Number(b.dataset.target);if(selected?.kind===kind){change(kind,selected.id,i);return}if(selected){message="Hautatu fitxari dagokion laukia.";render();return}if(state[kind][i]){selected={kind,id:state[kind][i]};message="";render()}}
+  if(b.dataset.target!==undefined){const i=Number(b.dataset.target);if(selected?.kind===kind){change(kind,selected.id,i);return}if(selected){message="Hautatu laukia.";render();return}if(state[kind][i]){selected={kind,id:state[kind][i]};message="";render()}}
  });
  root.addEventListener("keydown",event=>{
   if(!isFirstScreen()||event.defaultPrevented)return;
@@ -139,8 +141,9 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
  overlay.addEventListener("drop",event=>{const b=event.target.closest("[data-target]");if(!b||passed||!dragged||b.dataset.kind!==dragged.kind)return;event.preventDefault();b.classList.remove("over");change(dragged.kind,dragged.id,Number(b.dataset.target));dragged=null});
  overlay.addEventListener("dragend",()=>{dragged=null;overlay.querySelectorAll(".over").forEach(b=>b.classList.remove("over"));render()});
  overlay.hidden=true;render();
- image.onload=()=>{if(!root.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}loaded=true;overlay.hidden=false;render();const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
- image.onerror=()=>{message="Irudia ezin izan da kargatu. Itzuli operazio gelara eta saiatu berriro.";render()};
+ image.onload=()=>{if(!root.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";retry.show();render();return}loaded=true;retry.hide();preloadNext(stage,"diplomaziaren-artxiboa.png");overlay.hidden=false;render();const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
+ image.onerror=()=>{message="Irudia ezin izan da kargatu. Saiatu berriro.";retry.show();render()};
+ const retry=imageRetry(bar,()=>{message="";render();image.removeAttribute("src");image.src=art});
  image.src=art;back.focus({preventScroll:true});
  if(scopeKey){const checkpoint=resumeCheckpoint(collectMission1(scope));if(checkpoint!=="research")openCheckpoint(checkpoint)}
 }
