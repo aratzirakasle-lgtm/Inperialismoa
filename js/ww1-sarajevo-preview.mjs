@@ -1,7 +1,7 @@
 import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {W,H,QUESTIONS,empty,clean,ready,verify,choose} from "./ww1-sarajevo-logic.mjs?v=1";
-import {illustrationUrl,loadOriginalIllustrations} from "./ww1-sarajevo-illustrations.mjs?v=2";
+import {illustrationUrl,loadOriginalIllustrations} from "./ww1-sarajevo-illustrations.mjs?v=3";
 // GitHub's uploaded filename literally contains percent signs; encode each percent once.
 export const ARTWORK=new URL("../assets/telegrama_sarajevotarra_infografia_historikoa_%25D0%25B8%25D0%25BD%25D1%2582.png",import.meta.url).href;
 const KEY="inperialismoa:ww1:sarajevo:reading:v1:";
