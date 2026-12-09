@@ -1,5 +1,6 @@
+import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1-resume1";
+import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1-flow2";
 import {W,H,CARDS,ORDER,BANK,SLOTS,empty,clean,place,remove,ready,verify} from "./ww1-reflection-logic.mjs?v=2";
 const artwork=new URL("../assets/azken-hausnarketa-kontzeptua.png",import.meta.url).href;
 const KEY="inperialismoa:ww1:bolbora:reflection:v2:";
@@ -131,7 +132,7 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
   // Touch/pen drag as well as native mouse drag; a short tap remains a click.
   let start=null;
   b.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!id()||passed||!loaded)return;start={id:e.pointerId,x:e.clientX,y:e.clientY,value:id(),moved:false};b.setPointerCapture(e.pointerId)});
-  b.addEventListener("pointermove",e=>{if(!start||start.id!==e.pointerId)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>8){start.moved=true;selected=start.value;render()}});
+  b.addEventListener("pointermove",e=>{if(!start||start.id!==e.pointerId)return;if(!start.moved&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>8){start.moved=true;selected=start.value;render()}});
   b.addEventListener("pointerup",e=>{if(!start||start.id!==e.pointerId)return;const s=start;start=null;if(!s.moved)return;e.preventDefault();const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".wj-hit");if(target?.dataset.reflectionSlot!==undefined)change(s.value,Number(target.dataset.reflectionSlot));else if(target?.dataset.reflectionCard!==undefined)giveBack(s.value);else{selected=null;render()}suppressClick=true;setTimeout(()=>{suppressClick=false},300)});
   b.addEventListener("pointercancel",()=>{start=null;selected=null;render()});
  }
@@ -147,7 +148,7 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
   b.addEventListener("keydown",e=>{if((e.key==="Delete"||e.key==="Backspace")&&state[i]){e.preventDefault();giveBack(state[i])}});slots.push(b);
  });
  const check=hit([1103,812,284,80],"Egiaztatu",()=>{if(!ready(state)||passed)return;checked=true;passed=verify(state);selected=null;message=passed?"✓ Bikain! Jean-en gogoeta osatu duzu.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render()});check.dataset.reflectionVerify="";
- const reset=hit([1412,821,222,62],"Berriro hasi",()=>{state=empty();passed=false;checked=false;selected=null;message="";save();render()});reset.dataset.reflectionReset="";
+ const reset=hit([1412,821,222,62],"Berriro hasi",()=>{if(!confirmReset(passed,preview))return;state=empty();passed=false;checked=false;selected=null;message="";save();render()});reset.dataset.reflectionReset="";
  function render(){
   const active=loaded&&!failed;
   cards.forEach(([id,b])=>{b.disabled=!active||passed;b.draggable=active&&!passed&&!state.includes(id);b.setAttribute("aria-pressed",String(selected===id));b.setAttribute("aria-label",CARDS[id].label+(state.includes(id)?" · erabilita":""))});
@@ -159,6 +160,8 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
  root.setAttribute("aria-label",label);root.replaceChildren(stage,bar);
  const escape=e=>{if(e.key==="Escape"&&!e.defaultPrevented){e.preventDefault();e.stopPropagation();if(selected){selected=null;message="";render()}else onBack?.()}};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
- art.addEventListener("load",()=>{loaded=true;render()},{once:true});art.addEventListener("error",()=>{failed=true;render()},{once:true});art.src=artwork;
+ const retry=imageRetry(bar,()=>{failed=false;render();art.removeAttribute("src");art.src=artwork});
+ art.style.visibility="hidden";
+ art.addEventListener("load",()=>{failed=false;loaded=true;retry.hide();render();preloadNext(stage,"telegrama_sarajevotarra_infografia_historikoa_%25D0%25B8%25D0%25BD%25D1%2582.png")});art.addEventListener("error",()=>{failed=true;retry.show();render()});art.src=artwork;
  if(art.complete&&art.naturalWidth){loaded=true}render();back.focus({preventScroll:true});
 }
