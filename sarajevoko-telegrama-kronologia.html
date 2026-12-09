@@ -65,6 +65,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 <p id="status" class="status" role="status" aria-live="polite">Idatzi 6 datak eta 6 zenbakiak.</p>
 <button id="reset" type="button">↺ Berriro hasi</button>
 <button id="exit" type="button">Operazio gelara</button>
+<button id="retry-art" type="button" hidden>↻ Berriro kargatu</button>
 <button id="next-exercise" type="button" hidden>6. ariketa →</button>
 </footer>
 <script>
@@ -115,13 +116,14 @@ form.addEventListener("submit",e=>{
  else{status.textContent="Berrikusi erantzun guztiak eta saiatu berriro."}
  save();
 });
-document.getElementById("reset").addEventListener("click",()=>{setPassed(false);for(const p of fields.values())for(const input of Object.values(p)){input.value="";}updateCount();save()});
+document.getElementById("reset").addEventListener("click",()=>{if(passed&&!teacherPreview&&!confirm("Atala gaindituta dago. Berriro hasiz gero, erantzunak ezabatuko dira. Jarraitu?"))return;setPassed(false);for(const p of fields.values())for(const input of Object.values(p)){input.value="";}updateCount();save()});
 document.getElementById("back").addEventListener("click",()=>send("back"));
 document.getElementById("exit").addEventListener("click",()=>send("exit"));
 nextExercise.addEventListener("click",()=>{if(loaded&&(passed||teacherPreview))send("next")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented){e.preventDefault();send("back")}});
-art.addEventListener("load",()=>{loaded=true;stage.dataset.ready="true";loading.hidden=true;updateCount();updateNext();maybeResume()});
-art.addEventListener("error",()=>{loading.textContent="Telegramen irudia ezin izan da kargatu. Irakasleak assets/ww1-m1-e5-kronologia.webp fitxategia gehitu behar du.";status.textContent="Irudia falta da."});
+art.addEventListener("load",()=>{loaded=true;stage.dataset.ready="true";loading.hidden=true;document.getElementById("retry-art").hidden=true;updateCount();updateNext();maybeResume();if(!navigator.connection?.saveData&&!/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||"")){const prepare=()=>{if(document.hidden)return;const im=new Image();im.fetchPriority="low";im.src="./assets/ww1-m1-e6-01.png"};if(typeof requestIdleCallback==="function")requestIdleCallback(prepare);else setTimeout(prepare,150)}});
+art.addEventListener("error",()=>{loading.textContent="Telegramen irudia ezin izan da kargatu.";status.textContent="Saiatu berriro.";document.getElementById("retry-art").hidden=false});
+document.getElementById("retry-art").addEventListener("click",()=>{document.getElementById("retry-art").hidden=true;loading.textContent="Irudia kargatzen…";art.removeAttribute("src");art.src="./assets/ww1-m1-e5-kronologia.webp"});
 art.src="./assets/ww1-m1-e5-kronologia.webp";
 </script>
 </body>
