@@ -159,7 +159,7 @@ function correct(p,v){
  return slotsFor(p).every(s=>p===1?v[s.id]===s.answer:itemsFor(p).find(c=>c.id===v[s.id])?.group===s.group);
 }
 function restore(){
- try{if(!key)return;const v=JSON.parse(readDraft(key));if(!v)return;state.one=normalize(1,v.one);state.two=normalize(2,v.two);state.passed1=v.passed1===true&&correct(1,state.one);state.passed2=state.passed1&&v.passed2===true&&correct(2,state.two);state.phase=v.phase===3&&state.passed2?3:v.phase===2&&state.passed1?2:1}catch{}
+ try{if(!key)return;const v=JSON.parse(readDraft(key));if(!v)return;state.one=normalize(1,v.one);state.two=normalize(2,v.two);state.passed1=v.passed1===true&&correct(1,state.one);state.passed2=state.passed1&&v.passed2===true&&correct(2,state.two);state.phase=state.passed2?3:state.passed1?2:1}catch{}
 }
 function save(){try{if(key)writeDraft(key,JSON.stringify(state))}catch{}}
 function send(action){if(parent!==window)parent.postMessage({type:"ww1-mobilization",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama-kronologia.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
@@ -296,7 +296,7 @@ $("back").addEventListener("click",()=>phase===1?send("back"):show(phase-1));
 $("exit").addEventListener("click",()=>send("exit"));
 next.addEventListener("click",()=>{if(phase<3&&passed(phase))show(phase+1)});
 reset.addEventListener("click",()=>{if(phase===1)state=fresh();else{state.two=blank(2);state.passed2=false;state.phase=2}stampDone=false;selected=null;feedback=null;save();render()});
-stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented)return;e.preventDefault();if(selected){selected=null;feedback=null;render()}else if(phase===1)send("back");else show(phase-1)});
 function requestRegistration(){
  if(phase!==3||!state.passed1||!state.passed2||registration==="pending"||registration==="registered")return;
  if(parent===window){registration="error";updateBar();return}
