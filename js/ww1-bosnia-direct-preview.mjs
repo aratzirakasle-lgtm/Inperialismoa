@@ -1,6 +1,6 @@
 // Standalone demonstration only: no authentication, database or saved student results.
-import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-4b-aula-2";
-import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-4b-aula-2";
+import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-flow2";
+import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-flow2";
 const root=document.getElementById("preview-root");
 const exit=()=>location.assign("./index.html#teacherpreviewworlds");
 function bosnia(){showBosniaPreview(root,{preview:true,onBack:morocco,onExit:exit})}

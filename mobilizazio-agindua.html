@@ -95,6 +95,7 @@ button{font-family:inherit}
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <button id="reset" type="button">↺ Berriro hasi</button>
 <button id="exit" type="button">Operazio gelara</button>
+<button id="retry-art" type="button" hidden>↻ Berriro kargatu</button>
 <button id="register" class="next" type="button" hidden>Erregistratu</button>
 <button id="next" class="next" type="button" hidden>Hurrengoa →</button>
 </footer>
@@ -159,9 +160,11 @@ function correct(p,v){
  return slotsFor(p).every(s=>p===1?v[s.id]===s.answer:itemsFor(p).find(c=>c.id===v[s.id])?.group===s.group);
 }
 function restore(){
- try{if(!key)return;const v=JSON.parse(readDraft(key));if(!v)return;state.one=normalize(1,v.one);state.two=normalize(2,v.two);state.passed1=v.passed1===true&&correct(1,state.one);state.passed2=state.passed1&&v.passed2===true&&correct(2,state.two);state.phase=v.phase===3&&state.passed2?3:v.phase===2&&state.passed1?2:1}catch{}
+ try{if(!key)return;const v=JSON.parse(readDraft(key));if(!v)return;state.one=normalize(1,v.one);state.two=normalize(2,v.two);state.passed1=v.passed1===true&&correct(1,state.one);state.passed2=state.passed1&&v.passed2===true&&correct(2,state.two);state.phase=state.passed2?3:state.passed1?2:1}catch{}
 }
 function save(){try{if(key)writeDraft(key,JSON.stringify(state))}catch{}}
+const preloaded=new Set();
+function prepareNext(p){if(!ASSETS[p+1]||navigator.connection?.saveData||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||"")||preloaded.has(p+1))return;const start=()=>{if(document.hidden||phase!==p||preloaded.has(p+1))return;const im=new Image();im.fetchPriority="low";preloaded.add(p+1);im.onerror=()=>preloaded.delete(p+1);im.src=ASSETS[p+1]};if(typeof requestIdleCallback==="function")requestIdleCallback(start);else setTimeout(start,150)}
 function send(action){if(parent!==window)parent.postMessage({type:"ww1-mobilization",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama-kronologia.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
 function pos(el,[x,y,w,h]){Object.assign(el.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return el}
 function make(tag,cls,txt){const n=document.createElement(tag);n.className=cls||"";if(txt!==undefined)n.textContent=txt;return n}
@@ -274,8 +277,8 @@ function updateBar(){
  next.hidden=!loaded||phase===3||!passed(phase);
  next.textContent=phase===1?"2. atala →":"Mobilizazio-agindua →";
  status.classList.toggle("success",phase===3||passed(phase));
+ $("register").hidden=phase!==3||!["error","unverified","idle"].includes(registration)||preview||parent===window||!loaded;
  if(!loaded){status.textContent="Irudia kargatzen…";return}
- $("register").hidden=phase!==3||!["error","unverified","idle"].includes(registration)||preview||parent===window;
  if(phase===3){status.textContent=registration==="registered"?"1. MISIOA GAINDITUTA · Zigilu ofiziala gordeta.":registration==="pending"?"1. MISIOA GAINDITUTA · Erregistroa egiaztatzen…":registration==="preview"||preview?"1. MISIOA GAINDITUTA · Aurrebista.":registration==="unverified"?"Erregistroa ezin izan da baieztatu. Berrikusi misioa edo deitu irakasleari.":registration==="error"?"Erregistroa ez da baieztatu. Saiatu berriro.":"1. MISIOA GAINDITUTA · Erregistroa egiteke.";return}
  const count=Object.values(record(phase)).filter(Boolean).length,total=slotsFor(phase).length;
  const base=phase===1?"Hautatu edo arrastatu telegrama; klikatu hutsunea.":("Hautatu edo arrastatu fitxa. "+contextText);
@@ -289,14 +292,15 @@ function render(k){
 }
 function show(p){
  if(p===2&&!state.passed1||p===3&&(!state.passed1||!state.passed2))return;
- phase=p;state.phase=p;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.phase=String(p);stage.setAttribute("aria-label","6. ariketa · "+["","Nola hedatu zen gerra?","Aliatuak eta aurkariak","Mobilizazio-agindua"][p]);loading.hidden=false;loading.textContent="Irudia kargatzen…";save();updateBar();
- const version=++loadingVersion;art.onload=()=>{if(version!==loadingVersion||loaded)return;loaded=true;stage.dataset.ready="true";loading.hidden=true;render();if(phase===3)requestRegistration()};art.onerror=()=>{if(version!==loadingVersion)return;loading.textContent="Ezin izan da irudia kargatu. Berrikusi assets karpeta.";status.textContent="Irudia falta da."};art.alt=p===3?"Jean Moreau · Frantzia · 1914ko abuztua. Gerra hasi da. Orain badakit nola iritsi garen egoera honetara. Frontera joateko unea iritsi da. 1. MISIOA GAINDITUTA":"";art.src=ASSETS[p];if(art.complete&&art.naturalWidth)art.onload();
+ $("retry-art").hidden=true;phase=p;state.phase=p;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.phase=String(p);stage.setAttribute("aria-label","6. ariketa · "+["","Nola hedatu zen gerra?","Aliatuak eta aurkariak","Mobilizazio-agindua"][p]);loading.hidden=false;loading.textContent="Irudia kargatzen…";save();updateBar();
+ const version=++loadingVersion;art.onload=()=>{if(version!==loadingVersion||loaded)return;loaded=true;stage.dataset.ready="true";loading.hidden=true;render();prepareNext(p);if(phase===3)requestRegistration()};art.onerror=()=>{if(version!==loadingVersion)return;loading.textContent="Irudia ezin izan da kargatu.";status.textContent="Saiatu berriro.";$("retry-art").hidden=false};art.alt=p===3?"Jean Moreau · Frantzia · 1914ko abuztua. Gerra hasi da. Orain badakit nola iritsi garen egoera honetara. Frontera joateko unea iritsi da. 1. MISIOA GAINDITUTA":"";art.src=ASSETS[p];if(art.complete&&art.naturalWidth)art.onload();
 }
 $("back").addEventListener("click",()=>phase===1?send("back"):show(phase-1));
 $("exit").addEventListener("click",()=>send("exit"));
 next.addEventListener("click",()=>{if(phase<3&&passed(phase))show(phase+1)});
-reset.addEventListener("click",()=>{if(phase===1)state=fresh();else{state.two=blank(2);state.passed2=false;state.phase=2}stampDone=false;selected=null;feedback=null;save();render()});
-stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
+$("retry-art").addEventListener("click",()=>{art.removeAttribute("src");show(phase)});
+reset.addEventListener("click",()=>{if(passed(phase)&&!preview&&!confirm("Atala gaindituta dago. Berriro hasiz gero, erantzunak ezabatuko dira. Jarraitu?"))return;if(phase===1)state=fresh();else{state.two=blank(2);state.passed2=false;state.phase=2}stampDone=false;selected=null;feedback=null;save();render()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented)return;e.preventDefault();if(selected){selected=null;feedback=null;render()}else if(phase===1)send("back");else show(phase-1)});
 function requestRegistration(){
  if(phase!==3||!state.passed1||!state.passed2||registration==="pending"||registration==="registered")return;
  if(parent===window){registration="error";updateBar();return}

@@ -1,5 +1,14 @@
-import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1-4b-aula-2";
+import {preloadNext,confirmReset,imageRetry,singleFlight} from "./ww1-m1-flow.mjs";
+import {readDraft,writeDraft,collectMission1} from "./ww1-m1-storage.mjs?v=1";
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1-flow2";
+import {resumeCheckpoint,CHECKPOINTS} from "./ww1-m1-resume.mjs";
+import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-flow2";
+import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-flow2";
+import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-flow2";
+import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-flow2";
+import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-flow2";
+import {showReflection} from "./ww1-reflection.mjs?v=m1-flow2";
+import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1-flow2";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
 const css=new URL("../assets/ww1-album.css?v=30",import.meta.url).href;
@@ -33,19 +42,29 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
  const next=button("wa-static-back wr-next","2. ariketa · Diplomaziaren artxiboa");next.textContent="2. ariketa →";next.dataset.nextExercise="2";next.hidden=true;
  bar.append(back,status,reset,next);root.append(stage,bar);host.append(root);
  const scopeKey=!preview&&scope?keyPrefix+scope:null;
- let state=emptyResearch(),selected=null,dragged=null,passed=false,message="",loaded=false,exercise2=false;
+ let state=emptyResearch(),selected=null,dragged=null,passed=false,message="",loaded=false;
+ const isFirstScreen=()=>stage.parentNode===root;
  try{if(scopeKey){const saved=JSON.parse(readDraft(scopeKey));state=cleanResearch(saved?.state??saved);passed=saved?.passed===true&&verifyResearch(state)}}catch{}
  const save=()=>{try{if(scopeKey)writeDraft(scopeKey,JSON.stringify({state,passed}))}catch{}};
+ const register=singleFlight(()=>onComplete());
  root.addEventListener("ww1-m1-complete",async event=>{
   const reply=event.detail?.reply;
   if(typeof reply!=="function")return;
   if(preview){reply("preview");return}
   if(!scope||typeof onComplete!=="function"){reply("error");return}
-  try{const stamp=await onComplete();reply(stamp?"registered":"unverified",stamp||null)}catch{reply("error")}
+  try{const stamp=await register();reply(stamp?"registered":"unverified",stamp||null)}catch{reply("error")}
  });
  const close=()=>{root.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true});onClose?.()};
- function returnToFirst(){exercise2=false;root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true});}
- function openSecond(){if(!loaded||(!passed&&!preview))return;exercise2=true;showDiplomacyPreview(root,{scope,preview,onBack:returnToFirst,onExit:close});}
+ function returnToFirst(){root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();(next.hidden?back:next).focus({preventScroll:true});}
+ function openSecond(){if(!loaded||(!passed&&!preview))return;selected=null;dragged=null;showDiplomacyPreview(root,{scope,preview,onBack:returnToFirst,onExit:close});}
+ const screens={diplomacy:showDiplomacyPreview,alliances:showAlliancePreview,treaties:showAllianceChronologyPreview,morocco:showCrisisPreview,bosnia:showBosniaPreview,balkans:showBalkanPreview,reflection:showReflection,sarajevo:showSarajevo,chronology:showSarajevo};
+ const order=[...CHECKPOINTS.map(([name])=>name),"chronology"];
+ function openCheckpoint(name){
+  if(name==="research"||!screens[name]){returnToFirst();return}
+  const index=order.indexOf(name);
+  // Back reconstructs the preceding screen from the same scoped draft.
+  screens[name](root,{scope,preview,onBack:()=>openCheckpoint(order[index-1]),onExit:close,...(name==="chronology"?{resumeChronology:true,onBack:()=>openCheckpoint("reflection")}:{})});
+ }
  const sources=[],targets=[];
  // The art stays untouched. The only copy adjustments are paper/ink overlays to
  // avoid assessing information that is not supported by the PDF.
@@ -83,7 +102,8 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
    }
   }
   verify.disabled=!loaded||passed||!researchReady(state);verify.classList.toggle("verified",passed);
-  status.textContent=message||(passed?"Proba gaindituta.":!loaded?"Irudia kargatzen…":preview?"Irakaslearen aurrebista · Hautatu edo arrastatu fitxak.":"Hautatu edo arrastatu fitxak · Berriz sakatu jatorrizko fitxa kentzeko.");
+  const filled=state.chrono.filter(Boolean).length+state.chain.filter(Boolean).length;
+  status.textContent=message||(passed?"✓ Proba gaindituta.":!loaded?"Irudia kargatzen…":(preview?"Irakaslearen aurrebista · ":"")+filled+"/7 fitxa kokatuta · "+(selected?byId(selected.kind,selected.id).label+" · Hautatu dagokion laukia.":"Hautatu edo arrastatu fitxak."));
   status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(kind,id,i){
@@ -91,20 +111,23 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
   state=moveResearch(state,kind,id,i);selected=null;message="";save();render();
  }
  root.addEventListener("click",event=>{
-  const b=event.target.closest("button");if(!b||!root.contains(b))return;
+  const b=event.target.closest("button");if(!isFirstScreen()||!b||!root.contains(b))return;
   if(b.hasAttribute("data-close")){close();return}
-  if(exercise2)return;
   if(!loaded)return;
   if(b.dataset.nextExercise==="2"){openSecond();return}
-  if(b.hasAttribute("data-reset")){state=emptyResearch();selected=null;passed=false;message="";save();render();return}
-  if(b.hasAttribute("data-verify")){if(!researchReady(state)||passed)return;passed=verifyResearch(state);selected=null;message=passed?"✓ Proba gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render();return}
+  if(b.hasAttribute("data-reset")){if(!confirmReset(passed,preview))return;state=emptyResearch();selected=null;passed=false;message="";save();render();return}
+  if(b.hasAttribute("data-verify")){if(!researchReady(state)||passed)return;passed=verifyResearch(state);selected=null;message=passed?"✓ Proba gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render();if(passed)next.focus({preventScroll:true});return}
   if(passed)return;
   const kind=b.dataset.kind;
   if(b.dataset.source){const id=b.dataset.source;if(state[kind].includes(id)){change(kind,id,-1);return}selected=selected?.kind===kind&&selected.id===id?null:{kind,id};message="";render();return}
-  if(b.dataset.target!==undefined){const i=Number(b.dataset.target);if(selected?.kind===kind){change(kind,selected.id,i);return}if(state[kind][i]){selected={kind,id:state[kind][i]};message="";render()}}
+  if(b.dataset.target!==undefined){const i=Number(b.dataset.target);if(selected?.kind===kind){change(kind,selected.id,i);return}if(selected){message="Hautatu laukia.";render();return}if(state[kind][i]){selected={kind,id:state[kind][i]};message="";render()}}
  });
- root.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();event.stopPropagation();if(exercise2){returnToFirst();return}if(selected){selected=null;render()}else close()}});
- root.addEventListener("dragstart",event=>{
+ root.addEventListener("keydown",event=>{
+  if(!isFirstScreen()||event.defaultPrevented)return;
+  if(event.key==="Escape"){event.preventDefault();event.stopPropagation();if(selected){selected=null;message="";render()}else close();return}
+  if((event.key==="Delete"||event.key==="Backspace")&&loaded&&!passed){const b=event.target.closest("[data-target]");if(b&&overlay.contains(b)){const kind=b.dataset.kind,id=state[kind][Number(b.dataset.target)];if(id){event.preventDefault();change(kind,id,-1)}}}
+ });
+ overlay.addEventListener("dragstart",event=>{
   const b=event.target.closest("[data-source],[data-target]");if(!b||!loaded||passed||!event.dataTransfer)return;
   const kind=b.dataset.kind,id=b.dataset.source??state[kind][Number(b.dataset.target)];const item=byId(kind,id);if(!item){event.preventDefault();return}
   dragged={kind,id};selected={kind,id};event.dataTransfer.setData("text/plain",kind+":"+id);event.dataTransfer.effectAllowed="move";
@@ -113,12 +136,14 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
    if(ctx){ctx.drawImage(image,x*image.naturalWidth/W,y*image.naturalHeight/H,w*image.naturalWidth/W,h*image.naturalHeight/H,0,0,108,77);canvas.style.cssText="position:fixed;left:-200px;top:0";root.append(canvas);event.dataTransfer.setDragImage(canvas,54,38);requestAnimationFrame(()=>canvas.remove());}
   }
  });
- root.addEventListener("dragover",event=>{const b=event.target.closest("[data-target]");if(!b||!dragged||b.dataset.kind!==dragged.kind||passed)return;event.preventDefault();b.classList.add("over");if(event.dataTransfer)event.dataTransfer.dropEffect="move"});
- root.addEventListener("dragleave",event=>event.target.closest("[data-target]")?.classList.remove("over"));
- root.addEventListener("drop",event=>{const b=event.target.closest("[data-target]");if(!b||passed||!dragged||b.dataset.kind!==dragged.kind)return;event.preventDefault();b.classList.remove("over");change(dragged.kind,dragged.id,Number(b.dataset.target));dragged=null});
- root.addEventListener("dragend",()=>{dragged=null;overlay.querySelectorAll(".over").forEach(b=>b.classList.remove("over"));render()});
+ overlay.addEventListener("dragover",event=>{const b=event.target.closest("[data-target]");if(!b||!dragged||b.dataset.kind!==dragged.kind||passed)return;event.preventDefault();b.classList.add("over");if(event.dataTransfer)event.dataTransfer.dropEffect="move"});
+ overlay.addEventListener("dragleave",event=>event.target.closest("[data-target]")?.classList.remove("over"));
+ overlay.addEventListener("drop",event=>{const b=event.target.closest("[data-target]");if(!b||passed||!dragged||b.dataset.kind!==dragged.kind)return;event.preventDefault();b.classList.remove("over");change(dragged.kind,dragged.id,Number(b.dataset.target));dragged=null});
+ overlay.addEventListener("dragend",()=>{dragged=null;overlay.querySelectorAll(".over").forEach(b=>b.classList.remove("over"));render()});
  overlay.hidden=true;render();
- image.onload=()=>{if(!root.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}loaded=true;overlay.hidden=false;render();const enhance=()=>{if(root.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
- image.onerror=()=>{message="Irudia ezin izan da kargatu. Itzuli operazio gelara eta saiatu berriro.";render()};
+ image.onload=()=>{if(!root.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";retry.show();render();return}loaded=true;retry.hide();preloadNext(stage,"diplomaziaren-artxiboa.png");overlay.hidden=false;render();const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
+ image.onerror=()=>{message="Irudia ezin izan da kargatu. Saiatu berriro.";retry.show();render()};
+ const retry=imageRetry(bar,()=>{message="";render();image.removeAttribute("src");image.src=art});
  image.src=art;back.focus({preventScroll:true});
+ if(scopeKey){const checkpoint=resumeCheckpoint(collectMission1(scope));if(checkpoint!=="research")openCheckpoint(checkpoint)}
 }

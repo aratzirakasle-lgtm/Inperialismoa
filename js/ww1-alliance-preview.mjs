@@ -1,5 +1,6 @@
+import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-4b-aula-2";
+import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-flow2";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
 import {TERRITORIES,MAP_CLIP} from "./ww1-alliance-map.mjs?v=3";
 import {MAP_RECT,createTerritoryPaint} from "./ww1-alliance-paint.mjs?v=1";
@@ -124,7 +125,7 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
   status.classList.toggle("success",passed);next.hidden=!(loaded&&(passed||preview));
  }
  function change(group,i,id){if(!loaded||passed||!country(id))return;state=move(state,group,i,id);selected=null;message="";save();render()}
- reset.addEventListener("click",()=>{state=emptyState();passed=false;selected=null;dragged=null;message="";save();render()});
+ reset.addEventListener("click",()=>{if(!confirmReset(passed,preview))return;state=emptyState();passed=false;selected=null;dragged=null;message="";save();render()});
  overlay.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!loaded||passed)return;
   if(b.hasAttribute("data-wa-verify")){if(!ready(state))return;passed=check(state);selected=null;message=passed?"✓ Proba gaindituta. · 1. atala":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render();return}
@@ -146,7 +147,7 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
  render();
  image.onload=async()=>{
   if(!stage.isConnected)return;
-  if(image.naturalWidth!==1670||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
+  if(image.naturalWidth!==1670||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";retry.show();render();return}
   try{
    flagArt=await prepareAllianceFlags(image,COUNTRIES,replacementFlags);
    if(!stage.isConnected)return;
@@ -157,11 +158,12 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
     Object.assign(img.style,{left:((x-sx)/sw*100)+"%",top:((y-sy)/sh*100)+"%",width:(w/sw*100)+"%",height:(h/sh*100)+"%"});
     b.append(img);
    }
-  }catch{message="Banderak ezin izan dira kargatu.";render();return}
-  loaded=true;overlay.hidden=false;render();
+  }catch{message="Banderak ezin izan dira kargatu.";retry.show();render();return}
+  loaded=true;retry.hide();preloadNext(stage,"aliantzen-sorrera.png");overlay.hidden=false;render();
   const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};
   if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance);
  };
- image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";render()}};
+ image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";retry.show();render()}};
+ const retry=imageRetry(bar,()=>{message="";render();image.removeAttribute("src");image.src=artwork});
  image.src=artwork;back.focus({preventScroll:true});
 }

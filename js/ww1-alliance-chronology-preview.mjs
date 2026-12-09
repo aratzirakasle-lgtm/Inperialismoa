@@ -1,5 +1,6 @@
+import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-4b-aula-2";
+import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-flow2";
 import {TREATIES,YEARS,SOURCE_ORDER,treaty,emptyState,cleanState,move,remove,ready,verify as check} from "./ww1-alliance-chronology-logic.mjs?v=1";
 import {COUNTRIES,country} from "./ww1-alliance-logic.mjs?v=1";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
@@ -117,7 +118,7 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
   status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(i,id){if(!loaded||passed||!treaty(id))return;state=move(state,i,id);selected=null;message="";save();render()}
- reset.addEventListener("click",()=>{state=emptyState();passed=false;selected=null;dragged=null;message="";save();render()});
+ reset.addEventListener("click",()=>{if(!confirmReset(passed,preview))return;state=emptyState();passed=false;selected=null;dragged=null;message="";save();render()});
  overlay.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!loaded||passed)return;
   if(b.hasAttribute("data-wc-verify")){if(!ready(state))return;passed=check(state);selected=null;message=passed?"✓ 3. ariketa gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render();return}
@@ -139,19 +140,20 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
  render();
  image.onload=async()=>{
   if(!stage.isConnected)return;
-  if(image.naturalWidth!==1670||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
+  if(image.naturalWidth!==1670||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";retry.show();render();return}
   try{
    // Use exactly the same six historical flags as the preceding interactive map.
    art=await prepareAllianceFlags(await load(mapArt),COUNTRIES,replacements);
    if(!stage.isConnected)return;
    stage.style.setProperty("--wc-paper",paper(image));
    for(const {b,t} of sources)b.append(treatyContent(t,art,"wc-tray-content"));
-  }catch{message="Hitzarmenak ezin izan dira kargatu.";render();return}
+  }catch{message="Hitzarmenak ezin izan dira kargatu.";retry.show();render();return}
   // Reveal the artwork only with its answer-covering overlay already prepared.
-  loaded=true;render();overlay.hidden=false;image.hidden=false;
+  loaded=true;retry.hide();preloadNext(stage,"europa-bolbora-upela.webp");render();overlay.hidden=false;image.hidden=false;
   const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};
   if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance);
  };
- image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";render()}};
+ image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";retry.show();render()}};
+ const retry=imageRetry(bar,()=>{message="";render();image.removeAttribute("src");image.src=artwork});
  image.src=artwork;back.focus({preventScroll:true});
 }

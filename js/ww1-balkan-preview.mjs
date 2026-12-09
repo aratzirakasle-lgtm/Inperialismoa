@@ -1,5 +1,7 @@
+import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
+import {inLost,verifyBalkanDraft} from "./ww1-balkan-logic.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showReflection} from "./ww1-reflection.mjs?v=m1-4b-aula-2";
+import {showReflection} from "./ww1-reflection.mjs?v=m1-flow2";
 // Interactive overlays on the approved original artwork; coordinates refer to its 1672 × 880 body.
 const headerArtwork=new URL("../assets/europa-bolbora-upela.webp",import.meta.url).href;
 const bodyArtwork=new URL("../assets/balkanetako-gerrak-kontzeptua.png",import.meta.url).href;
@@ -63,7 +65,7 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  const correct={7:"liga",9:"otomandar"};
  function hit(rect,label,cb){const b=el("button","bk-hit");b.type="button";b.setAttribute("aria-label",label);b.title=label;b.addEventListener("click",cb);overlay.append(box(b,rect));return b}
  for(const [q,items] of groups){for(const [x,y,w,h,id,label] of items){
-  const b=hit([x,y,w,h],q+". "+label,()=>{selected[q]=id;checked=false;passed=false;render()});
+  const b=hit([x,y,w,h],q+". "+label,()=>{if(passed)return;selected[q]=id;checked=false;passed=false;render()});
   b.dataset.balkanQuestion=String(q);b.dataset.balkanAnswer=id;
   const mark=el("span","bk-mark","");mark.setAttribute("aria-hidden","true");b.append(mark);choices.push({q,id,b,mark});
  }}
@@ -79,10 +81,9 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  // Interior of the red European territory in the printed 1911 illustration,
  // excluding the remaining eastern Thracian strip and Anatolia. This is a
  // pedagogical hit region for this artwork, not a georeferenced boundary.
- const lost=[[874,395],[887,386],[914,389],[935,378],[958,385],[973,393],[983,409],[974,429],[954,439],[930,436],[913,447],[907,462],[913,476],[903,482],[890,466],[881,447],[876,425]];
- function inLost(p){let inside=false;for(let i=0,j=lost.length-1;i<lost.length;j=i++){const [xi,yi]=lost[i],[xj,yj]=lost[j];if((yi>p.y)!==(yj>p.y)&&p.x<(xj-xi)*(p.y-yi)/(yj-yi)+xi)inside=!inside}return inside}
+
  function locate(n,p){n.style.left=100*(p.x-737)/414+"%";n.style.top=100*(p.y-350)/192+"%"}
- function selectPoint(p){if(!visited||loaded!==2||failed)return;mapPoint={x:p.x,y:p.y};cursor={...p};checked=false;passed=false;render()}
+ function selectPoint(p){if(passed||!visited||loaded!==2||failed)return;mapPoint={x:p.x,y:p.y};cursor={...p};checked=false;passed=false;render()}
  before.addEventListener("click",e=>{if(e.detail===0){selectPoint(cursor);return}const b=before.getBoundingClientRect();if(!b.width||!b.height)return;selectPoint({x:737+414*(e.clientX-b.left)/b.width,y:350+192*(e.clientY-b.top)/b.height})});
  before.addEventListener("keydown",e=>{const step=e.shiftKey?24:7;const d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(!d)return;e.preventDefault();cursor={x:Math.max(740,Math.min(1148,cursor.x+d[0])),y:Math.max(353,Math.min(539,cursor.y+d[1]))};locate(cross,cursor)});
  const curtain=el("div","bk-curtain");Object.assign(curtain.style,{position:"absolute",left:100*430/822+"%",top:"0",width:100*392/822+"%",height:"100%"});mapframe.append(curtain);
@@ -95,26 +96,29 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  // The handle painted between the original maps is also a real drag target.
  const grip=box(el("button","bk-original-grip"),[1128,407,62,69]);grip.type="button";grip.setAttribute("aria-label","1913ko mapa erakusteko heldulekua");grip.title="Arrastatu eskuinera";overlay.append(grip);
  let drag=null;
- function setPosition(v){position=Math.max(0,Math.min(100,Math.round(v)));range.value=String(position);compare();render()}
+ function setPosition(v){const nextPosition=Math.max(0,Math.min(100,Math.round(v)));if(nextPosition===position)return;position=nextPosition;range.value=String(position);compare();render()}
  grip.addEventListener("pointerdown",e=>{drag={id:e.pointerId,x:e.clientX,from:position};grip.setPointerCapture(e.pointerId)});
- grip.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const w=mapframe.getBoundingClientRect().width*392/822;if(w>0)setPosition(drag.from+(e.clientX-drag.x)*100/w)});
- for(const type of ["pointerup","pointercancel","lostpointercapture"])grip.addEventListener(type,()=>{drag=null});
+ let pendingPosition=null,frameId=0;
+ function flushPosition(){if(frameId)cancelAnimationFrame(frameId);frameId=0;if(pendingPosition!==null){const value=pendingPosition;pendingPosition=null;setPosition(value)}}
+ grip.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const w=mapframe.getBoundingClientRect().width*392/822;if(w<=0)return;pendingPosition=drag.from+(e.clientX-drag.x)*100/w;if(!frameId)frameId=requestAnimationFrame(flushPosition)});
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])grip.addEventListener(type,()=>{flushPosition();drag=null});
  grip.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"||e.key==="Home"||e.key==="End"){e.preventDefault();setPosition(e.key==="Home"?0:e.key==="End"?100:position+(e.key==="ArrowRight"?10:-10))}});
  grip.addEventListener("click",e=>{if(e.detail===0)range.focus()});
 
  const printedBack=hit([67,793,286,77],"Aurreko oroitzapena (1908)",onBack);printedBack.dataset.balkanBack="";
  const verify=hit([640,794,270,77],"Egiaztatu",()=>{if(!ready())return;checked=true;passed=selected[7]===correct[7]&&selected[9]===correct[9]&&inLost(mapPoint);render()});verify.classList.add("bk-action");verify.dataset.balkanVerify="";
- const reset=hit([982,806,194,52],"Berriz saiatu",()=>{selected={7:null,9:null};position=0;visited=false;mapPoint=null;cursor={x:944,y:446};checked=false;passed=false;range.value="0";compare();render()});reset.dataset.balkanReset="";
+ const reset=hit([982,806,194,52],"Berriz saiatu",()=>{if(!confirmReset(passed,preview))return;selected={7:null,9:null};position=0;visited=false;mapPoint=null;cursor={x:944,y:446};checked=false;passed=false;range.value="0";compare();render()});reset.dataset.balkanReset="";
  const openReflection=()=>{if(loaded!==2||failed||(!passed&&!preview))return;if(onNext){onNext();return}showReflection(root,{scope,preview,onExit,onBack:()=>{root.setAttribute("aria-label","4. ariketa · 3. oroitzapena · Balkanetako Gerrak");root.replaceChildren(stage,bar);render();next.focus({preventScroll:true})}})};
  const next=hit([1320,794,301,77],"Hurrengo urratsa (Azken hausnarketa)",openReflection);next.classList.add("bk-action");next.dataset.balkanNext="";
  const key=!preview&&scope?"inperialismoa:ww1:bolbora:1913:v1:"+scope:null;
- function save(){if(key)writeDraft(key,JSON.stringify({selected,position,visited,mapPoint,passed}))}
+ let lastSaved=null;
+ function save(){if(!key)return;const value=JSON.stringify({selected,position,visited,mapPoint,passed});if(value===lastSaved)return;if(writeDraft(key,value))lastSaved=value;}
  function restore(){
   try{const v=JSON.parse(readDraft(key));if(!v)return;
    for(const [q,items] of groups)if(items.some(i=>i[4]===v.selected?.[q]))selected[q]=v.selected[q];
    position=Number.isFinite(v.position)?Math.min(100,Math.max(0,v.position)):0;visited=v.visited===true||position===100;
    if(visited&&Number.isFinite(v.mapPoint?.x)&&Number.isFinite(v.mapPoint?.y)&&v.mapPoint.x>=737&&v.mapPoint.x<=1151&&v.mapPoint.y>=350&&v.mapPoint.y<=542){mapPoint={x:v.mapPoint.x,y:v.mapPoint.y};cursor={...mapPoint}}
-   passed=v.passed===true&&selected[7]===correct[7]&&selected[9]===correct[9]&&visited&&!!mapPoint&&inLost(mapPoint);
+   passed=verifyBalkanDraft({passed:v.passed,selected,visited,mapPoint});
    range.value=String(position);
   }catch{}
  }
@@ -122,8 +126,8 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  function ready(){return loaded===2&&!failed&&!!selected[7]&&!!selected[9]&&visited&&!!mapPoint}
  function render(){
   const active=loaded===2&&!failed;
-  for(const {q,id,b,mark} of choices){const sel=selected[q]===id;b.disabled=!active;b.setAttribute("aria-pressed",String(sel));delete b.dataset.result;mark.hidden=false;mark.textContent=sel?"●":"○"}
-  range.disabled=!active;grip.disabled=!active;before.disabled=!active||!visited;verify.disabled=!ready();reset.disabled=!active;next.disabled=!active||(!passed&&!preview);
+  for(const {q,id,b,mark} of choices){const sel=selected[q]===id;b.disabled=!active||passed;b.setAttribute("aria-pressed",String(sel));delete b.dataset.result;mark.hidden=false;mark.textContent=sel?"●":"○"}
+  range.disabled=!active;grip.disabled=!active;before.disabled=!active||!visited||passed;verify.disabled=passed||!ready();reset.disabled=!active;next.disabled=!active||(!passed&&!preview);
   mark.hidden=!mapPoint;locate(cross,cursor);
   if(mapPoint){locate(mark,mapPoint);mark.textContent="●";delete mark.dataset.result}
   delete instruction.dataset.result;
@@ -135,8 +139,9 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  }
  stage.append(header,art,overlay,css);root.setAttribute("aria-label","4. ariketa · 3. oroitzapena · Balkanetako Gerrak");root.replaceChildren(stage,bar);
  const completed=new Set();
- function imageReady(im){if(completed.has(im))return;completed.add(im);loaded=completed.size;render()}
- function loadArtwork(im,src){im.addEventListener("load",()=>imageReady(im),{once:true});im.addEventListener("error",()=>{failed=true;render()},{once:true});im.src=src;if(im.complete&&im.naturalWidth>0)imageReady(im)}
+ function imageReady(im){if(completed.has(im))return;completed.add(im);loaded=completed.size;if(loaded===2){failed=false;retry.hide();preloadNext(stage,"azken-hausnarketa-kontzeptua.png")}render()}
+ const retry=imageRetry(bar,()=>{failed=false;render();for(const [im,src] of [[top,headerArtwork],[art,bodyArtwork]])if(!completed.has(im)){im.removeAttribute("src");im.src=src}});
+ function loadArtwork(im,src){im.addEventListener("load",()=>imageReady(im));im.addEventListener("error",()=>{failed=true;retry.show();render()});im.src=src;if(im.complete&&im.naturalWidth>0)imageReady(im)}
  loadArtwork(top,headerArtwork);loadArtwork(art,bodyArtwork);
  const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();onBack?.()}};stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  compare();render();back.focus({preventScroll:true});

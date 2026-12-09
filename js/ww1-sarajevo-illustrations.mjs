@@ -66,8 +66,13 @@ export const ORIGINAL_OPTIONS=Object.freeze([
 ]);
 export const ORIGINAL_TILE=300;
 export const ORIGINAL_ARTWORK=new URL("../assets/sarajevo-ilustrazioak.png",import.meta.url).href;
-export async function loadOriginalIllustrations(){
- const response=await fetch(ORIGINAL_ARTWORK,{cache:"no-store",signal:AbortSignal.timeout(6000)});
+let atlasPromise=null;
+ export function loadOriginalIllustrations(){
+  if(!atlasPromise)atlasPromise=readAtlas().then(result=>{if(!result.size)atlasPromise=null;return result},error=>{atlasPromise=null;throw error});
+  return atlasPromise;
+ }
+ async function readAtlas(){
+ const response=await fetch(ORIGINAL_ARTWORK,{cache:"default",signal:AbortSignal.timeout(6000)});
  if(!response.ok)return new Map();
  const image=new Image(),url=URL.createObjectURL(await response.blob());
  try{
