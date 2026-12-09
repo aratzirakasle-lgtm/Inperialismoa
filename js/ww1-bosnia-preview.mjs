@@ -1,5 +1,6 @@
+import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-resume1";
+import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-flow2";
 import {paintBosniaSheets} from "./ww1-bosnia-print.mjs?v=1908polish3";
 import {illustratedAnswer} from "./ww1-bosnia-visuals.mjs?v=2";
 import {MAP_RECT,BOSNIA,ILLUSTRATED_MAP_RECT,ILLUSTRATED_BOSNIA,OPTIONS,emptyState,restoreMapState,cleanPoint,mapPoint,ready,verify as check} from "./ww1-bosnia-logic.mjs?v=1908polish3";
@@ -71,7 +72,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  const verify=button("wr-verify wx-verify","Erantzuna egiaztatu");verify.dataset.wxVerify="";overlay.append(box(verify,[1280,750,350,113]));
  overlay.append(dialog);
  verify.addEventListener("click",()=>{if(!loaded||passed||!ready(state))return;passed=check(state,polygon);message=passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render()});
- reset.addEventListener("click",()=>{state=emptyState();passed=false;message="";cursor={x:448,y:395};save();render()});
+ reset.addEventListener("click",()=>{if(!confirmReset(passed,preview))return;state=emptyState();passed=false;message="";cursor={x:448,y:395};save();render()});
  function render(){
   for(const {area,shape,cross,pin} of maps){area.disabled=!loaded||passed;area.setAttribute("aria-pressed",String(!!state.point));shape.style.display=passed?"":"none";cross.setAttribute("transform","translate("+cursor.x+" "+cursor.y+")");pin.style.display=state.point?"":"none";if(state.point)pin.setAttribute("transform","translate("+state.point.x+" "+state.point.y+")")}
   for(const {b,group,id} of answers){const selected=state[group]===id;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));b.disabled=!loaded||passed;b.classList.toggle("wx-correct",passed&&selected)}
@@ -82,7 +83,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  }
  const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!dialog.hidden)closeZoom();else onBack?.()}};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);render();
- image.onload=async()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
+ image.onload=async()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";retry.show();render();return}
   try{stage.style.setProperty("--wx-paper",'url("'+crop(image,[1045,382,35,92])+'")');// Prefer the approved original illustration when available, otherwise retain the current SVG.
   try{enlarged.src=illustratedMapArtwork;await enlarged.decode();if(enlarged.naturalWidth!==1536||enlarged.naturalHeight!==1024)throw Error("Unexpected map dimensions");mapVersion=2}catch{enlarged.src=mapArtwork;await enlarged.decode()}
   if(!stage.isConnected)return;
@@ -93,10 +94,11 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
    enlarged.alt="Ekialdeko Auziaren mapa ilustratua, 1908; Balkanetako estatuak eta inperioak euskaraz";
    for(const {shape} of maps)shape.setAttribute("points",polygon.map(q=>q.join(",")).join(" "));
   }
-  ({state,passed}=restoreMapState(saved,mapVersion));if(state.point)cursor={...state.point};if(saved)save();}catch{message="Mapa ezin izan da kargatu.";render();return}
+  ({state,passed}=restoreMapState(saved,mapVersion));if(state.point)cursor={...state.point};if(saved)save();}catch{message="Mapa ezin izan da kargatu.";retry.show();render();return}
   const header=new Image();header.src=headerArtwork;try{await header.decode()}catch{}if(!stage.isConnected)return;
   try{const printed=paintBosniaSheets(image,enlarged,mapRect,header.naturalWidth?header:null);if(printed)stage.insertBefore(printed,overlay)}catch{/* Retain the approved PNG if canvas is unavailable. */}
-  loaded=true;render();overlay.hidden=false;image.hidden=false;
+  loaded=true;retry.hide();preloadNext(stage,"balkanetako-gerrak-kontzeptua.png");render();overlay.hidden=false;image.hidden=false;
  };
- image.onerror=()=>{if(stage.isConnected){message="1908ko irudia ezin izan da kargatu.";render()}};image.src=artwork;back.focus({preventScroll:true});
+ image.onerror=()=>{if(stage.isConnected){message="1908ko irudia ezin izan da kargatu.";retry.show();render()}};const retry=imageRetry(bar,()=>{message="";render();image.removeAttribute("src");image.src=artwork});
+ image.src=artwork;back.focus({preventScroll:true});
 }
