@@ -1,5 +1,6 @@
+import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-resume1";
+import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-flow2";
 import {CARDS,TARGETS,ZONES,getCard,allowed,emptyState,cleanState,location,removeCard,moveCard,isReady,verifyState} from "./ww1-diplomazia-logic.mjs?v=1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 const artwork=new URL("../assets/diplomaziaren-artxiboa.png",import.meta.url).href;
@@ -112,7 +113,7 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
   if(!loaded||passed||!allowed(zone,id))return;
   state=moveCard(state,zone,i,id);selected=null;message="";closeMenu();save();render();
  }
- reset.addEventListener("click",()=>{state=emptyState();passed=false;selected=null;message="";closeMenu();save();render()});
+ reset.addEventListener("click",()=>{if(!confirmReset(passed,preview))return;state=emptyState();passed=false;selected=null;message="";closeMenu();save();render()});
  overlay.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!loaded||passed)return;
   if(dateMenu&&!dateMenu.menu.contains(b))closeMenu();
@@ -141,7 +142,8 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
  const escape=e=>{if(e.key!=="Escape"||e.defaultPrevented)return;e.preventDefault();e.stopPropagation();if(dateMenu)closeMenu(true);else if(selected){selected=null;message="";render()}else onBack?.()};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  render();
- image.onload=()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}loaded=true;overlay.hidden=false;render();const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
- image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";render()}};
+ image.onload=()=>{if(!stage.isConnected)return;if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";retry.show();render();return}loaded=true;retry.hide();preloadNext(stage,"aliantza-sekretuak.png");overlay.hidden=false;render();const enhance=()=>{if(stage.isConnected)enhanceResearchArt(image,stage)};if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance)};
+ image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";retry.show();render()}};
+ const retry=imageRetry(bar,()=>{message="";render();image.removeAttribute("src");image.src=artwork});
  image.src=artwork;back.focus({preventScroll:true});
 }
