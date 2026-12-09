@@ -1,5 +1,5 @@
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-4b-aula-2";
+import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-resume1";
 import {TREATIES,YEARS,SOURCE_ORDER,treaty,emptyState,cleanState,move,remove,ready,verify as check} from "./ww1-alliance-chronology-logic.mjs?v=1";
 import {COUNTRIES,country} from "./ww1-alliance-logic.mjs?v=1";
 import {prepareAllianceFlags} from "./ww1-alliance-flags.mjs?v=2";
