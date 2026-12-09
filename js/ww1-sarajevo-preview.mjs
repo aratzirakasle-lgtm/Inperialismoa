@@ -8,7 +8,7 @@ const LABEL="5. ariketa · Sarajevoko telegrama · 1. atala";
 const el=(tag,cls="",text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const button=(cls,label,fn)=>{const n=el("button",cls);n.type="button";n.setAttribute("aria-label",label);n.addEventListener("click",fn);return n};
 function box(n,[x,y,w,h]){Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n}
-export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext}={}){
+export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext,resumeChronology=false}={}){
  const key=!preview&&scope?KEY+scope:null;
  let state=empty(),passed=false,loaded=false,failed=false,openId=null,message="";
  try{if(key){const v=JSON.parse(readDraft(key));state=clean(v?.state);passed=v?.passed===true&&verify(state)}}catch{}
@@ -57,13 +57,13 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
  const status=el("p","wr-status","Irudia kargatzen…");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
  const reset=button("wa-static-back","Berriro hasi",()=>{state=empty();passed=false;message="";closeMenu(false);save();render()});reset.textContent="↺ Berriro hasi";reset.dataset.sarajevoReset="";
  const exit=button("wa-static-back","Operazio gelara",()=>onExit?.());exit.textContent="Operazio gelara";
- function openChronology(){
+ function openChronology(resume=false){
   if(!loaded||(!passed&&!preview))return;
   if(onNext){onNext();return}
   closeMenu(false);
   const frame=el("iframe","sj-chronology-frame");
   frame.title="5. ariketa · Sarajevoko telegrama · 2. atala";
-  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1-4b-aula-2",import.meta.url).href;
+  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1-resume1",import.meta.url).href;
   Object.assign(frame.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
   let mobilization=null;
   const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
@@ -71,7 +71,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
    if(mobilization)return;
    mobilization=el("iframe","sj-mobilization-frame");
    mobilization.title="6. ariketa · Mobilizazio-agindua";
-   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1-4b-aula-2",import.meta.url).href;
+   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1-resume1",import.meta.url).href;
    Object.assign(mobilization.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
    mobilization.addEventListener("load",()=>mobilization?.contentWindow?.postMessage({type:"ww1-mobilization-init",scope,preview},location.origin),{once:true});
    frame.hidden=true;frame.style.display="none";root.append(mobilization);
@@ -94,13 +94,13 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
    }
   };
   const observer=new MutationObserver(()=>{if(!frame.isConnected)cleanup()});
-  frame.addEventListener("load",()=>frame.contentWindow?.postMessage({type:"ww1-sarajevo-chronology-init",scope,preview},location.origin),{once:true});
+  frame.addEventListener("load",()=>frame.contentWindow?.postMessage({type:"ww1-sarajevo-chronology-init",scope,preview,resumeNext:resume===true&&!preview},location.origin),{once:true});
   window.addEventListener("message",receive);
   root.setAttribute("aria-label","5. ariketa · Sarajevoko telegrama · 2. atala");
   root.replaceChildren(frame);
   observer.observe(document.documentElement,{childList:true,subtree:true});
  }
- const next=button("wa-static-back wr-next","Telegramen kronologia",openChronology);next.textContent="Telegramen kronologia →";next.hidden=true;
+ const next=button("wa-static-back wr-next","Telegramen kronologia",()=>openChronology());next.textContent="Telegramen kronologia →";next.hidden=true;
  bar.append(back,status,reset,exit,next);
  let texture="",originals=new Map(),loading=false;
  function crop(src,dst){const sx=art.naturalWidth/W,sy=art.naturalHeight/H;ctx.drawImage(art,src[0]*sx,src[1]*sy,src[2]*sx,src[3]*sy,...dst)}
@@ -153,6 +153,6 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   status.classList.toggle("success",passed);paint();
  }
  root.setAttribute("aria-label",LABEL);root.replaceChildren(stage,bar);
- const load=async()=>{if(loaded||loading)return;loading=true;try{prepare();try{originals=await loadOriginalIllustrations()}catch{originals=new Map()}stage.dataset.sarajevoIllustrations=originals.size===16?"original":"fallback";loaded=true;render()}catch(e){failed=true;render();console.error(e)}finally{loading=false}};
+ const load=async()=>{if(loaded||loading)return;loading=true;try{prepare();try{originals=await loadOriginalIllustrations()}catch{originals=new Map()}stage.dataset.sarajevoIllustrations=originals.size===16?"original":"fallback";loaded=true;render();if(resumeChronology&&passed&&!preview&&stage.parentNode===root){resumeChronology=false;openChronology(true)}}catch(e){failed=true;render();console.error(e)}finally{loading=false}};
  art.addEventListener("load",load,{once:true});art.addEventListener("error",()=>{failed=true;render()},{once:true});art.src=ARTWORK;if(art.complete&&art.naturalWidth)load();render();back.focus({preventScroll:true});
 }
