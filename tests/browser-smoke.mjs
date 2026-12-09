@@ -441,7 +441,7 @@ try{
      await page.locator('#world-back').click();
      await waitVisible(page,'#world-screen');
      await page.locator('[data-world-action="war"]').click();
-     await page.locator('#world-screen picture img').evaluate(async img=>{await img.decode();if(img.naturalWidth!==1448||img.naturalHeight!==1086)throw Error('Arte de guerra incorrecto');});
+     await page.waitForFunction(()=>{const img=document.querySelector('#world-screen picture img');return img?.complete&&img.naturalWidth===1448&&img.naturalHeight===1086;});
      await page.locator('#world-screen #helmet').hover();
      await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#world-screen #helmet .glow')).opacity)>.9);
      await page.locator('#world-screen #helmet').click();
@@ -725,7 +725,7 @@ try{
      assert.equal(await page.locator('#world-screen h1').first().textContent(),'Aukeratu zure mundua');
      await page.locator('[data-world-action="war"]').click();
      assert.equal(await page.locator('#world-screen h1').first().textContent(),'Lehen Mundu Gerra · Operazio gela');
-     await page.locator('#world-screen picture img').evaluate(img=>img.decode());
+     await page.waitForFunction(()=>{const img=document.querySelector('#world-screen picture img');return img?.complete&&img.naturalWidth===1448&&img.naturalHeight===1086;});
      await page.locator('#world-screen #cta').click();
      await waitVisible(page,'.world-dialog');
      assert.match(await page.locator('.world-dialog').innerText(),/OHOREAK/);
