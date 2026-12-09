@@ -66,5 +66,27 @@ try{
  assert.match(await first.locator(".wr-status").innerText(),/1\/7/);
  await page.keyboard.press("Escape");await first.waitFor({state:"detached"});
  assert.deepEqual(errors,[]);
+ // Resume directly from exercise 2 using a verified draft, not a navigation flag.
+ await page.evaluate(async()=>{
+  const {ANSWERS}=await import("./js/ww1-research-logic.mjs");
+  const {openWarAlbum}=await import("./js/ww1-album-ui.mjs");
+  const host=document.getElementById("world-screen"),scope="test-student:test-team";
+  localStorage.setItem("inperialismoa:ww1:research:v1:"+scope,JSON.stringify({state:ANSWERS,passed:true}));
+  openWarAlbum(host,{scope});
+ });
+ assert.match(await first.getAttribute("aria-label"),/^2\. ariketa/);
+ await first.getByRole("button",{name:"1. ariketara itzuli",exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('[data-next-exercise="2"]')?.hidden===false);
+ assert.match(await first.locator(".wr-status").innerText(),/gaindituta/);
+ await page.keyboard.press("Escape");await first.waitFor({state:"detached"});
+ await page.evaluate(async()=>{
+  const {openWarAlbum}=await import("./js/ww1-album-ui.mjs");
+  openWarAlbum(document.getElementById("world-screen"),{scope:"other-student:test-team"});
+ });
+ assert.match(await first.getAttribute("aria-label"),/^1\. ariketa/);
+ await page.waitForFunction(()=>!document.querySelector("[data-source]").disabled);
+ assert.match(await first.locator(".wr-status").innerText(),/0\/7/);
+ await page.keyboard.press("Escape");await first.waitFor({state:"detached"});
+ assert.deepEqual(errors,[]);
  console.log("WW1: browser controls, validation, reset, nested navigation and keyboard OK");
 }finally{await browser.close()}
