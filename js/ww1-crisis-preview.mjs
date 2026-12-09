@@ -1,5 +1,6 @@
+import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
-import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-resume1";
+import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-flow2";
 const protectorateMap=new URL("../assets/ww1-bolbora/maroko-1912.svg",import.meta.url).href;
 import {PROTECTORATES,PROTECTORATE_LABELS,emptyProtectorates,cleanProtectorates,readyProtectorates,checkProtectorates} from "./ww1-crisis-protectorates.mjs?v=1";
 import {QUESTIONS,emptyState,cleanState,choose,place,unplace,ready,verify as check,statement} from "./ww1-crisis-1906-logic.mjs?v=1";
@@ -215,7 +216,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   }
   save();render();
  });
- reset.addEventListener("click",()=>{closeMenu();closeMap(false);state=emptyState();passed=false;extra=emptyProtectorates();extraPassed=false;phase=0;message="";dragging=false;save();render()});
+ reset.addEventListener("click",()=>{if(!confirmReset(passed||extraPassed,preview))return;closeMenu();closeMap(false);state=emptyState();passed=false;extra=emptyProtectorates();extraPassed=false;phase=0;message="";dragging=false;save();render()});
  function render(){
   for(const [key,field] of [["actor",actor],["action",action]]){
    const id=state[key],item=QUESTIONS[key].find(x=>x.id===id);
@@ -259,15 +260,16 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  render();
  image.onload=()=>{
   if(!stage.isConnected)return;
-  if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";render();return}
+  if(image.naturalWidth!==1672||image.naturalHeight!==941){message="Irudiaren neurria ez da zuzena.";retry.show();render();return}
   try{
    stage.style.setProperty("--wb-paper",paper(image,[1000,580,170,54]));
    stage.style.setProperty("--wb-verify-art",paper(image,[1280,750,350,113]));
   }catch{}
-  loaded=true;render();overlay.hidden=false;image.hidden=false;
+  loaded=true;retry.hide();preloadNext(stage,"ekialdeko-auzia-kontzeptua.png");render();overlay.hidden=false;image.hidden=false;
   const enhance=()=>{if(stage.isConnected&&enhanceResearchArt(image,stage))image.style.visibility="hidden"};
   if(typeof requestIdleCallback==="function")requestIdleCallback(enhance,{timeout:1000});else requestAnimationFrame(enhance);
  };
- image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";render()}};
- preloadCrisisVignettes();image.src=artwork;back.focus({preventScroll:true});
+ image.onerror=()=>{if(stage.isConnected){message="Irudia ezin izan da kargatu.";retry.show();render()}};
+ preloadCrisisVignettes();const retry=imageRetry(bar,()=>{message="";render();image.removeAttribute("src");image.src=artwork});
+ image.src=artwork;back.focus({preventScroll:true});
 }
