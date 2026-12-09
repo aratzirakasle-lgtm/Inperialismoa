@@ -143,7 +143,8 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
  menu.addEventListener("keydown",e=>{const opts=[...menu.querySelectorAll("button")],i=opts.indexOf(document.activeElement);if(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="Home"||e.key==="End"){e.preventDefault();const n=e.key==="Home"?0:e.key==="End"?opts.length-1:(i+(e.key==="ArrowDown"?1:-1)+opts.length)%opts.length;opts[n]?.focus({preventScroll:true})}else if(e.key==="Tab"){closeMenu(false)}});
  const check=box(button("sj-verify","Egiaztatu",()=>{if(!loaded||!ready(state)||passed)return;closeMenu(false);passed=verify(state);message=passed?"✓ Bikain! Sarajevoko albistea ulertu duzu.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render()}),[1307,853,308,70]);check.dataset.sarajevoVerify="";layer.append(check);
  stage.addEventListener("pointerdown",e=>{if(openId&&!e.target.closest(".sj-menu,.sj-field"))closeMenu(false)});
- stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId){e.preventDefault();e.stopPropagation();closeMenu()}});
+ const escape=e=>{if(e.key!=="Escape"||e.defaultPrevented)return;e.preventDefault();e.stopPropagation();if(openId)closeMenu();else onBack?.()};
+ stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  function render(){
   const active=loaded&&!failed;
   for(const q of QUESTIONS){const {b,content}=fields.get(q.id),o=q.options.find(o=>o.id===state[q.id]);b.disabled=!active||passed;b.setAttribute("aria-label",q.question+" · "+(o?o.label:"Aukeratu erantzuna"));content.replaceChildren();if(o){content.append(el("span","sj-letter",letter(q,o)),iconset(o),el("span","sj-option-label",o.label))}else content.append(el("span","sj-placeholder","—"))}
