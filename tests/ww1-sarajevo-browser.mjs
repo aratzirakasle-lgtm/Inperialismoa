@@ -31,7 +31,7 @@ try{
  }
  await fields.first().click();await page.screenshot({path:"test-output/ww1-sarajevo-dropdown.png"});await page.keyboard.press("Escape");assert.equal(await menu.isVisible(),false);
  await select("victims","bikotea");await select("city","paris");await select("author","princip");await select("effect","tentsioa");assert.equal(await check.isEnabled(),true);
- await check.click();assert.match(await page.locator(".wr-status").innerText(),/ez da zuzena/);
+ await check.click();assert.match(await page.locator(".wr-status").innerText(),/Berrikusi erantzun guztiak/);
  await select("city","sarajevo");await check.click();assert.match(await page.locator(".wr-status").innerText(),/Bikain/);assert.equal(await fields.first().isDisabled(),true);
  await page.screenshot({path:"test-output/ww1-sarajevo-complete.png"});
  await page.locator("[data-sarajevo-reset]").click();assert.equal(await fields.first().isEnabled(),true);assert.equal(await check.isDisabled(),true);
@@ -39,7 +39,32 @@ try{
  await page.goto(new URL("azken-hausnarketa.html",BASE).href);
  await page.locator("[data-reflection-next]").click();await page.locator("[data-sarajevo-question]").first().waitFor();
  assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.includes(":sarajevo:")).length),0);
- await page.getByRole("button",{name:"4. ariketara itzuli",exact:true}).click();
+ await page.keyboard.press("Escape");
  await page.locator("[data-reflection-slot]").first().waitFor();assert.deepEqual(errors,[]);
- console.log("Sarajevoko telegrama: browser controls, transparency, validation, reset, navigation OK");
+ // Exercise 1 controller must not intercept Escape from nested screens.
+ await page.evaluate(async()=>{
+  const host=document.getElementById("world-screen");host.replaceChildren();
+  const {openWarAlbum}=await import("./js/ww1-album-ui.mjs");
+  openWarAlbum(host,{preview:true});
+ });
+ const first=page.locator(".ww1-album");
+ await page.waitForFunction(()=>!document.querySelector("[data-source]").disabled);
+ assert.match(await first.locator(".wr-status").innerText(),/0\/7/);
+ const source=first.locator('[data-source="bateratzea"]');
+ const target=first.locator('[data-kind="chrono"][data-target="0"]');
+ await source.click();await target.click();assert.match(await first.locator(".wr-status").innerText(),/1\/7/);
+ await target.focus();await page.keyboard.press("Delete");assert.match(await first.locator(".wr-status").innerText(),/0\/7/);
+ await source.click();await target.click();
+ await first.locator('[data-next-exercise="2"]').click();
+ await first.locator('[data-next-exercise="3"]').click();
+ await first.getByRole("button",{name:"2. ariketara itzuli",exact:true}).focus();
+ await page.keyboard.press("Escape");
+ assert.match(await first.getAttribute("aria-label"),/^2\. ariketa/);
+ await first.getByRole("button",{name:"1. ariketara itzuli",exact:true}).focus();
+ await page.keyboard.press("Escape");
+ assert.match(await first.getAttribute("aria-label"),/^1\. ariketa/);
+ assert.match(await first.locator(".wr-status").innerText(),/1\/7/);
+ await page.keyboard.press("Escape");await first.waitFor({state:"detached"});
+ assert.deepEqual(errors,[]);
+ console.log("WW1: browser controls, validation, reset, nested navigation and keyboard OK");
 }finally{await browser.close()}
