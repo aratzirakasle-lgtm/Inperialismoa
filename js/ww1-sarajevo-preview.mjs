@@ -1,3 +1,4 @@
+import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {W,H,QUESTIONS,empty,clean,ready,verify,choose} from "./ww1-sarajevo-logic.mjs?v=1";
 import {illustrationUrl,loadOriginalIllustrations} from "./ww1-sarajevo-illustrations.mjs?v=2";
@@ -55,7 +56,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
  const bar=el("footer","wr-toolbar wa-crisis-toolbar sj-toolbar");
  const back=button("wa-static-back","4. ariketara itzuli",()=>onBack?.());back.textContent="← 4. ariketa";
  const status=el("p","wr-status","Irudia kargatzen…");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
- const reset=button("wa-static-back","Berriro hasi",()=>{state=empty();passed=false;message="";closeMenu(false);save();render()});reset.textContent="↺ Berriro hasi";reset.dataset.sarajevoReset="";
+ const reset=button("wa-static-back","Berriro hasi",()=>{if(!confirmReset(passed,preview))return;state=empty();passed=false;message="";closeMenu(false);save();render()});reset.textContent="↺ Berriro hasi";reset.dataset.sarajevoReset="";
  const exit=button("wa-static-back","Operazio gelara",()=>onExit?.());exit.textContent="Operazio gelara";
  function openChronology(resume=false){
   if(!loaded||(!passed&&!preview))return;
@@ -63,7 +64,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   closeMenu(false);
   const frame=el("iframe","sj-chronology-frame");
   frame.title="5. ariketa · Sarajevoko telegrama · 2. atala";
-  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1-resume1",import.meta.url).href;
+  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1-flow2",import.meta.url).href;
   Object.assign(frame.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
   let mobilization=null;
   const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
@@ -71,7 +72,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
    if(mobilization)return;
    mobilization=el("iframe","sj-mobilization-frame");
    mobilization.title="6. ariketa · Mobilizazio-agindua";
-   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1-resume1",import.meta.url).href;
+   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1-flow2",import.meta.url).href;
    Object.assign(mobilization.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
    mobilization.addEventListener("load",()=>mobilization?.contentWindow?.postMessage({type:"ww1-mobilization-init",scope,preview},location.origin),{once:true});
    frame.hidden=true;frame.style.display="none";root.append(mobilization);
@@ -153,6 +154,8 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   status.classList.toggle("success",passed);paint();
  }
  root.setAttribute("aria-label",LABEL);root.replaceChildren(stage,bar);
- const load=async()=>{if(loaded||loading)return;loading=true;try{prepare();try{originals=await loadOriginalIllustrations()}catch{originals=new Map()}stage.dataset.sarajevoIllustrations=originals.size===16?"original":"fallback";loaded=true;render();if(resumeChronology&&passed&&!preview&&stage.parentNode===root){resumeChronology=false;openChronology(true)}}catch(e){failed=true;render();console.error(e)}finally{loading=false}};
- art.addEventListener("load",load,{once:true});art.addEventListener("error",()=>{failed=true;render()},{once:true});art.src=ARTWORK;if(art.complete&&art.naturalWidth)load();render();back.focus({preventScroll:true});
+ const load=async()=>{if(loaded||loading)return;loading=true;try{prepare();try{originals=await loadOriginalIllustrations()}catch{originals=new Map()}stage.dataset.sarajevoIllustrations=originals.size===16?"original":"fallback";loaded=true;retry.hide();render();preloadNext(stage,"ww1-m1-e5-kronologia.webp");if(resumeChronology&&passed&&!preview&&stage.parentNode===root){resumeChronology=false;openChronology(true)}}catch(e){failed=true;retry.show();render();console.error(e)}finally{loading=false}};
+ const retry=imageRetry(bar,()=>{failed=false;render();art.removeAttribute("src");art.src=ARTWORK});
+ art.style.visibility="hidden";
+ art.addEventListener("load",load);art.addEventListener("error",()=>{failed=true;retry.show();render()});art.src=ARTWORK;if(art.complete&&art.naturalWidth)load();render();back.focus({preventScroll:true});
 }
