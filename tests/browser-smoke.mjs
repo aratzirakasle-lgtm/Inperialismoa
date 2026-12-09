@@ -138,6 +138,7 @@ async function open(role,path,viewport={width:1365,height:900}){
        if(name==='teacher_mission4_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:m4Ready,is_open:m4Open}]:[],error:null};
        if(name==='teacher_set_mission4_access'){if(role!=='teacher'||args.p_class_id!=='class1'||(args.p_open&&!m4Ready))return {error:{message:'Access denied'}};m4Open=args.p_open;return {data:m4Open,error:null}}
        if(name==='mission4_class_progress_members')return {data:[{team_id:'team1',class_id:'class1',team_name:'Exploradores',...Object.fromEntries(Array.from({length:6},(_,i)=>['exercise_'+(i+1),i<m4Steps])),mission_completed:m4Steps===6}],error:null};
+       if(name==='teacher_mission4_live_observations')return role==='teacher'?{data:Array.from({length:6},(_,i)=>({team_id:'team1',class_id:'class1',team_name:'Exploradores',class_name:'4B',exercise:i+1,phase:1,eligible:true,class_open:m4Open,checks:i===1?3:0,check_errors:i===1?2:0,submissions:0,submission_errors:0,errors_since_progress:i===1?2:0,minutes_since_progress:i===1?6:null,minutes_since_activity:i===1?1:null,completed:i<m4Steps,elapsed_seconds:i===1?360:null})),error:null}:{data:null,error:{message:'Solo profesorado'}};
        if(name==='teacher_mission4_observations')return role==='teacher'?{data:m4Ready?[{team_id:'team1',class_id:'class1',exercise:2,attempts:3,rejected:2,last_activity:'2026-12-01T10:00:00.000Z',completed_at:null}]:[],error:null}:{error:{message:'Solo profesorado'}};
        if(name==='mission3_access_status')return {data:m3Open&&atlasComplete,error:null};
        if(name==='teacher_mission3_release_status')return {data:role==='teacher'?[{class_id:'class1',ready:false,is_open:false}]:[],error:null};
@@ -440,7 +441,7 @@ try{
      await page.locator('#world-back').click();
      await waitVisible(page,'#world-screen');
      await page.locator('[data-world-action="war"]').click();
-     await page.locator('#world-screen picture img').evaluate(async img=>{await img.decode();if(img.naturalWidth!==1448||img.naturalHeight!==1086)throw Error('Arte de guerra incorrecto');});
+     await page.waitForFunction(()=>{const img=document.querySelector('#world-screen picture img');return img?.complete&&img.naturalWidth===1448&&img.naturalHeight===1086;});
      await page.locator('#world-screen #helmet').hover();
      await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#world-screen #helmet .glow')).opacity)>.9);
      await page.locator('#world-screen #helmet').click();
@@ -450,7 +451,7 @@ try{
      assert.match(await page.locator('.world-dialog .soldier-image').getAttribute('src'),/soldaduaren_fitxa_militarra\.png$/);
      await page.locator('.soldier-image').evaluate(img=>img.decode());
      await waitVisible(page,'.soldier-sheet');
-     assert.equal(await page.locator('.soldier-sheet .soldier-stamp-slot.is-pending').count(),4);
+     assert.equal(await page.locator('.soldier-sheet .soldier-stamp-slot').count(),0,'La ficha personal no contiene los sellos oficiales');
      assert.equal(await page.locator('.soldier-sheet .soldier-earned-seal').count(),0);
      assert.equal(await page.locator('.soldier-sheet .soldier-stamp-slot time').count(),0);
      await page.locator('.world-dialog button').click();
@@ -465,6 +466,9 @@ try{
      await page.locator('.world-honors').click();
      await waitVisible(page,'.world-dialog');
      assert.match(await page.locator('.world-dialog').innerText(),/OHOREAK/);
+     await page.locator('.honors-album .soldier-stamp-slot.is-pending').last().waitFor();
+     assert.equal(await page.locator('.honors-album .soldier-stamp-slot.is-pending').count(),4);
+     assert.equal(await page.locator('.honors-album .soldier-earned-seal').count(),0);
      await page.locator('.world-dialog button').click();
      await page.locator('#world-screen #cta').hover();
      await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#world-screen #cta .glow')).opacity)>.9);
@@ -668,31 +672,34 @@ try{
      await page.locator('[data-bosnia-back]').click();
      await page.locator('[data-crisis-back]').click();
      await page.locator('[data-next-exercise="4"]').click();
-     await page.locator('[data-wb-choice="actor"]').waitFor({state:'visible'});
-     assert.equal(await page.locator('[data-wb-choice="actor"]').getAttribute('data-value'),'gilen');
+     await page.locator('[data-wb-protectorates]').waitFor({state:'visible'});
+     assert.equal(await page.locator('[data-wb-extra="iparra"][data-wb-extra-answer="espainiarra"]').getAttribute('aria-pressed'),'true');
      assert.match(await page.locator('.wr-status').innerText(),/Marokoko oroitzapena gaindituta/);
      await page.locator('[data-wb-next]').click();
-     assert.equal(await page.locator('[data-wb-extra="iparra"][data-wb-extra-answer="espainiarra"]').getAttribute('aria-pressed'),'true');
+     assert.equal(await page.locator('[data-wb-choice="actor"]').getAttribute('data-value'),'gilen');
      await page.locator('[data-wb-next]').click();
-     await page.locator('[data-crisis-reset]').click();assert.equal(await page.locator('[data-wb-verify]').isDisabled(),true);
+     page.once('dialog',d=>d.accept());await page.locator('[data-crisis-reset]').click();assert.equal(await page.locator('[data-wb-verify]').isDisabled(),true);
      await page.locator('[data-crisis-back]').click();
-     await page.locator('[data-chronology-reset]').click();assert.equal(await page.locator('[data-wc-verify]').isDisabled(),true);
+     page.once('dialog',d=>d.accept());await page.locator('[data-chronology-reset]').click();assert.equal(await page.locator('[data-wc-verify]').isDisabled(),true);
      await page.locator('[data-chronology-back]').click();
      await page.locator('[data-alliance-back]').click();
      await page.locator('[data-next-exercise="3"]').click();
      await page.locator('.wa-country-flag').first().waitFor({state:'visible'});
      assert.equal(await page.locator('.wa-alliance-target.filled').count(),6);
      assert.match(await page.locator('.wr-status').innerText(),/Proba gaindituta/);
-     await page.locator('[data-alliance-reset]').click();assert.equal(await page.locator('[data-wa-verify]').isDisabled(),true);
+     page.once('dialog',d=>d.accept());await page.locator('[data-alliance-reset]').click();assert.equal(await page.locator('[data-wa-verify]').isDisabled(),true);
      assert.equal(await paintLayer.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4)if(d[i])return false;return true}),true,'reset clears all country paint');
      await page.locator('[data-alliance-back]').click();
      await page.locator('.wd-toolbar button').first().click();
      await page.locator('.ww1-album [data-close]').click();
      assert.equal(await page.locator('.ww1-album').count(),0);
      await page.locator('[data-world-action="mission1"]').click();
+     await waitVisible(page,'[data-wa-verify]');
+     await page.locator('[data-alliance-back]').click();
+     await page.locator('.wd-toolbar button').first().click();
      await waitVisible(page,'.wr-verify');
      assert.equal(await page.locator('.wr-target.filled').count(),7);
-     await page.locator('.ww1-album [data-reset]').click();
+     page.once('dialog',d=>d.accept());await page.locator('.ww1-album [data-reset]').click();
      assert.equal(await page.locator('.wr-verify').isDisabled(),true);
      await page.locator('.ww1-album [data-close]').click();
      await page.locator('#world-screen #helmet').click();
@@ -718,7 +725,7 @@ try{
      assert.equal(await page.locator('#world-screen h1').first().textContent(),'Aukeratu zure mundua');
      await page.locator('[data-world-action="war"]').click();
      assert.equal(await page.locator('#world-screen h1').first().textContent(),'Lehen Mundu Gerra · Operazio gela');
-     await page.locator('#world-screen picture img').evaluate(img=>img.decode());
+     await page.waitForFunction(()=>{const img=document.querySelector('#world-screen picture img');return img?.complete&&img.naturalWidth===1448&&img.naturalHeight===1086;});
      await page.locator('#world-screen #cta').click();
      await waitVisible(page,'.world-dialog');
      assert.match(await page.locator('.world-dialog').innerText(),/OHOREAK/);
@@ -1103,7 +1110,7 @@ try{
  });
  await scenario('M4: el docente autorizado abre y cierra su clase y consulta intentos',async()=>{
    const {page,context,errors}=await open('teacher','index.html?smoke_m4_ready=1');
-   try{const control=page.locator('[data-m4-class="class1"]');await control.waitFor();assert.match(await control.innerText(),/Abrir misión 4/);const exception=page.locator('[data-m4-exception="class1"]');page.on('dialog',d=>d.accept());await exception.click();await page.getByText('Excepción activada para esta clase.',{exact:true}).waitFor();assert.match(await exception.innerText(),/Restaurar requisito M3/);await exception.click();await page.getByText('Requisito de misión 3 restaurado.',{exact:true}).waitFor();assert.match(await exception.innerText(),/Permitir sin misión 3/);await control.click();await page.getByText('Misión 4 abierta.',{exact:true}).waitFor();assert.match(await control.innerText(),/Cerrar misión 4/);assert.match(await page.locator('#m4-teacher-controls').innerText(),/Intentos y actividad/);assert.match(await page.locator('#m4-teacher-controls').innerText(),/Exploradores/);await control.click();await page.getByText('Misión 4 cerrada.',{exact:true}).waitFor();assert.match(await control.innerText(),/Abrir misión 4/);assert.deepEqual(errors,[])}finally{await context.close()}
+   try{const control=page.locator('[data-m4-class="class1"]');await control.waitFor();assert.match(await control.innerText(),/Abrir misión 4/);const exception=page.locator('[data-m4-exception="class1"]');page.on('dialog',d=>d.accept());await exception.click();await page.getByText('Excepción activada para esta clase.',{exact:true}).waitFor();assert.match(await exception.innerText(),/Restaurar requisito M3/);await exception.click();await page.getByText('Requisito de misión 3 restaurado.',{exact:true}).waitFor();assert.match(await exception.innerText(),/Permitir sin misión 3/);await control.click();await page.getByText('Misión 4 abierta.',{exact:true}).waitFor();assert.match(await control.innerText(),/Cerrar misión 4/);assert.match(await page.locator('#m4-teacher-controls').innerText(),/Seguimiento en directo/);await waitVisible(page,'#m4-observations table');assert.match(await page.locator('#m4-observations').innerText(),/Exploradores/);assert.match(await page.locator('#m4-teacher-controls').innerText(),/Exploradores/);await control.click();await page.getByText('Misión 4 cerrada.',{exact:true}).waitFor();assert.match(await control.innerText(),/Abrir misión 4/);assert.deepEqual(errors,[])}finally{await context.close()}
  });
  await scenario('Vestíbulo C: la navegación móvil es legible y no desbloquea misiones futuras',async()=>{
    const {page,context,errors}=await open('student','index.html?museo=c&smoke_m1_steps=5&smoke_badges=1',{width:390,height:844});
