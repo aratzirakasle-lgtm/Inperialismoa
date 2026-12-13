@@ -1,0 +1,12 @@
+/* Exact reference artwork; existing exercise and its state remain independent. */
+[hidden]{display:none!important}
+.reference-view{width:min(100%,1672px);margin:auto;min-width:0;background:#211913}
+.reference-view figure{position:relative;margin:0;aspect-ratio:1672/754}
+.reference-view canvas{display:block;width:100%;height:auto;background:#35291d}
+.reference-view .image-action{position:absolute;background:transparent;border:0;box-shadow:none;padding:0;border-radius:4px;left:var(--left);top:var(--top);width:var(--width);height:var(--height)}
+.reference-view .image-action:hover{background:#ffffff12;filter:none}
+.reference-view .image-action:focus-visible{outline:3px solid #ffe4a3;outline-offset:2px}
+.reference-view .reference-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px;background:#1a2934;border-top:2px solid #b39a6f}
+.reference-view .reference-controls output{color:#f9ecd4;font-weight:bold;text-align:center;min-width:6em}
+.reference-view .reference-status{margin:0;padding:8px 12px;color:#f9ecd4;text-align:center}
+@media(max-width:650px){.reference-view .reference-controls button{font-size:14px;padding:8px 10px}}
