@@ -1,7 +1,7 @@
 // Original artwork remains intact. Crop out baked-in labels and controls;
 // render only the photographic illustrations on a higher-density canvas.
 // A mild unsharp mask improves perceived edge definition, not source detail.
-const cache=new Map();
+const cache=new Map(),restored=new Map();
 const crops={
  intro:[1,0,0,315,284],complete:[5,0,0,235,291],
  map:[2,8,183,199,80],events:[3,0,162,241,108],
@@ -33,10 +33,14 @@ export function illustration(name,label='',className=''){
  load(index).then(img=>{
   if(!figure.isConnected)return;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Canvas unavailable');
-  const ratio=img.naturalWidth/766;
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(img,x*ratio,y*ratio,w*ratio,h*ratio,0,0,canvas.width,canvas.height);
-  try{sharpen(ctx,canvas.width,canvas.height)}catch{/* retain the smooth crop */}
+  if(restored.has(name))ctx.drawImage(restored.get(name),0,0);
+  else{
+   const ratio=img.naturalWidth/766;
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(img,x*ratio,y*ratio,w*ratio,h*ratio,0,0,canvas.width,canvas.height);
+   try{sharpen(ctx,canvas.width,canvas.height)}catch{/* retain the smooth crop */}
+   const saved=document.createElement('canvas');saved.width=canvas.width;saved.height=canvas.height;saved.getContext('2d').drawImage(canvas,0,0);restored.set(name,saved);
+  }
   figure.dataset.ready='true';
  }).catch(()=>{
   if(!figure.isConnected)return;figure.dataset.ready='fallback';canvas.hidden=true;
