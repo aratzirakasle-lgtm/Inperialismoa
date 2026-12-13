@@ -156,15 +156,15 @@ function openMission2(){
  if(host.querySelector(".ww1-m2-frame"))return;
  const trigger=document.activeElement,older=[...host.children].map(node=>({node,inert:node.inert}));
  older.forEach(({node})=>{node.inert=true});
- const frame=document.createElement("iframe");frame.className="ww1-m2-frame";frame.title="2. misioa · Lubakien infernua · 1. ariketa";
- frame.src=new URL("../fronterako-bidean.html?v=1",import.meta.url).href;
- Object.assign(frame.style,{position:"fixed",inset:"0",width:"100%",height:"100dvh",border:"0",zIndex:"10020",background:"#211913"});
+ const makeFrame=(path,title)=>{const frame=document.createElement("iframe");frame.className="ww1-m2-frame";frame.title=title;frame.src=new URL("../"+path,import.meta.url).href;Object.assign(frame.style,{position:"fixed",inset:"0",width:"100%",height:"100dvh",border:"0",zIndex:"10020",background:"#211913"});return frame};
+ const first=makeFrame("fronterako-bidean.html?v=2","2. misioa · Lubakien infernua · 1. ariketa");let second=null;
  const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
- const close=()=>{cleanup();frame.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true})};
- const receive=e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data?.type!=="ww1-m2-e1")return;if(e.data.action==="exit")close();};
- const observer=new MutationObserver(()=>{if(!frame.isConnected)cleanup()});
- window.addEventListener("message",receive);frame.addEventListener("load",()=>frame.contentWindow?.postMessage({type:"ww1-m2-e1-init",scope:handlers.warDraftScope,preview:handlers.warPreview===true},location.origin),{once:true});
- host.append(frame);observer.observe(document.documentElement,{childList:true,subtree:true});frame.focus();
+ const close=()=>{cleanup();first.remove();second?.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true})};
+ const init=(frame,type)=>frame.addEventListener("load",()=>frame.contentWindow?.postMessage({type,scope:handlers.warDraftScope,preview:handlers.warPreview===true},location.origin),{once:true});
+ const openSecond=()=>{first.hidden=true;first.inert=true;if(!second){second=makeFrame("bi-fronte-gerra-bakarra.html?v=1","2. misioa · 2.2 Bi fronte, gerra bakarra");init(second,"ww1-m2-e2-init");host.append(second)}second.hidden=false;second.inert=false;second.focus()};
+ const receive=e=>{if(e.origin!==location.origin)return;if(e.source===first.contentWindow&&e.data?.type==="ww1-m2-e1"){if(e.data.action==="exit")close();else if(e.data.action==="next")openSecond()}else if(second&&e.source===second.contentWindow&&e.data?.type==="ww1-m2-e2"){if(e.data.action==="exit")close();else if(e.data.action==="back"){second.hidden=true;second.inert=true;first.hidden=false;first.inert=false;first.focus()}}};
+ const observer=new MutationObserver(()=>{if(!first.isConnected)cleanup()});
+ window.addEventListener("message",receive);init(first,"ww1-m2-e1-init");host.append(first);observer.observe(document.documentElement,{childList:true,subtree:true});first.focus();
 }
 function showInfo(action){
  if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview,onComplete:handlers.completeWarMission1});return;}
