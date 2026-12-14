@@ -1,7 +1,7 @@
 import test from 'node:test';
-import {gradePrefix,restoreBookDone,createWarMission2GradeStore} from '../js/ww1-m2-grade-store.mjs';
+import {gradePrefix,restoreBookDone,restoreBookDraft,createWarMission2GradeStore} from '../js/ww1-m2-grade-store.mjs';
 import {readFileSync} from 'node:fs';
-import {pages,solution} from '../js/ww1-m2-pages.mjs';
+import {pages,solution,valid} from '../js/ww1-m2-pages.mjs';
 function check(ok,message){if(!ok)throw Error(message)}
 
 async function rejects(fn){let no=false;try{await fn()}catch{no=true}check(no,'Expected rejection')}
@@ -39,3 +39,18 @@ test('testPrefix',testPrefix);
 test('testGradeStore',testGradeStore);
 test('testError',testError);
 test('SQL keys match all four notebook chapters',()=>{const sql=readFileSync(new URL('../supabase/ww1_mission2_grading_proposal.sql',import.meta.url),'utf8');const keys=JSON.parse(sql.split("v_expected constant jsonb := '")[1].split("'::jsonb")[0]);check(keys.length===6,'Six keys');check(JSON.stringify(keys.slice(2).flat())===JSON.stringify(pages.map(solution)),'Same book solutions');});
+
+test('Resume after official progress on another device without inventing answers',()=>{
+ const answers=pages.map(p=>p.rows.map(()=>null));
+ answers[6]=solution(pages[6]);answers[7]=solution(pages[7]);
+ answers[8][0]=1;
+ const restored=restoreBookDraft(pages,valid,{answers,done:8},[1,2,3,4],true);
+ check(restored.done===8,'Keep provisional pages after server prefix');
+ check(restored.answers[0].every(v=>v===null),'No fabricated answers');
+ check(restored.answers[8][0]===1,'Keep incomplete page');
+ const blank=restoreBookDraft(pages,valid,null,[1,2,3,4,5,6],true);
+ check(blank.done===12,'Resume final seal from server records');
+ check(blank.answers.every(row=>row.every(v=>v===null)),'No solutions leaked into blank notebook');
+ const legacy=restoreBookDraft(pages,valid,{answers:pages.map(solution),done:12},[1,2],true);
+ check(legacy.done===2,'Legacy draft must submit every official chapter');
+});

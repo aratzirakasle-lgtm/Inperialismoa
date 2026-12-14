@@ -1,6 +1,6 @@
 import { DIARY } from './ww1-m2-e2-logic.mjs';
 import { pages, chapters, valid } from './ww1-m2-pages.mjs';
-import { restoreBookDone } from './ww1-m2-grade-store.mjs';
+import { restoreBookDraft } from './ww1-m2-grade-store.mjs';
 const $ = (s) => document.querySelector(s);
 const embedded = parent !== window;
 const src = (id) => (id === 'atlas' ? 'assets/m2-e3-mapamundi-mudo-hd.webp' : 'assets/ww1-m2/' + id + '.jpg');
@@ -37,23 +37,17 @@ function init(scope, teacher, draft, sync, message, officialGrade, official) {
   grading = !preview && embedded && officialGrade === true;
   pendingGrade = null;
   syncText = shared && typeof message === 'string' ? message : '';
-  answers = fresh(); done = 0;
   key = !preview && scope ? 'inperialismoa:ww1:m2:book:v1:' + scope : null;
   $('#storage').textContent = preview ? 'Irakaslearen aurrebista' : 'Gorde gabe';
   if (key) {
     try {
       draft = draft ?? JSON.parse(sessionStorage.getItem(key));
-      for (const [j, p] of pages.entries()) {
-        answers[j] = p.rows.map((r, i) => {
-          const v = draft?.answers?.[j]?.[i];
-          return Number.isInteger(v) && choices(p, i)[v] !== undefined ? v : null;
-        });
-        if (j === done && Number.isInteger(draft?.done) && j < draft.done && valid(p, answers[j])) done++;
-      }
       $('textarea').value = sessionStorage.getItem(key + ':note') || '';
     } catch {}
   }
-  if (grading) done = restoreBookDone(done,official);
+  const restored = restoreBookDraft(pages,valid,key?draft:null,official,grading);
+  answers=restored.answers;
+  done=restored.done;
   show(done);
 }
 function choices(p, i) {

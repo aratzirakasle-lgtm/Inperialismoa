@@ -37,3 +37,15 @@ export function createWarMission2GradeStore({client,teamId}){
   }
   return {load,submit,seal};
 }
+
+export function restoreBookDraft(pages,valid,draft,official,grading){
+  // Official records may exist without local answer snapshots (another device).
+  // Never synthesize solutions; start validating provisional pages at that prefix.
+  const answers=pages.map((p,j)=>p.rows.map((r,i)=>{
+    const v=draft?.answers?.[j]?.[i],options=r.length===2?p.bank:r[1];
+    return Number.isInteger(v)&&v>=0&&options[v]!==undefined?v:null;
+  }));
+  let done=grading?restoreBookDone(0,official):0;
+  while(done<pages.length&&Number.isInteger(draft?.done)&&done<draft.done&&valid(pages[done],answers[done]))done++;
+  return {answers,done:grading?restoreBookDone(done,official):done};
+}
