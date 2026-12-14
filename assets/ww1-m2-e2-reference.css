@@ -1,12 +1,83 @@
-/* Exact reference artwork; existing exercise and its state remain independent. */
+/* The artwork is the interface: native controls occupy the painted objects. */
 [hidden]{display:none!important}
 .reference-view{width:min(100%,1672px);margin:auto;min-width:0;background:#211913}
-.reference-view figure{position:relative;margin:0;aspect-ratio:1672/754}
+.reference-view figure{position:relative;margin:0;aspect-ratio:1672/754;container-type:inline-size}
 .reference-view canvas{display:block;width:100%;height:auto;background:#35291d}
-.reference-view .image-action{position:absolute;background:transparent;border:0;box-shadow:none;padding:0;border-radius:4px;left:var(--left);top:var(--top);width:var(--width);height:var(--height)}
-.reference-view .image-action:hover{background:#ffffff12;filter:none}
-.reference-view .image-action:focus-visible{outline:3px solid #ffe4a3;outline-offset:2px}
-.reference-view .reference-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px;background:#1a2934;border-top:2px solid #b39a6f}
-.reference-view .reference-controls output{color:#f9ecd4;font-weight:bold;text-align:center;min-width:6em}
-.reference-view .reference-status{margin:0;padding:8px 12px;color:#f9ecd4;text-align:center}
-@media(max-width:650px){.reference-view .reference-controls button{font-size:14px;padding:8px 10px}}
+.artwork-controls{position:absolute;inset:0;pointer-events:none}
+.artwork-controls>*{position:absolute;box-sizing:border-box}
+.artwork-controls .art-control{pointer-events:auto;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;border:0;border-radius:.65cqw;background:transparent;box-shadow:none;line-height:1.13;color:#251c15;font-family:Georgia,serif;touch-action:manipulation}
+.artwork-controls .art-control:disabled{opacity:1;cursor:default}
+.artwork-controls .art-control:not(:disabled):hover,.artwork-controls .art-hover{filter:brightness(1.05);box-shadow:inset 0 0 0 .19cqw #d6a64c,0 0 .55cqw #f6d48788}
+.artwork-controls .art-control:focus-visible{outline:.24cqw solid #fff0a8;outline-offset:.1cqw;z-index:5}
+.artwork-controls .art-selected{box-shadow:inset 0 0 0 .28cqw #a77a31,0 0 .55cqw #ffdb7b!important}
+.artwork-controls .art-original:hover:not(:disabled){background:#ffdf8a18}
+.artwork-controls .art-map-target{background:linear-gradient(125deg,#f9e9c9,#e2c59b);border:.12cqw solid #ad8c5c;box-shadow:0 .14cqw .35cqw #38221488;font-size:1.5cqw;font-weight:bold;text-align:center;padding:.12cqw .45cqw;color:#322b20}
+.artwork-controls .art-map-target[data-token=""]{color:#8a6c45;font-size:2cqw;border-style:dashed}
+.artwork-controls .art-map-target[data-token="west"]{color:#215784;border-color:#41698a}
+.artwork-controls .art-map-target[data-token="east"]{color:#8c302b;border-color:#9c4a3e}
+.artwork-controls .art-event,.artwork-controls .art-effect{background-repeat:no-repeat;cursor:grab}
+.artwork-controls .art-effect{cursor:pointer;justify-content:flex-end}
+.artwork-controls .art-effect-copy{display:flex;align-items:center;position:absolute;left:30%;right:3%;top:9%;bottom:9%;padding:.28cqw;background:linear-gradient(115deg,#f7e9d2,#f4e3c7);text-align:left;font-family:Arial,sans-serif;font-weight:650;font-size:1.32cqw;line-height:1.09}
+.artwork-controls .art-stamp{position:absolute;right:.25cqw;top:.25cqw;min-width:1.8cqw;height:1.8cqw;border:.10cqw solid #745322;border-radius:50%;display:grid;place-items:center;background:#e8c98d;color:#59401f;box-shadow:0 .1cqw .18cqw #34251677;font-size:1.15cqw;font-weight:bold;pointer-events:none;z-index:3}
+.artwork-controls .art-nudge{border-radius:.3cqw;font-size:1.5cqw;font-weight:bold;color:#61421f;background:#f8e6c6;opacity:0}
+.artwork-controls .art-nudge:hover,.artwork-controls .art-nudge:focus-visible,.artwork-controls .art-event:hover~.art-nudge{opacity:1}
+@media(pointer:coarse){.artwork-controls .art-nudge{opacity:1}}
+.artwork-controls .art-report{justify-content:flex-start;gap:.65cqw;padding:.45cqw .65cqw;background:linear-gradient(120deg,#f8ebd4,#ebd6b7);border:.11cqw solid #bca17c;box-shadow:0 .16cqw .32cqw #513b2360;text-align:left;font:650 1.31cqw/1.1 Arial,sans-serif}
+.artwork-controls .art-radio{flex:0 0 2.45cqw;height:2.45cqw;border:.18cqw solid #4d3e2f;border-radius:50%;background:#fffaf0;display:grid;place-items:center}
+.artwork-controls .art-selected .art-radio::after{content:"";width:1.2cqw;height:1.2cqw;border-radius:50%;background:#355d7a;box-shadow:0 0 .15cqw #143650}
+.artwork-controls .art-paper{pointer-events:none}
+.artwork-controls .art-handwriting{display:flex;align-items:center;padding:.45cqw .7cqw;color:#173861;background:radial-gradient(ellipse at 38% 36%,#fff0c8,#ead1a2);font:bold italic 1.78cqw/1.33 Georgia,serif;box-shadow:0 0 .5cqw .3cqw #eed6aa;white-space:normal}
+.artwork-controls .diary-copy{align-items:flex-start;font-size:1.67cqw;line-height:1.44;background:repeating-linear-gradient(0deg,#c59d6824 0 .08cqw,transparent .08cqw 2.4cqw),linear-gradient(95deg,#efdbb4,#f7e7c4 80%,#e6c799);box-shadow:0 0 .38cqw .16cqw #efdbb4}
+.reference-view .reference-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px;background:linear-gradient(#32291f,#211913);border-top:2px solid #b39a6f}
+.reference-view .reference-controls button{font-family:Georgia,serif}
+.reference-view .reference-controls output{color:#f9ecd4;font-weight:bold;text-align:center;min-width:4em}
+.reference-view .reference-status{margin:0;padding:7px 12px;min-height:32px;color:#f9ecd4;text-align:center;background:#32291f;font-size:14px}
+@media(max-width:700px){.reference-view .reference-controls button{font-size:14px;padding:8px 10px}.reference-view .reference-status{font-size:13px}}
+
+.artwork-controls .art-phase{display:grid;place-items:center;transform:rotate(-3deg);border:.12cqw solid #b68b53;border-radius:.7cqw;background:linear-gradient(125deg,#76512c,#4e321b);box-shadow:0 .2cqw .3cqw #37251570;color:#fff4de;font:bold 2.45cqw Georgia,serif}
+.artwork-controls .art-effect .art-stamp{left:2.7%;right:auto;top:50%;transform:translateY(-50%);width:2.65cqw;height:2.65cqw;font-size:1.55cqw}
+.artwork-controls .art-event .art-stamp{left:13%;right:auto}
+.artwork-controls .art-original .art-stamp{left:6%;right:auto}
+.artwork-controls .art-good{box-shadow:inset 0 0 0 .25cqw #526d3e!important}
+.artwork-controls .art-bad{box-shadow:inset 0 0 0 .25cqw #a64b37!important}
+
+/* Single continuous illustrated route. On narrow devices the art is panned,
+   rather than shrunk to unreadable lettering or replaced by another exercise. */
+.artwork-viewport{width:100%;overflow:auto;overscroll-behavior-inline:contain;scrollbar-color:#ad8c5c #31261c}
+.artwork-viewport:focus-visible{outline:2px solid #e8ca85;outline-offset:-2px}
+.reference-view figure{min-width:800px}
+@media(min-width:800px){.reference-view figure{min-width:0}}
+.reference-view canvas{image-rendering:auto}
+#stage[hidden]{display:none!important}
+
+/* Exact full-plate geometry; no substitute masthead or duplicate next button. */
+@font-face{font-family:JeanInk;src:url('./MarckScript-Regular.ttf') format('truetype');font-display:swap}
+.reference-view figure{aspect-ratio:767/342}
+.artwork-controls{inset:0}
+.artwork-controls .art-control{border-radius:.7cqw}
+.artwork-controls .art-nav{border-radius:.4cqw}
+.artwork-controls .art-nav-caption{display:grid;place-items:center;background:linear-gradient(90deg,#102b41,#0b2132,#102b41);font:600 1.35cqw/1 Arial,sans-serif;color:#f2e9d8}
+.artwork-controls .art-token.art-used{background:#452d0d10}
+.artwork-controls .art-token .art-stamp{left:auto;right:4%;top:6%;width:2.4cqw;height:2.4cqw;background:#e8d5a5;color:#486333}
+.artwork-controls .art-map-target{gap:.35cqw;background:radial-gradient(ellipse at 30% 20%,#fff5df,#ead7b7 95%);border:.16cqw solid #bca27b;border-radius:.65cqw;box-shadow:0 .14cqw .38cqw #37271a80;font:700 1.45cqw/1.1 Arial,sans-serif;padding:.2cqw .45cqw}
+.artwork-controls .art-map-target[data-empty="true"]{font:700 2.3cqw Georgia,serif;color:#957448;border-style:solid;border-color:#c4aa80}
+.artwork-controls .art-place{font-size:1.55cqw;border-radius:.7cqw}
+.artwork-controls .art-pin{font-size:2cqw;flex-shrink:0}
+.artwork-controls .art-place .art-pin{display:none}
+.artwork-controls .art-effect{background:transparent}
+.artwork-controls .art-effect-copy{left:32%;right:2%;top:6%;bottom:6%;padding:.4cqw;background:radial-gradient(ellipse at 30% 20%,#f9eed9,#f2e2c8);font:700 1.47cqw/1.1 Arial,sans-serif;border-radius:.35cqw}
+.artwork-controls .art-event .art-stamp{left:1.1%;top:50%;transform:translateY(-50%);width:2.55cqw;height:2.55cqw}
+.artwork-controls .art-nudge{z-index:4;font-size:1.65cqw;background:linear-gradient(#f7e8cb,#e8d0a6)}
+.artwork-controls .art-lift{opacity:.68}
+.artwork-controls .art-report{background:transparent;border:0;box-shadow:none;padding:0;display:block}
+.artwork-controls .art-report-copy{position:absolute;display:flex;align-items:center;left:15%;right:2.5%;top:7%;bottom:7%;padding:.32cqw .15cqw;background:radial-gradient(ellipse at 30% 25%,#fbefd8,#f2e2c8);font:700 1.47cqw/1.12 Arial,sans-serif;text-align:left;border-radius:.25cqw}
+.artwork-controls .art-radio{position:absolute;left:4.7%;top:26%;width:2.4cqw;height:2.4cqw;border:0;background:transparent}
+.artwork-controls .art-selected .art-radio::after{width:1.3cqw;height:1.3cqw;background:#244666;box-shadow:none}
+.artwork-controls .art-ink{display:flex;align-items:flex-end;justify-content:center;white-space:nowrap;overflow:hidden;font-family:JeanInk,Georgia,serif;font-weight:600;line-height:1;color:#173861;padding-bottom:.3cqw}
+.artwork-controls .art-reading{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.artwork-controls .diary-copy{padding:.35cqw .55cqw;font:600 1.96cqw/1.29 JeanInk,Georgia,serif;color:#18385f;background:repeating-linear-gradient(0deg,#a2794020 0 .08cqw,transparent .08cqw 2.6cqw),radial-gradient(ellipse at 40% 40%,#f6e5c4,#ead3ab);box-shadow:0 0 .5cqw .26cqw #efdbb4;border-radius:.4cqw}
+.reference-view .reference-controls{display:flex;gap:12px;padding:7px 12px;background:linear-gradient(90deg,#102a40,#142b3c,#102a40);border-top:1px solid #a48b61;min-height:44px}
+.reference-view .reference-status{flex:1;background:none;font-size:14px;min-height:0;padding:0;line-height:1.3}
+.reference-view .reference-controls button{border:1px solid #9a8159;background:#152b3d;color:#f4e3bf;box-shadow:none;padding:5px 10px;font-size:13px}
+.reference-view .reference-controls output{color:#e4d4b8;font-size:12px;min-width:3em}
+@media(max-width:700px){.reference-view .reference-status{flex-basis:100%;order:-1}.reference-view .reference-controls{gap:7px}}

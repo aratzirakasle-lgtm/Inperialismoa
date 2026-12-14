@@ -44,6 +44,7 @@ function render(id){scene.replaceChildren();scene.className=pages[s.page];[drawI
  const dots=$('progress');dots.replaceChildren();s.passed.forEach((passed,i)=>{const d=node('span','dot'+(passed?' done':s.page===i+1?' active':''),passed?'✓':String(i+1));d.setAttribute('aria-label',(i+1)+'. fasea'+(passed?' gaindituta':''));dots.append(d)});
  $('diary').disabled=!s.passed.every(Boolean);$('reset').hidden=s.page===0||s.page>=4;next.hidden=false;next.textContent=s.page===0?'Hasi ariketa →':s.page===4?'Jarraitu →':s.page===5?'Operazio gelara →':s.passed[s.page-1]?'Hurrengoa →':'Egiaztatu';$('back').textContent=s.page===0?'← 1. ariketa':'← Atzera';
  status.textContent=feedback||(s.page>=4?'✓ 2. ariketa gaindituta.':s.page>0&&s.passed[s.page-1]?'✓ Fasea gaindituta.':selected?labels[selected]+' · Hautatu kokalekua.':'');if(id)focus(id);
+ window.dispatchEvent(new Event('ww1-e2-state'));
 }
 next.addEventListener('click',()=>{const p=s.page;if(p===0||p===4){show(p+1);return}if(p===5){send('exit');return}if(s.passed[p-1]){show(p+1);return}
  const filled=p===1?s.map.every(Boolean):p===2?EVENTS.every(e=>s.links[e.id]):s.report!==null;if(!filled){feedback='Osatu erantzun guztiak egiaztatu aurretik.';render('next');return}checked=true;
@@ -54,3 +55,18 @@ $('back').addEventListener('click',()=>s.page===0?send('back'):show(s.page-1));$
 $('reset').addEventListener('click',()=>{const p=s.page;if(p<1||p>3)return;const f=fresh();if(p===1)s.map=f.map;if(p<=2){s.order=f.order;s.links=f.links}if(p<=3)s.report=null;for(let i=p-1;i<3;i++)s.passed[i]=false;show(p)});
 window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='ww1-m2-e2-init'||initialized)return;initialized=true;if(!e.data.preview&&typeof e.data.scope==='string'&&e.data.scope){key='inperialismoa:ww1:m2:e2:v1:'+e.data.scope;load()}render()});
 load();render();
+
+// Both visual presentations use the same validated state, controls and session.
+export const artwork={
+ get state(){return structuredClone(s)},
+ get selected(){return selected},
+ get feedback(){return feedback},
+ get checked(){return checked},
+ labels,
+ chooseMap(id){if(s.page!==1||s.passed[0]||!TOKENS.includes(id))return;selected=selected===id?null:id;feedback='';render()},
+ placeMap(index,id=selected){if(s.page!==1||!Number.isInteger(index)||index<0||index>=4)return;if(id)edit(id,index);else if(s.map[index])edit(s.map[index],null)},
+ moveEvent(id,to){if(s.page===2)move(id,to)},
+ linkEvent(id,effect){if(s.page!==2||s.passed[1]||!EVENTS.some(e=>e.id===id)||!EVENTS.some(e=>e.id===effect))return;for(const k of Object.keys(s.links))if(s.links[k]===effect)delete s.links[k];s.links[id]=effect;checked=false;feedback='';save();render()},
+ pickReport(i){if(s.page!==3||s.passed[2]||!Number.isInteger(i)||i<0||i>=REPORTS.length)return;s.report=i;feedback='';checked=false;save();render()},
+ diary(){$('diary').click()},next(){next.click()},back(){$('back').click()},reset(){$('reset').click()},exit(){$('exit').click()},help(){$('help').click()}
+};

@@ -2144,3 +2144,4 @@ try{
 }finally{await browser.close()}
 console.log('Resultado: '+passed+' pruebas superadas; '+failed+' fallidas');
 if(failed)process.exitCode=1;
+
