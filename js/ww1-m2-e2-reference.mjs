@@ -60,12 +60,14 @@ function crop(b,rect,page){
 // the four label faces, keeping the cartographic lines, pins and geography.
 const mapCards=[['west',[624,72,134,54]],['east',[624,132,134,54]],['tannenberg',[624,192,134,49]],['masurian',[624,249,134,49]]];
 const targets=[[235,151,108,44],[501,77,98,45],[409,134,80,22],[459,219,96,23]];
+// Describe the same spatial relationships visible on the map, never the expected labels.
+const mapPositions=['Frantzia eta Alemaniaren arteko eremua','Alemania eta Errusiaren arteko eremua','Ekialdeko Prusiako goiko ezkerreko kokalekua','Ekialdeko Prusiako beheko eskuineko kokalekua'];
 function map(s){
  mapCards.forEach(([id,rect])=>{
-  const b=control('token-'+id,game.labels[id],rect,1,'art-original art-token',()=>game.chooseMap(id));printed(b,game.labels[id],'art-token-copy');mark(b,game.selected===id);b.disabled=s.passed[0];if(s.map.includes(id)){b.classList.add('art-used');stamp(b,'✓')}if(!b.disabled)drag(b,'application/x-ww1-map',id);
+  const b=control('token-'+id,game.labels[id],rect,1,'art-original art-token',()=>game.chooseMap(id));printed(b,game.labels[id],'art-token-copy');mark(b,game.selected===id);b.disabled=s.passed[0];if(s.map.includes(id)){b.classList.add('art-used');stamp(b,'✓');b.setAttribute('aria-label',game.labels[id]+' · '+(s.map.indexOf(id)+1)+'. kokalekuan')}if(!b.disabled)drag(b,'application/x-ww1-map',id);
  });
  targets.forEach((rect,i)=>{
-  const id=s.map[i];const b=control('target-'+i,(i+1)+'. kokalekua · '+(id?game.labels[id]:'Hutsik'),rect,1,'art-map-target '+(i<2?'art-front':'art-place'),()=>game.placeMap(i));
+  const id=s.map[i];const b=control('target-'+i,(i+1)+'. kokalekua · '+mapPositions[i]+' · '+(id?game.labels[id]:'Hutsik'),rect,1,'art-map-target '+(i<2?'art-front':'art-place'),()=>game.placeMap(i));
   b.style.setProperty('--map-y', (rect[1]-sourceHeader[1]+headerHeight(765))/765*175+'cqw');
   b.dataset.token=id||'';b.dataset.empty=String(!id);
   if(id){const icon=document.createElement('span');icon.className='art-pin';icon.textContent=id==='west'||id==='east'?'♦':'○';icon.setAttribute('aria-hidden','true');b.append(icon,document.createTextNode(game.labels[id]))}
@@ -91,7 +93,7 @@ function events(s){
  });
  layer.append(cords);
  s.order.forEach((id,i)=>{
-  const event=EVENTS.find(e=>e.id===id),source=EVENTS.indexOf(event),b=control('event-'+id,(i+1)+'. '+event.text+' · ↑ ↓',eventRects[i],2,'art-event',()=>{activeEvent=activeEvent===id?null:id;render()});
+  const event=EVENTS.find(e=>e.id===id),source=EVENTS.indexOf(event),b=control('event-'+id,(i+1)+'. '+event.text+' · '+(s.links[id]?EVENTS.find(e=>e.id===s.links[id]).effect:'Ondoriorik lotu gabe')+' · Gora edo behera geziekin ordenatu',eventRects[i],2,'art-event',()=>{activeEvent=activeEvent===id?null:id;render()});
   b.style.width="30%";crop(b,eventRects[source],2);printed(b,event.text,'art-event-copy');mark(b,activeEvent===id);b.disabled=s.passed[1];if(s.links[id])stamp(b,String(i+1));
   if(!b.disabled){
    drag(b,'application/x-ww1-event',id);drop(b,'application/x-ww1-event',x=>game.moveEvent(x,i));
@@ -106,7 +108,7 @@ function events(s){
   // Three printed consequences are semantically identical; the fourth
   // is corrected to the actual answer set without replacing the card.
   b.style.left="70.25%";b.style.width="28.4%";printed(b,event.effect,'art-effect-copy');
-  const from=s.order.find(x=>s.links[x]===id);if(from){stamp(b,String(s.order.indexOf(from)+1));}b.disabled=s.passed[1];
+  const from=s.order.find(x=>s.links[x]===id);if(from){stamp(b,String(s.order.indexOf(from)+1));b.setAttribute('aria-label',event.effect+' · '+(s.order.indexOf(from)+1)+'. gertaerari lotuta')}b.disabled=s.passed[1];
   if(!b.disabled)drop(b,'application/x-ww1-event',x=>{activeEvent=null;game.linkEvent(x,id)});
  });
 }
@@ -147,7 +149,7 @@ function makeInspectable(node,title,copy){
  b.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='dispatch-view';
  const close=document.createElement('button');close.textContent='Itxi ×';close.onclick=()=>dialog.close();
  const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=copy;
- dialog.append(close,h,p);layer.append(dialog);dialog.addEventListener('close',()=>dialog.remove());dialog.showModal()};
+ h.id='art-inspection-title';dialog.setAttribute('aria-labelledby',h.id);dialog.append(close,h,p);layer.append(dialog);dialog.addEventListener('close',()=>{dialog.remove();if(b.isConnected)b.focus({preventScroll:true})});dialog.showModal()};
  node.append(b);
 }
 function ornament(cls,text=''){
@@ -161,7 +163,7 @@ function scene(s){
   const [title,copy]=briefs[p];
   const note=ornament('brief');
   const h=document.createElement('h2'),body=document.createElement('p');
-  h.textContent=title;body.textContent=copy;note.append(h,body);
+  h.id='art-page-title';h.tabIndex=-1;h.textContent=title;body.textContent=copy;note.append(h,body);
   if(p===0){
    const q=document.createElement('strong');
    q.textContent='Zer gertatu da bi frontetan? Nola lotzen dira elkarrekin?';
@@ -207,18 +209,20 @@ function scene(s){
   const ticket=ornament('rail-ticket','REIMS    •    MARNE    /    1914');
   makeInspectable(ticket,'Jeanen egunkaria · 1914','Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer dugun zain hemendik aurrera.');
   makeInspectable(ornament('wire'),'Telegrama',DIARY);
-  ornament('album-title','Egunkaria (2.2)');ornament('entry-date','1914ko iraila, estazioan');
+  const title=ornament('album-title','Egunkaria (2.2)');title.id='art-page-title';title.setAttribute('role','heading');title.setAttribute('aria-level','2');title.tabIndex=-1;ornament('entry-date','1914ko iraila, estazioan');
   paper('diary-copy',DIARY,[317,124,269,152],5,'art-handwriting diary-copy');
  }
 }
 function render(){
  if(view.hidden)return;
  const s=game.state,idx=s.page,current=++revision,focusId=document.activeElement?.id,[iw,ih]=plates[idx];
- if(idx!==lastPage){activeEvent=null;lastPage=idx}
+ const changedPage=idx!==lastPage;
+ if(changedPage){activeEvent=null;lastPage=idx}
  canvas.setAttribute('aria-label',titles[idx]);$('reference-count').textContent=(idx+1)+' / 6';
  $('reference-back').textContent=idx?'← Atzera':'← 1. ariketa';
  $('reference-reset').hidden=idx===0||idx>=4||s.passed[idx-1];
  $('reference-status').textContent=game.feedback||(idx>=4?'✓ Ariketa gaindituta.':idx>0&&s.passed[idx-1]?'✓ Fasea gaindituta.':idx===2?'Hautatu edo arrastatu gertaera, eta lotu ondorioarekin. ↑ ↓: ordenatu.':idx===1?'Hautatu kartela eta kokatu mapan.':idx===3?'Hautatu aukera bat eta egiaztatu txostena.':'');
+ if(idx===1&&game.selected&&!s.passed[0])$('reference-status').textContent=game.labels[game.selected]+' · Hautatu kokalekua.';
  if(game.syncText)$('reference-status').textContent+=' · '+game.syncText;
  layer.replaceChildren();
  images[idx].then(img=>{
@@ -229,7 +233,10 @@ function render(){
   ctx.setTransform(canvas.width/iw,0,0,canvas.height/fh,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.fillStyle='#74241d';ctx.fillRect(0,0,iw,hh);
   ctx.drawImage(hq.surface,0,top*SCALE,iw*SCALE,(ih-top)*SCALE,0,hh,iw,ih-top);scene(s);canvas.dataset.page=String(idx);canvas.dataset.source=sources[idx];canvas.dataset.enhancement='3x-unsharp';
-  if(focusId?.startsWith('art-'))($(focusId)||$('art-next'))?.focus({preventScroll:true});
+  // Restore focus only if the rerender removed it, or the user's navigation control became hidden.
+  const active=document.activeElement, lost=active===document.body||!active||active.hidden||active.disabled;
+  if(changedPage&&(lost||focusId==='art-next'||focusId==='reference-back'||focusId==='art-archive')&&focusId) $('art-page-title')?.focus({preventScroll:true});
+  else if(focusId?.startsWith('art-')&&lost){const target=$(focusId),next=$('art-next');if(target&&!target.disabled&&!target.hidden)target.focus({preventScroll:true});else if(!next.hidden&&!next.disabled)next.focus({preventScroll:true});else $('art-page-title')?.focus({preventScroll:true});}
  }).catch(()=>{
   if(current!==revision)return;
   layer.replaceChildren();$('reference-status').textContent='Ezin izan da irudia kargatu. Kargatu berriro orria.';

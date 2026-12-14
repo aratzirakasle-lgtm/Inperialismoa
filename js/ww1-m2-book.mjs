@@ -66,10 +66,12 @@ function add(parent, tag, text) {
   parent.append(el);
   return el;
 }
+let dialogTrigger=null;
 function dialog(title) {
   const body = $('#contents');
   body.replaceChildren();
   $('#heading').textContent = title;
+  dialogTrigger=document.activeElement;
   $('dialog').showModal();
   $('dialog').scrollTop = 0;
   return body;
@@ -316,7 +318,7 @@ function draw() {
       b.disabled = locked;
       b.dataset.focus = 'bank' + v;
       const used = a.findIndex((value, i) => value === v && p.rows[i].length === 2);
-      if (used !== -1) b.dataset.assigned = used + 1;
+      if (used !== -1) {b.dataset.assigned = used + 1;b.setAttribute('aria-label',text+' · '+(used+1)+'. lerroan');}
       b.draggable = !locked;
       b.ondragstart = (e) => {
         e.dataTransfer.effectAllowed = 'move';
@@ -367,6 +369,7 @@ function draw() {
         const b = button(text, () => select(i, v), a[i] === v);
         b.disabled = locked;
         b.dataset.focus = i + '-' + v;
+        b.setAttribute('aria-label',label+' · '+text);
         row.append(b);
       });
     }
@@ -396,9 +399,9 @@ function draw() {
       draft.append(b, ' ');
     });
   }
-  if (focus) document.querySelector('[data-focus="' + focus + '"]')?.focus({ preventScroll: true });
+  if (focus) {const target=document.querySelector('[data-focus="'+focus+'"]');if(target&&!target.disabled)target.focus({preventScroll:true});else if(!$('#next').disabled)$('#next').focus({preventScroll:true});}
 }
-function show(j) {
+function show(j,moveFocus=false) {
   if (preview) parent.postMessage({ type: 'ww1-m2-position', page: j }, location.origin);
   index = j;
   token = zone = null;
@@ -519,6 +522,7 @@ function show(j) {
   $('#book').textContent = 'Egunkaria · ' + (preview ? 6 : 2 + Math.floor(done / 3)) + '/6';
   save();
   window.scrollTo(0, 0);
+  if(moveFocus)$('h1').focus({preventScroll:true});
 }
 $('#next').onclick = () => {
   if (pendingGrade !== null) return;
@@ -529,7 +533,7 @@ $('#next').onclick = () => {
     send('finish');
     return;
   }
-  if (index < done) return show(index + 1);
+  if (index < done) return show(index + 1,true);
   if (answers[index].includes(null)) $('#feedback').textContent = 'Osatu eremu guztiak.';
   else if (!valid(pages[index], answers[index]))
     $('#feedback').textContent = 'Berrikusi erantzun guztiak eta saiatu berriro.';
@@ -548,7 +552,7 @@ $('#next').onclick = () => {
 };
 $('#back').onclick = () => {
   if (preview && index) done = index - 1;
-  return index ? show(index - 1) : send('back');
+  return index ? show(index - 1,true) : send('back');
 };
 $('#reset').onclick = () => {
   if (index < done && !confirm('Atal hau eta hurrengoak berriro hasi nahi dituzu?')) return;
@@ -566,6 +570,8 @@ $('textarea').oninput = (e) => {
 $('#sources').onclick = sources;
 $('#book').onclick = diary;
 $('dialog').addEventListener('close', () => {
+  if(!$('dialog').open&&dialogTrigger?.isConnected&&(document.activeElement===document.body||$('dialog').contains(document.activeElement)))dialogTrigger.focus({preventScroll:true});
+  dialogTrigger=null;
   if (preview && !$('dialog').open)
     parent.postMessage({ type: 'ww1-m2-position', page: index }, location.origin);
 });
