@@ -78,7 +78,7 @@ async function testDelayedRead(){
 }
 test('testDelayedRead',testDelayedRead);
 
-function durableStorage(){const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k),keys:()=>[...data.keys()]}}
+function durableStorage(){const data=new Map();return {get length(){return data.size},key:i=>[...data.keys()][i],getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k),keys:()=>[...data.keys()]}}
 test('Recover pending work after closing all session storage',async()=>{
  const store=mockStore(),persistent=durableStorage(),a=mockStorage();
  const first=createWarMission2Sync({store,storage:a,persistent,scope:'restart',valid,debounce:10000});
@@ -150,4 +150,38 @@ test('Capture most recent session snapshot on pagehide',async()=>{
  const recovered=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'hide',valid,debounce:10000});
  assert((await recovered.enter(1)).draft.answer==='last move','Capture before close');
  recovered.close();
+});
+
+test('Recover an alternative tab copy after the main copy is confirmed',async()=>{
+ const store=mockStore(),persistent=durableStorage();
+ const make=()=>createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'orphan',valid,debounce:10000});
+ const one=make(),two=make();await one.enter(1);await two.enter(1);
+ one.record(1,{answer:'A'});two.record(1,{answer:'B'});
+ await one.flush(1);one.close();two.close();
+ const three=make();
+ assert((await three.enter(1)).draft.answer==='B','Alternative pending copy remains recoverable');
+ assert(store.rows[1].state.answer==='A','Do not overwrite a newer confirmed server record');
+ three.close();
+});
+test('Choose among distinct local journals without deleting the other',async()=>{
+ const store=mockStore(),persistent=durableStorage();
+ const make=(onLocalConflict=()=>false)=>createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'choose',valid,debounce:10000,onLocalConflict});
+ const one=make(),two=make();await one.enter(1);await two.enter(1);
+ one.record(1,{answer:'A'});two.record(1,{answer:'B'});one.close();two.close();
+ const primary=make();assert((await primary.enter(1)).draft.answer==='A','Default selects original copy');primary.close();
+ let choices=0;const latest=make((s,n)=>{choices++;assert(s===1&&n===2,'Two scoped copies');return true});
+ assert((await latest.enter(1)).draft.answer==='B','Explicit latest copy');
+ assert(choices===1&&persistent.keys().length===2,'Unselected copy retained');latest.close();
+});
+test('Reconcile compatible changes only when reentering the module',async()=>{
+ const store=mockStore(),a=mockStorage(),b=mockStorage(),statuses=[];
+ const merge=(section,base,local,remote)=>section===3&&base.answer==='base'&&local.answer==='left'&&remote.answer==='right'?{answer:'combined'}:null;
+ const first=createWarMission2Sync({store,storage:a,scope:'left',valid,merge,debounce:10000,onStatus:(s,status)=>statuses.push(status)});
+ const second=createWarMission2Sync({store,storage:b,scope:'right',valid,merge,debounce:10000});
+ await first.enter(3);first.record(3,{answer:'base'});await first.flush(3);await second.enter(3);
+ first.record(3,{answer:'left'});second.record(3,{answer:'right'});await second.flush(3);await first.flush(3);
+ assert(statuses.at(-1)==='conflict','Keep live activity unchanged');
+ assert((await first.enter(3)).draft.answer==='combined','Combine compatible work on reentry');
+ await first.flush(3);assert(store.rows[3].state.answer==='combined','Commit with fresh CAS revision');
+ first.close();second.close();
 });
