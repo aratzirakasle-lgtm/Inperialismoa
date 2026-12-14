@@ -1,0 +1,9 @@
+# WW1 · Misión 2 · Validación oficial (4.4)
+
+Solo rama de trabajo, **sin aplicar a Supabase**. Requiere la propuesta 4.2 y pruebas aisladas. Los seis ejercicios se conservan. Se registra cada ejercicio confirmado por el equipo, fecha y número de envíos al servidor; no se guardan las respuestas enviadas ni notas. Los errores parciales que se corrigen localmente no se contabilizan aún como intentos del servidor. No se impone un nuevo requisito entre misiones: el orden dentro de esta misión sí se exige en el servidor.
+
+La propuesta SQL mantiene el mismo cerrojo transaccional del borrador, RLS del museo, autorización del alumno y equipo esperado; la validación global no devuelve soluciones. Los seis registros son requisito del botón de sello existente y se preserva el primer sello y su fecha. El evaluador antiguo queda sustituido por un puente sin atajo. El navegador reanuda el prefijo oficial y no salta capítulos del cuaderno por marcas locales passed/done. La vista previa docente y los accesos locales no usan RPCs. No se inventan respuestas para registros aprobados en otro dispositivo.
+
+Los validadores y claves ya existentes en los scripts públicos se conservan para respetar la experiencia actual, por lo que un usuario que inspeccione el código puede conocerlas. El servidor comprueba respuestas y orden, no demuestra esfuerzo humano. La retirada de claves públicas requeriría decidir cómo mantener la corrección por fases y la vista previa; no se hace aquí.
+
+Pruebas: contrato de adaptador con servidor simulado, prefijo oficial, errores y comparación del cuaderno con SQL; el recorrido Playwright se actualiza para seis envíos y reintento de sello. Pendiente ejecución PostgreSQL aislada, RLS con usuarios de prueba, navegador real, recuperación durable 4.5 y CI. No publicar o aplicar las propuestas hasta que el propietario lo autorice.

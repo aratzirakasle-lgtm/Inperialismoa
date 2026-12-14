@@ -26,18 +26,31 @@ try {
   await page.evaluate(async () => {
     const { showWorldScreen } = await import('./js/world-selector.mjs');
     window.calls = [];
+    window.confirmedExercises = [];
+    window.sealRequests = 0;
     showWorldScreen('war', {
       warDraftScope: 'test:team',
-      completeWarMission2: async (data) => {
-        calls.push(data);
-        if (calls.length === 1) throw Error('offline');
-        return '2026-01-01';
-      },
+      warGradeStore: () => ({
+        load: async () => [...confirmedExercises],
+        submit: async (exercise, data) => {
+          calls.push({exercise,data});
+          if(!confirmedExercises.includes(exercise)) {
+            if(exercise!==confirmedExercises.length+1) return 'locked';
+            confirmedExercises.push(exercise);
+          }
+          return 'completed';
+        },
+        seal: async () => {
+          sealRequests++;
+          if(sealRequests===1) throw Error('offline');
+          return confirmedExercises.length===6?'2026-01-01':null;
+        }
+      }),
     });
   });
   const open = () => page.click('.world-m2');
   await open();
-  const f = (i) => page.frameLocator('.ww1-m2-frame').nth(i);
+  const f = (i) => page.frameLocator('.ww1-m2-frame[src*="'+['fronterako-bidean','bi-fronte-gerra-bakarra','lubakien-infernua'][i]+'"]');
   const key = (id) => f(0).locator('[data-key="' + id + '"]');
   const go1 = () => f(0).locator('#next').click();
   for (const [j, ids] of [
@@ -186,6 +199,7 @@ try {
       await pick(0, 1);
     }
     await next();
+    await el('#feedback').filter({hasText:/gaindituta/}).waitFor();
     assert.match(await el('#feedback').innerText(), /gaindituta/);
     await shot(j);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -208,11 +222,12 @@ try {
   await next();
   await el('#feedback:text("2. zigilua baieztatuta")').waitFor();
   const sql = readFileSync(
-    new URL('../supabase/ww1_mission2_validated_completion.sql', import.meta.url),
+    new URL('../supabase/ww1_mission2_grading_proposal.sql', import.meta.url),
     'utf8',
   );
-  const expected = JSON.parse(sql.split("distinct from '")[1].split("'::jsonb")[0]);
-  assert.deepEqual(await page.evaluate(() => calls), [expected, expected]);
+  const expected = JSON.parse(sql.split("v_expected constant jsonb := '")[1].split("'::jsonb")[0]);
+  assert.deepEqual(await page.evaluate(() => calls), expected.map((data,i)=>({exercise:i+1,data})));
+  assert.equal(await page.evaluate(()=>sealRequests),2);
   await next();
   await page.locator('.ww1-m2-frame').first().waitFor({ state: 'detached' });
   // A teacher preview should leave even an existing student session untouched.

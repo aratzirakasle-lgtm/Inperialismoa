@@ -1,5 +1,5 @@
 // The teacher’s six reference plates supply the original registered artwork.
-import {artwork as game} from './ww1-m2-e2.mjs?v=sync43';
+import {artwork as game} from './ww1-m2-e2.mjs?v=grade44';
 import {EVENTS,REPORTS,DIARY} from './ww1-m2-e2-logic.mjs';
 const $=id=>document.getElementById(id);
 const view=$('reference-view'),canvas=$('reference-canvas'),ctx=canvas.getContext('2d'),layer=$('artwork-controls'),figure=canvas.parentElement;

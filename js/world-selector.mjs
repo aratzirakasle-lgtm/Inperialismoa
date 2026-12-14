@@ -1,6 +1,7 @@
 import {openWarAlbum} from "./ww1-album-ui.mjs?v=m1-flow2";
 import {createWarMission2Sync} from "./ww1-m2-draft-sync.mjs";
 import {validWarMission2Draft} from "./ww1-m2-draft-store.mjs";
+import {gradePrefix} from "./ww1-m2-grade-store.mjs";
 // Selector de mundos: solo presentación; la sesión y el progreso pertenecen a app.js.
 import {updateSoldierProgress} from "./ww1-soldier-progress.mjs?v=ohoreak1";
 const ROOT = new URL("../assets/", import.meta.url);
@@ -167,14 +168,15 @@ function openMission2(){
  older.forEach(({node})=>{node.inert=true});
  const makeFrame=(path,title)=>{const frame=document.createElement("iframe");frame.className="ww1-m2-frame";frame.title=title;frame.src=new URL("../"+path,import.meta.url).href;Object.assign(frame.style,{position:"fixed",inset:"0",width:"100%",height:"100dvh",border:"0",zIndex:"10020",background:"#211913"});return frame};
  const routes=[
-  ["fronterako-bidean.html?v=sync43","ww1-m2-e1"],
-  ["bi-fronte-gerra-bakarra.html?v=sync43","ww1-m2-e2"],
-  ["lubakien-infernua.html?v=sync43","ww1-m2-book"]
+  ["fronterako-bidean.html?v=grade44","ww1-m2-e1"],
+  ["bi-fronte-gerra-bakarra.html?v=grade44","ww1-m2-e2"],
+  ["lubakien-infernua.html?v=grade44","ww1-m2-book"]
  ];
  const frames=[],answers=[],scope=handlers.warDraftScope,preview=handlers.warPreview===true;
- let current=0,closed=false,switching=false,poll=null,refreshing=false;
+ let current=0,closed=false,switching=false,poll=null,refreshing=false,grading=false,official=[];
  const currentScope=()=>!closed&&active==="war"&&scope===handlers.warDraftScope&&!handlers.warPreview;
  const store=scope&&!preview?handlers.warDraftStore?.():null;
+ const grade=scope&&!preview?handlers.warGradeStore?.():null;
  const sync=store?createWarMission2Sync({
   store,storage:sessionStorage,scope,valid:validWarMission2Draft,isCurrent:currentScope,
   onStatus:(section,status,message)=>frames[section-1]?.contentWindow?.postMessage({type:"ww1-m2-sync-status",status,message},location.origin),
@@ -196,7 +198,7 @@ function openMission2(){
   if(!frames[i]){
    const [path,type]=routes[i];
    const frame=frames[i]=makeFrame(path,"2. misioa · Lubakien infernua · "+(i+1));
-   frame.addEventListener("load",()=>{if(!closed&&frames[i]===frame)frame.contentWindow?.postMessage({type:type+"-init",scope,preview,sync:!!sync,resume,...init},location.origin)});
+   frame.addEventListener("load",()=>{if(!closed&&frames[i]===frame)frame.contentWindow?.postMessage({type:type+"-init",scope,preview,sync:!!sync,resume,grading:!!grade,official:[...official],...init},location.origin)});
    host.append(frame);
   }
   frames.forEach((f,j)=>{if(f)f.hidden=f.inert=i!==j});
@@ -211,37 +213,64 @@ function openMission2(){
   if(!sync||closed||switching||refreshing||document.visibilityState==="hidden"||!currentScope())return;
   refreshing=true;try{await sync.refresh(current+1)}finally{refreshing=false}
  }
+ const gradeMessage={pending:"Zerbitzariaren zain…",completed:"✓ Ariketa zerbitzarian baieztatuta.",rejected:"Berrikusi erantzun guztiak eta saiatu berriro.",locked:"Aurreko ariketak baieztatu behar dira.",error:"Ezin izan da ariketa baieztatu. Saiatu berriro."};
+ async function limited(promise,ms=15000){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Timeout")),ms)})])}finally{clearTimeout(timer)}}
+ async function submit(exercise,part){
+  if(!grade||!currentScope()||grading)return false;
+  const frame=frames[current];grading=true;frame.inert=true;
+  const tell=(status)=>{if(currentScope()&&frame.isConnected)frame.contentWindow?.postMessage({type:"ww1-m2-grade-result",exercise,status,message:gradeMessage[status]},location.origin)};
+  tell("pending");let status="error";
+  try{
+   status=await limited(grade.submit(exercise,part));
+   if(status==="completed"&&!official.includes(exercise))official.push(exercise);
+  }catch{status="error"}
+  if(currentScope()&&frame.isConnected){frame.inert=false;tell(status)}
+  grading=false;
+  return status==="completed"&&currentScope()&&frame.isConnected;
+ }
  async function receive(e){
   if(closed||e.origin!==location.origin)return;
   const sourceIndex=frames.findIndex(f=>f?.contentWindow===e.source);
   if(sourceIndex<0||e.data?.type!==routes[sourceIndex][1])return;
   const {action,answers:part,state}=e.data;
   if(action==="draft"){if(sync&&currentScope())sync.record(sourceIndex+1,state);return}
-  if(sourceIndex!==current||switching)return;
+  if(sourceIndex!==current||switching||grading)return;
   if(action==="exit"){
    if(sync)void sync.flush(current+1);
    cleanup();frames.forEach(f=>f?.remove());
    older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});
    if(trigger?.isConnected)trigger.focus({preventScroll:true});
   }else if(action==="back"&&current>0)void open(current-1,false);
-  else if(action==="next"&&current<2){answers[current]=part;void open(current+1,true)}
-  else if(action==="finish"&&current===2&&!preview){
-   let ok=false,timeout;
+  else if(action==="next"&&current<2){
+   if(grade&&!await submit(current+1,part))return;
+   answers[current]=part;void open(current+1,true)
+  }else if(action==="grade"&&current===2&&grade){
+   const exercise=e.data.exercise;
+   if(Number.isInteger(exercise)&&exercise>=3&&exercise<=6)await submit(exercise,part);
+  }else if(action==="finish"&&current===2&&!preview){
+   let ok=false;grading=true;
+   const frame=frames[2];frame.inert=true;
    try{
     if(scope&&scope===handlers.warDraftScope)
-     ok=Boolean(await Promise.race([
-      handlers.completeWarMission2?.([...answers,part]),
-      new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),15000)})
-     ]));
-   }catch{/* The student's completed notebook remains available for retry. */}
-   clearTimeout(timeout);
-   if(!closed)frames[2]?.contentWindow?.postMessage({type:"ww1-m2-result",ok},location.origin);
+     ok=Boolean(await limited(grade?grade.seal():Promise.resolve(null)));
+   }catch{/* Keep the completed notebook available for retry. */}
+   grading=false;
+   if(!closed&&frame.isConnected){frame.inert=false;frame.contentWindow?.postMessage({type:"ww1-m2-result",ok},location.origin)}
   }
  }
  const observer=new MutationObserver(()=>{if(!switching&&!frames.some(f=>f?.isConnected))cleanup()});
  window.addEventListener("message",receive);observer.observe(host,{childList:true});
  if(sync){window.addEventListener("online",refresh);window.addEventListener("focus",refresh);poll=setInterval(refresh,5000)}
- void open(0);
+ async function start(){
+  if(grade){
+   try{official=await limited(grade.load(),6000)}catch{official=[]}
+   if(!currentScope()){cleanup();return}
+  }
+  // Resume from the first unconfirmed exercise; completed records are authoritative,
+  // even when a new device has no local draft. Review remains possible via Back.
+  void open(Math.min(2,gradePrefix(official)));
+ }
+ void start();
 }
 function showInfo(action){
  if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview,onComplete:handlers.completeWarMission1});return;}

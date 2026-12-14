@@ -1,5 +1,6 @@
 import { DIARY } from './ww1-m2-e2-logic.mjs';
 import { pages, chapters, valid } from './ww1-m2-pages.mjs';
+import { restoreBookDone } from './ww1-m2-grade-store.mjs';
 const $ = (s) => document.querySelector(s);
 const embedded = parent !== window;
 const src = (id) => (id === 'atlas' ? 'assets/m2-e3-mapamundi-mudo-hd.webp' : 'assets/ww1-m2/' + id + '.jpg');
@@ -13,7 +14,9 @@ let key,
   zone = null,
   confirmed = false,
   shared = false,
-  syncText = '';
+  syncText = '',
+  grading = false,
+  pendingGrade = null;
 const send = (action) => {
   if (embedded) parent.postMessage({ type: 'ww1-m2-book', action, answers }, location.origin);
   else location.assign(action === 'back' ? 'bi-fronte-gerra-bakarra.html' : 'index.html');
@@ -28,9 +31,11 @@ function save() {
   }
   if (shared) parent.postMessage({type:'ww1-m2-book',action:'draft',state:{answers,done}},location.origin);
 }
-function init(scope, teacher, draft, sync, message) {
+function init(scope, teacher, draft, sync, message, officialGrade, official) {
   preview = teacher;
   shared = !preview && embedded && sync === true;
+  grading = !preview && embedded && officialGrade === true;
+  pendingGrade = null;
   syncText = shared && typeof message === 'string' ? message : '';
   answers = fresh(); done = 0;
   key = !preview && scope ? 'inperialismoa:ww1:m2:book:v1:' + scope : null;
@@ -48,6 +53,7 @@ function init(scope, teacher, draft, sync, message) {
       $('textarea').value = sessionStorage.getItem(key + ':note') || '';
     } catch {}
   }
+  if (grading) done = restoreBookDone(done,official);
   show(done);
 }
 function choices(p, i) {
@@ -520,6 +526,7 @@ function show(j) {
   window.scrollTo(0, 0);
 }
 $('#next').onclick = () => {
+  if (pendingGrade !== null) return;
   if (index === pages.length) {
     if (confirmed || preview || !embedded) return send('exit');
     $('#next').disabled = true;
@@ -531,7 +538,13 @@ $('#next').onclick = () => {
   if (answers[index].includes(null)) $('#feedback').textContent = 'Osatu eremu guztiak';
   else if (!valid(pages[index], answers[index]))
     $('#feedback').textContent = 'Berrikusi erantzun guztiak eta saiatu berriro';
-  else {
+  else if (grading && index % 3 === 2) {
+    pendingGrade = 3 + Math.floor(index / 3);
+    $('#next').disabled = true;
+    $('#feedback').textContent = 'Zerbitzariaren zain…';
+    parent.postMessage({type:'ww1-m2-book',action:'grade',exercise:pendingGrade,
+      answers:answers.slice(index-2,index+1)},location.origin);
+  } else {
     done++;
     token = zone = null;
     save();
@@ -566,7 +579,7 @@ if (!embedded) init('standalone', false);
 else
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== parent) return;
-    if (e.data?.type === 'ww1-m2-book-init') init(e.data.scope,e.data.preview,e.data.draft,e.data.sync,e.data.message);
+    if (e.data?.type === 'ww1-m2-book-init') init(e.data.scope,e.data.preview,e.data.draft,e.data.sync,e.data.message,e.data.grading,e.data.official);
     if (shared && e.data?.type === 'ww1-m2-sync-status') {syncText=typeof e.data.message==='string'?e.data.message:'';$('#storage').textContent=syncText;}
     if (preview && e.data?.type === 'ww1-m2-preview') {
       const j = e.data.page;
@@ -578,6 +591,16 @@ else
         diary();
         parent.postMessage({ type: 'ww1-m2-position', page: j }, location.origin);
       }
+    }
+    if (grading && e.data?.type === 'ww1-m2-grade-result' && pendingGrade !== null && e.data.exercise === pendingGrade) {
+      if (e.data.status === 'pending') return;
+      pendingGrade = null;
+      $('#next').disabled = false;
+      if (e.data.status === 'completed') {
+        done = index+1;
+        token = zone = null;
+        save(); draw();
+      } else $('#feedback').textContent = e.data.message;
     }
     if (e.data?.type === 'ww1-m2-result' && index === pages.length) {
       confirmed = e.data.ok === true;

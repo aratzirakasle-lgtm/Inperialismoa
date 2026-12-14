@@ -66,6 +66,7 @@ $('back').addEventListener('click',()=>s.page===0?send('back'):show(s.page-1));$
 $('reset').addEventListener('click',()=>{const p=s.page;if(p<1||p>3)return;const f=fresh();if(p===1)s.map=f.map;if(p<=2){s.order=f.order;s.links=f.links}if(p<=3)s.report=null;for(let i=p-1;i<3;i++)s.passed[i]=false;show(p)});
 window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='ww1-m2-e2-init'||initialized)return;initialized=true;browsing=e.data.preview===true;if(!e.data.preview&&typeof e.data.scope==='string'&&e.data.scope){key='inperialismoa:ww1:m2:e2:v1:'+e.data.scope;shared=e.data.sync===true;syncText=shared&&typeof e.data.message==='string'?e.data.message:'';load(shared?e.data.draft:undefined)}render();if(shared)save();if(e.data.resume!==false&&s.page===5&&s.passed.every(Boolean))send('next')});
 window.addEventListener('message',e=>{if(!shared||e.source!==parent||e.origin!==location.origin||e.data?.type!=='ww1-m2-sync-status')return;const p=$('reference-status'),before=syncText;syncText=typeof e.data.message==='string'?e.data.message:'';if(p){if(before&&p.textContent.endsWith(' · '+before))p.textContent=p.textContent.slice(0,-before.length-3);if(syncText)p.textContent+=' · '+syncText}});
+window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='ww1-m2-grade-result'&&e.data.exercise===2){feedback=e.data.message;render();}});
 load();render();
 
 // Both visual presentations use the same validated state, controls and session.
