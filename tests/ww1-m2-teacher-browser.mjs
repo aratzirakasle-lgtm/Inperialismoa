@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdir} from 'node:fs/promises';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox']});
+const base=process.env.SMOKE_BASE_URL||'http://127.0.0.1:8765/';
+const page=await browser.newPage({viewport:{width:1366,height:768}});
+const requests=[],errors=[];
+page.on('request',r=>requests.push([r.method(),r.url()]));page.on('pageerror',e=>errors.push(e.message));
+try{
+ await page.goto(base+'ww1-m2-teacher-demo.html');
+ await page.locator('#ww1-board tbody tr').first().waitFor();
+ assert.equal(await page.locator('#ww1-board tbody tr').count(),6);
+ assert.match(await page.locator('#ww1-board').innerText(),/6\/6 · Sello pendiente/);
+ assert.equal(await page.locator('#ww1-board tbody tr').nth(0).locator('td').count(),9);
+ await page.locator('[data-team="c"]').press('Enter');
+ assert.match(await page.locator('#team-detail-title').innerText(),/3\. taldea/);
+ assert.ok(await page.locator('[data-team="c"]').evaluate(e=>e===document.activeElement));
+ await page.locator('#fixture-class').selectOption('demo-b');
+ assert.equal(await page.locator('#ww1-board tbody tr').count(),3);
+ assert.equal(await page.locator('[data-team="a"]').count(),0);
+ await page.locator('#fixture-scenario').selectOption('partial');
+ assert.match(await page.locator('#ww1-board').innerText(),/Consulta parcial/);
+ assert.equal(await page.locator('#ww1-board tbody .is-unknown').count(),18);
+ await page.locator('#fixture-refresh').press('Enter');
+ assert.equal(await page.locator('#ww1-board tbody tr').count(),3);
+ await page.locator('#fixture-scenario').selectOption('full');await page.locator('#fixture-class').selectOption('');
+ await mkdir('test-output',{recursive:true});await page.screenshot({path:'test-output/ww1-m2-teacher-desktop.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Page horizontal overflow');
+ const table=page.locator('#ww1-board .table-scroll');assert.ok(await table.evaluate(e=>e.scrollWidth>e.clientWidth));
+ await table.evaluate(e=>e.scrollLeft=e.scrollWidth);assert.ok(await table.evaluate(e=>e.scrollLeft>0));
+ await page.screenshot({path:'test-output/ww1-m2-teacher-mobile.png',fullPage:true});
+ assert.deepEqual(errors,[]);
+ assert.ok(requests.every(([m,url])=>m==='GET'&&new URL(url).origin===new URL(base).origin),'External or write request');
+ assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
+ console.log('WW1_M2_TEACHER_DEMO_OK six exercises, class filter, detail, unknown data, mobile, no writes');
+}finally{await browser.close()}
