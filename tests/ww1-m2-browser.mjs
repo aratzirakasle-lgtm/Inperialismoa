@@ -28,6 +28,7 @@ try {
     window.calls = [];
     window.confirmedExercises = [];
     window.sealRequests = 0;
+    window.gradeFailures=0;
     window.observations=[];
     showWorldScreen('war', {
       warDraftScope: 'test:team',
@@ -35,6 +36,7 @@ try {
       warGradeStore: () => ({
         load: async () => [...confirmedExercises],
         submit: async (exercise, data) => {
+          if(exercise===3&&gradeFailures++===0)throw Error('fixture: temporary submission failure');
           calls.push({exercise,data});
           if(!confirmedExercises.includes(exercise)) {
             if(exercise!==confirmedExercises.length+1) return 'locked';
@@ -222,6 +224,7 @@ try {
       await pick(0, 1);
     }
     await next();
+    if(j===2){await el('#feedback').filter({hasText:/Ezin izan da ariketa baieztatu/}).waitFor();await next();}
     await el('#feedback').filter({hasText:/gaindituta/}).waitFor();
     assert.match(await el('#feedback').innerText(), /gaindituta/);
     await shot(j);
@@ -255,9 +258,11 @@ try {
   const obs=await page.evaluate(()=>observations);
   assert.equal(new Set(obs.filter(e=>e.kind==='passed').map(e=>e.exercise+':'+e.phase)).size,20);
   assert.equal(obs.filter(e=>e.kind==='incorrect').length,3);
+  assert.equal(obs.filter(e=>e.kind==='technical').length,1);
+  assert.equal(obs.filter(e=>e.exercise===3&&e.phase===3&&e.kind==='passed').length,1,'technical retry is not a new local check');
   assert.ok(obs.every(e=>Object.keys(e).sort().join(',')==='exercise,id,kind,phase'));
   assert.ok(!JSON.stringify(obs).includes('Nire ohar pribatua'));
-  console.log('FORMATIVE_BROWSER_OK 20 passed blocks, 3 incorrect, incomplete checks excluded');
+  console.log('FORMATIVE_BROWSER_OK 20 passed blocks, 3 incorrect, 1 technical, no duplicate on retry; incomplete checks excluded');
   await next();
   await page.locator('.ww1-m2-frame').first().waitFor({ state: 'detached' });
   // A teacher preview should leave even an existing student session untouched.
