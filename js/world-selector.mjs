@@ -161,7 +161,7 @@ function openMission2(){
  const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
  const close=()=>{cleanup();first.remove();second?.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true})};
  const init=(frame,type)=>frame.addEventListener("load",()=>frame.contentWindow?.postMessage({type,scope:handlers.warDraftScope,preview:handlers.warPreview===true},location.origin),{once:true});
- const openSecond=()=>{first.hidden=true;first.inert=true;if(!second){second=makeFrame("bi-fronte-gerra-bakarra.html?v=1","2. misioa · 2.2 Bi fronte, gerra bakarra");init(second,"ww1-m2-e2-init");host.append(second)}second.hidden=false;second.inert=false;second.focus()};
+ const openSecond=()=>{first.hidden=true;first.inert=true;if(!second){second=makeFrame("bi-fronte-gerra-bakarra.html?v=5","2. misioa · 2.2 Bi fronte, gerra bakarra");init(second,"ww1-m2-e2-init");host.append(second)}second.hidden=false;second.inert=false;second.focus()};
  const receive=e=>{if(e.origin!==location.origin)return;if(e.source===first.contentWindow&&e.data?.type==="ww1-m2-e1"){if(e.data.action==="exit")close();else if(e.data.action==="next")openSecond()}else if(second&&e.source===second.contentWindow&&e.data?.type==="ww1-m2-e2"){if(e.data.action==="exit")close();else if(e.data.action==="back"){second.hidden=true;second.inert=true;first.hidden=false;first.inert=false;first.focus()}}};
  const observer=new MutationObserver(()=>{if(!first.isConnected)cleanup()});
  window.addEventListener("message",receive);init(first,"ww1-m2-e1-init");host.append(first);observer.observe(document.documentElement,{childList:true,subtree:true});first.focus();

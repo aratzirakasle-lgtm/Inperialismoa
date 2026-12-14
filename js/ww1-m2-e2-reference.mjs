@@ -5,6 +5,28 @@ import {EVENTS,REPORTS,DIARY,mapResults,orderResults,linkResults,isCorrect} from
 const $=id=>document.getElementById(id);
 const view=$('reference-view'),canvas=$('reference-canvas'),ctx=canvas.getContext('2d'),layer=$('artwork-controls'),figure=canvas.parentElement;
 const W=3344;
+// The identical mission header is rendered by the shared CSS component, at
+// exactly the aspect used in Fronterako bidean. Only the old blue header is cropped.
+const sourceHeader=[57,57,56,56,55,55];
+const headerHeight=iw=>iw*.135*928/1648;
+const frameHeight=(iw,ih,p)=>ih-sourceHeader[p]+headerHeight(iw);
+const SCALE=3,enhanced=new Map();
+function sharpen(img,p){
+ if(enhanced.has(p))return enhanced.get(p);
+ const surface=document.createElement('canvas'),sw=img.naturalWidth*SCALE,sh=img.naturalHeight*SCALE;
+ surface.width=sw;surface.height=sh;
+ const c=surface.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(img,0,0,sw,sh);
+ // Controlled unsharp mask after resampling. Preserve source art, colours and text.
+ const data=c.getImageData(0,0,sw,sh),pixels=data.data,original=new Uint8ClampedArray(pixels),stride=sw*4,delta=8;
+ for(let y=2;y<sh-2;y++)for(let x=2;x<sw-2;x++){
+  const k=y*stride+x*4;
+  for(let ch=0;ch<3;ch++){const i=k+ch,v=original[i],blur=(original[i-delta]+original[i+delta]+original[i-2*stride]+original[i+2*stride])/4,d=v-blur;if(Math.abs(d)>2)pixels[i]=v+Math.max(-18,Math.min(18,d*.34));}
+ }
+ c.putImageData(data,0,0);
+ const result={surface,url:p===2?surface.toDataURL('image/png'):null};
+ enhanced.set(p,result);if(enhanced.size>2)enhanced.delete(enhanced.keys().next().value);
+ return result;
+}
 export const plates=[[767,342],[765,342],[767,329],[765,329],[767,347],[765,347]];
 const titles=['Sarrera · Bi fronte, gerra bakarra','Bi fronteak kokatu','Gertaerak eta ondorioak','Jeanen partea','Ariketa osatuta!','Egunkaria (2.2)'];
 const sources=titles.map((_,i)=>'./assets/ww1-m2-e2-0'+(i+1)+'-hd.png');
@@ -12,8 +34,8 @@ const load=url=>new Promise((resolve,reject)=>{const img=new Image();img.onload=
 const images=sources.map(load);for(const p of images)p.catch(()=>{});
 let revision=0,activeEvent=null,lastPage=-1;
 function place(el,rect,page){
- const [x,y,w,h]=rect,[iw,ih]=plates[page];
- Object.assign(el.style,{left:(x/iw*100)+'%',top:(y/ih*100)+'%',width:(w/iw*100)+'%',height:(h/ih*100)+'%'});
+ const [x,y,w,h]=rect,[iw,ih]=plates[page],fh=frameHeight(iw,ih,page),fy=y-sourceHeader[page]+headerHeight(iw);
+ Object.assign(el.style,{left:(x/iw*100)+'%',top:(fy/fh*100)+'%',width:(w/iw*100)+'%',height:(h/fh*100)+'%'});
  layer.append(el);return el;
 }
 function control(id,label,rect,page,cls,fn){
@@ -22,13 +44,14 @@ function control(id,label,rect,page,cls,fn){
 function paper(id,text,rect,page,cls){
  const e=document.createElement('div');e.id='art-'+id;e.className='art-paper '+cls;e.textContent=text;return place(e,rect,page);
 }
+function printed(b,txt,cls){const t=document.createElement('span');t.className='art-printed '+cls;const inner=document.createElement('span');inner.className='art-printed-ink';inner.textContent=txt;t.append(inner);b.append(t);return t}
 function stamp(b,text){const s=document.createElement('span');s.className='art-stamp';s.textContent=text;s.setAttribute('aria-hidden','true');b.append(s)}
 function mark(b,selected){b.setAttribute('aria-pressed',String(selected));if(selected)b.classList.add('art-selected')}
 function drop(b,type,fn){b.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes(type)){e.preventDefault();e.dataTransfer.dropEffect='move';b.classList.add('art-hover')}});b.addEventListener('dragleave',()=>b.classList.remove('art-hover'));b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('art-hover');const id=e.dataTransfer.getData(type);if(id)fn(id)})}
 function drag(b,type,id){b.draggable=true;b.addEventListener('dragstart',e=>{e.dataTransfer.setData(type,id);e.dataTransfer.effectAllowed='move';b.classList.add('art-lift')});b.addEventListener('dragend',()=>b.classList.remove('art-lift'))}
 function crop(b,rect,page){
  const [x,y,w,h]=rect,[iw,ih]=plates[page];
- b.style.backgroundImage='url("'+sources[page]+'")';
+ b.style.backgroundImage='url("'+(enhanced.get(page)?.url||sources[page])+'")';
  b.style.backgroundSize=(iw/w*100)+'% '+(ih/h*100)+'%';
  b.style.backgroundPosition=(x/(iw-w)*100)+'% '+(y/(ih-h)*100)+'%';
 }
@@ -38,7 +61,7 @@ const mapCards=[['west',[624,72,134,54]],['east',[624,132,134,54]],['tannenberg'
 const targets=[[235,151,108,44],[501,77,98,45],[409,134,80,22],[459,219,96,23]];
 function map(s){
  mapCards.forEach(([id,rect])=>{
-  const b=control('token-'+id,game.labels[id],rect,1,'art-original art-token',()=>game.chooseMap(id));mark(b,game.selected===id);b.disabled=s.passed[0];if(s.map.includes(id)){b.classList.add('art-used');stamp(b,'✓')}if(!b.disabled)drag(b,'application/x-ww1-map',id);
+  const b=control('token-'+id,game.labels[id],rect,1,'art-original art-token',()=>game.chooseMap(id));printed(b,game.labels[id],'art-token-copy');mark(b,game.selected===id);b.disabled=s.passed[0];if(s.map.includes(id)){b.classList.add('art-used');stamp(b,'✓')}if(!b.disabled)drag(b,'application/x-ww1-map',id);
  });
  targets.forEach((rect,i)=>{
   const id=s.map[i];const b=control('target-'+i,(i+1)+'. kokalekua · '+(id?game.labels[id]:'Hutsik'),rect,1,'art-map-target '+(i<2?'art-front':'art-place'),()=>game.placeMap(i));
@@ -54,7 +77,7 @@ const effectOrder=['ru','de','loss','fr'];
 function events(s){
  s.order.forEach((id,i)=>{
   const event=EVENTS.find(e=>e.id===id),source=EVENTS.indexOf(event),b=control('event-'+id,(i+1)+'. '+event.text+' · ↑ ↓',eventRects[i],2,'art-event',()=>{activeEvent=activeEvent===id?null:id;render()});
-  crop(b,eventRects[source],2);mark(b,activeEvent===id);if(game.checked)b.classList.add(orderResults(s)[i]?'art-good':'art-bad');b.disabled=s.passed[1];if(s.links[id])stamp(b,String(i+1));
+  crop(b,eventRects[source],2);printed(b,event.text,'art-event-copy');mark(b,activeEvent===id);if(game.checked)b.classList.add(orderResults(s)[i]?'art-good':'art-bad');b.disabled=s.passed[1];if(s.links[id])stamp(b,String(i+1));
   if(!b.disabled){
    drag(b,'application/x-ww1-event',id);drop(b,'application/x-ww1-event',x=>game.moveEvent(x,i));
    b.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();game.moveEvent(id,i+(e.key==='ArrowUp'?-1:1))}});
@@ -67,7 +90,7 @@ function events(s){
   const event=EVENTS.find(e=>e.id===id),b=control('effect-'+id,event.effect,effectRects[i],2,'art-effect',()=>{if(!activeEvent){$('reference-status').textContent='Hautatu lehenik gertaera bat.';return}const from=activeEvent;activeEvent=null;game.linkEvent(from,id)});
   // Three printed consequences are semantically identical; the fourth
   // is corrected to the actual answer set without replacing the card.
-  if(id==='fr'){const t=document.createElement('span');t.className='art-effect-copy';t.textContent=event.effect;b.append(t)}
+  printed(b,event.effect,'art-effect-copy');
   const from=s.order.find(x=>s.links[x]===id);if(from){stamp(b,String(s.order.indexOf(from)+1));if(game.checked)b.classList.add(linkResults(s)[EVENTS.findIndex(e=>e.id===from)]?'art-good':'art-bad')}b.disabled=s.passed[1];
   if(!b.disabled)drop(b,'application/x-ww1-event',x=>{activeEvent=null;game.linkEvent(x,id)});
  });
@@ -78,7 +101,7 @@ function report(s){
  REPORTS.forEach((text,i)=>{
   const b=control('report-'+i,text,reportRects[i],3,'art-report',()=>game.pickReport(i));
   const ring=document.createElement('span');ring.className='art-radio';ring.setAttribute('aria-hidden','true');b.append(ring);
-  const t=document.createElement('span');t.className='art-report-copy';t.textContent=text;b.append(t);mark(b,s.report===i);if(game.checked&&s.report===i)b.classList.add(isCorrect(s,2)?'art-good':'art-bad');b.disabled=s.passed[2];
+  printed(b,text,'art-report-copy');mark(b,s.report===i);if(game.checked&&s.report===i)b.classList.add(isCorrect(s,2)?'art-good':'art-bad');b.disabled=s.passed[2];
  });
  if(s.report!==null){
   const p=REPORTS[s.report].split(' / ').map(x=>x[0].toLowerCase()+x.slice(1).replace(/\.$/,''));
@@ -89,13 +112,10 @@ function report(s){
 }
 function nextLabel(s){return s.page===0?'Hasi ariketa':s.page===5?'Operazio gelara':s.page===4?'Jarraitu':s.passed[s.page-1]?'Hurrengoa':'Egiaztatu'}
 function navigation(s){
- const p=s.page;
- control('home','Hasiera',[557,1,42,51],p,'art-original art-nav',()=>game.exit());
- const archive=control('archive','Artxiboa · Egunkaria',[603,1,45,51],p,'art-original art-nav',()=>{if(s.passed.every(Boolean))game.diary();else $('reference-status').textContent='Egunkaria ariketa gainditzean irekiko da.'});
+ const p=s.page,next=$('art-next'),archive=$('art-archive');
+ next.hidden=p===0||p===4;next.textContent=nextLabel(s)+' →';next.setAttribute('aria-label',nextLabel(s));
  archive.setAttribute('aria-disabled',String(!s.passed.every(Boolean)));
- control('help','Laguntza',[652,1,47,51],p,'art-original art-nav',()=>game.help());
- control('next',nextLabel(s),[704,1,59,51],p,'art-original art-nav',()=>game.next());
- if(p>=1&&p<=3&&!s.passed[p-1])paper('verify-caption','Egiaztatu',[706,34,55,14],p,'art-nav-caption');
+ document.querySelector('.artwork-shared-header').dataset.complete=String(s.passed.every(Boolean));
 }
 function scene(s){
  const p=s.page;navigation(s);
@@ -105,14 +125,6 @@ function scene(s){
  if(p===3)report(s);
  if(p===4)control('continue','Jarraitu',[362,270,206,47],4,'art-original',()=>game.next());
  if(p===5)paper('diary-copy',DIARY,[317,124,269,152],5,'art-handwriting diary-copy');
-}
-function paintProgress(s){
- const p=s.page;const y=p<2?41: p<4?40:39;
- for(let i=0;i<3;i++){
-  const x=459+28.6*i,done=s.passed[i],active=!done&&p===i+1;
-  ctx.save();ctx.beginPath();ctx.arc(x,y,10.8,0,Math.PI*2);ctx.fillStyle=done?'#5d971d':active?'#e4ad27':'#142c40';ctx.fill();ctx.strokeStyle=done?'#c9ef9a':active?'#fce4a0':'#6d879b';ctx.lineWidth=1.1;ctx.stroke();
-  ctx.fillStyle=done?'#fff':active?'#251f13':'#dae5ed';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(done?'✓':String(i+1),x,y+.4);ctx.restore();
- }
 }
 function render(){
  if(view.hidden)return;
@@ -126,9 +138,11 @@ function render(){
  images[idx].then(img=>{
   if(current!==revision||view.hidden)return;
   if(img.naturalWidth!==iw||img.naturalHeight!==ih)throw Error('Reference dimensions changed');
-  canvas.width=W;canvas.height=Math.round(W*ih/iw);figure.style.aspectRatio=iw+'/'+ih;
-  ctx.setTransform(canvas.width/iw,0,0,canvas.height/ih,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(img,0,0,iw,ih);paintProgress(s);scene(s);canvas.dataset.page=String(idx);canvas.dataset.source=sources[idx];
+  const fh=frameHeight(iw,ih,idx),hh=headerHeight(iw),top=sourceHeader[idx],hq=sharpen(img,idx);
+  canvas.width=W;canvas.height=Math.round(W*fh/iw);figure.style.aspectRatio=iw+'/'+fh;
+  ctx.setTransform(canvas.width/iw,0,0,canvas.height/fh,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.fillStyle='#74241d';ctx.fillRect(0,0,iw,hh);
+  ctx.drawImage(hq.surface,0,top*SCALE,iw*SCALE,(ih-top)*SCALE,0,hh,iw,ih-top);scene(s);canvas.dataset.page=String(idx);canvas.dataset.source=sources[idx];canvas.dataset.enhancement='3x-unsharp';
   if(focusId?.startsWith('art-'))($(focusId)||$('art-next'))?.focus({preventScroll:true});
  }).catch(()=>{
   if(current!==revision)return;
@@ -136,6 +150,10 @@ function render(){
  });
 }
 function startArtwork(){view.hidden=false;render()}
+$('art-next').addEventListener('click',()=>game.next());
+$('art-help').addEventListener('click',()=>game.help());
+$('art-home').addEventListener('click',()=>game.exit());
+$('art-archive').addEventListener('click',()=>{if(game.state.passed.every(Boolean))game.diary();else $('reference-status').textContent='Egunkaria ariketa gainditzean irekiko da.'});
 $('reference-back').addEventListener('click',()=>game.back());
 $('reference-reset').addEventListener('click',()=>{activeEvent=null;game.reset()});
 window.addEventListener('ww1-e2-state',render);

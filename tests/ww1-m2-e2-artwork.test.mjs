@@ -13,8 +13,8 @@ test('the six original illustrations are one interactive validated exercise',()=
  assert.match(art,/game\.pickReport/);
  assert.match(art,/paper\('diary-copy',DIARY/);
  assert.match(art,/-hd\.png/);
- assert.match(art,/ctx\.drawImage\(img,0,0,iw,ih\)/);
- assert.doesNotMatch(art,/headerPaint|ww1-m2-e1-01/);
+ assert.match(art,/ctx\.drawImage\(hq\.surface/);
+ assert.doesNotMatch(art,/headerPaint|paintProgress/);
  assert.doesNotMatch(art,/page\+\+|function forward\(/);
  assert.match(main,/window\.dispatchEvent\(new Event\('ww1-e2-state'\)\)/);
  assert.match(html,/id="artwork-controls"/);
@@ -31,4 +31,15 @@ test('one student route, with a 2x canvas and no mode switch',()=>{
 
 test('all six uploaded full plates are available',()=>{
  for(let i=1;i<=6;i++){const png=readFileSync(new URL('../assets/ww1-m2-e2-0'+i+'-hd.png',import.meta.url));assert.ok(png.length>100000);assert.equal(png.readUInt32BE(16),i%2===1?767:765);assert.equal(png.readUInt32BE(20),i<=2?342:i<=4?329:347)}
+});
+
+test('exercise 2 shares the original exercise 1 header and improves body clarity without moving controls',()=>{
+ const html=read('bi-fronte-gerra-bakarra.html'),art=read('js/ww1-m2-e2-reference.mjs'),css=read('assets/ww1-m2-e2-reference.css');
+ assert.match(html,/class="m2-header artwork-shared-header" data-exercise="2"/);
+ assert.match(html,/<span class="active">2<\/span>/);
+ assert.match(art,/function sharpen\(img,p\)/);
+ assert.match(art,/sourceHeader\[page\]/);
+ assert.match(art,/canvas\.dataset\.enhancement='3x-unsharp'/);
+ assert.match(css,/\.art-printed-ink/);
+ assert.match(css,/Arial Narrow/);
 });
