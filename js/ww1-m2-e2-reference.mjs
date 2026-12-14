@@ -8,7 +8,9 @@ const W=3344;
 // The identical mission header is rendered by the shared CSS component, at
 // exactly the aspect used in Fronterako bidean. Only the old blue header is cropped.
 const sourceHeader=[57,57,56,56,55,55];
-const headerHeight=iw=>iw*.135*928/1648;
+// Same red masthead and parchment title as 2.1. Reserve the entire title band
+// before the illustration so no interactive object sits underneath it.
+const headerHeight=iw=>iw*.1168;
 const frameHeight=(iw,ih,p)=>ih-sourceHeader[p]+headerHeight(iw);
 const SCALE=3,enhanced=new Map();
 function sharpen(img,p){
@@ -113,6 +115,7 @@ function report(s){
 function nextLabel(s){return s.page===0?'Hasi ariketa':s.page===5?'Operazio gelara':s.page===4?'Jarraitu':s.passed[s.page-1]?'Hurrengoa':'Egiaztatu'}
 function navigation(s){
  const p=s.page,next=$('art-next'),archive=$('art-archive');
+ $('artwork-subtitle').textContent=['Sarrera','Bi fronteak kokatu','Gertaerak eta ondorioak','Jeanen partea','Ariketa osatuta!','Jeanen egunkaria'][p];
  next.hidden=p===0||p===4;next.textContent=nextLabel(s)+' →';next.setAttribute('aria-label',nextLabel(s));
  archive.setAttribute('aria-disabled',String(!s.passed.every(Boolean)));
  document.querySelector('.artwork-shared-header').dataset.complete=String(s.passed.every(Boolean));

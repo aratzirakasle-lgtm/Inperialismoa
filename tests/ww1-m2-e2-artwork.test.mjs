@@ -43,3 +43,15 @@ test('exercise 2 shares the original exercise 1 header and improves body clarity
  assert.match(css,/\.art-printed-ink/);
  assert.match(css,/Arial Narrow/);
 });
+
+test('the full shared header includes the original title band and only changes the first two indicators',()=>{
+ const html=read('bi-fronte-gerra-bakarra.html'),art=read('js/ww1-m2-e2-reference.mjs'),css=read('assets/ww1-m2-e2-reference.css'),one=read('fronterako-bidean.html');
+ assert.match(one,/class="m2-header-title"/);
+ assert.match(html,/class="m2-header-title artwork-header-title"/);
+ assert.match(html,/<strong>2\. Bi fronte, gerra bakarra<\/strong>/);
+ assert.match(html,/class="artwork-header-band"/);
+ assert.match(html,/data-number="2">2/);
+ assert.match(art,/headerHeight=iw=>iw\*\.1168/);
+ assert.match(css,/\.artwork-header-band/);
+ assert.match(css,/background-position:-39\.1148cqw -2\.6316cqw/);
+});
