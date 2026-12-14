@@ -162,11 +162,11 @@ export const pages = [
     pdf: '71',
     art: 'verdun',
     extra: 'somme',
-    alt: '1916ko lubakietako irudiak; kokaleku zehatza baieztatu gabe',
+    alt: 'Verduneko albistearen irudia; kokalekua baieztatu gabe',
     voice:
       'Alde batean guduaren iraupena azpimarratu dut. Bestean, giza galerak. Mapan, berriz, marra ia ez da aldatu.',
     source:
-      'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. PDFak gudurik odoltsuena dela dio; milioi bat inguruko kopurua baja guztiei dagokie, ez hildakoei soilik.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.\nIrudiak giroa irudikatzeko dira; kokaleku zehatza ez dago baieztatuta. Titularrak eta PDFko mapa dira ariketaren oinarria.',
+      'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. PDFak gudurik odoltsuena dela dio; milioi bat inguruko kopurua baja guztiei dagokie, ez hildakoei soilik.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.\nVerduneko irudiaren kokaleku zehatza ez dago baieztatuta. Somme: Cheshire erregimentuko soldaduak, Ovillers-la-Boisselle, 1916ko uztaila (IWM Q 3990; Wikimedia Commons, domeinu publikoa). Titularrak eta PDFko mapa dira ariketaren oinarria.',
     task: 'Ireki bi albisteak. Lotu titularrak PDFko guduekin eta bereizi emaitza eta giza kostua.',
     rows: [
       ['Mendebaldeko fronteko gudurik luzeena', ['Somme', 'Verdun'], 1],
@@ -179,11 +179,11 @@ export const pages = [
     title: 'Higaduraren azalpena',
     pdf: '71',
     art: 'somme',
-    alt: 'Soldaduak gudu-eremu hondatuan; kokaleku zehatza baieztatu gabe',
+    alt: 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila',
     voice:
       'Zenbat orri beharko ditut urte hau kontatzeko? Hiru esaldi gorde nahi ditut, albisteek diotena ahaztu ez dadin.',
     source:
-      'A · Helburua. Mendebaldeko lerroa hausteko bi saiakera.\nB · Balantzea. Emaitza eskasak.\nC · Giza kostua. Milaka hildako. Irudia giroa irudikatzeko da; kokaleku zehatza ez dago baieztatuta.',
+      'A · Helburua. Mendebaldeko lerroa hausteko bi saiakera.\nB · Balantzea. Emaitza eskasak.\nC · Giza kostua. Milaka hildako. Somme: Cheshire erregimentuko soldaduak, Ovillers-la-Boisselle, 1916ko uztaila (IWM Q 3990; Wikimedia Commons, domeinu publikoa).',
     task: 'Lotu guduen asmoa, benetako emaitza eta giza kostua, higadura azaltzeko.',
     bank: [
       'Milaka lagun hil ziren.',

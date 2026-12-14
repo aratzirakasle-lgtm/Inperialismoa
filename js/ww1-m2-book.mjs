@@ -96,7 +96,7 @@ function sources() {
     photo(
       body,
       p.extra,
-      p.extra === 'krokisa' ? '69. orrialdeko eskema' : p.extra === 'somme' ? 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe' : 'Jutlandiako gudua',
+      p.extra === 'krokisa' ? '69. orrialdeko eskema' : p.extra === 'somme' ? 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila' : 'Jutlandiako gudua',
     );
 }
 function diary() {
@@ -141,7 +141,7 @@ function diary() {
       );
     if (j === 2) {
       photo(entry, 'verdun', 'Lubakietako irudia; kokaleku zehatza baieztatu gabe');
-      photo(entry, 'somme', 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
+      photo(entry, 'somme', 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila');
     }
     if (j === 3) add(entry, 'p', journal[11].map((v, i) => choices(pages[11], i)[v]).join(' '));
   }
@@ -486,11 +486,11 @@ function show(j) {
       ]) {
         const clipping = button('', () => {
           const body = dialog(title + ' · Albistea');
-          photo(body, id, 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
+          photo(body, id, id === 'somme' ? 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila' : 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
           add(body, 'p', p.source.split('\n')[id === 'verdun' ? 0 : 1]);
-          add(body, 'p', 'Irudia giroa irudikatzeko da; kokaleku zehatza ez dago baieztatuta.');
+          add(body, 'p', id === 'somme' ? 'Somme: Cheshire erregimentuko soldaduak, Ovillers-la-Boisselle, 1916ko uztaila (IWM Q 3990; Wikimedia Commons, domeinu publikoa).' : 'Irudia giroa irudikatzeko da; kokaleku zehatza ez dago baieztatuta.');
         });
-        photo(clipping, id, 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
+        photo(clipping, id, id === 'somme' ? 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila' : 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
         add(clipping, 'b', title + ' ＋');
         $('#photo').append(clipping);
       }

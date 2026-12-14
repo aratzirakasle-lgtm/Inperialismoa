@@ -90,7 +90,7 @@ const wait = async (n) => {
     await dialog.locator('img').evaluateAll(async images=>{await Promise.all(images.map(x=>x.decode()))});
     assert.match(await dialog.innerText(),/PDF/);
     if(n===18)assert.match(await dialog.innerText(),/Ez dakit zer dugun zain hemendik aurrera/);
-    if(n===20||n===21)assert.match(await dialog.innerText(),/kokaleku zehatza ez dago baieztatuta/);
+    if(n===20||n===21)assert.match(await dialog.innerText(),/IWM Q 3990/);
     if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+size+'-source-'+n+'.png'});
     await dialog.locator('button').first().click();
   }
