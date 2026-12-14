@@ -34,7 +34,7 @@ Las preguntas de localización, identificación y recuerdo necesarias para el an
 
 7. `js/ww1-m2-pages.mjs` — 69: identificar la función directa del refugio, en contraste con obstáculos exteriores.
    - Antes: `['Babeslekua', ['Ura bideratu', 'Atseden hartzeko tokia eskaini'], 1]`
-   - Después: `['Lurrazpiko babeslekua', ['Etsaiari aurrera egiten oztopatu', 'Soldaduei babesa eskaini'], 1]`
+   - Después: `['Lurrazpiko babeslekua', ['Etsaiaren aurrerapena oztopatu', 'Soldaduei babesa eskaini'], 1]`
 
 8. `js/ww1-m2-pages.mjs` — 69: distinguir dos elementos del mismo esquema.
    - Antes: `['Drainatzea', ['Ura kanporatu', 'Berriak ekarri'], 0]`
@@ -118,7 +118,7 @@ Las preguntas de localización, identificación y recuerdo necesarias para el an
 
 28. `js/ww1-m2-pages.mjs` — 72: distinguir extensión geográfica y concentración europea.
    - Antes: `['Beste eskualdeetan', ['Gerra hedatu egin da.', 'Gerra amaitu da.'], 0]`
-   - Después: `['Beste eskualdeetan', ['Gerra hedatu egin da.', 'Gerra Europan soilik geratu da.'], 0]`
+   - Después: `['Beste eskualdeetan', ['Gerra hedatu egin da.', 'Gerra Europara mugatu da.'], 0]`
 
 29. `js/ww1-m2-pages.mjs` — 71: ambas opciones admiten pérdidas; distinguir resultados.
    - Antes: `['Higadura', ['Galera handiak, emaitza txikiak.', 'Garaipen azkarra.'], 0]`
@@ -131,3 +131,5 @@ Las preguntas de localización, identificación y recuerdo necesarias para el an
 ## Verificación
 
 Sintaxis, CSS incrustado idéntico, igualdad de contratos de E1 y E2, doce páginas del cuaderno con mismos índices y cantidades de opciones, geometría, fuentes y voz narrativa intactas, paridad de claves con SQL, validación de cada opción alternativa en el cuaderno. Falta ejecutar la regresión visual completa y la matriz individual de trazabilidad de 5.5. Los textos incrustados en las ilustraciones no se retocan. Los borradores antiguos preservan sus índices, pero una selección incorrecta antigua puede representar un distractor revisado; antes de publicar habrá que confirmar si hay borradores reales que requieran una política de actualización (esta rama no se ha desplegado).
+
+Revisión lingüística final: se afinan dos distractores («Etsaiaren aurrerapena oztopatu» y «Gerra Europara mugatu da.»); el registro anterior refleja la redacción definitiva.

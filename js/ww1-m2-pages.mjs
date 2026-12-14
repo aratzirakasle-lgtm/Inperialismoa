@@ -61,7 +61,7 @@ export const pages = [
       'Lubakiak milaka kilometrotan hedatu ziren. Defentsarako gaitasuna erasorako gaitasuna baino handiagoa zen. Bi aldeei kosta zitzaien aurrera egitea.',
     task: 'Lotu krokiseko elementuak beren eginkizunekin. Ondoren, osatu azalpena.',
     rows: [
-      ['Lurrazpiko babeslekua', ['Etsaiari aurrera egiten oztopatu', 'Soldaduei babesa eskaini'], 1],
+      ['Lurrazpiko babeslekua', ['Etsaiaren aurrerapena oztopatu', 'Soldaduei babesa eskaini'], 1],
       ['Drainatzea', ['Lubakiko ura kanporatu', 'Lurrazpian babesa eskaini'], 0],
       ['Zerk zaildu zuen aurrera egitea?', ['Eraso-gaitasun handiagoak', 'Defentsa-gaitasun handiagoak'], 1],
       ['Horren ondorioz…', ['fronteak egonkortu ziren', 'fronteak azkar mugitu ziren'], 0],
@@ -254,7 +254,7 @@ export const pages = [
     task: 'Aukeratu lau pasarteak Jeanen urte amaierako txostena osatzeko.',
     rows: [
       ['Europan', ['Fronte nagusiak egonkortu dira.', 'Fronte nagusiak azkar mugitu dira.'], 0],
-      ['Beste eskualdeetan', ['Gerra hedatu egin da.', 'Gerra Europan soilik geratu da.'], 0],
+      ['Beste eskualdeetan', ['Gerra hedatu egin da.', 'Gerra Europara mugatu da.'], 0],
       ['Higadura', ['Galera handiak, emaitza txikiak.', 'Galera handiak, frontea hautsita.'], 0],
       ['Britainiarren blokeoa', ['Britainia Handiko merkataritza oztopatu du.', 'Alemaniaren merkataritza oztopatu du.'], 1],
     ],
