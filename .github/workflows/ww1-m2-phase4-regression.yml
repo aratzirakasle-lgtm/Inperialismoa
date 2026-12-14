@@ -41,6 +41,16 @@ jobs:
         env:
           PGPASSWORD: local_fixture_only
         run: psql -h 127.0.0.1 -p 5432 -U postgres -d ww1_fixture -v ON_ERROR_STOP=1 -f tests/ww1-m2-postgres-fixture.sql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Simular 30 alumnos y dos profesores en PostgreSQL desechable
+        env:
+          PGPASSWORD: local_fixture_only
+          WW1_FIXTURE_ONLY: '1'
+        run: |
+          python3 tests/ww1-m2-classroom-concurrency.py
+          node tests/ww1-m2-classroom-model.mjs
   browser:
     name: Navegador · ${{ matrix.script }}
     runs-on: ubuntu-24.04
