@@ -1,0 +1,13 @@
+# WW1 · Misión 2 · Recuperación y conflictos (4.5)
+
+Solo rama de trabajo, sin aplicar SQL. No se modifica la estética, preguntas, imágenes ni reglas de corrección.
+
+Los snapshots pendientes (sin notas personales) se conservan en localStorage, separados por alumno, equipo y módulo. El journal conserva la revisión base y el snapshot enviado hasta confirmación. Al reabrir, se recupera la cola, incluso de módulos anteriores al actual. La captura pagehide/visibility complementa el guardado inmediato; no se depende de que una petición de red termine al cerrar. Si el almacenamiento falla, no se afirma que haya guardado duradero.
+
+Las respuestas tardías se reconcilian por revisión y contenido; si se confirma un snapshot anterior, se conserva la edición posterior y se envía con la nueva revisión. Un envío incierto se reintenta con su propia revisión y snapshot, no con la revisión de otra persona. Al volver a entrar en el cuaderno se pueden combinar elecciones de campos independientes si la revisión base es conocida, no cambió el progreso ni hay duplicidad de tarjetas. Otros conflictos permanecen explícitos.
+
+Las copias alternativas de otra pestaña de la misma cuenta se conservan separadas, se detectan al reabrir y se puede elegir la última edición real o la copia original (o más antigua si falta la original). Las restantes no se borran al confirmar una de ellas. El control de escritura del servidor sigue siendo el mecanismo definitivo contra las carreras; las operaciones de localStorage no constituyen una transacción atómica entre pestañas. Los archivos históricos de conflicto quedan preservados, sin interfaz de exploración o limpieza todavía. No se guardan credenciales ni texto libre; localStorage no es un almacén cifrado y los usuarios con acceso al mismo perfil del navegador pueden inspeccionarlo.
+
+Ante una respuesta incierta de calificación o sello, se consulta el registro oficial. No se repite automáticamente una calificación. Si no hay confirmación se mantiene el reintento manual. El sello es idempotente por equipo y misión. Un intento incorrecto reenviado manualmente puede contarse de nuevo. El cierre abrupto antes de que el padre reciba un mensaje de borrador, el borrado de datos del navegador y las restricciones del almacenamiento del dispositivo siguen siendo límites.
+
+Pruebas simuladas: cierre/reapertura, respuesta perdida con nueva edición o deshacer, módulos anteriores, fallo de almacenamiento, pestañas concurrentes, selección y recuperación de copias, captura de última edición, combinación conservadora del cuaderno y recuperación de registros oficiales. Pendiente prueba con PostgreSQL y Chromium, revisión de permisos y regresión de las 26 pantallas. No publicar ni aplicar a Supabase sin aprobación.
