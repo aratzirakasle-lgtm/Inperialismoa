@@ -185,7 +185,7 @@ const answers=[["bel","fra","rus"],["bel-res","delay","marne","stop"],["taxi","t
 const orders=[["both","rus","bel","east-first","fra"],["stop","marne","delay","bel-res"],["map","taxi","report","troops"],["1914","belg","tax","rus","mar","40"]];
 const planSlots=[[740,300,172,78],[690,590,216,86],[1100,263,210,82]];
 const realSlots=[[1381,328,232,61],[1381,415,232,61],[1381,526,232,61],[1381,613,232,61]];
-const claims=["Parisko taxiak erabili zituzten.","Errefortzuko soldaduak frontera garraiatu zituzten.","Marneko gudua Paris inguruan gertatu zen.","Frantziarrek alemaniarren aurrerapena geldiarazi zuten."];
+const claims=["1914ko Parisko taxien itxura.","Soldaduen garraioaren irudikapena.","Marneko gudua Paris inguruan gertatu zen.","Frantziarrek alemaniarren aurrerapena geldiarazi zuten."];
 const docs={
  taxi:{label:"Parisko taxiak",kind:"Irudi berreraikia",crop:[425,286,300,290],description:"Erreparatu 1914ko Pariseko taxiari. Taxiek errefortzuak garraiatu zituzten; ez zuten, berez, guduaren emaitza erabaki. Irudia 66. diapositibako argazkietan oinarritutako berreraikuntza didaktikoa da."},
  troops:{label:"Soldaduen garraioa",kind:"Irudi berreraikia",crop:[730,295,443,275],description:"Ikusi nola doazen soldaduak ibilgailuen barruan, ekipamendua aldean. Berreraikuntza didaktikoa, 66. diapositibako edukian oinarrituta."},
@@ -200,9 +200,9 @@ const PROOFS=[
  {id:"C",label:"Marneko gudua",text:"Frantziarrek alemaniarrak geldiarazi zituzten Marneko guduan."}
 ];
 const REVIEW=[
- {q:"Zergatik zen denbora funtsezkoa Alemaniaren planean?",options:["Frantziako frontea lehenbailehen itxi eta Errusiakoan indarrak biltzeko.","Belgikarekin aliantza militarra osatzeko.","Bi fronteetan gerra luzea mantentzeko."],correct:0,proof:"A"},
- {q:"Zer jarri zuen arriskuan Belgikako atzerapenak?",options:["Frantziaren aurkako gerraren beharra desagertzea.","Frantzia azkar garaitzeko aurreikusitako epea betetzea.","Errusia gerran ez sartzea ziurtatzea."],correct:1,proof:"B"},
- {q:"Zein ondorio atera daiteke Marneko gudutik?",options:["Alemaniak 1914an gerra osoa galdu zuela.","Alemaniak aurreikusitako helburu guztiak bete zituela.","Frantzia azkar garaitzeko plana ez zela aurreikusi bezala bete."],correct:2,proof:"C"}
+ {q:"Zergatik zen denbora funtsezkoa Alemaniaren planean?",options:["Frantziako frontea lehenbailehen itxi eta Errusiakoan indarrak biltzeko.","Errusiako frontea lehenbailehen itxi eta Frantziakoan indarrak biltzeko.","Bi fronteetan aldi berean indarrak banatuta mantentzeko."],correct:0,proof:"A"},
+ {q:"Zer jarri zuen arriskuan Belgikako atzerapenak?",options:["Errusia Frantzia baino lehen garaitzeko epea betetzea.","Frantzia azkar garaitzeko aurreikusitako epea betetzea.","Bi fronteetako gerra luzerako prestaketak amaitzea."],correct:1,proof:"B"},
+ {q:"Zein ondorio atera daiteke Marneko gudutik?",options:["Mugimendu-gerrak ekialdeko frontean soilik huts egin zuela.","Belgikako atzerapena gorabehera, Alemaniak Frantzia epe barruan garaitu zuela.","Frantzia azkar garaitzeko plana ez zela aurreikusi bezala bete."],correct:2,proof:"C"}
 ];
 const blankState=()=>({step:0,a:answers.map(a=>a.map(()=>null)),passed:[false,false,false,false],causalPassed:false,review:REVIEW.map(()=>[null,null])});
 function reviewCorrect(v){return REVIEW.every((q,i)=>v[i]?.[0]===q.correct&&v[i]?.[1]===q.proof)}

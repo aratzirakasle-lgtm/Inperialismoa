@@ -61,10 +61,10 @@ export const pages = [
       'Lubakiak milaka kilometrotan hedatu ziren. Defentsarako gaitasuna erasorako gaitasuna baino handiagoa zen. Bi aldeei kosta zitzaien aurrera egitea.',
     task: 'Lotu krokiseko elementuak beren eginkizunekin. Ondoren, osatu azalpena.',
     rows: [
-      ['Babeslekua', ['Ura bideratu', 'Atseden hartzeko tokia eskaini'], 1],
-      ['Drainatzea', ['Ura kanporatu', 'Berriak ekarri'], 0],
-      ['Defentsa sendoagoa zenez…', ['mugimendua azkartu zen', 'aurrera egitea zaildu zen'], 1],
-      ['Horren ondorioz…', ['fronteak egonkortu ziren', 'gerra amaitu zen'], 0],
+      ['Lurrazpiko babeslekua', ['Etsaiari aurrera egiten oztopatu', 'Soldaduei babesa eskaini'], 1],
+      ['Drainatzea', ['Lubakiko ura kanporatu', 'Lurrazpian babesa eskaini'], 0],
+      ['Zerk zaildu zuen aurrera egitea?', ['Eraso-gaitasun handiagoak', 'Defentsa-gaitasun handiagoak'], 1],
+      ['Horren ondorioz…', ['fronteak egonkortu ziren', 'fronteak azkar mugitu ziren'], 0],
     ],
   },
   {
@@ -81,7 +81,7 @@ export const pages = [
       ['Belgikako aurrerapena', ['A · Mugimendua', 'B · Posizioak'], 0],
       ['Lerro egonkorrak', ['A · Mugimendua', 'B · Posizioak'], 1],
       ['Marneko geldialdia', ['A · Mugimendua', 'B · Posizioak'], 0],
-      ['Bi txostenen artean…', ['frontea desagertu zen', 'mugimendu-gerratik posizio-gerrara igaro ziren'], 1],
+      ['Bi txostenen artean…', ['posizio-gerratik mugimendu-gerrara igaro ziren', 'mugimendu-gerratik posizio-gerrara igaro ziren'], 1],
     ],
   },
   {
@@ -110,12 +110,12 @@ export const pages = [
     voice: 'Gaur gutuna hirutan hasi dut. Nekeak ez dit lerro bat zuzen idazten uzten.',
     source:
       'Jeanen ohar asmatuak: «Lo gutxi egin dut. Oinetakoak lokatzetan hondoratzen zaizkit. Geldirik nagoenean hotzak dardarka jartzen nau. Gutunik gabe, etxekoen falta sumatzen dut. Zaratek urduri jartzen naute.»',
-    task: 'Lotu esperientziak ondorioekin. Bereizi Jeanen oharra eta soldadu guztiei buruzko baieztapena.',
+    task: 'Jeanen oharren arabera, lotu esperientziak ondorioekin. Bereizi haren bizipena eta soldadu guztiei buruzko baieztapena.',
     rows: [
-      ['Hotza eta lokatza', ['Lo lasaia', 'Dardara eta ibiltzeko zailtasuna'], 1],
-      ['Lo gutxi', ['Indar gehiago', 'Nekea'], 1],
-      ['Bakardadea eta beldurra', ['Herrimina eta urduritasuna', 'Lasaitasuna'], 0],
-      ['Zer ondoriozta dezakegu?', ['Denek gauza bera sentitu zuten.', 'Jeanek egoera gogorra bizi du.'], 1],
+      ['Hotza eta lokatza', ['Herrimina eta urduritasuna', 'Dardara eta ibiltzeko zailtasuna'], 1],
+      ['Lo gutxi', ['Herrimina', 'Nekea'], 1],
+      ['Bakardadea eta beldurra', ['Herrimina eta urduritasuna', 'Dardara eta ibiltzeko zailtasuna'], 0],
+      ['Zer ondoriozta dezakegu oharretatik?', ['Soldadu guztiek bizipen berdinak izan zituzten.', 'Jeanen bizipenek baldintza gogorrak erakusten dituzte.'], 1],
     ],
   },
   {
@@ -129,10 +129,10 @@ export const pages = [
       '1915–1916ko gutuna fikzioa da. Erich Maria Remarqueren «Berririk ez mendebaldeko frontean» gerraosteko eleberria da (1928an atalka argitaratua, 1929an liburu gisa). Ez zen Jeanen motxilan egon.',
     task: 'Osatu gutuna Jeanen ahotsez. Azken lerroan, artxiboko oharra hautatu.',
     rows: [
-      ['Denbora', ['Egun bakarra daramat hemen.', 'Hilabeteak daramatzat lubakian.'], 1],
-      ['Egunero', ['Lo gutxi egiten dut eta nekatuta nago.', 'Atseden ugari hartzen dut beti.'], 0],
-      ['Agurra', ['Bihar amaituko da gerra, ziur.', 'Ez dakit noiz itzuliko naizen. Zuen Jean.'], 1],
-      ['Remarque · 1928', ['Gerraosteko eleberria', '1915eko gutun hau'], 0],
+      ['Denbora', ['Egun batzuk daramatzat lubakian.', 'Hilabeteak daramatzat lubakian.'], 1],
+      ['Egunero', ['Lo gutxi egiten dut eta nekatuta nago.', 'Lo nahikoa egiten dut, baina nekatuta nago.'], 0],
+      ['Agurra', ['Laster itzuliko naizela ziur nago. Zuen Jean.', 'Ez dakit noiz itzuliko naizen. Zuen Jean.'], 1],
+      ['Remarque · 1928', ['Gerraosteko eleberria', 'Gerra garaiko lekukotasuna'], 0],
     ],
   },
   {
@@ -171,8 +171,8 @@ export const pages = [
     rows: [
       ['Mendebaldeko fronteko gudurik luzeena', ['Somme', 'Verdun'], 1],
       ['PDFaren arabera, gudurik odoltsuena', ['Somme', 'Verdun'], 0],
-      ['Lurraldean lortutakoa', ['Aurrerapen handia', 'Emaitza eskasa'], 1],
-      ['Pertsonengan izandako eragina', ['Galera larriak', 'Galera txikiak'], 0],
+      ['Lurraldean lortutakoa', ['Frontea haustea', 'Emaitza eskasa'], 1],
+      ['Pertsonengan izandako eragina', ['Galera larriak', 'Galera mugatuak'], 0],
     ],
   },
   {
@@ -184,12 +184,12 @@ export const pages = [
       'Zenbat orri beharko ditut urte hau kontatzeko? Hiru esaldi gorde nahi ditut, albisteek diotena ahaztu ez dadin.',
     source:
       'A · Helburua. Mendebaldeko lerroa hausteko bi saiakera.\nB · Balantzea. Emaitza eskasak.\nC · Giza kostua. Milaka hildako.',
-    task: 'Antolatu hiru zatiak iturrien arabera, higadura azaltzeko.',
+    task: 'Lotu guduen asmoa, benetako emaitza eta giza kostua, higadura azaltzeko.',
     bank: [
-      'C · Milaka lagun hil ziren.',
-      'B · Gutxi lortu zuten.',
-      'A · Frontea hautsi nahi zuten.',
-      'B · Frontea erabat hautsi zuten.',
+      'Milaka lagun hil ziren.',
+      'Gutxi lortu zuten.',
+      'Frontea hautsi nahi zuten.',
+      'Frontea erabat hautsi zuten.',
     ],
     rows: [
       ['Asmoa', 2],
@@ -234,10 +234,10 @@ export const pages = [
     rows: [
       ['Jutlandia', ['Ipar itsasoa', 'Mediterraneoa'], 0],
       ['Blokeoa ezarri zuen ontzidia', ['Britainiarra', 'Alemaniarra'], 0],
-      ['Blokeoaren eragina Alemanian', ['Merkataritza handitu', 'Hornikuntza zaildu'], 1],
+      ['Blokeoaren eragina Alemanian', ['Hornikuntza erraztu', 'Hornikuntza zaildu'], 1],
       [
-        'Itsaspeko gerra eta itsas blokeoa',
-        ['Blokeoa merkataritza eteteko neurria da.', 'Blokeo oro itsaspeko gerra da.'],
+        'Britainiarren blokeoaren helburua',
+        ['Alemaniaren merkataritza oztopatzea.', 'Otomandar Inperioa isolatzea.'],
         0,
       ],
     ],
@@ -253,10 +253,10 @@ export const pages = [
       '68 · Fronte nagusiak egonkortu ziren.\n71 · Verdunen eta Sommen emaitzak eskasak izan ziren, galerak handiak.\n72 · Borrokak beste eremu batzuetara zabaldu ziren.\n73 · Blokeoak hornikuntza eragotzi nahi zuen.',
     task: 'Aukeratu lau pasarteak Jeanen urte amaierako txostena osatzeko.',
     rows: [
-      ['Europan', ['Fronte nagusiak egonkortu dira.', 'Fronte nagusiak itxi dira.'], 0],
-      ['Beste eskualdeetan', ['Gerra hedatu egin da.', 'Gerra amaitu da.'], 0],
-      ['Higadura', ['Galera handiak, emaitza txikiak.', 'Garaipen azkarra.'], 0],
-      ['Itsasoan', ['Hornikuntza bermatuta dago.', 'Blokeoak merkataritza oztopatu du.'], 1],
+      ['Europan', ['Fronte nagusiak egonkortu dira.', 'Fronte nagusiak azkar mugitu dira.'], 0],
+      ['Beste eskualdeetan', ['Gerra hedatu egin da.', 'Gerra Europan soilik geratu da.'], 0],
+      ['Higadura', ['Galera handiak, emaitza txikiak.', 'Galera handiak, frontea hautsita.'], 0],
+      ['Britainiarren blokeoa', ['Britainia Handiko merkataritza oztopatu du.', 'Alemaniaren merkataritza oztopatu du.'], 1],
     ],
   },
 ];

@@ -8,9 +8,9 @@ export const EVENTS=[
 ];
 export const ORDER=EVENTS.map(e=>e.id);
 export const REPORTS=[
- 'Garaipenak / porrotak / tropak mendebaldetik atera behar izan zituen / Frantziak arnasaldi bat izan zuen.',
+ 'Ofentsiba / porrotak / tropak mendebaldera bidali behar izan zituen / horrek Frantziari presio handiagoa eragin zion.',
  'Ofentsiba / porrotak / tropak ekialdera bidali behar izan zituen / horrek Frantziari lagundu zion.',
- 'Ofentsiba / garaipenak / bi fronteak itxi zituen / Frantzia isolatuta geratu zen.'
+ 'Ofentsiba / garaipenak / tropak ekialdera bidali behar izan zituen / horrek Frantziari lagundu zion.'
 ];
 export const REPORT_ANSWER=1;
 export const DIARY='Orain badakit: bi fronte, gerra bakarra. Errusiak Alemaniari eraso egin zion, baina Tannenbergen eta Masuriako lakuetan porrot egin zuen. Alemaniak tropak ekialdera bidali behar izan zituen, eta horrek mendebaldeko fronteko presioa arintzen lagundu zuen. Urruneko gertaeren eragina ere nabari dugu hemen, lubakietan.';
