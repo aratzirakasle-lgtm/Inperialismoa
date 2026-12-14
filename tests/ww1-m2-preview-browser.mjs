@@ -1,0 +1,62 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, args: ['--no-sandbox'] });
+const base = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:8765/';
+const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+page.setDefaultTimeout(10000);
+const errors = [];
+page.on('pageerror', (err) => {
+  errors.push(err.message);
+  console.error(err.message);
+});
+const frame = page.frameLocator('iframe'),
+  menu = page.locator('select').nth(1);
+const wait = async (n) => {
+  await page.locator('output', { hasText: new RegExp('^' + n + ' / 26$') }).waitFor();
+  if (n <= 6) {
+    await frame.locator('[data-ready="true"]').waitFor();
+    await frame
+      .locator(
+        [
+          '[data-key="sbel"]',
+          '[data-key="sdelay"]',
+          '.review-select',
+          '.evidence',
+          '.wordbank',
+          '.reflection',
+        ][n - 1],
+      )
+      .first()
+      .waitFor();
+  } else if (n <= 12) await frame.locator('#reference-canvas[data-page="' + (n - 7) + '"]').waitFor();
+  else await frame.locator('body[data-page="' + Math.min(n - 13, 12) + '"] h1').waitFor();
+  if (n === 26) await frame.locator('dialog[open] article').nth(3).waitFor();
+  console.log(n, await menu.inputValue());
+};
+try {
+  await page.goto(base + 'aurrebista.html');
+  for (let n = 1; n <= 26; n++) {
+    if (n > 1) await page.click('[aria-label="Hurrengo pantaila"]');
+    await wait(n);
+    if (process.env.SHOTS && [1, 3, 7, 9, 13, 26].includes(n))
+      await page.screenshot({ path: process.env.SHOTS + '/nav' + n + '.jpg' });
+  }
+  await page.reload();
+  await wait(26);
+  await page.click('[aria-label="Aurreko pantaila"]');
+  await wait(25);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const g of [1, 4, 0, 3, 5, 2]) {
+    await page.locator('select').first().selectOption(String(g));
+    await wait([1, 7, 13, 16, 19, 22][g]);
+  }
+  await menu.selectOption('14');
+  await wait(15);
+  assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  assert.equal(await page.evaluate(() => sessionStorage.length), 0);
+  assert.deepEqual(errors, []);
+  console.log('Free preview OK');
+} finally {
+  await browser.close();
+}

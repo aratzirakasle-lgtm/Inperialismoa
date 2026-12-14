@@ -208,6 +208,22 @@ const REVIEW=[
 ];
 const blankState=()=>({step:0,a:answers.map(a=>a.map(()=>null)),passed:[false,false,false,false],causalPassed:false,review:REVIEW.map(()=>[null,null])});
 function reviewCorrect(v){return REVIEW.every((q,i)=>v[i]?.[0]===q.correct&&v[i]?.[1]===q.proof)}
+let browsing=false;
+function previewPosition(){
+ if(!browsing)return;
+ const page=step===0?0:step===1?(st.causalPassed?2:1):step===2?3:st.passed[3]?5:4;
+ parent.postMessage({type:"ww1-m2-position",page},location.origin);
+}
+window.addEventListener("message",e=>{
+ if(!browsing||e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-preview")return;
+ const i=e.data.page;
+ if(!Number.isInteger(i)||i<0||i>5)return;
+ if($("doc").open)$("doc").close();
+ st=blankState();
+ st.causalPassed=i===2;
+ if(i===5){st.a[3]=[...answers[3]];st.passed[3]=true}
+ show([0,1,1,2,3,3][i]);
+});
 let st=blankState(),step=0,selected=null,feedback=null,loaded=false,key=null,version=0,initialized=false,modalTrigger=null;
 const byId=id=>sets[step].find(c=>c.id===id);
 const correct=(i,a)=>answers[i].every((v,j)=>a[j]===v);
@@ -309,11 +325,11 @@ function drawDiary(){
  else{const bank=add("section","wordbank",[1195,492,355,276]);bank.append(el("h3","","Osatu egunkaria"),el("p","","Hautatu hitzak eta kokatu hutsuneetan. Bi aukera soberan daude."));const g=el("div","words");bank.append(g);orders[3].forEach(id=>source(id,null,g));verifyButton([1207,797,340,65])}
 }
 function verify(){if(!loaded||st.passed[step])return;if(step===1&&st.causalPassed){verifyReview();return}const a=st.a[step];if(a.some(x=>!x)){feedback={text:"Osatu hutsune guztiak egiaztatu aurretik."};render("verify");return}const results=a.map((v,j)=>v===answers[step][j]),n=results.filter(Boolean).length;if(step===1&&n===a.length){st.causalPassed=true;selected=null;feedback=null;save();render("review-0-0");return}st.passed[step]=n===a.length;feedback={text:st.passed[step]?["✓ Plana zuzen osatu duzu.","✓ Schlieffen planak porrot egin zuela ulertu duzu.","✓ Dokumentu guztiak zuzen lotu dituzu.","✓ Zorionak! Lehen ariketa gainditu duzu."][step]:"Berrikusi erantzun guztiak eta saiatu berriro."};selected=null;save();if(step===3&&st.passed[3])send("complete");render();if(st.passed[step]&&step<3)next.focus({preventScroll:true})}
-function render(k){layer.replaceChildren();if(!loaded)return;step<2?drawPlan():step===2?drawMarne():drawDiary();const count=st.a[step].filter(Boolean).length;status.textContent=feedback?.text||(step===1&&st.causalPassed&&!st.passed[1]?"Jeanen txostena · "+st.review.flat().filter(x=>x!==null).length+"/6 erantzun · Lotu ondorioak eta frogak.":null)||(st.passed[step]?"✓ Atala gaindituta.":selected?byId(selected).label+" · Hautatu hutsunea.":count+"/"+answers[step].length+" erantzun · "+(step===2?"Ireki eta lotu dokumentuak.":"Hautatu edo arrastatu kartela."));status.classList.toggle("success",st.passed[step]);next.hidden=!st.passed[step];next.textContent=["Benetan gertatutakoa →","Marnerako bidean →","Jeanen egunkaria →","2.2 Bi fronte, gerra bakarra →"][step];$("back").textContent=step===0?"← Operazio gelara":"← Aurreko atala";$("reset").disabled=false;focus(k)}
-function show(i){if(i<0||i>3||i>0&&!st.passed[i-1])return;step=i;st.step=i;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.screen=String(screens[i]+1);$("subtitle").textContent=titles[i];stage.setAttribute("aria-label","1. ariketa · "+titles[i]);$("loading").hidden=false;$("loading").textContent="Irudia kargatzen…";next.hidden=true;$("reset").disabled=true;status.textContent="Irudia kargatzen…";save();const v=++version;art.onload=()=>{if(v!==version||loaded)return;loaded=true;stage.dataset.ready="true";$("loading").hidden=true;render()};art.onerror=()=>{if(v!==version)return;$("loading").textContent="Irudia ezin izan da kargatu.";status.textContent="Berrikusi assets karpeta."};art.src=A[screens[i]];if(art.complete&&art.naturalWidth)art.onload()}
+function render(k){previewPosition();layer.replaceChildren();if(!loaded)return;step<2?drawPlan():step===2?drawMarne():drawDiary();const count=st.a[step].filter(Boolean).length;status.textContent=feedback?.text||(step===1&&st.causalPassed&&!st.passed[1]?"Jeanen txostena · "+st.review.flat().filter(x=>x!==null).length+"/6 erantzun · Lotu ondorioak eta frogak.":null)||(st.passed[step]?"✓ Atala gaindituta.":selected?byId(selected).label+" · Hautatu hutsunea.":count+"/"+answers[step].length+" erantzun · "+(step===2?"Ireki eta lotu dokumentuak.":"Hautatu edo arrastatu kartela."));status.classList.toggle("success",st.passed[step]);next.hidden=!st.passed[step];next.textContent=["Benetan gertatutakoa →","Marnerako bidean →","Jeanen egunkaria →","2.2 Bi fronte, gerra bakarra →"][step];$("back").textContent=step===0?"← Operazio gelara":"← Aurreko atala";$("reset").disabled=false;focus(k)}
+function show(i){if(i<0||i>3||!browsing&&i>0&&!st.passed[i-1])return;step=i;st.step=i;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.screen=String(screens[i]+1);$("subtitle").textContent=titles[i];stage.setAttribute("aria-label","1. ariketa · "+titles[i]);$("loading").hidden=false;$("loading").textContent="Irudia kargatzen…";next.hidden=true;$("reset").disabled=true;status.textContent="Irudia kargatzen…";save();const v=++version;art.onload=()=>{if(v!==version||loaded)return;loaded=true;stage.dataset.ready="true";$("loading").hidden=true;render()};art.onerror=()=>{if(v!==version)return;$("loading").textContent="Irudia ezin izan da kargatu.";status.textContent="Berrikusi assets karpeta."};art.src=A[screens[i]];if(art.complete&&art.naturalWidth)art.onload()}
 $("back").addEventListener("click",()=>step===0?send("exit"):show(step-1));$("exit").addEventListener("click",()=>send("exit"));next.addEventListener("click",()=>{if(st.passed[step]){if(step<3)show(step+1);else send("next")}});
 $("reset").addEventListener("click",()=>{if((st.passed[step]||step===1&&st.causalPassed)&&!confirm("Atal hau eta hurrengoak berriro hasi nahi dituzu?"))return;for(let i=step;i<4;i++){st.a[i]=answers[i].map(()=>null);st.passed[i]=false}if(step<=1){st.causalPassed=false;st.review=REVIEW.map(()=>[null,null])}selected=null;feedback=null;save();render()});
 $("close-doc").addEventListener("click",()=>$("doc").close());$("doc").addEventListener("close",()=>modalTrigger?.focus());stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
-window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-e1-init"||initialized)return;initialized=true;if(!e.data.preview&&typeof e.data.scope==="string"&&e.data.scope){key="inperialismoa:ww1:m2:e1:v2:"+e.data.scope;restore()}show(st.step);if(st.passed.every(Boolean))send("next")});
+window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-e1-init"||initialized)return;initialized=true;browsing=e.data.preview===true;if(!e.data.preview&&typeof e.data.scope==="string"&&e.data.scope){key="inperialismoa:ww1:m2:e1:v2:"+e.data.scope;restore()}show(st.step);if(st.passed.every(Boolean))send("next")});
 if(parent===window){key="inperialismoa:ww1:m2:e1:standalone:v2";restore()}show(st.step);
 </script></body></html>

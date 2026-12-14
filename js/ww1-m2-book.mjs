@@ -102,7 +102,8 @@ function diary() {
     'p',
     'Marnen gelditu da aurrerapena. Ekialdean Errusiak galdu arren, Alemaniak hara bidali ditu tropak. Hemen ere sumatu dugu aldaketa.',
   );
-  for (let j = 0; j < Math.floor(done / 3); j++) {
+  const journal = preview ? pages.map((p) => p.rows.map((r) => r.at(-1))) : answers;
+  for (let j = 0; j < (preview ? chapters.length : Math.floor(done / 3)); j++) {
     const entry = add(body, 'article', ''),
       [, year, item, line] = chapters[j];
     add(entry, 'b', year + ' · ' + item);
@@ -114,7 +115,7 @@ function diary() {
         entry,
         'p',
         'Ama maitea, ' +
-          answers[5]
+          journal[5]
             .slice(0, 3)
             .map((v, i) => choices(pages[5], i)[v])
             .join(' '),
@@ -123,7 +124,7 @@ function diary() {
       photo(entry, 'verdun', 'Verdun');
       photo(entry, 'somme', 'Somme');
     }
-    if (j === 3) add(entry, 'p', answers[11].map((v, i) => choices(pages[11], i)[v]).join(' '));
+    if (j === 3) add(entry, 'p', journal[11].map((v, i) => choices(pages[11], i)[v]).join(' '));
   }
 }
 function select(i, v) {
@@ -227,6 +228,7 @@ function draw() {
   if (focus) document.querySelector('[data-focus="' + focus + '"]')?.focus({ preventScroll: true });
 }
 function show(j) {
+  if (preview) parent.postMessage({ type: 'ww1-m2-position', page: j }, location.origin);
   index = j;
   token = zone = null;
   const end = j === pages.length,
@@ -345,7 +347,10 @@ $('#next').onclick = () => {
     draw();
   }
 };
-$('#back').onclick = () => (index ? show(index - 1) : send('back'));
+$('#back').onclick = () => {
+  if (preview && index) done = index - 1;
+  return index ? show(index - 1) : send('back');
+};
 $('#reset').onclick = () => {
   if (index < done && !confirm('Atal hau eta hurrengoak berriro hasi nahi dituzu?')) return;
   done = index;
@@ -361,12 +366,27 @@ $('textarea').oninput = (e) => {
 };
 $('#sources').onclick = sources;
 $('#book').onclick = diary;
+$('dialog').addEventListener('close', () => {
+  if (preview && !$('dialog').open)
+    parent.postMessage({ type: 'ww1-m2-position', page: index }, location.origin);
+});
 $('#exit').onclick = () => send('exit');
 if (!embedded) init('standalone', false);
 else
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== parent) return;
     if (e.data?.type === 'ww1-m2-book-init') init(e.data.scope, e.data.preview);
+    if (preview && e.data?.type === 'ww1-m2-preview') {
+      const j = e.data.page;
+      if (!Number.isInteger(j) || j < 0 || j > pages.length + 1) return;
+      if ($('dialog').open) $('dialog').close();
+      done = Math.min(pages.length, j);
+      show(done);
+      if (j > pages.length) {
+        diary();
+        parent.postMessage({ type: 'ww1-m2-position', page: j }, location.origin);
+      }
+    }
     if (e.data?.type === 'ww1-m2-result' && index === pages.length) {
       confirmed = e.data.ok === true;
       $('#next').disabled = false;

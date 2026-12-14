@@ -39,7 +39,17 @@ function drawReport(){scene.append(paper('Jeanen partea','3. fasea','Idatzi Jean
 }
 function drawComplete(){const e=node('section','paper');const h=node('h2','banner','✓ Ariketa osatuta!');h.id='scene-title';e.append(h,node('p','','Ongi egina, Jean.'),node('p','','Orain argiago dut: Ekialdean gertatutakoak eragina izan zuen Mendebaldeko frontean. Gerra ez da leku bakarreko gatazka bat, baizik eta fronte askoren arteko sare bat.'));scene.append(e)}
 function drawDiary(){const b=node('section','book'),left=node('div','paper'),right=node('div','paper letter');const h=node('h2','','Egunkaria (2.2)');h.id='scene-title';left.append(h,node('div','book-illustration'));right.append(node('h2','','1914ko iraila, estazioan'),node('p','',DIARY));b.append(left,right);scene.append(b)}
-function show(page){s.page=page;selected=null;feedback='';checked=false;save();render()}
+let browsing=false;
+window.addEventListener('message',e=>{
+ if(!browsing||e.source!==parent||e.origin!==location.origin||e.data?.type!=='ww1-m2-preview')return;
+ const page=e.data.page;
+ if(!Number.isInteger(page)||page<0||page>=pages.length)return;
+ $('help-dialog').close();
+ show(page);
+});
+function show(page){s.page=page;
+ if(browsing)parent.postMessage({type:'ww1-m2-position',page},location.origin);
+selected=null;feedback='';checked=false;save();render()}
 function render(id){scene.replaceChildren();scene.className=pages[s.page];[drawIntro,drawMap,drawEvents,drawReport,drawComplete,drawDiary][s.page]();
  const dots=$('progress');dots.replaceChildren();s.passed.forEach((passed,i)=>{const d=node('span','dot'+(passed?' done':s.page===i+1?' active':''),passed?'✓':String(i+1));d.setAttribute('aria-label',(i+1)+'. fasea'+(passed?' gaindituta':''));dots.append(d)});
  $('diary').disabled=!s.passed.every(Boolean);$('reset').hidden=s.page===0||s.page>=4;next.hidden=false;next.textContent=s.page===0?'Hasi ariketa →':s.page===4?'Jarraitu →':s.page===5?'2.3 Lubakien labirintoa →':s.passed[s.page-1]?'Hurrengoa →':'Egiaztatu';$('back').textContent=s.page===0?'← 1. ariketa':'← Atzera';
@@ -53,7 +63,7 @@ next.addEventListener('click',()=>{const p=s.page;if(p===0||p===4){show(p+1);ret
 });
 $('back').addEventListener('click',()=>s.page===0?send('back'):show(s.page-1));$('exit').addEventListener('click',()=>send('exit'));$('diary').addEventListener('click',()=>{if(s.passed.every(Boolean))show(5)});$('help').addEventListener('click',()=>$('help-dialog').showModal());
 $('reset').addEventListener('click',()=>{const p=s.page;if(p<1||p>3)return;const f=fresh();if(p===1)s.map=f.map;if(p<=2){s.order=f.order;s.links=f.links}if(p<=3)s.report=null;for(let i=p-1;i<3;i++)s.passed[i]=false;show(p)});
-window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='ww1-m2-e2-init'||initialized)return;initialized=true;if(!e.data.preview&&typeof e.data.scope==='string'&&e.data.scope){key='inperialismoa:ww1:m2:e2:v1:'+e.data.scope;load()}render();if(s.page===5&&s.passed.every(Boolean))send('next')});
+window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='ww1-m2-e2-init'||initialized)return;initialized=true;browsing=e.data.preview===true;if(!e.data.preview&&typeof e.data.scope==='string'&&e.data.scope){key='inperialismoa:ww1:m2:e2:v1:'+e.data.scope;load()}render();if(s.page===5&&s.passed.every(Boolean))send('next')});
 load();render();
 
 // Both visual presentations use the same validated state, controls and session.

@@ -153,6 +153,12 @@ function artwork(name){
  return '<picture><img src="'+asset(WAR_ART)+'" alt="Lehen Mundu Gerrako operazio gela, lau misio eta ohoreak" draggable="false"></picture>'+WAR_HOTSPOTS;
 }
 function openMission2(){
+ if(handlers.warPreview){
+  import("./ww1-m2-preview.mjs").then(({openPreview})=>{
+   if(handlers.warPreview&&active==="war")openPreview(host,()=>{});
+  });
+  return;
+ }
  if(host.querySelector(".ww1-m2-frame"))return;
  const trigger=document.activeElement,older=[...host.children].map(node=>({node,inert:node.inert}));
  older.forEach(({node})=>{node.inert=true});

@@ -1,6 +1,6 @@
 // The six complete reference plates uploaded by the teacher are the only
 // visible student route. Coordinates are measured in each original PNG.
-import {artwork as game} from './ww1-m2-e2.mjs?v=4';
+import {artwork as game} from './ww1-m2-e2.mjs?v=5';
 import {EVENTS,REPORTS,DIARY} from './ww1-m2-e2-logic.mjs';
 const $=id=>document.getElementById(id);
 const view=$('reference-view'),canvas=$('reference-canvas'),ctx=canvas.getContext('2d'),layer=$('artwork-controls'),figure=canvas.parentElement;
