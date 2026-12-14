@@ -11,7 +11,9 @@ let key,
   index = 0,
   token = null,
   zone = null,
-  confirmed = false;
+  confirmed = false,
+  shared = false,
+  syncText = '';
 const send = (action) => {
   if (embedded) parent.postMessage({ type: 'ww1-m2-book', action, answers }, location.origin);
   else location.assign(action === 'back' ? 'bi-fronte-gerra-bakarra.html' : 'index.html');
@@ -20,25 +22,28 @@ function save() {
   if (!key) return;
   try {
     sessionStorage.setItem(key, JSON.stringify({ answers, done }));
-    $('#storage').textContent = 'Saio honetan gordeta';
+    $('#storage').textContent = shared ? (syncText || 'Taldearen lana gordetzen…') : 'Saio honetan gordeta';
   } catch {
     $('#storage').textContent = 'Ezin izan da gailuan gorde';
   }
+  if (shared) parent.postMessage({type:'ww1-m2-book',action:'draft',state:{answers,done}},location.origin);
 }
-function init(scope, teacher) {
+function init(scope, teacher, draft, sync, message) {
   preview = teacher;
+  shared = !preview && embedded && sync === true;
+  syncText = shared && typeof message === 'string' ? message : '';
+  answers = fresh(); done = 0;
   key = !preview && scope ? 'inperialismoa:ww1:m2:book:v1:' + scope : null;
   $('#storage').textContent = preview ? 'Irakaslearen aurrebista' : 'Gorde gabe';
   if (key) {
     try {
-      const draft = JSON.parse(sessionStorage.getItem(key));
+      draft = draft ?? JSON.parse(sessionStorage.getItem(key));
       for (const [j, p] of pages.entries()) {
         answers[j] = p.rows.map((r, i) => {
           const v = draft?.answers?.[j]?.[i];
           return Number.isInteger(v) && choices(p, i)[v] !== undefined ? v : null;
         });
-        if (!Number.isInteger(draft?.done) || j >= draft.done || !valid(p, answers[j])) break;
-        done++;
+        if (j === done && Number.isInteger(draft?.done) && j < draft.done && valid(p, answers[j])) done++;
       }
       $('textarea').value = sessionStorage.getItem(key + ':note') || '';
     } catch {}
@@ -561,7 +566,8 @@ if (!embedded) init('standalone', false);
 else
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== parent) return;
-    if (e.data?.type === 'ww1-m2-book-init') init(e.data.scope, e.data.preview);
+    if (e.data?.type === 'ww1-m2-book-init') init(e.data.scope,e.data.preview,e.data.draft,e.data.sync,e.data.message);
+    if (shared && e.data?.type === 'ww1-m2-sync-status') {syncText=typeof e.data.message==='string'?e.data.message:'';$('#storage').textContent=syncText;}
     if (preview && e.data?.type === 'ww1-m2-preview') {
       const j = e.data.page;
       if (!Number.isInteger(j) || j < 0 || j > pages.length + 1) return;

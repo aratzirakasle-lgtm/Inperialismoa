@@ -1,5 +1,5 @@
 // The teacher’s six reference plates supply the original registered artwork.
-import {artwork as game} from './ww1-m2-e2.mjs?v=5';
+import {artwork as game} from './ww1-m2-e2.mjs?v=sync43';
 import {EVENTS,REPORTS,DIARY} from './ww1-m2-e2-logic.mjs';
 const $=id=>document.getElementById(id);
 const view=$('reference-view'),canvas=$('reference-canvas'),ctx=canvas.getContext('2d'),layer=$('artwork-controls'),figure=canvas.parentElement;
@@ -219,6 +219,7 @@ function render(){
  $('reference-back').textContent=idx?'← Atzera':'← 1. ariketa';
  $('reference-reset').hidden=idx===0||idx>=4||s.passed[idx-1];
  $('reference-status').textContent=game.feedback||(idx>=4?'✓ Ariketa gaindituta.':idx>0&&s.passed[idx-1]?'✓ Fasea gaindituta.':idx===2?'Hautatu edo arrastatu gertaera, eta lotu ondorioarekin. ↑ ↓: ordenatu.':idx===1?'Hautatu kartela eta kokatu mapan.':idx===3?'Hautatu aukera bat eta egiaztatu partea.':'');
+ if(game.syncText)$('reference-status').textContent+=' · '+game.syncText;
  layer.replaceChildren();
  images[idx].then(img=>{
   if(current!==revision||view.hidden)return;

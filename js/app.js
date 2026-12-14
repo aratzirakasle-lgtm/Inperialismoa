@@ -1,5 +1,6 @@
 import {collectMission1} from "./ww1-m1-storage.mjs?v=1";
-import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=m2-cartelas1";
+import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=m2-sync43";
+import {createWarMission2DraftStore} from "./ww1-m2-draft-store.mjs";
 import {readWarMissionCompletions} from "./ww1-soldier-progress.mjs?v=2";
 import {mission4Route,readMission4Completions} from './m4-access.mjs';
 import {mountMission4Header} from './m4-mission-header.mjs?v=33';
@@ -79,7 +80,7 @@ function rememberWorld(value){worldChoice=value;try{if(user?.id)sessionStorage.s
 function restoreWorld(freshLogin,hash){if(freshLogin)return "selector";if(hash==="#mission1gallery"||hash==="#mission2"||hash==="#mission4")return "museum";try{const saved=sessionStorage.getItem("inperialismoa:world:"+user.id);return ["selector","museum","war"].includes(saved)?saved:"selector"}catch{return "selector"}}
 function selectWorld(value){if(!user||accountIsTeacher()&&!teacherPreview)return;if(accountIsTeacher())teacherWorldChoice=value;else rememberWorld(value);currentMission=0;galleryQuestionsOpen=false;responses={};checkFeedback=null;render();window.scrollTo(0,0)}
 function switchScreen(logged){if(!logged){worldChoice="selector";teacherWorldChoice="museum";hideWorldScreen();if($('#expedition-live'))closeModal();walletContext(null);stopClassAccess();if($('#m1-class-modal-board')){closeModal();$('#modal-body').textContent='';}issuedClassCredentials=[];classStudentRoster=[];unmountClassroomProgressPanel();$("#view")?.__galleryCleanup?.();teacherPreview=false;teacherPreviewTeamId=null}$("#loading").hidden=true;$("#login-screen").hidden=logged;$("#app-shell").hidden=!logged;$("#demo-banner").hidden=!demo;$("#demo-access").hidden=!demo;$("#mode-badge").hidden=!demo;if(logged)render()}
-function render(){if(!user)return;const visibleWorld=accountIsTeacher()?(teacherPreview?teacherWorldChoice:"museum"):worldChoice;if(visibleWorld!=="museum"){unmountClassroomProgressPanel();$("#view")?.__galleryCleanup?.();$("#app-shell").hidden=true;showWorldScreen(visibleWorld,{warPreview:accountIsTeacher(),warDraftScope:!accountIsTeacher()&&user?.id&&viewTeamId()?user.id+":"+viewTeamId():null,readWarProgress:()=>demo?[]:readWarMissionCompletions(db,viewTeamId()),completeWarMission2:async p_answers=>{
+function render(){if(!user)return;const visibleWorld=accountIsTeacher()?(teacherPreview?teacherWorldChoice:"museum"):worldChoice;if(visibleWorld!=="museum"){unmountClassroomProgressPanel();$("#view")?.__galleryCleanup?.();$("#app-shell").hidden=true;showWorldScreen(visibleWorld,{warPreview:accountIsTeacher(),warDraftScope:!accountIsTeacher()&&user?.id&&viewTeamId()?user.id+":"+viewTeamId():null,warDraftStore:()=>!demo&&!accountIsTeacher()&&user?.id&&viewTeamId()&&db?createWarMission2DraftStore({client:db,teamId:viewTeamId(),enabled:true}):null,readWarProgress:()=>demo?[]:readWarMissionCompletions(db,viewTeamId()),completeWarMission2:async p_answers=>{
  if(demo||accountIsTeacher()||!user?.id||!viewTeamId())return null;
  const {data,error}=await db.rpc("ww1_complete_mission2",{p_answers});
  if(error)throw error;
