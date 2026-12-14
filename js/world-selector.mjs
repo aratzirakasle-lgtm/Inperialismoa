@@ -179,11 +179,12 @@ function openMission2(){
  const currentScope=()=>!closed&&active==="war"&&scope===handlers.warDraftScope&&!handlers.warPreview;
  const store=scope&&!preview?handlers.warDraftStore?.():null;
  const grade=scope&&!preview?handlers.warGradeStore?.():null;
- let durable=null;try{durable=window.localStorage}catch{}
+ let durable=null,session=null;try{durable=window.localStorage}catch{}try{session=window.sessionStorage}catch{}
  const sync=store?createWarMission2Sync({
-  store,storage:sessionStorage,persistent:durable,scope,valid:validWarMission2Draft,isCurrent:currentScope,
+  store,storage:session,persistent:durable,scope,valid:validWarMission2Draft,isCurrent:currentScope,
   merge:(section,base,local,remote)=>section===3?mergeWarMission2Notebook(base,local,remote,warNotebookPages):null,
   onStatus:(section,status,message)=>frames[section-1]?.contentWindow?.postMessage({type:"ww1-m2-sync-status",status,message},location.origin),
+  onLocalConflict:(_section,count)=>window.confirm("Gailuan gordetako "+count+" kopia daude. Ados: azken kopia berreskuratu. Utzi: jatorrizko kopia (edo zaharrena) berreskuratu. Gainerako kopiak gordeta geratuko dira."),
   onConflict:()=>window.confirm("Taldearen beste bertsio bat dago. Zerbitzariko bertsioa kargatu? Tokiko bertsioaren kopia gordeko da. Utzi sakatuz gero, tokiko lana ez da gainidatziko.")
  }):null;
  async function open(i,resume=true){
