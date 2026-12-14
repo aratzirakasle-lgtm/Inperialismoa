@@ -1,5 +1,5 @@
 import {collectMission1} from "./ww1-m1-storage.mjs?v=1";
-import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=m2-grade44";
+import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=m2-recovery45";
 import {createWarMission2GradeStore} from "./ww1-m2-grade-store.mjs";
 import {createWarMission2DraftStore} from "./ww1-m2-draft-store.mjs";
 import {readWarMissionCompletions} from "./ww1-soldier-progress.mjs?v=2";
