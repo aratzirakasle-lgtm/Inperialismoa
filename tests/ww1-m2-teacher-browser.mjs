@@ -16,6 +16,18 @@ try{
  await page.locator('[data-team="c"]').press('Enter');
  assert.match(await page.locator('#team-detail-title').innerText(),/3\. taldea/);
  assert.ok(await page.locator('[data-team="c"]').evaluate(e=>e===document.activeElement));
+ assert.equal(await page.locator('.ww1-rubric-item').count(),6);
+ assert.equal(await page.locator('[data-rubric-exercise="1"]').inputValue(),'unobserved');
+ await page.locator('.ww1-rubric-item summary').first().press('Enter');
+ await page.locator('[data-rubric-exercise="1"]').selectOption('developing');
+ assert.match(await page.locator('.ww1-rubric-item summary').first().innerText(),/En desarrollo/);
+ await page.locator('[data-team="a"]').press('Enter');
+ assert.equal(await page.locator('[data-rubric-exercise="1"]').inputValue(),'unobserved');
+ await page.locator('[data-team="c"]').press('Enter');
+ assert.equal(await page.locator('[data-rubric-exercise="1"]').inputValue(),'developing');
+ await page.locator('#rubric-reset').press('Enter');
+ assert.equal(await page.locator('[data-rubric-exercise="1"]').inputValue(),'unobserved');
+ console.log('WW1_M2_RUBRIC_OK six criteria, manual assessment independent of progress, scope and reset');
  await page.locator('#fixture-class').selectOption('demo-b');
  assert.equal(await page.locator('#ww1-board tbody tr').count(),3);
  assert.equal(await page.locator('[data-team="a"]').count(),0);
@@ -30,6 +42,8 @@ try{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Page horizontal overflow');
  const table=page.locator('#ww1-board .table-scroll');assert.ok(await table.evaluate(e=>e.scrollWidth>e.clientWidth));
  await table.evaluate(e=>e.scrollLeft=e.scrollWidth);assert.ok(await table.evaluate(e=>e.scrollLeft>0));
+ await page.locator('.ww1-rubric-item summary').first().press('Enter');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Rubric horizontal overflow');
  await page.screenshot({path:'test-output/ww1-m2-teacher-mobile.png',fullPage:true});
  assert.deepEqual(errors,[]);
  assert.ok(requests.every(([m,url])=>m==='GET'&&new URL(url).origin===new URL(base).origin),'External or write request');
