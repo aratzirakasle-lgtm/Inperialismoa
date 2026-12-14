@@ -1,5 +1,5 @@
 import test from 'node:test';
-import {gradePrefix,restoreBookDone,restoreBookDraft,createWarMission2GradeStore} from '../js/ww1-m2-grade-store.mjs';
+import {gradePrefix,restoreBookDone,restoreBookDraft,createWarMission2GradeStore,recoverWarMission2Grade,recoverWarMission2Seal} from '../js/ww1-m2-grade-store.mjs';
 import {readFileSync} from 'node:fs';
 import {pages,solution,valid} from '../js/ww1-m2-pages.mjs';
 function check(ok,message){if(!ok)throw Error(message)}
@@ -53,4 +53,35 @@ test('Resume after official progress on another device without inventing answers
  check(blank.answers.every(row=>row.every(v=>v===null)),'No solutions leaked into blank notebook');
  const legacy=restoreBookDraft(pages,valid,{answers:pages.map(solution),done:12},[1,2],true);
  check(legacy.done===2,'Legacy draft must submit every official chapter');
+});
+
+test('Lost grade response reconciles with official progress, without another submission',async()=>{
+ let submits=0;
+ const grade={submit:async()=>{submits++;throw Error('lost ACK')},load:async()=>[1,2,3]};
+ check(await recoverWarMission2Grade(grade,3,[],p=>p)==='completed','Official record found');
+ check(submits===1,'Do not repeat submission');
+ await rejects(()=>recoverWarMission2Grade(grade,4,[],p=>p));
+});
+test('Lost seal response reads existing stamp; no invented seal',async()=>{
+ let requests=0;
+ const stamp='2026-12-14T12:00:00Z';
+ const grade={seal:async()=>{requests++;throw Error('lost ACK')},readSeal:async()=>stamp};
+ check(await recoverWarMission2Seal(grade,p=>p)===stamp,'Recover actual stamp');
+ check(requests===1,'Do not repeat seal request');
+ grade.readSeal=async()=>null;
+ await rejects(()=>recoverWarMission2Seal(grade,p=>p));
+});
+test('Read seal is scoped to the current team and mission',async()=>{
+ const calls=[],stamp='2026-12-14T12:00:00Z';
+ const chain={select(c){calls.push(c);return this},eq(k,v){calls.push([k,v]);return this},async maybeSingle(){return {data:{completed_at:stamp},error:null}}};
+ const g=createWarMission2GradeStore({teamId:'team',client:{from(t){calls.push(t);return chain}}});
+ check(await g.readSeal()===stamp,'Read confirmed stamp');
+ check(JSON.stringify(calls)===JSON.stringify(['ww1_mission_completions','completed_at',['team_id','team'],['mission_id',2]]),'Scope read');
+});
+test('Do not reconcile under another account after an interrupted request',async()=>{
+ let reads=0;
+ const grade={submit:async()=>{throw Error('lost ACK')},load:async()=>{reads++;return [1]},seal:async()=>{throw Error('lost ACK')},readSeal:async()=>{reads++;return 'stamp'}};
+ await rejects(()=>recoverWarMission2Grade(grade,1,[],p=>p,()=>false));
+ await rejects(()=>recoverWarMission2Seal(grade,p=>p,()=>false));
+ check(reads===0,'No reads under a stale session');
 });
