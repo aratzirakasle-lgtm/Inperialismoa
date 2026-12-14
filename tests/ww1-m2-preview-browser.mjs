@@ -84,6 +84,7 @@ const wait = async (n) => {
     const small=candidates.flatMap(e=>{const r=e.getBoundingClientRect();return r.width<23.9||r.height<23.9?[{id:e.id||e.dataset.key||e.className,text:(e.getAttribute('aria-label')||e.textContent||e.value||'').trim().slice(0,80),w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10}]:[]});
     return {count:candidates.length,small};
   });
+  if(size!=='desktop')assert.deepEqual(targets.small,[],'Undersized targets on page '+n+' '+size);
   report.push({screen:n,size,...result,contrastChecks:checks.length,targets});
   assert.deepEqual(result.broken,[],'Broken images on page '+n+' '+size);
   // Keep the new diagnostics in the report rather than concealing an existing

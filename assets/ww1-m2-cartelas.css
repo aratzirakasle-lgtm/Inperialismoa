@@ -1235,3 +1235,13 @@ body[data-page='10'] {
     overscroll-behavior: contain;
   }
 }
+
+/* Narrow-screen reference buttons use a comfortable touch area without
+   enlarging or moving the source photograph itself. */
+@media (max-width: 900px) {
+  #spread figcaption button {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+}
