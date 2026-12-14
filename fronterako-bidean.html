@@ -217,7 +217,7 @@ window.addEventListener("message",e=>{
  if(!browsing||e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-preview")return;
  const i=e.data.page;
  if(!Number.isInteger(i)||i<0||i>5)return;
- if($("doc").open)$("doc").close();
+ if($("doc").open)closeDocument(false);
  st=blankState();
  st.causalPassed=i===2;
  if(i===5){st.a[3]=[...answers[3]];st.passed[3]=true}
@@ -349,7 +349,20 @@ function render(k){k=k||document.activeElement?.dataset.key;previewPosition();st
 function show(i,moveFocus=false){if(i<0||i>3||!browsing&&i>0&&!st.passed[i-1])return;step=i;st.step=i;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.screen=String(screens[i]+1);$("subtitle").textContent=titles[i];stage.setAttribute("aria-label","1. ariketa · "+titles[i]);$("loading").hidden=false;$("loading").textContent="Irudia kargatzen…";next.hidden=true;$("reset").disabled=true;status.textContent="Irudia kargatzen…";save();const v=++version;art.onload=()=>{if(v!==version||loaded)return;loaded=true;stage.dataset.ready="true";$("loading").hidden=true;render();if(moveFocus&&(!document.activeElement||document.activeElement===document.body||document.activeElement===$("back")||document.activeElement===next))$("subtitle").focus({preventScroll:true})};art.onerror=()=>{if(v!==version)return;$("loading").textContent="Irudia ezin izan da kargatu.";status.textContent="Berrikusi assets karpeta."};art.src=A[screens[i]];if(art.complete&&art.naturalWidth)art.onload()}
 $("back").addEventListener("click",()=>step===0?send("exit"):show(step-1,true));$("exit").addEventListener("click",()=>send("exit"));next.addEventListener("click",()=>{if(st.passed[step]){if(step<3)show(step+1,true);else send("next")}});
 $("reset").addEventListener("click",()=>{if((st.passed[step]||step===1&&st.causalPassed)&&!confirm("Atal hau eta hurrengoak berriro hasi nahi dituzu?"))return;for(let i=step;i<4;i++){st.a[i]=answers[i].map(()=>null);st.passed[i]=false}if(step<=1){st.causalPassed=false;st.review=REVIEW.map(()=>[null,null])}selected=null;feedback=null;save();render()});
-$("close-doc").addEventListener("click",()=>$("doc").close());$("doc").addEventListener("close",()=>modalTrigger?.isConnected&&modalTrigger.focus());stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
+// Restore focus synchronously during dismissal, not in the queued close event.
+ // A delayed close event must never steal focus from the next keyboard action.
+function closeDocument(restoreFocus=true){
+ const dialog=$("doc"),trigger=modalTrigger;
+ if(!dialog.open)return;
+ modalTrigger=null;
+ dialog.close();
+ if(restoreFocus){
+  if(trigger?.isConnected&&!trigger.disabled)trigger.focus({preventScroll:true});
+  else if(document.activeElement===document.body||dialog.contains(document.activeElement))$("subtitle").focus({preventScroll:true});
+ }
+}
+$("close-doc").addEventListener("click",()=>closeDocument());
+$("doc").addEventListener("cancel",e=>{e.preventDefault();closeDocument()});stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
 window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-e1-init"||initialized)return;initialized=true;browsing=e.data.preview===true;formative=!browsing&&e.data.formative===true;if(!e.data.preview&&typeof e.data.scope==="string"&&e.data.scope){key="inperialismoa:ww1:m2:e1:v2:"+e.data.scope;shared=e.data.sync===true;syncText=shared&&typeof e.data.message==="string"?e.data.message:"";restore(shared?e.data.draft:undefined)}show(st.step);if(e.data.resume!==false&&st.passed.every(Boolean))send("next")});
 window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin)return;if(shared&&e.data?.type==="ww1-m2-sync-status")sharedStatus(e.data.message);if(e.data?.type==="ww1-m2-grade-result"&&e.data.exercise===1){feedback={text:e.data.message};render();next.disabled=e.data.status==="pending";if(e.data.status!=="pending")next.focus({preventScroll:true})}});
 if(parent===window){key="inperialismoa:ww1:m2:e1:standalone:v2";restore()}show(st.step);

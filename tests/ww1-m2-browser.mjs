@@ -68,6 +68,29 @@ try {
     await focused(key('verify'));
     assert.equal(await f(0).locator('#next').isVisible(), false);
     if (j === 2) {
+      // Reproduce the race deterministically: focus a different card BEFORE
+      // the native, queued close event is dispatched. Never wait away a stolen focus.
+      const focusRace=await f(0).locator('#doc').evaluate(async dialog=>{
+        const results=[];
+        for(let i=0;i<24;i++){
+          const trigger=document.querySelector('[data-key="z'+['map','taxi','report','troops'][i%4]+'"]');
+          const card=document.querySelector('[data-key="s'+['taxi','troops','map','report'][i%4]+'"]');
+          trigger.focus();trigger.click();
+          if(!dialog.open)throw Error('Document did not open');
+          const closed=new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+          if(i%2===0)document.querySelector('#close-doc').click();
+          else dialog.dispatchEvent(new Event('cancel',{cancelable:true}));
+          const restored=!dialog.open&&document.activeElement===trigger;
+          // A quick Tab or pointer focus immediately after closing.
+          card.focus();
+          await closed;
+          results.push({restored,notStolen:document.activeElement===card});
+        }
+        return results;
+      });
+      assert.equal(focusRace.length,24);
+      assert.ok(focusRace.every(r=>r.restored&&r.notStolen),JSON.stringify(focusRace));
+      console.log('MARNE_FOCUS_RACE_OK 24 dismissals, immediate focus and delayed close event');
       for(const id of ['map','taxi','report','troops']){
         const z=key('z'+id),card=key('s'+id);
         const box=await z.boundingBox();
