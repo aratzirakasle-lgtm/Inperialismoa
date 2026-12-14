@@ -123,26 +123,3 @@ body .reference-controls button:disabled {
     padding: 8px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  button {
-    transition:
-      filter 0.15s,
-      box-shadow 0.15s,
-      transform 0.15s;
-  }
-  @keyframes lay {
-    from {
-      opacity: 0.5;
-      translate: 0 6px;
-    }
-    to {
-      opacity: 1;
-      translate: 0;
-    }
-  }
-  dialog[open],
-  #spread > aside figure,
-  #spread #paper {
-    animation: lay 0.32s ease-out;
-  }
-}

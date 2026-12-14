@@ -1,3 +1,4 @@
+import { DIARY } from './ww1-m2-e2-logic.mjs';
 import { pages, chapters, valid } from './ww1-m2-pages.mjs';
 const $ = (s) => document.querySelector(s);
 const embedded = parent !== window;
@@ -102,6 +103,19 @@ function diary() {
     'p',
     'Marnen gelditu da aurrerapena. Ekialdean Errusiak galdu arren, Alemaniak hara bidali ditu tropak. Hemen ere sumatu dugu aldaketa.',
   );
+  const first = add(body, 'article', '');
+  add(first, 'b', '1914 · Fronterako bidean');
+  add(first, 'div', 'REIMS    •    MARNE    /    1914').className = 'rail-ticket';
+  add(first, 'div', '').className = 'marne-map';
+  add(
+    first,
+    'p',
+    'Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.',
+  );
+  const second = add(body, 'article', '');
+  add(second, 'b', '1914 · Bi fronte, gerra bakarra');
+  add(second, 'div', '').className = 'telegram-image';
+  add(second, 'p', DIARY);
   const journal = preview ? pages.map((p) => p.rows.map((r) => r.at(-1))) : answers;
   for (let j = 0; j < (preview ? chapters.length : Math.floor(done / 3)); j++) {
     const entry = add(body, 'article', ''),
@@ -136,11 +150,11 @@ function diary() {
       album.append(entry);
       const tab = add(tabs, 'input', '');
       tab.type = 'button';
-      tab.value = chapters[i][2];
+      tab.value = ['Treneko txartela', 'Telegrama', ...chapters.map((c) => c[2])][i];
       tab.onclick = () =>
         album.scrollTo({
           left: entry.offsetLeft - album.offsetLeft,
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          behavior: 'instant',
         });
     });
     const mark = () => {
@@ -153,6 +167,9 @@ function diary() {
       );
     };
     album.onscroll = mark;
+    album.tabIndex = 0;
+    album.setAttribute('aria-label', 'Jeanen egunkaria');
+    if (!preview) album.scrollLeft = album.scrollWidth;
     mark();
   }
 }
@@ -192,6 +209,67 @@ function chooseZone(i) {
   zone = zone === i ? null : i;
   draw();
 }
+// A marker gives direct access to the matching evidence and answer field.
+function details(i) {
+  const p = pages[index];
+  const body = dialog(p.rows[i][0]);
+  add(body, 'p', p.source);
+  const choicesBar = add(body, 'div', '');
+  choicesBar.className = 'object-choices';
+  choices(p, i).forEach((text, v) => {
+    const option = add(choicesBar, 'input', '');
+    option.type = 'button';
+    option.value = text;
+    option.disabled = index < done;
+    option.setAttribute('aria-pressed', String(answers[index][i] === v));
+    option.onclick = () => {
+      $('dialog').close();
+      if (answers[index][i] !== v) select(i, v);
+    };
+  });
+  photo(body, p.art, p.alt);
+}
+function sceneObjects(j) {
+  const aside = $('aside');
+  aside.querySelectorAll('.object-tools').forEach((el) => el.remove());
+  const tools = add(aside, 'div', '');
+  tools.className = 'object-tools';
+  const object = (label, fn, cls) => {
+    const el = button(label, fn);
+    el.className = cls;
+    tools.append(el);
+    return el;
+  };
+  if (j === 1 || j === 4 || j === 10) {
+    pages[j].rows.slice(0, j === 4 ? 3 : 2).forEach(([label], i) => {
+      const el = object(label, () => details(i), 'object-label');
+      el.dataset.num = i + 1;
+    });
+  }
+  if (j === 2) {
+    // Read both original dispatches in place before classifying the features.
+    pages[j].source
+      .split('\n')
+      .slice(0, 2)
+      .forEach((copy, i) => {
+        const [label, ...rest] = copy.split('. ');
+        const el = object('', sources, 'dispatch-slip');
+        add(el, 'b', label);
+        add(el, 'span', rest.join('. '));
+      });
+  }
+  if (j === 3) {
+    pages[j].rows.forEach(([label], i) => {
+      const el = object(i + 1, () => details(i), 'letter-open');
+      el.setAttribute('aria-label', label);
+      el.title = label;
+    });
+  }
+  if (j === 12) {
+    const el = object('Irakurri egunkaria', diary, 'desk-diary');
+    el.setAttribute('aria-label', 'Irakurri egunkaria');
+  }
+}
 function draw() {
   const p = pages[index],
     a = answers[index],
@@ -201,14 +279,11 @@ function draw() {
     const draft = $('#draft');
     draft.replaceChildren();
     add(draft, 'b', ['', 'Ama maitea,', 'Verdun · Somme', '1916ko abendua'][Math.floor(index / 3)]);
-    const lines = index === 5 ? a.slice(0, 3) : a;
-    add(
-      draft,
-      'p',
-      lines.map((v, i) => (v === null ? '………………' : choices(p, i)[v].replace(/^[ABC] · /, ''))).join(' '),
-    );
+    add(draft, 'p', '');
   }
   const focus = document.activeElement?.dataset.focus;
+  document.body.dataset.solved = String(locked);
+  $('#book').textContent = 'Egunkaria · ' + (preview ? 6 : 2 + Math.floor(done / 3)) + '/6';
   body.replaceChildren();
   $('#feedback').textContent = locked
     ? index % 3 === 2
@@ -235,6 +310,8 @@ function draw() {
       );
       b.disabled = locked;
       b.dataset.focus = 'bank' + v;
+      const used = a.findIndex((value, i) => value === v && p.rows[i].length === 2);
+      if (used !== -1) b.dataset.assigned = used + 1;
       b.draggable = !locked;
       b.ondragstart = (e) => {
         e.dataTransfer.effectAllowed = 'move';
@@ -246,6 +323,12 @@ function draw() {
   p.rows.forEach(([label], i) => {
     const row = add(body, 'div', '');
     row.className = 'row';
+    row.dataset.number = i + 1;
+    row.classList.toggle('answered', a[i] !== null);
+    if (p.pins && p.rows[i].length === 2) {
+      row.onmouseenter = () => $('#pin' + i).classList.add('pointed');
+      row.onmouseleave = () => $('#pin' + i).classList.remove('pointed');
+    }
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', label);
     const options = choices(p, i);
@@ -261,7 +344,10 @@ function draw() {
       linkDrop(b, i);
       const pin = $('#pin' + i);
       if (pin) {
+        pin.classList.remove('pointed');
         linkDrop(pin, i);
+        pin.onmouseenter = () => row.classList.add('pointed');
+        pin.onmouseleave = () => row.classList.remove('pointed');
         pin.disabled = locked;
         pin.setAttribute('aria-pressed', String(zone === i));
         pin.title = label + ' · ' + b.textContent;
@@ -280,6 +366,31 @@ function draw() {
       });
     }
   });
+  document.querySelectorAll('.letter-open,.object-label').forEach((marker, i) => {
+    const text = choices(p, i)[a[i]];
+    marker.classList.toggle('answered', a[i] !== null);
+    marker.title = p.rows[i][0] + (text ? ' · ' + text : '');
+    marker.setAttribute('aria-label', marker.title);
+  });
+  // The chosen fragments are themselves editable in the letter and final report.
+  if ($('#draft')) {
+    const draft = $('#draft p');
+    draft.replaceChildren();
+    a.slice(0, index === 5 ? 3 : a.length).forEach((v, i) => {
+      const label = v === null ? '………………' : choices(p, i)[v].replace(/^[ABC] · /, '');
+      const b = button(label, () => {
+        if (v !== null) select(i, v);
+        else if (p.bank) chooseZone(i);
+        const row = document.querySelectorAll('.row')[i];
+        row.querySelector('button').focus();
+      });
+      b.setAttribute('aria-label', p.rows[i][0] + ' · ' + label);
+      b.disabled = locked;
+      b.className = 'written-line';
+      if (p.bank) linkDrop(b, i);
+      draft.append(b, ' ');
+    });
+  }
   if (focus) document.querySelector('[data-focus="' + focus + '"]')?.focus({ preventScroll: true });
 }
 function show(j) {
@@ -314,7 +425,7 @@ function show(j) {
     dot.classList.toggle('active', i === n);
     add(dot, 'i', i);
   }
-  $('strong').textContent = n + '. ' + name;
+  $('.m2-header-title strong').textContent = n + '. ' + name;
   $('.m2-header-title span').textContent = end ? '1917ko urtarrila' : (j % 3) + 1 + '. atala · ' + year;
   $('#byline').textContent = 'Jean Moreau · ' + year;
   $('blockquote').textContent = '«' + (end ? line : p.voice) + '»';
@@ -328,6 +439,8 @@ function show(j) {
       'Hautatu etiketa eta ukitu ' +
         (p.pins ? 'irudiko zenbakia edo ' : '') +
         'dagokion lerroa. Aldatzeko, aukeratu berriro.';
+  document.body.dataset.solved = String(end);
+  sceneObjects(j);
   $('#photo').replaceChildren();
   $('figcaption').replaceChildren();
   $('#answers').replaceChildren();
@@ -336,8 +449,14 @@ function show(j) {
   $('#next').disabled = false;
   if (end) {
     photo($('#photo'), 'atlas', 'Jeanen atlasa');
-    add($('#answers'), 'h2', '✉  Reims · 1917');
     add($('#answers'), 'p', line);
+    const envelope = button('Reims · 1917', () => {
+      const body = dialog('1917 · Ireki gabeko gutuna');
+      add(body, 'p', line);
+      photo(body, 'atlas', 'Jeanen atlasa');
+    });
+    envelope.className = 'sealed-envelope';
+    $('#answers').prepend(envelope);
     $('#answers').append(button('Irakurri egunkaria', diary));
     $('#feedback').textContent = confirmed
       ? '2. zigilua baieztatuta'
@@ -369,7 +488,15 @@ function show(j) {
         add(clipping, 'b', title + ' ＋');
         $('#photo').append(clipping);
       }
-    } else photo($('#photo'), p.art, p.alt);
+    } else {
+      photo($('#photo'), p.art, p.alt);
+      if (!p.pins) {
+        const lens = button('＋', sources);
+        lens.className = 'glass';
+        lens.setAttribute('aria-label', p.alt + ' · Handitu');
+        $('#photo').append(lens);
+      }
+    }
     p.pins?.forEach(([x, y], i) => {
       const b = button(i + 1, () => chooseZone(i));
       b.className = 'pin';
@@ -383,6 +510,7 @@ function show(j) {
     );
     draw();
   }
+  $('#book').textContent = 'Egunkaria · ' + (preview ? 6 : 2 + Math.floor(done / 3)) + '/6';
   save();
   window.scrollTo(0, 0);
 }

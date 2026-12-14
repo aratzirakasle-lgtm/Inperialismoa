@@ -32,6 +32,8 @@ const wait = async (n) => {
   } else if (n <= 12) await frame.locator('#reference-canvas[data-page="' + (n - 7) + '"]').waitFor();
   else await frame.locator('body[data-page="' + Math.min(n - 13, 12) + '"] h1').waitFor();
   if (n === 26) await frame.locator('dialog[open] article').nth(3).waitFor();
+  assert.equal(await frame.locator('audio, video').count(), 0);
+  assert.equal(await frame.locator('body').evaluate((body) => body.ownerDocument.getAnimations().length), 0);
   console.log(n, await menu.inputValue());
 };
 try {

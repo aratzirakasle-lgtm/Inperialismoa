@@ -64,8 +64,7 @@ button:focus-visible{outline:.2cqw solid #ffdc7f;outline-offset:.1cqw}
 .words{display:grid;grid-template-columns:1fr 1fr;gap:.3cqw;min-height:7.2cqw}
 .words button{font-size:1cqw;padding:.38cqw;min-height:1.9cqw}.words .empty-tray{opacity:.55}
 .reflection{color:#472d20;font-style:italic;font-size:1.42cqw;line-height:1.43;padding:.45cqw}
-.stamp{display:grid;place-items:center;color:#943128;border:.26cqw double #943128;border-radius:50%;font-weight:bold;text-align:center;font-size:1.16cqw;transform:rotate(-8deg);animation:stamp .5s ease-out both}
-@keyframes stamp{from{opacity:0;scale:1.2}to{opacity:1;scale:1}}
+.stamp{display:grid;place-items:center;color:#943128;border:.26cqw double #943128;border-radius:50%;font-weight:bold;text-align:center;font-size:1.16cqw;transform:rotate(-8deg)}
 .bar{display:flex;align-items:center;gap:7px;min-height:49px;padding:0 7px}.bar button{font:bold 14px Georgia,serif;color:#f7e5c4;background:#462e21;border:1px solid #ad8b59;border-radius:5px;padding:8px 10px;white-space:nowrap}.bar button.next{background:#7d2c24;border-color:#d5b170}
 #status{flex:1;font-size:14px;line-height:1.18;color:#ecd5a9}.success{color:#c3e6a5!important}
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:#32271f;font-size:1.4rem}
@@ -73,7 +72,6 @@ dialog{max-width:min(780px,90vw);width:720px;color:#39271b;background:#f0d7ae;bo
 dialog::backdrop{background:#160f0cbb}dialog h2{margin-bottom:12px;color:#76251c}dialog .large{width:100%;height:min(40vh,280px);background:#dcc29a;border:1px solid #a57c4d;margin-bottom:12px;display:grid;place-items:center}dialog .large svg{width:100%;height:100%}dialog p{margin:8px 0;line-height:1.4}dialog .close{float:right;padding:8px 15px;color:#fff4d9;background:#742b22;border:1px solid #a17b4b;border-radius:4px;font-size:16px}
 [hidden]{display:none!important}
 @media(max-aspect-ratio:1/1){body{align-items:flex-start;justify-content:flex-start}.stage,.bar{width:max(100vw,1120px)}.bar{position:sticky;left:0}}
-@media(prefers-reduced-motion:reduce){.stamp{animation:none}}
 
 /* Parchment sampled directly from blank areas of the approved backgrounds.
    Coordinates are on the 1648 x 928 reference; no modification to the PNGs. */
@@ -161,7 +159,7 @@ dialog::backdrop{background:#160f0cbb}dialog h2{margin-bottom:12px;color:#76251c
 .review-source{font-style:italic;font-size:.83cqw}
 .review-proof{border-top:1px solid #8a563666;padding-top:.32cqw;font-size:.94cqw}
 .review-proof strong{display:block;color:#762a20;font-size:1.02cqw;margin-bottom:.1cqw}
-</style><link rel="stylesheet" href="./assets/ww1-m2-campaign.css"><link rel="stylesheet" href="./assets/ww1-m2-station.css"></head>
+</style><link rel="stylesheet" href="./assets/ww1-m2-campaign.css?v=objects1"><link rel="stylesheet" href="./assets/ww1-m2-station.css?v=objects1"><link rel="stylesheet" href="assets/ww1-m2-objects.css"></head>
 <body>
 <main id="stage" class="stage" aria-label="1. ariketa · Fronterako bidean">
 <img id="art" class="art" alt="" draggable="false">
@@ -249,7 +247,7 @@ function source(id,r,parentNode=null){
  if(used)n.textContent="—";else {if(c.symbol)n.append(el("span","symbol",c.symbol));n.append(el("span","label",c.label));drag(n,id)}
  drop(n,v=>place(v,null));return n;
 }
-function slot(j,r,hint){const id=st.a[step][j],c=byId(id),n=button("slot"+(c?" filled":""),r,hint+" · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.disabled=st.passed[step];n.setAttribute("aria-pressed",String(Boolean(c&&selected===id)));if(c){n.append(el("span","label",c.label));drag(n,id)}else{n.append(el("small","",hint),el("span","label","+"))}drop(n,v=>place(v,j));return n}
+function slot(j,r,hint){const id=st.a[step][j],c=byId(id),n=button("slot"+(c?" filled":""),r,hint+" · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.disabled=st.passed[step];n.setAttribute("aria-pressed",String(Boolean(c&&selected===id)));if(step===0)n.dataset.pin=String(j+1);if(c){n.append(el("span","label",c.label));drag(n,id)}else{n.append(el("small","",hint),el("span","label","+"))}drop(n,v=>place(v,j));return n}
 function panel(r,title,lines){const p=add("section","panel paper",r);p.append(el("h2","",title));const ol=el("ol");for(const line of lines)ol.append(el("li","",line));p.append(ol);return p}
 function verifyButton(r){const b=button("verify",r,st.passed[step]?"Atala gaindituta":"Egiaztatu","verify",verify);b.textContent=st.passed[step]?"✓ GAINDITUTA":"EGIAZTATU";b.disabled=st.passed[step];return b}
 function svg(tag,attrs){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);return n}
@@ -264,9 +262,17 @@ function mapArt(){
  active.forEach((v,i)=>{if(v)g.append(svg("path",{d:paths[i],"marker-end":"url(#arr)"}))});
  if(step===1&&st.passed[1]){g.append(svg("path",{d:"M910 445Q886 475 874 499",class:"actual","marker-end":"url(#arr)"}));g.append(svg("circle",{cx:"874",cy:"499",r:"10",fill:"#923326",stroke:"#f8ddb0","stroke-width":"2"}))}
  layer.append(g);
+ if(step===0)planSlots.forEach(([x,y,w,h],j)=>{
+ const [px,py]=[[910,427],[807,501],[1217,400]][j];
+ const pin=button("board-pin",[px-17,py-17,34,34],["Ibilbidea","Lehen helburua","Ondorengo helburua"][j],"pin"+j,()=>target(j));
+ pin.textContent=j+1;pin.disabled=st.passed[0];pin.classList.toggle("placed",Boolean(active[j]));drop(pin,v=>place(v,j));
+ const line=svg("line",{x1:px,y1:py,x2:x+w/2,y2:py>y?y+h:y,stroke:"#642819","stroke-width":2,"stroke-dasharray":"4 4"});
+ g.append(line);
+ });
 }
 function tray(ids,r){add("div","tray",r);const gap=9,pad=10,w=(r[2]-2*pad-gap*(ids.length-1))/ids.length;ids.forEach((id,i)=>source(id,[r[0]+pad+i*(w+gap),r[1]+8,w,r[3]-16]))}
 function drawPlan(){
+ stage.dataset.page=step===0?"plan":st.causalPassed?"dossier":"causes";
  if(step===1&&st.causalPassed){drawReview();return}
  mapArt();
  panel([1375,217,240,470],step===0?"Aurreikusitako plana":"Benetan gertatutakoa",step===0?["Aztertu mapa.","Kokatu hiru kartela: ibilbidea, lehen helburua eta hurrengoa. Bi aukera soberan daude.","Egiaztatu plana."]:["Lotu bi kausa eta haien ondorioak."]);
@@ -307,25 +313,28 @@ function verifyReview(){
 function miniMap(){const n=el("div","mini-map");n.innerHTML='<svg viewBox="0 0 300 145" xmlns="http://www.w3.org/2000/svg" aria-label="Paris eta Marne, mapa eskematikoa" role="img"><rect width="300" height="145" rx="4" fill="#ecd7ad"/><path d="M5 38Q50 56 70 66T145 78T200 45T295 56" fill="none" stroke="#698a9a" stroke-width="4"/><path d="M8 104Q75 96 118 105T290 81" fill="none" stroke="#ad9468" stroke-width="2"/><ellipse cx="204" cy="79" rx="63" ry="25" fill="#ae6e5744" stroke="#a76b53" stroke-dasharray="4 3"/><circle cx="74" cy="90" r="5" fill="#742b21"/><text x="52" y="115" font-size="15" font-weight="bold" fill="#503421">PARIS</text><text x="177" y="84" font-size="14" font-weight="bold" fill="#503421">MARNE</text><text x="12" y="18" font-size="11" fill="#6a4b30">1914 · Eskema</text></svg>';n.style.width="100%";n.style.height="100%";n.firstChild.style.width="100%";n.firstChild.style.height="100%";return n}
 function evidenceVisual(id,n){const d=docs[id];if(d.crop){const pic=el("span","evidence-photo");pic.style.aspectRatio=d.crop[2]+" / "+d.crop[3];crop(pic,1,d.crop);n.append(pic)}else if(id==="map")n.append(miniMap());else n.append(el("div","doc-mini","1914ko iraila · Marneko gudua\nFrantziarrek alemaniarren aurrerapena geldiarazi zuten."))}
 function openDoc(id,trigger){const d=docs[id],b=$("doc-body");modalTrigger=trigger;$("doc-title").textContent=d.label;b.replaceChildren();const large=el("div","large");evidenceVisual(id,large);b.append(large,el("p","",d.kind),el("p","",d.description));$("doc").showModal();$("close-doc").focus()}
-function drawMarne(){
+function drawMarne(){stage.dataset.page="taxi";
  panel([1279,176,345,551],"Zer gertatu zen Marnen?",["Ireki dokumentuak (+).","Hautatu froga eta lotu baieztapenarekin."]);
  const r=[[335,672,250,104],[608,672,244,104],[308,788,278,111],[615,788,278,111]];
  orders[2].forEach((id,i)=>{const d=docs[id],n=button("evidence paper",r[i],d.label,"s"+id,()=>choose(id));n.setAttribute("aria-pressed",String(selected===id));n.disabled=st.passed[2];drag(n,id);const t=el("div","thumb");evidenceVisual(id,t);n.append(t,el("span","caption",d.label),el("span","kind",d.kind));const z=button("zoom",[r[i][0]+r[i][2]-30,r[i][1]+3,26,26],d.label+" handitu","z"+id,()=>openDoc(id,z));z.textContent="+";});
- claims.forEach((t,j)=>{const c=byId(st.a[2][j]),n=button("statement",[1291,305+j*92,321,84],t+" · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.disabled=st.passed[2];n.setAttribute("aria-pressed",String(Boolean(c&&selected===c.id)));n.append(el("span","",t),el("span","assigned",c?c.label:"Hautatu froga…"));if(c)drag(n,c.id);drop(n,v=>place(v,j));});
+ claims.forEach((t,j)=>{const c=byId(st.a[2][j]),n=button("statement",[1291,305+j*92,321,84],t+" · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.classList.toggle("linked",Boolean(c));n.disabled=st.passed[2];n.setAttribute("aria-pressed",String(Boolean(c&&selected===c.id)));n.append(el("span","",t),el("span","assigned",c?c.label:"Hautatu froga…"));if(c)drag(n,c.id);drop(n,v=>place(v,j));});
  add("div","paper note",[1290,755,333,52],"«Zertarako erabiltzen dituzte taxiak?» — Jean");verifyButton([1300,829,313,62]);
 }
 function diaryBlank(j){const id=st.a[3][j],c=byId(id),n=button("blank"+(c?" filled":""),null,(j+1)+". hutsunea · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.textContent=c?c.label:"________";n.disabled=st.passed[3];if(c)drag(n,c.id);drop(n,v=>place(v,j));return n}
-function drawDiary(){
+function drawDiary(){stage.dataset.page="notebook";
  const p=add("section","diary-page",[784,486,370,392]);p.append(el("h2","","Jeanen egunkaria · 1914"));
  const a=el("p");a.append("Alemaniak ",diaryBlank(0)," egunetan konkistatu nahi zuen Frantzia.");p.append(a);
  const b=el("p");b.append("Hala ere, ",diaryBlank(1)," erresistentziak alemaniarren aurrerapena atzeratu zuen.");p.append(b);
  const c=el("p");c.append("Frantziarrek ",diaryBlank(2)," guduan geldiarazi zituzten alemaniarrak.");p.append(c);
  const d=el("p");d.append(diaryBlank(3)," erabili zituzten errefortzuko soldaduak frontera eramateko.");p.append(d);
- if(st.passed[3]){const right=add("section","reflection",[1197,497,363,282]);right.append(el("h3","","Nire gogoeta"),el("p","","«Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.»"));add("div","stamp",[1265,777,220,89],"1. ARIKETA GAINDITUTA")}
+ if(st.passed[3]){const right=add("section","reflection",[1197,497,363,282]);right.append(el("h3","","Nire gogoeta"),el("p","","«Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.»"));const keepsake=button("stamp",[1265,777,220,89],"1. ARIKETA GAINDITUTA · Treneko txartela","ticket",()=>{
+ modalTrigger=keepsake;$("doc-title").textContent="Jeanen egunkaria · 1914";
+ const body=$("doc-body");body.replaceChildren(el("div","rail-ticket","REIMS    •    MARNE    /    1914"),miniMap(),el("p","",right.querySelector("p").textContent));$("doc").showModal();$("close-doc").focus()
+ });keepsake.textContent="1. ARIKETA GAINDITUTA ＋"}
  else{const bank=add("section","wordbank",[1195,492,355,276]);bank.append(el("h3","","Osatu egunkaria"),el("p","","Hautatu hitzak eta kokatu hutsuneetan. Bi aukera soberan daude."));const g=el("div","words");bank.append(g);orders[3].forEach(id=>source(id,null,g));verifyButton([1207,797,340,65])}
 }
 function verify(){if(!loaded||st.passed[step])return;if(step===1&&st.causalPassed){verifyReview();return}const a=st.a[step];if(a.some(x=>!x)){feedback={text:"Osatu hutsune guztiak egiaztatu aurretik."};render("verify");return}const results=a.map((v,j)=>v===answers[step][j]),n=results.filter(Boolean).length;if(step===1&&n===a.length){st.causalPassed=true;selected=null;feedback=null;save();render("review-0-0");return}st.passed[step]=n===a.length;feedback={text:st.passed[step]?["✓ Plana zuzen osatu duzu.","✓ Schlieffen planak porrot egin zuela ulertu duzu.","✓ Dokumentu guztiak zuzen lotu dituzu.","✓ Zorionak! Lehen ariketa gainditu duzu."][step]:"Berrikusi erantzun guztiak eta saiatu berriro."};selected=null;save();if(step===3&&st.passed[3])send("complete");render();if(st.passed[step]&&step<3)next.focus({preventScroll:true})}
-function render(k){previewPosition();layer.replaceChildren();if(!loaded)return;step<2?drawPlan():step===2?drawMarne():drawDiary();const count=st.a[step].filter(Boolean).length;status.textContent=feedback?.text||(step===1&&st.causalPassed&&!st.passed[1]?"Jeanen txostena · "+st.review.flat().filter(x=>x!==null).length+"/6 erantzun · Lotu ondorioak eta frogak.":null)||(st.passed[step]?"✓ Atala gaindituta.":selected?byId(selected).label+" · Hautatu hutsunea.":count+"/"+answers[step].length+" erantzun · "+(step===2?"Ireki eta lotu dokumentuak.":"Hautatu edo arrastatu kartela."));status.classList.toggle("success",st.passed[step]);next.hidden=!st.passed[step];next.textContent=["Benetan gertatutakoa →","Marnerako bidean →","Jeanen egunkaria →","2.2 Bi fronte, gerra bakarra →"][step];$("back").textContent=step===0?"← Operazio gelara":"← Aurreko atala";$("reset").disabled=false;focus(k)}
+function render(k){previewPosition();stage.dataset.solved=String(st.passed[step]);layer.replaceChildren();if(!loaded)return;step<2?drawPlan():step===2?drawMarne():drawDiary();const count=st.a[step].filter(Boolean).length;status.textContent=feedback?.text||(step===1&&st.causalPassed&&!st.passed[1]?"Jeanen txostena · "+st.review.flat().filter(x=>x!==null).length+"/6 erantzun · Lotu ondorioak eta frogak.":null)||(st.passed[step]?"✓ Atala gaindituta.":selected?byId(selected).label+" · Hautatu hutsunea.":count+"/"+answers[step].length+" erantzun · "+(step===2?"Ireki eta lotu dokumentuak.":"Hautatu edo arrastatu kartela."));status.classList.toggle("success",st.passed[step]);next.hidden=!st.passed[step];next.textContent=["Benetan gertatutakoa →","Marnerako bidean →","Jeanen egunkaria →","2.2 Bi fronte, gerra bakarra →"][step];$("back").textContent=step===0?"← Operazio gelara":"← Aurreko atala";$("reset").disabled=false;focus(k)}
 function show(i){if(i<0||i>3||!browsing&&i>0&&!st.passed[i-1])return;step=i;st.step=i;selected=null;feedback=null;loaded=false;layer.replaceChildren();stage.dataset.ready="false";stage.dataset.screen=String(screens[i]+1);$("subtitle").textContent=titles[i];stage.setAttribute("aria-label","1. ariketa · "+titles[i]);$("loading").hidden=false;$("loading").textContent="Irudia kargatzen…";next.hidden=true;$("reset").disabled=true;status.textContent="Irudia kargatzen…";save();const v=++version;art.onload=()=>{if(v!==version||loaded)return;loaded=true;stage.dataset.ready="true";$("loading").hidden=true;render()};art.onerror=()=>{if(v!==version)return;$("loading").textContent="Irudia ezin izan da kargatu.";status.textContent="Berrikusi assets karpeta."};art.src=A[screens[i]];if(art.complete&&art.naturalWidth)art.onload()}
 $("back").addEventListener("click",()=>step===0?send("exit"):show(step-1));$("exit").addEventListener("click",()=>send("exit"));next.addEventListener("click",()=>{if(st.passed[step]){if(step<3)show(step+1);else send("next")}});
 $("reset").addEventListener("click",()=>{if((st.passed[step]||step===1&&st.causalPassed)&&!confirm("Atal hau eta hurrengoak berriro hasi nahi dituzu?"))return;for(let i=step;i<4;i++){st.a[i]=answers[i].map(()=>null);st.passed[i]=false}if(step<=1){st.causalPassed=false;st.review=REVIEW.map(()=>[null,null])}selected=null;feedback=null;save();render()});

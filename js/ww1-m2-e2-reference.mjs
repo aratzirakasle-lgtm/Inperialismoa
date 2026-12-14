@@ -76,9 +76,22 @@ const eventRects=[[254,99,252,45],[254,149,252,45],[254,199,252,45],[254,249,252
 const effectRects=[[519,99,236,45],[519,150,236,44],[519,199,236,50],[519,255,236,48]];
 const effectOrder=['ru','de','loss','fr'];
 function events(s){
+ const cords=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ cords.setAttribute("class","cords");cords.setAttribute("aria-hidden","true");cords.setAttribute("viewBox","0 0 767 329");
+ // Connections occupy a gutter across the desk, independent of the order of the cards.
+ const offset=headerHeight(767)-sourceHeader[2];
+ cords.setAttribute("viewBox","0 0 767 "+frameHeight(767,329,2));
+ s.order.forEach((id,i)=>{
+  const to=effectOrder.indexOf(s.links[id]);if(to<0)return;
+  const y=eventRects[i][1]+eventRects[i][3]/2+offset, end=effectRects[to][1]+effectRects[to][3]/2+offset;
+  const path=document.createElementNS(cords.namespaceURI,'path');
+  path.setAttribute('d','M 484 '+y+' L 539 '+end);
+  path.setAttribute('stroke',['#d85430','#eab952','#5fabb7','#e8d7a2'][i]);cords.append(path);
+ });
+ layer.append(cords);
  s.order.forEach((id,i)=>{
   const event=EVENTS.find(e=>e.id===id),source=EVENTS.indexOf(event),b=control('event-'+id,(i+1)+'. '+event.text+' · ↑ ↓',eventRects[i],2,'art-event',()=>{activeEvent=activeEvent===id?null:id;render()});
-  crop(b,eventRects[source],2);printed(b,event.text,'art-event-copy');mark(b,activeEvent===id);b.disabled=s.passed[1];if(s.links[id])stamp(b,String(i+1));
+  b.style.width="30%";crop(b,eventRects[source],2);printed(b,event.text,'art-event-copy');mark(b,activeEvent===id);b.disabled=s.passed[1];if(s.links[id])stamp(b,String(i+1));
   if(!b.disabled){
    drag(b,'application/x-ww1-event',id);drop(b,'application/x-ww1-event',x=>game.moveEvent(x,i));
    b.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();game.moveEvent(id,i+(e.key==='ArrowUp'?-1:1))}});
@@ -91,7 +104,7 @@ function events(s){
   const event=EVENTS.find(e=>e.id===id),b=control('effect-'+id,event.effect,effectRects[i],2,'art-effect',()=>{if(!activeEvent){$('reference-status').textContent='Hautatu lehenik gertaera bat.';return}const from=activeEvent;activeEvent=null;game.linkEvent(from,id)});
   // Three printed consequences are semantically identical; the fourth
   // is corrected to the actual answer set without replacing the card.
-  printed(b,event.effect,'art-effect-copy');
+  b.style.left="70.25%";b.style.width="28.4%";printed(b,event.effect,'art-effect-copy');
   const from=s.order.find(x=>s.links[x]===id);if(from){stamp(b,String(s.order.indexOf(from)+1));}b.disabled=s.passed[1];
   if(!b.disabled)drop(b,'application/x-ww1-event',x=>{activeEvent=null;game.linkEvent(x,id)});
  });
@@ -128,12 +141,20 @@ const briefs=[
  ['Jeanen partea','Idatzi Jeanen parte laburra: laburbildu Errusiaren ofentsibaren emaitza eta azaldu zein eragin izan zuen Frantziarengan eta aukeratu azalpen osoa ematen duen testua.'],
  ['Ariketa osatuta!','Ongi egina, Jean.\nOrain argiago dut: Ekialdean gertatutakoak eragina izan zuen Mendebaldeko frontean. Gerra ez da leku bakarreko gatazka bat, baizik eta fronte askoren arteko sare bat.']
 ];
+function makeInspectable(node,title,copy){
+ const b=document.createElement('button');b.type='button';b.className='examine';b.textContent='＋';b.setAttribute('aria-label',title);
+ b.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='dispatch-view';
+ const close=document.createElement('button');close.textContent='Itxi ×';close.onclick=()=>dialog.close();
+ const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=copy;
+ dialog.append(close,h,p);layer.append(dialog);dialog.addEventListener('close',()=>dialog.remove());dialog.showModal()};
+ node.append(b);
+}
 function ornament(cls,text=''){
  const e=document.createElement('div');e.className=cls;e.textContent=text;layer.append(e);return e;
 }
 function scene(s){
  const p=s.page;navigation(s);
- figure.dataset.scene=p;
+ figure.dataset.scene=p;figure.dataset.solved=String(!!s.passed[p-1]);
  ornament('landscape');
  if(p!==5){
   const [title,copy]=briefs[p];
@@ -149,7 +170,8 @@ function scene(s){
  }
  if(p===0||p===4){
   ornament('field-portrait');
-  ornament(p===0?'wire':'clipping');
+  const souvenir=ornament(p===0?'wire':'clipping');
+  makeInspectable(souvenir,p===0?'Telegrama':'1914',p===0?briefs[0][1]:DIARY);
   const start=p===0,label=start?'Hasi ariketa':'Jarraitu';
   control(start?'start':'continue',label,[428,267,157,39],p,'art-original start-button',()=>game.next()).textContent=label+' →';
  }
@@ -173,6 +195,9 @@ function scene(s){
  }
  if(p===5){
   ornament('open-book');ornament('album-photo');
+  const ticket=ornament('rail-ticket','REIMS    •    MARNE    /    1914');
+  makeInspectable(ticket,'Jeanen egunkaria · 1914','Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.');
+  makeInspectable(ornament('wire'),'Telegrama',DIARY);
   ornament('album-title','Egunkaria (2.2)');ornament('entry-date','1914ko iraila, estazioan');
   paper('diary-copy',DIARY,[317,124,269,152],5,'art-handwriting diary-copy');
  }

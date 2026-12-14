@@ -54,7 +54,7 @@ try {
     }
     for (const [i, id] of ids.entries()) {
       await key('s' + id).click();
-      await key('t' + i).click();
+      await key((j === 0 ? 'pin' : 't') + i).click();
     }
     await key('verify').click();
     if (j === 1) {
@@ -64,6 +64,11 @@ try {
       }
       await key('verify').click();
     }
+    if (j === 3) {
+      await key('ticket').click();
+      await f(0).locator('#doc .rail-ticket').waitFor();
+      await f(0).locator('#close-doc').click();
+    }
     await go1();
   }
   console.log('2.1 OK');
@@ -71,6 +76,8 @@ try {
     f(1)
       .locator('#art-' + id)
       .click();
+  await f(1).locator('.wire .examine').click();
+  await f(1).locator('dialog.dispatch-view button').click();
   await click('start');
   for (const [i, id] of ['west', 'east', 'tannenberg', 'masurian'].entries()) {
     await click('token-' + id);
@@ -91,6 +98,12 @@ try {
   await click('report-1');
   await click('next');
   await click('continue');
+  for (const item of ['.rail-ticket', '.wire']) {
+    await f(1)
+      .locator(item + ' .examine')
+      .click();
+    await f(1).locator('dialog.dispatch-view button').click();
+  }
   await click('next');
   console.log('2.2 OK');
   const el = (q) => f(2).locator(q),
@@ -108,6 +121,17 @@ try {
         await (p.pins ? el('#pin' + i) : el('.slot').nth(i)).click();
       } else await el('.row').nth(i).locator('button').nth(v).click();
     };
+    if (j === 0 || j === 3 || j === 6 || j === 9) {
+      await el('#book').click();
+      assert.equal(await el('dialog article').count(), 2 + j / 3);
+      await el('dialog button').click();
+    }
+    if (j === 2) {
+      for (const dispatch of await el('.dispatch-slip').all()) {
+        await dispatch.click();
+        await el('dialog button').click();
+      }
+    }
     if (j === 7) {
       for (const clip of await el('#photo button').all()) {
         await clip.click();
@@ -115,7 +139,17 @@ try {
       }
     }
     if (j === 5) await el('textarea').fill('Nire ohar pribatua');
-    for (const [i, v] of solution(p).entries()) await pick(i, v);
+    for (const [i, v] of solution(p).entries()) {
+      const marker = el('.letter-open,.object-label').nth(i);
+      if (await marker.count()) {
+        await marker.click();
+        await el('.object-choices input').nth(v).click();
+      } else await pick(i, v);
+    }
+    if ([5, 8, 11].includes(j)) {
+      await el('.written-line').first().click();
+      await pick(0, solution(p)[0]);
+    }
     if (j === 1) {
       await pick(0, 0);
       await next();
@@ -137,8 +171,12 @@ try {
     if (j % 3 === 2) console.log('2.' + (3 + Math.floor(j / 3)) + ' OK');
   }
   await shot('end');
+  await el('.sealed-envelope').click();
+  await el('dialog button').click();
+  await el('.desk-diary').click();
+  await el('dialog button').click();
   await el('#book').click();
-  assert.equal(await el('dialog article').count(), 4);
+  assert.equal(await el('dialog article').count(), 6);
   await el('dialog button').click();
   await next();
   await el('#next:text("Saiatu berriro")').waitFor();

@@ -377,7 +377,7 @@ button:hover:enabled {
 }
 .bank button:enabled:hover,
 .row button:enabled:hover {
-  transform: translateY(-2px);
+
   outline: 1px solid #8e3b1a;
 }
 .pin {
@@ -557,7 +557,7 @@ textarea {
   margin-left: -2%;
 }
 [data-view='press'] #photo button:enabled:hover {
-  transform: rotate(0) scale(1.08);
+  outline: 3px solid #e6b75d;
   z-index: 1;
 }
 [data-view='press'] #photo img {
