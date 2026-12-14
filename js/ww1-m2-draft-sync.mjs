@@ -18,11 +18,11 @@ const messages={
   remote:"Taldeko aldaketak daude. Atala berriz irekitzean kargatuko dira.",
   completed:"Misioa zerbitzarian osatuta dago."
 };
-export function createWarMission2Sync({store,storage,persistent=null,scope,valid,merge=()=>null,isCurrent=()=>true,onStatus=()=>{},onConflict=()=>false,waitMs=6000,debounce=250}){
+export function createWarMission2Sync({store,storage,persistent=null,scope,valid,merge=()=>null,isCurrent=()=>true,onStatus=()=>{},onConflict=()=>false,onLocalConflict=()=>false,waitMs=6000,debounce=250}){
   const slots=[null,1,2,3].map(section=>section?{
     section,key:prefix[section]+scope,local:null,base:null,revision:null,
     ready:false,conflict:false,completed:false,flight:null,timer:null,status:null,readId:0,
-    sent:null,durableRaw:null,durable:false,backupKey:null
+    sent:null,durableRaw:null,durable:false,backupKey:null,backupRaw:null
   }:null);
   let closed=false;
   const alive=()=>!closed&&isCurrent();
@@ -52,28 +52,50 @@ export function createWarMission2Sync({store,storage,persistent=null,scope,valid
   function remember(s){
     if(s.revision!==null)write(s.key+':shared-v1',{revision:s.revision,state:s.base});
   }
+  function forkKey(s){
+    return journalKey(s)+':tab:'+Date.now().toString(36)+':'+Math.random().toString(36).slice(2);
+  }
+  function candidates(s,current){
+    const found=[];
+    const add=(key,raw)=>{
+      const journal=parse(raw);
+      if(validJournal(s,journal))found.push({key,raw,journal});
+    };
+    add(journalKey(s),current.raw);
+    try{
+      for(let i=0;i<persistent.length;i++){
+        const key=persistent.key(i);
+        if(typeof key==='string'&&key.startsWith(journalKey(s)+':tab:'))add(key,persistent.getItem(key));
+      }
+    }catch{}
+    return found.sort((a,b)=>(Number(b.journal.at)||0)-(Number(a.journal.at)||0)||b.key.localeCompare(a.key));
+  }
   function persist(s){
-    // Compare the last observed local journal before replacing or removing it.
-    // Other tabs of the same account keep their own alternative copy.
+    // Each displaced tab gets a separate durable copy. Never remove an
+    // alternative merely because the main journal has been acknowledged.
     const key=journalKey(s),current=readRaw(key);
     s.durable=false;
     if(!current.ok)return;
-    if(!pending(s)||s.completed){
-      if(current.raw===s.durableRaw){
-        try{persistent.removeItem(key);s.durableRaw=null;s.durable=true}catch{}
+    const pendingWork=pending(s)&&!s.completed;
+    if(!pendingWork){
+      const owned=s.backupKey?readRaw(s.backupKey):current;
+      const ownedKey=s.backupKey||key,expected=s.backupKey?s.backupRaw:s.durableRaw;
+      if(owned.ok&&owned.raw===expected){
+        try{persistent.removeItem(ownedKey);s.durable=true;
+          if(s.backupKey){s.backupKey=null;s.backupRaw=null}else s.durableRaw=null;
+        }catch{}
       }
-      if(s.backupKey){try{persistent.removeItem(s.backupKey);s.backupKey=null}catch{}}
       return;
     }
-    const next=JSON.stringify({version:2,local:s.local,base:s.base,revision:s.revision,sent:s.sent});
+    const next=JSON.stringify({version:2,local:s.local,base:s.base,revision:s.revision,sent:s.sent,at:Date.now()});
     try{
-      if(current.raw!==s.durableRaw){
-        s.backupKey??=key+':tab:'+Date.now().toString(36)+':'+Math.random().toString(36).slice(2);
-        persistent.setItem(s.backupKey,next);
-        s.durable=true;return;
+      if(s.backupKey||current.raw!==s.durableRaw){
+        if(!s.backupKey||readRaw(s.backupKey).raw!==s.backupRaw){
+          s.backupKey=forkKey(s);s.backupRaw=null;
+        }
+        persistent.setItem(s.backupKey,next);s.backupRaw=next;s.durable=true;return;
       }
       persistent.setItem(key,next);s.durableRaw=next;s.durable=true;
-      if(s.backupKey){persistent.removeItem(s.backupKey);s.backupKey=null}
     }catch{}
   }
   function unavailable(s){notify(s,pending(s)?s.durable?'local':'unsafe':'offline')}
@@ -83,19 +105,24 @@ export function createWarMission2Sync({store,storage,persistent=null,scope,valid
     if(validState(s,local))s.local=local;
     if(validMeta(s,meta)){s.base=meta.state;s.revision=meta.revision}
     const current=readRaw(journalKey(s));s.durableRaw=current.raw;
-    const journal=parse(current.raw);
-    if(validJournal(s,journal)){
-      // Preserve a newer session draft from this tab instead of silently adopting
-      // a different tab's durable journal. A missing session uses the durable copy.
-      if(s.local===null||equal(s.local,journal.local)||equal(s.local,s.base)){
-        s.local=journal.local;s.base=journal.base;s.revision=journal.revision;s.sent=journal.sent;
-        s.durable=true;write(s.key,s.local);remember(s);
-      }else{
-        s.durableRaw=null;persist(s);
+    const found=candidates(s,current);
+    let chosen=found.find(x=>s.local!==null&&equal(s.local,x.journal.local));
+    if(!chosen&&(!dirty(s)||s.local===null)&&found.length){
+      const primary=found.find(x=>x.key===journalKey(s));
+      // Both choices are explicit; the unselected copies stay recoverable.
+      chosen=found.length===1?found[0]:onLocalConflict(s.section,found.length)?found[0]:primary??found.at(-1);
+    }
+    if(chosen){
+      const j=chosen.journal;
+      s.local=j.local;s.base=j.base;s.revision=j.revision;s.sent=j.sent;
+      if(chosen.key!==journalKey(s)){
+        s.backupKey=chosen.key;s.backupRaw=chosen.raw;s.durableRaw=null;
       }
-    }else if(current.raw!==null){
-      // Unknown format: do not overwrite or delete the original.
+      s.durable=true;write(s.key,s.local);remember(s);
+    }else if(current.raw!==null||found.length){
+      // Unknown format or another tab owns the available journal.
       s.durableRaw=null;
+      if(pending(s))persist(s);
     }else if(pending(s))persist(s);
   }
   function adopt(s,row){
