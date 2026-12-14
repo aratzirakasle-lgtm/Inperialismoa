@@ -1,5 +1,5 @@
 import {collectMission1} from "./ww1-m1-storage.mjs?v=1";
-import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=m2-preview1";
+import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=m2-film1";
 import {readWarMissionCompletions} from "./ww1-soldier-progress.mjs?v=2";
 import {mission4Route,readMission4Completions} from './m4-access.mjs';
 import {mountMission4Header} from './m4-mission-header.mjs?v=33';

@@ -42,6 +42,13 @@ try {
     if (process.env.SHOTS && [1, 3, 7, 9, 13, 26].includes(n))
       await page.screenshot({ path: process.env.SHOTS + '/nav' + n + '.jpg' });
   }
+  const album = frame.locator('.album');
+  await frame.locator('.leaves input').last().click();
+  await frame.locator('.leaves input[aria-pressed="true"]').last().waitFor();
+  await page.waitForFunction(
+    () => document.querySelector('iframe').contentDocument.querySelector('.album').scrollLeft > 0,
+  );
+  assert.ok(await album.evaluate((el) => el.scrollLeft > 0));
   await page.reload();
   await wait(26);
   await page.click('[aria-label="Aurreko pantaila"]');

@@ -1,0 +1,230 @@
+/* Fronterako bidean. Preserve the painted desk, portrait and map registration. */
+.stage {
+  box-shadow: 0 1em 4em #080302;
+}
+.stage .art {
+  filter: contrast(1.05) saturate(0.94);
+}
+.stage:before {
+  content: '';
+  position: absolute;
+  inset: 11.68cqw 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 38% 34%, #ffce8210, transparent 58%, #15060055);
+  box-shadow: inset 0 0 2cqw #26120066;
+}
+.stage .layer {
+  z-index: 2;
+}
+.stage .tray {
+  background: var(--leather);
+  border: 0.22cqw double #d2a065;
+  border-radius: 0.37cqw;
+  box-shadow: 0 0.4cqw 0.6cqw #140901af;
+}
+.stage button.card,
+.stage .slot,
+.stage button.statement,
+.stage button.evidence {
+  color: #382616;
+  box-shadow:
+    inset 0 0 0.4em #8b5d2926,
+    0 0.16cqw 0.22cqw #120600aa;
+}
+.stage button.card {
+  border: 0.2cqw double #946432;
+  background: linear-gradient(115deg, #fff1cead, #edcb9680), var(--rag);
+}
+.stage .card .symbol {
+  font: bold 1.58cqw Georgia;
+  color: #863423;
+}
+.stage .card:nth-child(even) {
+  transform: rotate(-1.3deg);
+}
+.stage .slot:not(.filled) {
+  background: linear-gradient(#ffebbf77, #efcd9499), var(--rag);
+  border: 0.13cqw dashed #7e4221;
+}
+.stage .slot:not(.filled) small {
+  font: bold 0.92cqw Georgia;
+  color: #603519;
+}
+.stage .slot:not(.filled) .label {
+  font-size: 1.55cqw;
+  color: #812b21;
+}
+.stage .slot.filled,
+.stage .filled.blank {
+  color: #183e51;
+}
+.stage .slot.filled {
+  background: var(--rag);
+  transform: rotate(-1deg);
+  border-color: #5e422c;
+}
+.stage .slot.filled:before,
+.stage .note:not([data-native-paper]):before {
+  content: '';
+  position: absolute;
+  left: 45%;
+  top: -0.4cqw;
+  aspect-ratio: 1;
+  width: 0.82cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 20%, #ffffbb, #ab3425 38%, #440f07 72%);
+  box-shadow: 0.07cqw 0.15cqw 0.12cqw #21080099;
+}
+.stage .panel h2,
+.stage .review-evidence h2 {
+  border-bottom: 0.2cqw double #985030;
+}
+.stage .panel li::marker {
+  font-weight: bold;
+  color: #963827;
+}
+.stage[data-screen='1'] .note[data-native-paper] {
+  font:
+    1.26cqw/1.1 Jean,
+    cursive;
+  color: var(--blue);
+}
+.stage [aria-pressed='true']:is(.card, .slot, .statement, .evidence, .blank) {
+  outline: 0.18cqw solid #ffcc67;
+  outline-offset: 0.05cqw;
+  background: var(--ink);
+  color: #fff3d4;
+  box-shadow: 0 0.22cqw 0.7cqw #301905aa;
+}
+.stage [aria-pressed='true'] :is(.symbol, .caption, .kind, .assigned) {
+  color: #ffe1a3;
+}
+.stage .review-dossier {
+  justify-content: space-evenly;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0.25cqw 0.65cqw;
+}
+.stage .review-dossier:before {
+  content: '';
+  position: absolute;
+  inset: -1.84cqw -1.78cqw;
+  z-index: -1;
+  background: var(--report) center/100% 100% no-repeat;
+  filter: drop-shadow(0.3cqw 0.4cqw 0.35cqw #200d06aa);
+}
+.stage .review-row h3 {
+  font-size: 1.13cqw;
+}
+.stage .review-row {
+  padding-block: 0.56cqw;
+}
+.stage .review-select {
+  background: #ffefc283;
+  border: 0;
+  border-bottom: 0.12cqw solid #7d5031;
+  color: var(--blue);
+  font-weight: bold;
+  box-shadow: 0 0.1cqw 0.15cqw #51341144;
+}
+.stage .review-proof strong {
+  letter-spacing: 0.015em;
+}
+.stage .review-proof {
+  padding: 0.44cqw 0.15cqw 0;
+}
+.stage .evidence {
+  background: #f6e5bc;
+  border: 0;
+  border-radius: 0;
+  transform: rotate(-2deg);
+  padding: 0.32cqw;
+}
+.stage .evidence:nth-of-type(even) {
+  transform: rotate(1.4deg);
+}
+.stage .evidence .thumb {
+  filter: sepia(0.38);
+}
+.stage .zoom {
+  background: var(--seal);
+  border: 0.08cqw solid #ffd484;
+  box-shadow: 0.1cqw 0.15cqw 0.2cqw #341806aa;
+  color: #fff4d6;
+  font-weight: bold;
+}
+.stage .statement {
+  border: 0;
+  border-left: 0.23cqw solid #9a3e26;
+  text-align: left;
+  background: linear-gradient(#ffedc885, #ffe6bc5e), var(--rag);
+}
+.stage .statement .assigned {
+  color: var(--blue);
+  font: italic bold 0.91cqw Georgia;
+}
+.stage .diary-page,
+.stage .reflection {
+  color: #18364d;
+}
+.stage .reflection {
+  font:
+    1.58cqw/1.22 Jean,
+    serif;
+}
+.stage .reflection h3 {
+  color: var(--wine);
+  margin-bottom: 0.55cqw;
+}
+.stage .stamp {
+  box-shadow:
+    0 0 0 0.1cqw #96342599,
+    inset 0 0 0 0.1cqw #96342599;
+  letter-spacing: 0.03em;
+}
+.stage .wordbank h3,
+.stage .diary-page h2 {
+  border-bottom: 0.2cqw double #874d26;
+}
+.stage .blank {
+  background: #ffdda672;
+  border-bottom: 0.1cqw dashed var(--wine);
+}
+.stage .blank.filled {
+  font-style: italic;
+  background: none;
+}
+.stage .wordbank button.card {
+  font-size: 1.08cqw;
+  color: var(--blue);
+}
+.stage .wordbank button.card[aria-pressed='true'] {
+  color: white;
+}
+#doc {
+  background: var(--rag);
+  border: 0.3em double #8f643c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage :is(.card, .evidence, .slot, .statement):enabled:hover {
+    translate: 0 -0.14cqw;
+    filter: brightness(1.08);
+    box-shadow: 0 0.28cqw 0.35cqw #220d0899;
+  }
+  .links path {
+    animation: ink-in 0.5s ease-out;
+  }
+  @keyframes ink-in {
+    from {
+      stroke-dashoffset: 40;
+      opacity: 0.1;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+}

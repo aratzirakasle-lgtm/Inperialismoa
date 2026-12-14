@@ -27,9 +27,9 @@ const groups = [
 ];
 groups.at(-1)[1].push('1916ko amaiera', 'Egunkari osoa');
 const routes = [
-  ['fronterako-bidean.html?v=4', 'ww1-m2-e1'],
-  ['bi-fronte-gerra-bakarra.html?v=8', 'ww1-m2-e2'],
-  ['lubakien-infernua.html?v=2', 'ww1-m2-book'],
+  ['fronterako-bidean.html?v=film1', 'ww1-m2-e1'],
+  ['bi-fronte-gerra-bakarra.html?v=film1', 'ww1-m2-e2'],
+  ['lubakien-infernua.html?v=film1', 'ww1-m2-book'],
 ];
 
 export function openPreview(host, onExit, standalone = false) {

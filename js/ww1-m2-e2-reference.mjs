@@ -1,5 +1,4 @@
-// The six complete reference plates uploaded by the teacher are the only
-// visible student route. Coordinates are measured in each original PNG.
+// The teacher’s six reference plates supply the original registered artwork.
 import {artwork as game} from './ww1-m2-e2.mjs?v=5';
 import {EVENTS,REPORTS,DIARY} from './ww1-m2-e2-logic.mjs';
 const $=id=>document.getElementById(id);
@@ -120,14 +119,63 @@ function navigation(s){
  archive.setAttribute('aria-disabled',String(!s.passed.every(Boolean)));
  document.querySelector('.artwork-shared-header').dataset.complete=String(s.passed.every(Boolean));
 }
+// The text embedded in the original plates is typeset again on the field stationery.
+// The original map, photos and draggable objects retain their registered coordinates.
+const briefs=[
+ ['Bi fronte, gerra bakarra','Estazioan nago, eta oraintsu telegrama bat jaso dut: errusiarrek ofentsiba handia hasi dute Alemaniaren aurka. Ekialdean gertatzen denak ez al du Mendebaldeko frontean ere eraginik?'],
+ ['Bi fronteak kokatu','Identifikatu Lehen Mundu Gerran 1914an zabaldu ziren bi fronte nagusiak eta kokatu mapan Tannenberg eta Masuriar lakuak.'],
+ ['Gertaerak eta ondorioak','Ordenatu kronologikoki gertaerak eta lotu bakoitza bere ondorioarekin. Ondoren, ziurtatu kate osoak zentzua duela.'],
+ ['Jeanen partea','Idatzi Jeanen parte laburra: laburbildu Errusiaren ofentsibaren emaitza eta azaldu zein eragin izan zuen Frantziarengan eta aukeratu azalpen osoa ematen duen testua.'],
+ ['Ariketa osatuta!','Ongi egina, Jean.\nOrain argiago dut: Ekialdean gertatutakoak eragina izan zuen Mendebaldeko frontean. Gerra ez da leku bakarreko gatazka bat, baizik eta fronte askoren arteko sare bat.']
+];
+function ornament(cls,text=''){
+ const e=document.createElement('div');e.className=cls;e.textContent=text;layer.append(e);return e;
+}
 function scene(s){
  const p=s.page;navigation(s);
- if(p===0)control('start','Hasi ariketa',[395,301,197,38],0,'art-original',()=>game.next());
+ figure.dataset.scene=p;
+ ornament('landscape');
+ if(p!==5){
+  const [title,copy]=briefs[p];
+  const note=ornament('brief');
+  const h=document.createElement('h2'),body=document.createElement('p');
+  h.textContent=title;body.textContent=copy;note.append(h,body);
+  if(p===0){
+   const q=document.createElement('strong');
+   q.textContent='Zer gertatu da bi frontetan? Nola lotzen dira elkarrekin?';
+   note.append(q);
+  }
+  if(p===2||p===3)ornament('phase-ribbon',p+'. fasea');
+ }
+ if(p===0||p===4){
+  ornament('field-portrait');
+  ornament(p===0?'wire':'clipping');
+  const start=p===0,label=start?'Hasi ariketa':'Jarraitu';
+  control(start?'start':'continue',label,[428,267,157,39],p,'art-original start-button',()=>game.next()).textContent=label+' →';
+ }
  if(p===1){paper('phase-one','1. fasea',[19,64,105,33],1,'art-phase');map(s)}
- if(p===2)events(s);
- if(p===3)report(s);
- if(p===4)control('continue','Jarraitu',[362,270,206,47],4,'art-original',()=>game.next());
- if(p===5)paper('diary-copy',DIARY,[317,124,269,152],5,'art-handwriting diary-copy');
+ if(p===2){
+  ornament('event-heading','Gertaerak (ordenatu)');
+  ornament('effect-heading','Ondorioak (lotu)');
+  events(s);
+ }
+ if(p===3){
+  ornament('dispatch');
+  const sheet=ornament('manuscript');
+  const h=document.createElement('h2');h.textContent='Jean Moreauren partea';sheet.append(h);
+  const date=document.createElement('em');date.textContent='1914ko iraila';sheet.append(date);
+  const parts=s.report===null?[]:REPORTS[s.report].split(' / ').map(t=>t[0].toLowerCase()+t.slice(1).replace(/\.$/,''));
+  ['Ekialdean, errusiarrek ',' hasi zuten, baina Tannenbergen eta Masuriar lakuetan ',' izan zuten. Hala ere, Alemaniak ', ' eta '].forEach((t,i)=>{
+   sheet.append(t);const v=document.createElement('span');v.textContent=parts[i]||'……………';sheet.append(v);
+  });
+  sheet.append('.');
+  report(s);
+ }
+ if(p===5){
+  ornament('open-book');ornament('album-photo');
+  ornament('album-title','Egunkaria (2.2)');ornament('entry-date','1914ko iraila, estazioan');
+  paper('diary-copy',DIARY,[317,124,269,152],5,'art-handwriting diary-copy');
+ }
 }
 function render(){
  if(view.hidden)return;

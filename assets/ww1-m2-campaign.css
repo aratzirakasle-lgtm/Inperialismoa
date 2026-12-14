@@ -1,0 +1,148 @@
+@font-face {
+  font-family: Jean;
+  src: url(MarckScript-Regular.ttf);
+  font-display: swap;
+}
+:root {
+  --report: url(ww1-m2/scenes/paper.webp);
+  --journal: url(ww1-m2/scenes/journal.webp);
+  --rag: url(ww1-m2-e1-01.png) 96.2111% 55.3936%/969.4118% 384.2329%;
+  --wine: #76231b;
+  --blue: #193f55;
+  --brass: linear-gradient(180deg, #fbd994, #986434 22%, #543019 55%, #bf8e4d 94%, #f3d695);
+  --leather: linear-gradient(#401d0bd9, #211008f5), url(atlas-madera-referencia-hd.webp) center/cover;
+  --seal:
+    radial-gradient(circle at 30% 18%, #df8060, transparent 23%),
+    radial-gradient(circle, #89241c 47%, #6e1d17 49%, #cb6040 57%, #6a1910 63%, #ae3820 66%, #55190d 76%);
+  --ink: linear-gradient(175deg, #274d59, #102e3b);
+  --cut: polygon(
+    0 3%,
+    15% 1%,
+    32% 2%,
+    55% 0,
+    74% 2%,
+    90% 1%,
+    99% 3%,
+    100% 30%,
+    99% 69%,
+    100% 97%,
+    71% 100%,
+    60% 97%,
+    38% 100%,
+    15% 98%,
+    1% 100%,
+    0 74%,
+    0.6% 33%
+  );
+}
+body {
+  background: radial-gradient(ellipse, #38271f, #100d0b 85%);
+}
+button {
+  touch-action: manipulation;
+}
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #ffc657 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #132f39 !important;
+}
+body :is(.bar, .reference-view .reference-controls, main > nav) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55em;
+  padding: 0.6em 1%;
+  background: var(--leather);
+  color: #e9cf9f;
+  box-shadow:
+    inset 0 2px #c59c5b,
+    inset 0 4px #33200c,
+    inset 0 -2px #83572d;
+  font:
+    clamp(13px, 1.04vw, 17px)/1.2 Georgia,
+    serif;
+}
+body :is(.bar, .reference-view .reference-controls, main > nav) button,
+body button:is(#next, #art-next, .verify, #close-doc),
+body dialog form button {
+  color: #ffebbe;
+  font:
+    bold 1em Georgia,
+    serif;
+  letter-spacing: 0.015em;
+  text-shadow: 0 1px 2px #180900;
+  border: 1px solid #c0985c;
+  border-radius: 4px;
+  padding: 0.56em 0.9em;
+  cursor: pointer;
+  background: linear-gradient(#604028, #2f180e);
+  box-shadow:
+    inset 0 0 0 2px #2b110dc9,
+    inset 0 0 0 3px #ffd59555,
+    0 2px 4px #13090180;
+}
+body button:is(#next, #art-next, .verify, #close-doc),
+body dialog form button {
+  background: linear-gradient(#a03c26, #65190f);
+  border-color: #e4b774;
+}
+body button.verify {
+  padding: 0;
+  font-size: 1.26cqw;
+}
+body button.verify:disabled {
+  background: var(--ink);
+}
+body :is(.bar, .reference-view .reference-controls, main > nav) button:enabled:hover,
+button:is(#next, #art-next, .verify):enabled:hover {
+  filter: brightness(1.25);
+}
+body :is(.bar #status, .reference-view .reference-status, #storage) {
+  background: none;
+  color: #ebd1a2;
+  flex: 1;
+  text-align: center;
+  min-width: 9em;
+  padding: 0;
+  line-height: 1.2;
+  font-size: 1em;
+}
+body .reference-view .reference-controls output {
+  color: #ebd1a2;
+}
+body .reference-controls button:disabled {
+  opacity: 0.68;
+}
+@media (max-width: 750px) {
+  body :is(.bar, .reference-view .reference-controls, main > nav) button {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition:
+      filter 0.15s,
+      box-shadow 0.15s,
+      transform 0.15s;
+  }
+  @keyframes lay {
+    from {
+      opacity: 0.5;
+      translate: 0 6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0;
+    }
+  }
+  dialog[open],
+  #spread > aside figure,
+  #spread #paper {
+    animation: lay 0.32s ease-out;
+  }
+}

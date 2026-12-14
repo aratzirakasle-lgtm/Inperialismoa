@@ -169,6 +169,10 @@ try {
   );
   await page.goto(base + 'lubakien-infernua.html');
   assert.equal(await page.locator('h1').textContent(), pages[0].title);
+  await page.locator('.bank button').nth(1).dragTo(page.locator('#pin1'));
+  assert.equal(await page.locator('.slot').nth(1).textContent(), pages[0].bank[1]);
+  await page.locator('.bank button').nth(3).dragTo(page.locator('.slot').nth(2));
+  assert.equal(await page.locator('#pin2 .tag').textContent(), pages[0].bank[3]);
   await page.locator('.bank button').nth(2).press('Enter');
   await page.locator('#pin0').press('Space');
   assert.equal(await page.locator('.slot').first().textContent(), pages[0].bank[2]);

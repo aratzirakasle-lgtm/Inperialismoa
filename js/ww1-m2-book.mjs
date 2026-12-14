@@ -126,6 +126,53 @@ function diary() {
     }
     if (j === 3) add(entry, 'p', journal[11].map((v, i) => choices(pages[11], i)[v]).join(' '));
   }
+  const entries = Array.from(body.querySelectorAll('article'));
+  if (entries.length) {
+    const tabs = add(body, 'div', '');
+    tabs.className = 'leaves';
+    const album = add(body, 'div', '');
+    album.className = 'album';
+    entries.forEach((entry, i) => {
+      album.append(entry);
+      const tab = add(tabs, 'input', '');
+      tab.type = 'button';
+      tab.value = chapters[i][2];
+      tab.onclick = () =>
+        album.scrollTo({
+          left: entry.offsetLeft - album.offsetLeft,
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+    });
+    const mark = () => {
+      const leaf = Math.round(album.scrollLeft / entries[0].offsetWidth);
+      Array.from(tabs.children).forEach((tab, i) =>
+        tab.setAttribute(
+          'aria-pressed',
+          String(i >= leaf && i < leaf + Math.round(album.clientWidth / entries[0].offsetWidth)),
+        ),
+      );
+    };
+    album.onscroll = mark;
+    mark();
+  }
+}
+// The same label can be placed with a pointer, a keyboard or a drop.
+const labelType = 'application/x-jean-label';
+function linkDrop(el, i) {
+  el.ondragover = (e) => {
+    if (index < done || !e.dataTransfer.types.includes(labelType)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    el.classList.add('landing');
+  };
+  el.ondragleave = () => el.classList.remove('landing');
+  el.ondrop = (e) => {
+    el.classList.remove('landing');
+    if (!e.dataTransfer.types.includes(labelType)) return;
+    e.preventDefault();
+    const v = Number(e.dataTransfer.getData(labelType));
+    if (Number.isInteger(v) && pages[index]?.bank?.[v] && answers[index][i] !== v) select(i, v);
+  };
 }
 function select(i, v) {
   if (index < done) return;
@@ -188,6 +235,11 @@ function draw() {
       );
       b.disabled = locked;
       b.dataset.focus = 'bank' + v;
+      b.draggable = !locked;
+      b.ondragstart = (e) => {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData(labelType, String(v));
+      };
       bank.append(b);
     });
   }
@@ -206,13 +258,16 @@ function draw() {
       b.dataset.focus = 'slot' + i;
       b.setAttribute('aria-label', label + ' · ' + b.textContent);
       row.append(b);
+      linkDrop(b, i);
       const pin = $('#pin' + i);
       if (pin) {
+        linkDrop(pin, i);
         pin.disabled = locked;
         pin.setAttribute('aria-pressed', String(zone === i));
         pin.title = label + ' · ' + b.textContent;
         pin.setAttribute('aria-label', pin.title);
         pin.textContent = i + 1;
+        if (a[i] !== null) add(pin, 'span', options[a[i]]).className = 'tag';
         pin.classList.toggle('placed', a[i] !== null);
       }
     } else {
@@ -297,6 +352,9 @@ function show(j) {
       const draft = add($('#photo'), 'div', '');
       draft.id = 'draft';
       draft.setAttribute('aria-live', 'polite');
+      const keepsake = add($('#photo'), 'div', '');
+      keepsake.className = 'souvenir';
+      photo(keepsake, p.art, p.alt);
     } else if (j === 7) {
       for (const [id, title] of [
         ['verdun', 'A · Verdun'],

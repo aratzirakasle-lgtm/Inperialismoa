@@ -154,7 +154,7 @@ function artwork(name){
 }
 function openMission2(){
  if(handlers.warPreview){
-  import("./ww1-m2-preview.mjs").then(({openPreview})=>{
+  import("./ww1-m2-preview.mjs?v=film1").then(({openPreview})=>{
    if(handlers.warPreview&&active==="war")openPreview(host,()=>{});
   });
   return;
@@ -164,9 +164,9 @@ function openMission2(){
  older.forEach(({node})=>{node.inert=true});
  const makeFrame=(path,title)=>{const frame=document.createElement("iframe");frame.className="ww1-m2-frame";frame.title=title;frame.src=new URL("../"+path,import.meta.url).href;Object.assign(frame.style,{position:"fixed",inset:"0",width:"100%",height:"100dvh",border:"0",zIndex:"10020",background:"#211913"});return frame};
  const routes=[
-  ["fronterako-bidean.html?v=3","ww1-m2-e1"],
-  ["bi-fronte-gerra-bakarra.html?v=7","ww1-m2-e2"],
-  ["lubakien-infernua.html","ww1-m2-book"]
+  ["fronterako-bidean.html?v=film1","ww1-m2-e1"],
+  ["bi-fronte-gerra-bakarra.html?v=film1","ww1-m2-e2"],
+  ["lubakien-infernua.html?v=film1","ww1-m2-book"]
  ];
  const frames=[],answers=[],scope=handlers.warDraftScope,preview=handlers.warPreview===true;
  let current=0;
