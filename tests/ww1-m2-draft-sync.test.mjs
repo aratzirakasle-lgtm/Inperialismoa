@@ -77,3 +77,77 @@ async function testDelayedRead(){
  sync.close();
 }
 test('testDelayedRead',testDelayedRead);
+
+function durableStorage(){const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k),keys:()=>[...data.keys()]}}
+test('Recover pending work after closing all session storage',async()=>{
+ const store=mockStore(),persistent=durableStorage(),a=mockStorage();
+ const first=createWarMission2Sync({store,storage:a,persistent,scope:'restart',valid,debounce:10000});
+ await first.enter(1);first.record(1,{answer:'A'});first.close();
+ assert(persistent.keys().some(k=>k.endsWith(':pending-v2')),'Durable journal exists before send');
+ const second=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'restart',valid,debounce:10000});
+ assert((await second.enter(1)).draft.answer==='A','Restore after closing');
+ await second.flush(1);assert(store.rows[1].state.answer==='A','Send recovered work');
+ assert(!persistent.keys().some(k=>k.endsWith(':pending-v2')),'Clear only confirmed pending journal');
+ second.close();
+});
+test('Lost acknowledgement with newer edits survives restart',async()=>{
+ const store=mockStore(),persistent=durableStorage(),a=mockStorage();
+ const first=createWarMission2Sync({store,storage:a,persistent,scope:'lost',valid,debounce:10000});
+ await first.enter(1);first.record(1,{answer:'A'});
+ const save=store.save;let release;
+ store.save=async(...args)=>{await save(...args);await new Promise(r=>{release=r});throw Error('lost ACK')};
+ const flight=first.flush(1);await Promise.resolve();first.record(1,{answer:'B'});
+ release();await flight;first.close();store.save=save;
+ assert(store.rows[1].state.answer==='A','First write actually committed');
+ const second=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'lost',valid,debounce:10000});
+ assert((await second.enter(1)).draft.answer==='B','Keep later edit');
+ await second.flush(1);assert(store.rows[1].revision===2&&store.rows[1].state.answer==='B','Recover ack and send later edit');
+ second.close();
+});
+test('Uncertain send followed by an undo preserves the undo',async()=>{
+ const store=mockStore(),persistent=durableStorage(),sync=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'undo',valid,debounce:10000});
+ await sync.enter(1);sync.record(1,{answer:'A'});await sync.flush(1);
+ const save=store.save;let release;
+ store.save=async(...args)=>{await save(...args);await new Promise(r=>{release=r});throw Error('lost ACK')};
+ sync.record(1,{answer:'B'});const flight=sync.flush(1);await Promise.resolve();sync.record(1,{answer:'A'});
+ release();await flight;sync.close();store.save=save;
+ const next=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'undo',valid,debounce:10000});
+ assert((await next.enter(1)).draft.answer==='A','Restore undo');
+ await next.flush(1);assert(store.rows[1].revision===3&&store.rows[1].state.answer==='A','Persist undo');
+ next.close();
+});
+test('Pending earlier module is recovered even when resuming later module',async()=>{
+ const store=mockStore(),persistent=durableStorage(),first=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'earlier',valid,debounce:10000});
+ await first.enter(1);first.record(1,{answer:'A'});first.close();
+ const second=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'earlier',valid,debounce:10000});
+ await second.recover(3);
+ assert(store.rows[1]?.state.answer==='A','Recover previous module');
+ second.close();
+});
+test('Local storage failure does not claim durable saving',async()=>{
+ const store=mockStore(),statuses=[],persistent={getItem:()=>null,setItem:()=>{throw Error('quota')},removeItem:()=>{}};
+ const sync=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'quota',valid,debounce:10000,onStatus:(s,status)=>statuses.push(status)});
+ await sync.enter(1);sync.record(1,{answer:'A'});
+ assert(statuses.at(-1)==='unsafe','Warn about unavailable durable storage');
+ await sync.flush(1);assert(statuses.at(-1)==='saved','Server confirmation remains authoritative');
+ sync.close();
+});
+test('Two tabs preserve separate pending copies',async()=>{
+ const store=mockStore(),persistent=durableStorage();
+ const one=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'tabs',valid,debounce:10000});
+ const two=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'tabs',valid,debounce:10000});
+ await one.enter(1);await two.enter(1);
+ one.record(1,{answer:'A'});two.record(1,{answer:'B'});
+ const journals=persistent.keys().map(k=>JSON.parse(persistent.getItem(k))).map(j=>j.local.answer);
+ assert(journals.includes('A')&&journals.includes('B'),'Keep two separate copies');
+ one.close();two.close();
+});
+test('Capture most recent session snapshot on pagehide',async()=>{
+ const store=mockStore(),storage=mockStorage(),persistent=durableStorage();
+ const sync=createWarMission2Sync({store,storage,persistent,scope:'hide',valid,debounce:10000});
+ await sync.enter(1);storage.setItem(prefix[1]+'hide',JSON.stringify({answer:'last move'}));
+ sync.capture([1]);sync.close();
+ const recovered=createWarMission2Sync({store,storage:mockStorage(),persistent,scope:'hide',valid,debounce:10000});
+ assert((await recovered.enter(1)).draft.answer==='last move','Capture before close');
+ recovered.close();
+});

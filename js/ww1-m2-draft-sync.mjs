@@ -1,67 +1,162 @@
-// Fase 4.3: cooperative coordination, separated from the illustrated screens.
+// WW1 M2 · durable draft coordination. No credentials or free-text notes.
 const prefix=["","inperialismoa:ww1:m2:e1:v2:","inperialismoa:ww1:m2:e2:v1:","inperialismoa:ww1:m2:book:v1:"];
 const copy=x=>JSON.parse(JSON.stringify(x));
-function stable(x){if(Array.isArray(x))return '['+x.map(stable).join(',')+']';if(x!==null&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}';return JSON.stringify(x)}
+function stable(x){
+  if(Array.isArray(x))return '['+x.map(stable).join(',')+']';
+  if(x!==null&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+stable(x[k])).join(',')+'}';
+  return JSON.stringify(x);
+}
 const equal=(a,b)=>stable(a)===stable(b);
-const messages={"ready":"Taldearen lana sinkronizatuta.","saving":"Taldearen lana gordetzen…","saved":"✓ Taldearen lana gordeta.","offline":"Konexio-arazoa. Ez dago zerbitzarian baieztatuta.","conflict":"Taldeko beste bertsio bat dago. Tokiko lana ez da gainidatzi.","remote":"Taldeko aldaketak daude. Atala berriz irekitzean kargatuko dira.","completed":"Misioa zerbitzarian osatuta dago."};
-export function createWarMission2Sync({store,storage,scope,valid,isCurrent=()=>true,onStatus=()=>{},onConflict=()=>false,waitMs=6000,debounce=250}){
-  const slots=[null,1,2,3].map(section=>section?{section,key:prefix[section]+scope,local:null,base:null,revision:null,ready:false,conflict:false,completed:false,flight:null,timer:null,status:null,readId:0}:null);
+const messages={
+  ready:"Taldearen lana sinkronizatuta.",
+  saving:"Taldearen lana gordetzen…",
+  saved:"✓ Taldearen lana gordeta.",
+  offline:"Konexio-arazoa. Ez dago zerbitzarian baieztatuta.",
+  local:"Konexio-arazoa. Gailuan gordeta; zerbitzarian baieztatu gabe.",
+  unsafe:"Ez dago gordetze iraunkorrik. Ez itxi orria.",
+  conflict:"Taldeko beste bertsio bat dago. Tokiko lana ez da gainidatzi.",
+  remote:"Taldeko aldaketak daude. Atala berriz irekitzean kargatuko dira.",
+  completed:"Misioa zerbitzarian osatuta dago."
+};
+export function createWarMission2Sync({store,storage,persistent=null,scope,valid,merge=()=>null,isCurrent=()=>true,onStatus=()=>{},onConflict=()=>false,waitMs=6000,debounce=250}){
+  const slots=[null,1,2,3].map(section=>section?{
+    section,key:prefix[section]+scope,local:null,base:null,revision:null,
+    ready:false,conflict:false,completed:false,flight:null,timer:null,status:null,readId:0,
+    sent:null,durableRaw:null,durable:false,backupKey:null
+  }:null);
   let closed=false;
   const alive=()=>!closed&&isCurrent();
-  function read(key){try{return JSON.parse(storage.getItem(key))}catch{return null}}
+  const validState=(s,x)=>x!==null&&valid(s.section,x);
+  const dirty=s=>s.local!==null&&!equal(s.local,s.base);
+  const pending=s=>dirty(s)||s.sent!==null;
+  const journalKey=s=>s.key+':pending-v2';
+  const remoteRow=(s,rows)=>rows[s.section]??{state:null,revision:0};
+  function parse(raw){try{return JSON.parse(raw)}catch{return null}}
+  function read(key){try{return parse(storage.getItem(key))}catch{return null}}
   function write(key,value){try{storage.setItem(key,JSON.stringify(value));return true}catch{return false}}
-  function notify(s,status){if(s.status===status)return;s.status=status;if(alive())onStatus(s.section,status,messages[status])}
-  function validState(s,x){return valid(s.section,x)}
+  function readRaw(key){try{return {ok:!!persistent,raw:persistent?.getItem(key)??null}}catch{return {ok:false,raw:null}}}
+  function validMeta(s,meta){
+    return meta&&Number.isSafeInteger(meta.revision)&&meta.revision>=0&&
+      (meta.revision===0&&meta.state===null||meta.revision>0&&validState(s,meta.state));
+  }
+  function validJournal(s,j){
+    return j?.version===2&&validState(s,j.local)&&
+      (j.revision===null&&j.base===null||validMeta(s,{revision:j.revision,state:j.base}))&&
+      (j.sent===null||j.sent&&j.sent.expected===j.revision&&Number.isSafeInteger(j.sent.expected)&&
+        j.sent.expected>=0&&validState(s,j.sent.state));
+  }
+  function notify(s,status){
+    if(s.status===status)return;
+    s.status=status;if(alive())onStatus(s.section,status,messages[status]);
+  }
   function remember(s){
-    // Persist only the last confirmed server baseline, separately from the local exercise.
     if(s.revision!==null)write(s.key+':shared-v1',{revision:s.revision,state:s.base});
   }
+  function persist(s){
+    // Compare the last observed local journal before replacing or removing it.
+    // Other tabs of the same account keep their own alternative copy.
+    const key=journalKey(s),current=readRaw(key);
+    s.durable=false;
+    if(!current.ok)return;
+    if(!pending(s)||s.completed){
+      if(current.raw===s.durableRaw){
+        try{persistent.removeItem(key);s.durableRaw=null;s.durable=true}catch{}
+      }
+      if(s.backupKey){try{persistent.removeItem(s.backupKey);s.backupKey=null}catch{}}
+      return;
+    }
+    const next=JSON.stringify({version:2,local:s.local,base:s.base,revision:s.revision,sent:s.sent});
+    try{
+      if(current.raw!==s.durableRaw){
+        s.backupKey??=key+':tab:'+Date.now().toString(36)+':'+Math.random().toString(36).slice(2);
+        persistent.setItem(s.backupKey,next);
+        s.durable=true;return;
+      }
+      persistent.setItem(key,next);s.durableRaw=next;s.durable=true;
+      if(s.backupKey){persistent.removeItem(s.backupKey);s.backupKey=null}
+    }catch{}
+  }
+  function unavailable(s){notify(s,pending(s)?s.durable?'local':'unsafe':'offline')}
+  function pendingStatus(s){notify(s,s.durable?'saving':'unsafe')}
   for(const s of slots.slice(1)){
     const local=read(s.key),meta=read(s.key+':shared-v1');
     if(validState(s,local))s.local=local;
-    if(meta&&Number.isSafeInteger(meta.revision)&&meta.revision>=0&&
-       (meta.revision===0&&meta.state===null||meta.revision>0&&validState(s,meta.state))){
-      s.base=meta.state;s.revision=meta.revision;
-    }
+    if(validMeta(s,meta)){s.base=meta.state;s.revision=meta.revision}
+    const current=readRaw(journalKey(s));s.durableRaw=current.raw;
+    const journal=parse(current.raw);
+    if(validJournal(s,journal)){
+      // Preserve a newer session draft from this tab instead of silently adopting
+      // a different tab's durable journal. A missing session uses the durable copy.
+      if(s.local===null||equal(s.local,journal.local)||equal(s.local,s.base)){
+        s.local=journal.local;s.base=journal.base;s.revision=journal.revision;s.sent=journal.sent;
+        s.durable=true;write(s.key,s.local);remember(s);
+      }else{
+        s.durableRaw=null;persist(s);
+      }
+    }else if(current.raw!==null){
+      // Unknown format: do not overwrite or delete the original.
+      s.durableRaw=null;
+    }else if(pending(s))persist(s);
   }
-  const dirty=s=>s.local!==null&&!equal(s.local,s.base);
-  const remoteRow=(s,rows)=>rows[s.section]??{state:null,revision:0};
   function adopt(s,row){
     s.base=copy(row.state);s.revision=row.revision;s.local=copy(row.state);
-    s.conflict=false;s.ready=true;
+    s.conflict=false;s.ready=true;s.sent=null;
     if(s.local!==null)write(s.key,s.local);
-    remember(s);notify(s,'ready');
+    remember(s);persist(s);notify(s,'ready');
   }
   function acknowledge(s,row){
-    s.base=copy(row.state);s.revision=row.revision;s.ready=true;s.conflict=false;
-    remember(s);
+    s.base=copy(row.state);s.revision=row.revision;s.ready=true;s.conflict=false;s.sent=null;
+    remember(s);persist(s);
   }
   function reconcile(s,row,entering){
     if(s.completed)return;
+    if(s.revision!==null&&row.revision<s.revision){
+      s.ready=false;s.conflict=true;notify(s,'conflict');return;
+    }
     const sameBase=s.revision===row.revision&&equal(s.base,row.state);
-    // Same exact remote snapshot confirms an earlier response even if its acknowledgement was lost.
-    if(s.local!==null&&equal(s.local,row.state)){acknowledge(s,row);notify(s,'saved');return}
-    if(sameBase){
-      s.ready=true;s.conflict=false;
-      notify(s,dirty(s)?'saving':'ready');
-      if(dirty(s))schedule(s);
+    // A previous send can have committed even if the response was lost. Keep
+    // any subsequent edits, including an undo back to the old baseline.
+    if(s.sent&&row.revision===s.sent.expected+1&&equal(row.state,s.sent.state)){
+      acknowledge(s,row);
+      if(pending(s)){pendingStatus(s);schedule(s)}else notify(s,'saved');
       return;
     }
-    // A vanished or older remote revision is not a blank permission to resurrect stale work.
-    if(s.revision!==null&&row.revision<s.revision){s.ready=false;s.conflict=true;notify(s,'conflict');return}
-    if(s.local===null||!dirty(s)){
+    if(!s.sent&&s.local!==null&&equal(s.local,row.state)){
+      acknowledge(s,row);notify(s,'saved');return;
+    }
+    if(sameBase){
+      s.ready=true;s.conflict=false;persist(s);
+      if(pending(s)){pendingStatus(s);schedule(s)}else notify(s,'ready');
+      return;
+    }
+    // A different newer server revision rules out the original CAS write.
+    if(s.sent&&row.revision>s.sent.expected){s.sent=null;persist(s)}
+    if(s.local===null||!pending(s)){
       if(entering)adopt(s,row);
-      else{ s.ready=false;notify(s,'remote') }
+      else{s.ready=false;notify(s,'remote')}
       return;
     }
     if(s.revision===null&&row.revision===0){
-      acknowledge(s,row);notify(s,'saving');schedule(s);return;
+      acknowledge(s,row);pendingStatus(s);schedule(s);return;
     }
     s.ready=false;s.conflict=true;notify(s,'conflict');
-    // Only on deliberate entry, and only with a recoverable local backup, offer the server version.
+    // Safe three-way merge only on deliberate entry, never during a live action.
+    if(entering&&s.base!==null&&row.state!==null&&!s.sent){
+      const combined=merge(s.section,s.base,s.local,row.state);
+      if(validState(s,combined)){
+        s.local=copy(combined);write(s.key,s.local);acknowledge(s,row);
+        if(pending(s)){pendingStatus(s);schedule(s)}else notify(s,'saved');
+        return;
+      }
+    }
     if(entering&&row.revision>0&&onConflict(s.section)===true){
-      if(write(s.key+':conflict-v1',{state:s.local,revision:s.revision,at:new Date().toISOString()}))
-        adopt(s,row);
+      const archive={state:s.local,revision:s.revision,sent:s.sent,at:new Date().toISOString()};
+      let backed=false;
+      if(persistent){
+        try{persistent.setItem(s.key+':conflict-v2:'+Date.now().toString(36)+':'+Math.random().toString(36).slice(2),JSON.stringify(archive));backed=true}catch{}
+      }else backed=write(s.key+':conflict-v1',archive);
+      if(backed)adopt(s,row);
+      else notify(s,'unsafe');
     }
   }
   async function bounded(promise){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Timeout')),waitMs)})])}finally{clearTimeout(timer)}}
@@ -70,34 +165,39 @@ export function createWarMission2Sync({store,storage,scope,valid,isCurrent=()=>t
     const id=++s.readId;
     try{
       const data=await bounded(store.load());
-      // A newer read or save invalidates an older in-flight response.
       if(!alive()||id!==s.readId)return;
       if(data.status!=='ready')throw Error('Shared drafts unavailable');
       reconcile(s,remoteRow(s,data.drafts),entering);
-    }catch{if(alive()&&id===s.readId){s.ready=false;notify(s,'offline')}}
+    }catch{if(alive()&&id===s.readId){s.ready=false;persist(s);unavailable(s)}}
   }
   function schedule(s){
-    if(!alive()||s.completed||!s.ready||s.conflict||!dirty(s))return;
+    if(!alive()||s.completed||!s.ready||s.conflict||!pending(s))return;
     clearTimeout(s.timer);s.timer=setTimeout(()=>{s.timer=null;void flush(s.section)},debounce);
   }
   async function flush(section){
     const s=slots[section];if(!s||!alive())return;
     if(s.flight)return s.flight;
     clearTimeout(s.timer);s.timer=null;
-    if(s.completed||!s.ready||s.conflict||!dirty(s))return;
+    if(s.completed||!s.ready||s.conflict||!pending(s)||s.revision===null)return;
     ++s.readId;
-    const snapshot=copy(s.local),expected=s.revision;
-    notify(s,'saving');
+    // Retry an uncertain operation using the exact same snapshot and revision.
+    // CAS makes this safe even if the original network request is still in flight.
+    s.sent??={state:copy(s.local),expected:s.revision};
+    const {state:snapshot,expected}=s.sent;
+    persist(s);pendingStatus(s);
     s.flight=(async()=>{
       try{
         const result=await bounded(store.save(section,snapshot,expected));
         if(!alive())return;
-        if(result.status==='completed'){s.completed=true;s.ready=false;notify(s,'completed');return}
-        if(result.status==='saved'){acknowledge(s,result);notify(s,dirty(s)?'saving':'saved')}
-        else if(result.status==='conflict'){reconcile(s,result,false)}
+        if(result.status==='completed'){
+          s.completed=true;s.ready=false;s.sent=null;persist(s);notify(s,'completed');return;
+        }
+        if(result.status==='saved'){
+          acknowledge(s,result);if(pending(s))pendingStatus(s);else notify(s,'saved');
+        }else if(result.status==='conflict')reconcile(s,result,false);
         else throw Error('Shared save unavailable');
-      }catch{if(alive()){s.ready=false;notify(s,'offline')}}
-      finally{s.flight=null;if(alive()&&s.ready&&!s.conflict&&!s.completed&&dirty(s))schedule(s)}
+      }catch{if(alive()){s.ready=false;persist(s);unavailable(s)}}
+      finally{s.flight=null;if(alive()&&s.ready&&!s.conflict&&!s.completed&&pending(s))schedule(s)}
     })();
     return s.flight;
   }
@@ -109,17 +209,39 @@ export function createWarMission2Sync({store,storage,scope,valid,isCurrent=()=>t
   }
   async function refresh(section){
     const s=slots[section];if(!s||!alive()||s.flight||s.completed)return;
-    // Poll detects remote changes, but never replaces the live interaction.
     await readRemote(s,false);
+  }
+  async function recover(currentSection){
+    for(const s of slots.slice(1)){
+      if(!alive())return;
+      if(s.section===currentSection||s.completed||s.flight||!pending(s))continue;
+      await readRemote(s,false);
+      if(s.ready&&!s.conflict)await flush(s.section);
+    }
   }
   function record(section,state){
     const s=slots[section];if(!s||!alive()||!validState(s,state))return false;
     s.local=copy(state);write(s.key,s.local);
     if(s.completed){notify(s,'completed');return true}
-    if(s.conflict||!s.ready){if(s.status==='remote'&&!equal(s.local,s.base)){s.conflict=true;notify(s,'conflict')}else if(!s.status)notify(s,'offline');return true}
-    if(dirty(s)){notify(s,'saving');schedule(s)}
+    persist(s);
+    if(s.conflict||!s.ready){
+      if(s.status==='remote'){
+        if(dirty(s)){s.conflict=true;notify(s,'conflict')}
+      }else if(s.conflict)notify(s,'conflict');
+      else unavailable(s);
+      return true;
+    }
+    if(pending(s)){pendingStatus(s);schedule(s)}
     return true;
   }
+  function capture(sections){
+    for(const section of sections){
+      const s=slots[section];if(!s||!alive()||s.completed)continue;
+      const snapshot=read(s.key);
+      if(validState(s,snapshot)&&!equal(snapshot,s.local))record(section,snapshot);
+      else if(pending(s))persist(s);
+    }
+  }
   function close(){closed=true;for(const s of slots.slice(1))clearTimeout(s.timer)}
-  return {enter,refresh,record,flush,close};
+  return {enter,refresh,record,flush,recover,capture,close};
 }
