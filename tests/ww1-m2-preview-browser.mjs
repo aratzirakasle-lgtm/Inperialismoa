@@ -82,7 +82,20 @@ const wait = async (n) => {
   const targets=await frame.locator('body').evaluate(body=>{
     const candidates=[...body.querySelectorAll('button:not(:disabled),input[type="button"]:not(:disabled),select:not(:disabled)')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0);
     const small=candidates.flatMap(e=>{const r=e.getBoundingClientRect();return r.width<23.9||r.height<23.9?[{id:e.id||e.dataset.key||e.className,text:(e.getAttribute('aria-label')||e.textContent||e.value||'').trim().slice(0,80),w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10}]:[]});
-    return {count:candidates.length,small};
+    // WCAG 2.5.8 spacing diagnostic: use the actual bounding rectangles,
+    // a 12 CSS px radius at each undersized target centre, and exclude
+    // controls behind an open modal. This is not a full conformance test.
+    const modal=body.querySelector('dialog[open]');
+    const rects=candidates.filter(e=>!modal||modal.contains(e)).map(e=>{const r=e.getBoundingClientRect();return {el:e,x:r.x,y:r.y,w:r.width,h:r.height,cx:r.x+r.width/2,cy:r.y+r.height/2,small:r.width<23.9||r.height<23.9}});
+    const name=e=>e.id||e.dataset.key||e.getAttribute('aria-label')||e.textContent.trim().slice(0,60)||e.value;
+    const spacing=rects.filter(a=>a.small).map(a=>{
+      const conflicts=rects.filter(b=>a!==b&&(
+        b.small?Math.hypot(a.cx-b.cx,a.cy-b.cy)<24-.1:
+        Math.hypot(Math.max(b.x-a.cx,0,a.cx-b.x-b.w),Math.max(b.y-a.cy,0,a.cy-b.y-b.h))<12-.1
+      )).map(b=>name(b.el));
+      return {target:name(a.el),conflicts};
+    });
+    return {count:candidates.length,small,spacing};
   });
   if(size!=='desktop')assert.deepEqual(targets.small,[],'Undersized targets on page '+n+' '+size);
   report.push({screen:n,size,...result,contrastChecks:checks.length,targets});
@@ -158,6 +171,8 @@ try {
   assert.equal(await page.evaluate(() => sessionStorage.length), 0);
   assert.deepEqual(errors, []);
   assert.equal(new Set(report.map(x=>x.size+':'+x.screen)).size,78);
+  const unique=[...new Map(report.map(r=>[r.size+':'+r.screen,r])).values()];
+  console.log('PHASE6_SPACING '+JSON.stringify(unique.filter(r=>r.targets.spacing.length).map(r=>({screen:r.screen,size:r.size,spacing:r.targets.spacing}))));
   console.log('PHASE5_VISUAL_REPORT '+JSON.stringify(report));
   console.log('Free preview OK · 26 desktop + 26 mobile + 26 zoom-proxy screens');
 } finally {
