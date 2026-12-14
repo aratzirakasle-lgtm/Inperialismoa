@@ -1,6 +1,7 @@
 import {openWarAlbum} from "./ww1-album-ui.mjs?v=m1-flow2";
 import {createWarMission2Sync} from "./ww1-m2-draft-sync.mjs";
 import {validWarMission2Draft} from "./ww1-m2-draft-store.mjs";
+import {createFormativeQueue,validFormativeEvent} from './ww1-m2-formative.mjs';
 import {gradePrefix,recoverWarMission2Grade,recoverWarMission2Seal} from "./ww1-m2-grade-store.mjs";
 import {mergeWarMission2Notebook} from "./ww1-m2-draft-merge.mjs";
 import {pages as warNotebookPages} from "./ww1-m2-pages.mjs";
@@ -180,6 +181,8 @@ function openMission2(){
  const store=scope&&!preview?handlers.warDraftStore?.():null;
  const grade=scope&&!preview?handlers.warGradeStore?.():null;
  let durable=null,session=null;try{durable=window.localStorage}catch{}try{session=window.sessionStorage}catch{}
+ const formativeStore=scope&&!preview?handlers.warFormativeStore?.():null;
+ const formative=formativeStore?createFormativeQueue({store:formativeStore,scope,storage:durable,isCurrent:currentScope}):null;
  const sync=store?createWarMission2Sync({
   store,storage:session,persistent:durable,scope,valid:validWarMission2Draft,isCurrent:currentScope,
   merge:(section,base,local,remote)=>section===3?mergeWarMission2Notebook(base,local,remote,warNotebookPages):null,
@@ -203,7 +206,7 @@ function openMission2(){
   if(!frames[i]){
    const [path,type]=routes[i];
    const frame=frames[i]=makeFrame(path,"2. misioa · Lubakien infernua · "+(i+1));
-   frame.addEventListener("load",()=>{if(!closed&&frames[i]===frame)frame.contentWindow?.postMessage({type:type+"-init",scope,preview,sync:!!sync,resume,grading:!!grade,official:[...official],...init},location.origin)});
+   frame.addEventListener("load",()=>{if(!closed&&frames[i]===frame)frame.contentWindow?.postMessage({type:type+"-init",scope,preview,sync:!!sync,resume,grading:!!grade,official:[...official],...init,formative:!!formative},location.origin)});
    host.append(frame);
   }
   frames.forEach((f,j)=>{if(f)f.hidden=f.inert=i!==j});
@@ -213,10 +216,11 @@ function openMission2(){
   if(closed)return;closed=true;delete host.dataset.ww1M2Opening;
   window.removeEventListener("message",receive);window.removeEventListener("online",refresh);window.removeEventListener("focus",refresh);window.removeEventListener("pagehide",capture);
   document.removeEventListener("visibilitychange",visibility);
-  clearInterval(poll);observer.disconnect();sync?.close();
+  clearInterval(poll);observer.disconnect();sync?.close();formative?.close();
  }
  async function refresh(){
-  if(!sync||closed||switching||refreshing||document.visibilityState==="hidden"||!currentScope())return;
+  if(closed||switching||refreshing||document.visibilityState==="hidden"||!currentScope())return;
+  void formative?.flush();if(!sync)return;
   refreshing=true;try{await sync.refresh(current+1);await sync.recover(current+1)}finally{refreshing=false}
  }
  function capture(){
@@ -234,7 +238,7 @@ function openMission2(){
   try{
    status=await recoverWarMission2Grade(grade,exercise,part,limited,currentScope);
    if(status==="completed"&&!official.includes(exercise))official.push(exercise);
-  }catch{status="error"}
+  }catch{status="error";if(formative&&currentScope()){try{formative.record({id:crypto.randomUUID(),exercise,phase:0,kind:"technical"});void formative.flush()}catch{}}}
   if(currentScope()&&frame.isConnected){frame.inert=false;tell(status)}
   grading=false;
   return status==="completed"&&currentScope()&&frame.isConnected;
@@ -245,6 +249,7 @@ function openMission2(){
   if(sourceIndex<0||e.data?.type!==routes[sourceIndex][1])return;
   const {action,answers:part,state}=e.data;
   if(action==="draft"){if(sync&&currentScope())sync.record(sourceIndex+1,state);return}
+  if(action==="formative"){const event=e.data.event;if(formative&&currentScope()&&sourceIndex===current&&!switching&&!grading&&validFormativeEvent(event)&&event.kind!=="technical"&&(sourceIndex===0?event.exercise===1:sourceIndex===1?event.exercise===2:event.exercise>=3)){formative.record(event);void formative.flush()}return}
   if(sourceIndex!==current||switching||grading)return;
   if(action==="exit"){
    if(sync){capture();void sync.flush(current+1);}
@@ -273,7 +278,7 @@ function openMission2(){
  }
  const observer=new MutationObserver(()=>{if(!switching&&!frames.some(f=>f?.isConnected))cleanup()});
  window.addEventListener("message",receive);observer.observe(host,{childList:true});
- if(sync){window.addEventListener("online",refresh);window.addEventListener("focus",refresh);window.addEventListener("pagehide",capture);document.addEventListener("visibilitychange",visibility);poll=setInterval(refresh,5000)}
+ if(sync||formative){window.addEventListener("online",refresh);window.addEventListener("focus",refresh);window.addEventListener("pagehide",capture);document.addEventListener("visibilitychange",visibility);poll=setInterval(refresh,5000)}
  async function start(){
   if(grade){
    try{official=await limited(grade.load(),6000)}catch{official=[]}
@@ -285,7 +290,7 @@ function openMission2(){
   await open(section);
   if(sync&&currentScope())void sync.recover(section+1);
  }
- void start();
+ void start();void formative?.flush();
 }
 function showInfo(action){
  if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview,onComplete:handlers.completeWarMission1});return;}

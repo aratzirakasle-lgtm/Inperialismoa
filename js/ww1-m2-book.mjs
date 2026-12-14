@@ -1,3 +1,4 @@
+import {localCheck} from './ww1-m2-formative.mjs';
 import { DIARY } from './ww1-m2-e2-logic.mjs';
 import { pages, chapters, valid } from './ww1-m2-pages.mjs';
 import { restoreBookDraft } from './ww1-m2-grade-store.mjs';
@@ -16,7 +17,7 @@ let key,
   shared = false,
   syncText = '',
   grading = false,
-  pendingGrade = null;
+  pendingGrade = null, formative = false, lastGradeCheck = null;
 const send = (action) => {
   if (embedded) parent.postMessage({ type: 'ww1-m2-book', action, answers }, location.origin);
   else location.assign(action === 'back' ? 'bi-fronte-gerra-bakarra.html' : 'index.html');
@@ -31,8 +32,10 @@ function save() {
   }
   if (shared) parent.postMessage({type:'ww1-m2-book',action:'draft',state:{answers,done}},location.origin);
 }
-function init(scope, teacher, draft, sync, message, officialGrade, official) {
+function init(scope, teacher, draft, sync, message, officialGrade, official, observe=false) {
   preview = teacher;
+  formative=!preview&&embedded&&observe===true;
+  lastGradeCheck=null;
   shared = !preview && embedded && sync === true;
   grading = !preview && embedded && officialGrade === true;
   pendingGrade = null;
@@ -535,15 +538,22 @@ $('#next').onclick = () => {
   }
   if (index < done) return show(index + 1,true);
   if (answers[index].includes(null)) $('#feedback').textContent = 'Osatu eremu guztiak.';
-  else if (!valid(pages[index], answers[index]))
+  else if (!valid(pages[index], answers[index])) {
+    localCheck(formative,'ww1-m2-book',3+Math.floor(index/3),1+index%3,false);
+    lastGradeCheck=null;
     $('#feedback').textContent = 'Berrikusi erantzun guztiak eta saiatu berriro.';
-  else if (grading && index % 3 === 2) {
+  } else if (grading && index % 3 === 2) {
+    const signature=JSON.stringify([index,answers[index]]);
+    if(lastGradeCheck!==signature)localCheck(formative,'ww1-m2-book',3+Math.floor(index/3),1+index%3,true);
+    lastGradeCheck=signature;
     pendingGrade = 3 + Math.floor(index / 3);
     $('#next').disabled = true;
     $('#feedback').textContent = 'Zerbitzariaren zain…';
     parent.postMessage({type:'ww1-m2-book',action:'grade',exercise:pendingGrade,
       answers:answers.slice(index-2,index+1)},location.origin);
   } else {
+    localCheck(formative,'ww1-m2-book',3+Math.floor(index/3),1+index%3,true);
+    lastGradeCheck=null;
     done++;
     token = zone = null;
     save();
@@ -580,7 +590,7 @@ if (!embedded) init('standalone', false);
 else
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== parent) return;
-    if (e.data?.type === 'ww1-m2-book-init') init(e.data.scope,e.data.preview,e.data.draft,e.data.sync,e.data.message,e.data.grading,e.data.official);
+    if (e.data?.type === 'ww1-m2-book-init') init(e.data.scope,e.data.preview,e.data.draft,e.data.sync,e.data.message,e.data.grading,e.data.official,e.data.formative);
     if (shared && e.data?.type === 'ww1-m2-sync-status') {syncText=typeof e.data.message==='string'?e.data.message:'';$('#storage').textContent=syncText;}
     if (preview && e.data?.type === 'ww1-m2-preview') {
       const j = e.data.page;

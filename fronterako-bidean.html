@@ -206,7 +206,8 @@ const REVIEW=[
 ];
 const blankState=()=>({step:0,a:answers.map(a=>a.map(()=>null)),passed:[false,false,false,false],causalPassed:false,review:REVIEW.map(()=>[null,null])});
 function reviewCorrect(v){return REVIEW.every((q,i)=>v[i]?.[0]===q.correct&&v[i]?.[1]===q.proof)}
-let browsing=false;
+let browsing=false,formative=false;
+function observeCheck(phase,ok){if(!formative||browsing||parent===window)return;try{parent.postMessage({type:"ww1-m2-e1",action:"formative",event:{id:crypto.randomUUID(),exercise:1,phase,kind:ok?"passed":"incorrect"}},location.origin)}catch{}}
 function previewPosition(){
  if(!browsing)return;
  const page=step===0?0:step===1?(st.causalPassed?2:1):step===2?3:st.passed[3]?5:4;
@@ -309,7 +310,7 @@ function drawReview(){
 function verifyReview(){
  if(st.review.some(v=>v.some(x=>x===null))){feedback={text:"Hautatu hiru ondorioak eta haien frogak."};render();return}
  const results=REVIEW.map((q,i)=>[st.review[i][0]===q.correct,st.review[i][1]===q.proof]);
- const count=results.flat().filter(Boolean).length;st.passed[1]=count===REVIEW.length*2;
+ const count=results.flat().filter(Boolean).length;st.passed[1]=count===REVIEW.length*2;observeCheck(3,st.passed[1]);
  feedback={text:st.passed[1]?"✓ Bikain! Schlieffen planaren porrota frogetan oinarrituta azaldu duzu.":"Berrikusi erantzun guztiak eta saiatu berriro."};save();render();if(st.passed[1])next.focus({preventScroll:true});
 }
 function miniMap(){const n=el("div","mini-map");n.innerHTML='<svg viewBox="0 0 300 145" xmlns="http://www.w3.org/2000/svg" aria-label="Paris eta Marne, mapa eskematikoa" role="img"><rect width="300" height="145" rx="4" fill="#ecd7ad"/><path d="M5 38Q50 56 70 66T145 78T200 45T295 56" fill="none" stroke="#698a9a" stroke-width="4"/><path d="M8 104Q75 96 118 105T290 81" fill="none" stroke="#ad9468" stroke-width="2"/><ellipse cx="204" cy="79" rx="63" ry="25" fill="#ae6e5744" stroke="#a76b53" stroke-dasharray="4 3"/><circle cx="74" cy="90" r="5" fill="#742b21"/><text x="52" y="115" font-size="15" font-weight="bold" fill="#503421">PARIS</text><text x="177" y="84" font-size="14" font-weight="bold" fill="#503421">MARNE</text><text x="12" y="18" font-size="11" fill="#6a4b30">1914 · Eskema</text></svg>';n.style.width="100%";n.style.height="100%";n.firstChild.style.width="100%";n.firstChild.style.height="100%";return n}
@@ -335,7 +336,7 @@ function drawDiary(){stage.dataset.page="notebook";
  });keepsake.textContent="1. ARIKETA GAINDITUTA ＋"}
  else{const bank=add("section","wordbank",[1195,492,355,276]);bank.append(el("h3","","Osatu egunkaria"),el("p","","Hautatu hitzak eta kokatu hutsuneetan. Bi aukera soberan daude."));const g=el("div","words");bank.append(g);orders[3].forEach(id=>source(id,null,g));verifyButton([1207,797,340,65])}
 }
-function verify(){if(!loaded||st.passed[step])return;if(step===1&&st.causalPassed){verifyReview();return}const a=st.a[step];if(a.some(x=>!x)){feedback={text:"Osatu hutsune guztiak egiaztatu aurretik."};render("verify");return}const results=a.map((v,j)=>v===answers[step][j]),n=results.filter(Boolean).length;if(step===1&&n===a.length){st.causalPassed=true;selected=null;feedback=null;save();render("review-0-0");return}st.passed[step]=n===a.length;feedback={text:st.passed[step]?["✓ Plana zuzen osatu duzu.","✓ Schlieffen planak porrot egin zuela ulertu duzu.","✓ Dokumentu guztiak zuzen lotu dituzu.","✓ Zorionak! Lehen ariketa gainditu duzu."][step]:"Berrikusi erantzun guztiak eta saiatu berriro."};selected=null;save();if(step===3&&st.passed[3])send("complete");render();if(st.passed[step]&&step<3)next.focus({preventScroll:true})}
+function verify(){if(!loaded||st.passed[step])return;if(step===1&&st.causalPassed){verifyReview();return}const a=st.a[step];if(a.some(x=>!x)){feedback={text:"Osatu hutsune guztiak egiaztatu aurretik."};render("verify");return}const results=a.map((v,j)=>v===answers[step][j]),n=results.filter(Boolean).length;observeCheck([1,2,4,5][step],n===a.length);if(step===1&&n===a.length){st.causalPassed=true;selected=null;feedback=null;save();render("review-0-0");return}st.passed[step]=n===a.length;feedback={text:st.passed[step]?["✓ Plana zuzen osatu duzu.","✓ Schlieffen planak porrot egin zuela ulertu duzu.","✓ Dokumentu guztiak zuzen lotu dituzu.","✓ Zorionak! Lehen ariketa gainditu duzu."][step]:"Berrikusi erantzun guztiak eta saiatu berriro."};selected=null;save();if(step===3&&st.passed[3])send("complete");render();if(st.passed[step]&&step<3)next.focus({preventScroll:true})}
 // Group the existing map, pins and paths so they scale together on small screens.
 function arrangeDesk(){
  if(stage.dataset.page==="plan"||stage.dataset.page==="causes"){
@@ -349,7 +350,7 @@ function show(i,moveFocus=false){if(i<0||i>3||!browsing&&i>0&&!st.passed[i-1])re
 $("back").addEventListener("click",()=>step===0?send("exit"):show(step-1,true));$("exit").addEventListener("click",()=>send("exit"));next.addEventListener("click",()=>{if(st.passed[step]){if(step<3)show(step+1,true);else send("next")}});
 $("reset").addEventListener("click",()=>{if((st.passed[step]||step===1&&st.causalPassed)&&!confirm("Atal hau eta hurrengoak berriro hasi nahi dituzu?"))return;for(let i=step;i<4;i++){st.a[i]=answers[i].map(()=>null);st.passed[i]=false}if(step<=1){st.causalPassed=false;st.review=REVIEW.map(()=>[null,null])}selected=null;feedback=null;save();render()});
 $("close-doc").addEventListener("click",()=>$("doc").close());$("doc").addEventListener("close",()=>modalTrigger?.isConnected&&modalTrigger.focus());stage.addEventListener("keydown",e=>{if(e.key==="Escape"&&selected){selected=null;feedback=null;render()}});
-window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-e1-init"||initialized)return;initialized=true;browsing=e.data.preview===true;if(!e.data.preview&&typeof e.data.scope==="string"&&e.data.scope){key="inperialismoa:ww1:m2:e1:v2:"+e.data.scope;shared=e.data.sync===true;syncText=shared&&typeof e.data.message==="string"?e.data.message:"";restore(shared?e.data.draft:undefined)}show(st.step);if(e.data.resume!==false&&st.passed.every(Boolean))send("next")});
+window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-m2-e1-init"||initialized)return;initialized=true;browsing=e.data.preview===true;formative=!browsing&&e.data.formative===true;if(!e.data.preview&&typeof e.data.scope==="string"&&e.data.scope){key="inperialismoa:ww1:m2:e1:v2:"+e.data.scope;shared=e.data.sync===true;syncText=shared&&typeof e.data.message==="string"?e.data.message:"";restore(shared?e.data.draft:undefined)}show(st.step);if(e.data.resume!==false&&st.passed.every(Boolean))send("next")});
 window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin)return;if(shared&&e.data?.type==="ww1-m2-sync-status")sharedStatus(e.data.message);if(e.data?.type==="ww1-m2-grade-result"&&e.data.exercise===1){feedback={text:e.data.message};render();next.disabled=e.data.status==="pending";if(e.data.status!=="pending")next.focus({preventScroll:true})}});
 if(parent===window){key="inperialismoa:ww1:m2:e1:standalone:v2";restore()}show(st.step);
 </script></body></html>

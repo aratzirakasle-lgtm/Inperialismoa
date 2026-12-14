@@ -1,3 +1,4 @@
+import {localCheck} from './ww1-m2-formative.mjs';
 import {TERRITORIES} from './ww1-alliance-map.mjs';
 import {TOKENS,EVENTS,REPORTS,DIARY,fresh,mapResults,orderResults,linkResults,isCorrect,restoreState} from './ww1-m2-e2-logic.mjs';
 const $=id=>document.getElementById(id),scene=$('scene'),next=$('next'),status=$('status');
@@ -5,7 +6,7 @@ const labels={west:'Mendebaldeko frontea',east:'Ekialdeko frontea',tannenberg:'T
 const icons={west:'◆ M',east:'◆ E',tannenberg:'T',masurian:'ML'};
 const pages=['intro','map','events','report','complete','diary'];
 let s=fresh(),selected=null,feedback='',checked=false,initialized=false,key=parent===window?'inperialismoa:ww1:m2:e2:standalone:v1':null;
-let shared=false,syncText='';
+let shared=false,syncText='',formative=false;
 function load(draft){try{if(key)s=restoreState(draft??JSON.parse(sessionStorage.getItem(key)))}catch{}}
 function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify(s))}catch{}if(shared&&key)parent.postMessage({type:'ww1-m2-e2',action:'draft',state:s},location.origin)}
 function send(action){if(parent!==window)parent.postMessage({type:'ww1-m2-e2',action,answers:{map:s.map,order:s.order,links:s.links,report:s.report}},location.origin);else if(action==='next')location.assign('./lubakien-infernua.html');else if(action==='back')location.assign('./fronterako-bidean.html');else if(action==='exit')location.assign('./index.html#teacherpreviewworlds')}
@@ -59,12 +60,13 @@ function render(id){scene.replaceChildren();scene.className=pages[s.page];[drawI
 }
 next.addEventListener('click',()=>{const p=s.page;if(p===0||p===4){show(p+1);return}if(p===5){send('next');return}if(s.passed[p-1]){show(p+1);return}
  const filled=p===1?s.map.every(Boolean):p===2?EVENTS.every(e=>s.links[e.id]):s.report!==null;if(!filled){feedback='Osatu erantzun guztiak egiaztatu aurretik.';render('next');return}checked=true;
- if(isCorrect(s,p-1)){s.passed[p-1]=true;feedback='✓ Fasea gaindituta.';save();if(p===3){show(4);send('complete');return}}
+ const correct=isCorrect(s,p-1);localCheck(formative&&!browsing,'ww1-m2-e2',2,p,correct);
+ if(correct){s.passed[p-1]=true;feedback='✓ Fasea gaindituta.';save();if(p===3){show(4);send('complete');return}}
  else feedback='Berrikusi erantzunak eta saiatu berriro.';render('next')
 });
 $('back').addEventListener('click',()=>s.page===0?send('back'):show(s.page-1));$('exit').addEventListener('click',()=>send('exit'));$('diary').addEventListener('click',()=>{if(s.passed.every(Boolean))show(5)});$('help').addEventListener('click',()=>$('help-dialog').showModal());
 $('reset').addEventListener('click',()=>{const p=s.page;if(p<1||p>3)return;const f=fresh();if(p===1)s.map=f.map;if(p<=2){s.order=f.order;s.links=f.links}if(p<=3)s.report=null;for(let i=p-1;i<3;i++)s.passed[i]=false;show(p)});
-window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='ww1-m2-e2-init'||initialized)return;initialized=true;browsing=e.data.preview===true;if(!e.data.preview&&typeof e.data.scope==='string'&&e.data.scope){key='inperialismoa:ww1:m2:e2:v1:'+e.data.scope;shared=e.data.sync===true;syncText=shared&&typeof e.data.message==='string'?e.data.message:'';load(shared?e.data.draft:undefined)}render();if(shared)save();if(e.data.resume!==false&&s.page===5&&s.passed.every(Boolean))send('next')});
+window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='ww1-m2-e2-init'||initialized)return;initialized=true;browsing=e.data.preview===true;formative=!browsing&&e.data.formative===true;if(!e.data.preview&&typeof e.data.scope==='string'&&e.data.scope){key='inperialismoa:ww1:m2:e2:v1:'+e.data.scope;shared=e.data.sync===true;syncText=shared&&typeof e.data.message==='string'?e.data.message:'';load(shared?e.data.draft:undefined)}render();if(shared)save();if(e.data.resume!==false&&s.page===5&&s.passed.every(Boolean))send('next')});
 window.addEventListener('message',e=>{if(!shared||e.source!==parent||e.origin!==location.origin||e.data?.type!=='ww1-m2-sync-status')return;const p=$('reference-status'),before=syncText;syncText=typeof e.data.message==='string'?e.data.message:'';if(p){if(before&&p.textContent.endsWith(' · '+before))p.textContent=p.textContent.slice(0,-before.length-3);if(syncText)p.textContent+=' · '+syncText}});
 window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='ww1-m2-grade-result'&&e.data.exercise===2){feedback=e.data.message;render();}});
 load();render();
