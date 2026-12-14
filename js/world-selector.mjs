@@ -1,7 +1,9 @@
 import {openWarAlbum} from "./ww1-album-ui.mjs?v=m1-flow2";
 import {createWarMission2Sync} from "./ww1-m2-draft-sync.mjs";
 import {validWarMission2Draft} from "./ww1-m2-draft-store.mjs";
-import {gradePrefix} from "./ww1-m2-grade-store.mjs";
+import {gradePrefix,recoverWarMission2Grade,recoverWarMission2Seal} from "./ww1-m2-grade-store.mjs";
+import {mergeWarMission2Notebook} from "./ww1-m2-draft-merge.mjs";
+import {pages as warNotebookPages} from "./ww1-m2-pages.mjs";
 // Selector de mundos: solo presentación; la sesión y el progreso pertenecen a app.js.
 import {updateSoldierProgress} from "./ww1-soldier-progress.mjs?v=ohoreak1";
 const ROOT = new URL("../assets/", import.meta.url);
@@ -170,15 +172,17 @@ function openMission2(){
  const routes=[
   ["fronterako-bidean.html?v=grade44","ww1-m2-e1"],
   ["bi-fronte-gerra-bakarra.html?v=grade44","ww1-m2-e2"],
-  ["lubakien-infernua.html?v=grade44","ww1-m2-book"]
+  ["lubakien-infernua.html?v=recovery45","ww1-m2-book"]
  ];
  const frames=[],answers=[],scope=handlers.warDraftScope,preview=handlers.warPreview===true;
  let current=0,closed=false,switching=false,poll=null,refreshing=false,grading=false,official=[];
  const currentScope=()=>!closed&&active==="war"&&scope===handlers.warDraftScope&&!handlers.warPreview;
  const store=scope&&!preview?handlers.warDraftStore?.():null;
  const grade=scope&&!preview?handlers.warGradeStore?.():null;
+ let durable=null;try{durable=window.localStorage}catch{}
  const sync=store?createWarMission2Sync({
-  store,storage:sessionStorage,scope,valid:validWarMission2Draft,isCurrent:currentScope,
+  store,storage:sessionStorage,persistent:durable,scope,valid:validWarMission2Draft,isCurrent:currentScope,
+  merge:(section,base,local,remote)=>section===3?mergeWarMission2Notebook(base,local,remote,warNotebookPages):null,
   onStatus:(section,status,message)=>frames[section-1]?.contentWindow?.postMessage({type:"ww1-m2-sync-status",status,message},location.origin),
   onConflict:()=>window.confirm("Taldearen beste bertsio bat dago. Zerbitzariko bertsioa kargatu? Tokiko bertsioaren kopia gordeko da. Utzi sakatuz gero, tokiko lana ez da gainidatziko.")
  }):null;
@@ -188,7 +192,7 @@ function openMission2(){
   const previous=current;
   let init={};
   if(sync){
-   if(frames[previous]?.isConnected){frames[previous].inert=true;void sync.flush(previous+1);}
+   if(frames[previous]?.isConnected){frames[previous].inert=true;sync.capture([previous+1]);void sync.flush(previous+1);}
    init=await sync.enter(i+1);
    if(!currentScope()){cleanup();return}
    // Reload only on deliberate entry, so remote changes never interrupt drag/selection.
@@ -206,13 +210,19 @@ function openMission2(){
  }
  function cleanup(){
   if(closed)return;closed=true;delete host.dataset.ww1M2Opening;
-  window.removeEventListener("message",receive);window.removeEventListener("online",refresh);window.removeEventListener("focus",refresh);
+  window.removeEventListener("message",receive);window.removeEventListener("online",refresh);window.removeEventListener("focus",refresh);window.removeEventListener("pagehide",capture);
+  document.removeEventListener("visibilitychange",visibility);
   clearInterval(poll);observer.disconnect();sync?.close();
  }
  async function refresh(){
   if(!sync||closed||switching||refreshing||document.visibilityState==="hidden"||!currentScope())return;
-  refreshing=true;try{await sync.refresh(current+1)}finally{refreshing=false}
+  refreshing=true;try{await sync.refresh(current+1);await sync.recover(current+1)}finally{refreshing=false}
  }
+ function capture(){
+  if(!sync||!currentScope()||!frames[current]?.isConnected)return;
+  sync.capture([current+1]);
+ }
+ function visibility(){if(document.visibilityState==="hidden")capture();else void refresh()}
  const gradeMessage={pending:"Zerbitzariaren zain…",completed:"✓ Ariketa zerbitzarian baieztatuta.",rejected:"Berrikusi erantzun guztiak eta saiatu berriro.",locked:"Aurreko ariketak baieztatu behar dira.",error:"Ezin izan da ariketa baieztatu. Saiatu berriro."};
  async function limited(promise,ms=15000){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Timeout")),ms)})])}finally{clearTimeout(timer)}}
  async function submit(exercise,part){
@@ -221,7 +231,7 @@ function openMission2(){
   const tell=(status)=>{if(currentScope()&&frame.isConnected)frame.contentWindow?.postMessage({type:"ww1-m2-grade-result",exercise,status,message:gradeMessage[status]},location.origin)};
   tell("pending");let status="error";
   try{
-   status=await limited(grade.submit(exercise,part));
+   status=await recoverWarMission2Grade(grade,exercise,part,limited,currentScope);
    if(status==="completed"&&!official.includes(exercise))official.push(exercise);
   }catch{status="error"}
   if(currentScope()&&frame.isConnected){frame.inert=false;tell(status)}
@@ -236,7 +246,7 @@ function openMission2(){
   if(action==="draft"){if(sync&&currentScope())sync.record(sourceIndex+1,state);return}
   if(sourceIndex!==current||switching||grading)return;
   if(action==="exit"){
-   if(sync)void sync.flush(current+1);
+   if(sync){capture();void sync.flush(current+1);}
    cleanup();frames.forEach(f=>f?.remove());
    older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});
    if(trigger?.isConnected)trigger.focus({preventScroll:true});
@@ -248,19 +258,21 @@ function openMission2(){
    const exercise=e.data.exercise;
    if(Number.isInteger(exercise)&&exercise>=3&&exercise<=6)await submit(exercise,part);
   }else if(action==="finish"&&current===2&&!preview){
-   let ok=false;grading=true;
+   let ok=false,reason="error";grading=true;
    const frame=frames[2];frame.inert=true;
    try{
-    if(scope&&scope===handlers.warDraftScope)
-     ok=Boolean(await limited(grade?grade.seal():Promise.resolve(null)));
+    if(currentScope()&&grade){
+     const result=await recoverWarMission2Seal(grade,limited,currentScope);
+     ok=Boolean(result);reason=ok?"completed":"incomplete";
+    }
    }catch{/* Keep the completed notebook available for retry. */}
    grading=false;
-   if(!closed&&frame.isConnected){frame.inert=false;frame.contentWindow?.postMessage({type:"ww1-m2-result",ok},location.origin)}
+   if(currentScope()&&frame.isConnected){frame.inert=false;frame.contentWindow?.postMessage({type:"ww1-m2-result",ok,reason},location.origin)}
   }
  }
  const observer=new MutationObserver(()=>{if(!switching&&!frames.some(f=>f?.isConnected))cleanup()});
  window.addEventListener("message",receive);observer.observe(host,{childList:true});
- if(sync){window.addEventListener("online",refresh);window.addEventListener("focus",refresh);poll=setInterval(refresh,5000)}
+ if(sync){window.addEventListener("online",refresh);window.addEventListener("focus",refresh);window.addEventListener("pagehide",capture);document.addEventListener("visibilitychange",visibility);poll=setInterval(refresh,5000)}
  async function start(){
   if(grade){
    try{official=await limited(grade.load(),6000)}catch{official=[]}
@@ -268,7 +280,9 @@ function openMission2(){
   }
   // Resume from the first unconfirmed exercise; completed records are authoritative,
   // even when a new device has no local draft. Review remains possible via Back.
-  void open(Math.min(2,gradePrefix(official)));
+  const section=Math.min(2,gradePrefix(official));
+  await open(section);
+  if(sync&&currentScope())void sync.recover(section+1);
  }
  void start();
 }
