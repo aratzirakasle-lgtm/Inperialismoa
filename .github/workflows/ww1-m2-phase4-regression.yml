@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [ww1-m2-browser, ww1-m2-coop-browser, ww1-m2-preview-browser, ww1-m2-e2-artwork-browser, browser-smoke, mission1-classroom-browser]
+        script: [ww1-m2-browser, ww1-m2-coop-browser, ww1-m2-preview-browser, ww1-m2-touch-browser, ww1-m2-e2-artwork-browser, browser-smoke, mission1-classroom-browser]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

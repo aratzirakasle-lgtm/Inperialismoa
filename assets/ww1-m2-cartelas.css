@@ -1174,3 +1174,64 @@ body[data-page='10'] {
     font-size: max(11px, 0.69em);
   }
 }
+
+/* Fase 6.4: keep the original narrow-screen composition; increase independent
+   controls, not the scale of the illustrated desk or the geographic positions. */
+@media (max-width: 900px) {
+  body .bar button,
+  #reference-view .reference-controls button,
+  body:has(#spread) main > nav button,
+  body:has(#spread) #next,
+  body:has(#spread) dialog form button,
+  body:has(#spread) .object-choices input,
+  body:has(#spread) .leaves input,
+  #doc .close,
+  #help-dialog button,
+  .dispatch-view button {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+  #stage .review-copy,
+  #stage .layer .words button,
+  #spread #answers .bank button,
+  #spread #answers .row button {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  #stage .layer .blank {
+    min-height: 36px;
+    min-width: 24px;
+  }
+  #stage .layer > .zoom {
+    min-height: 44px;
+    width: 44px !important;
+  }
+  #stage .layer > .station-chart .board-pin {
+    width: max(24px, 4cqw) !important;
+    height: max(24px, 4cqw) !important;
+    font-size: max(12px, 2cqw);
+  }
+  #reference-view .art-map-target {
+    min-height: 24px;
+    min-width: 24px;
+  }
+  #reference-view .pair-row .art-nudge {
+    opacity: 1;
+    touch-action: manipulation;
+  }
+  #spread #photo .pin,
+  #spread .object-tools .letter-open,
+  #spread .object-tools .object-label,
+  #spread .glass {
+    min-width: 24px;
+    min-height: 24px;
+    touch-action: manipulation;
+  }
+  /* Documents remain vertically scrollable at reduced viewport height. */
+  #doc, #help-dialog, .dispatch-view, body:has(#spread) dialog {
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

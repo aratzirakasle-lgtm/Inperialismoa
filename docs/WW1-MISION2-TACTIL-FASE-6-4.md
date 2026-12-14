@@ -1,0 +1,7 @@
+# WW1 M2 · 6.4 · Adaptación táctil y zoom
+
+Se conserva la disposición original para escritorio y el flujo responsive existente. Solo se añade CSS para anchos <= 900 px: controles independientes de navegación y verificación de al menos 44 px de alto; cartelas de respuesta de al menos 44 px de alto; puntos de mapa con mínimo de 24 px donde es viable, sin desplazarlos; flechas de ordenación visibles; diálogos consultables con scroll vertical. 44 px es objetivo ergonómico, 24 × 24 CSS px es la referencia mínima WCAG 2.2 SC 2.5.8 con excepciones. No se fuerza el tamaño de elementos geográficos contiguos ni se declara conformidad por tamaño de rectángulo únicamente.
+
+Pruebas: ampliación de las 26 pantallas a 1366×768, 390×844 y 683×384 CSS px (proxy de espacio disponible a 200% de zoom, no prueba de zoom nativo); diagnóstico de rectángulos interactivos pequeños, sin tratar una excepción como fallo definitivo. Nueva prueba Chromium táctil emulada: selección y colocación 2.1; mapa, ordenación, asociación e informe 2.2; doce páginas de cuaderno, sin arrastrar. No se modifican las mecánicas, textos curriculares, claves, ilustraciones, SQL ni producción. No sustituye una prueba física en iOS/Android, zoom nativo del navegador o evaluación de lectores de pantalla. Consultar resultados CI antes de cerrar.
+
+Fuentes: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum y https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html .

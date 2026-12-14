@@ -79,7 +79,12 @@ const wait = async (n) => {
     return groups.flatMap(([selector,expected])=>[...body.querySelectorAll(selector)].filter(visible).map(e=>({label:e.textContent.trim().slice(0,100),expected,actual:getComputedStyle(e).color})));
   });
   assert.deepEqual(checks.filter(c=>c.actual!==c.expected),[],'Contrast cascade page '+n+' '+size);
-  report.push({screen:n,size,...result,contrastChecks:checks.length});
+  const targets=await frame.locator('body').evaluate(body=>{
+    const candidates=[...body.querySelectorAll('button:not(:disabled),input[type="button"]:not(:disabled),select:not(:disabled)')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0);
+    const small=candidates.flatMap(e=>{const r=e.getBoundingClientRect();return r.width<23.9||r.height<23.9?[{id:e.id||e.dataset.key||e.className,text:(e.getAttribute('aria-label')||e.textContent||e.value||'').trim().slice(0,80),w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10}]:[]});
+    return {count:candidates.length,small};
+  });
+  report.push({screen:n,size,...result,contrastChecks:checks.length,targets});
   assert.deepEqual(result.broken,[],'Broken images on page '+n+' '+size);
   // Keep the new diagnostics in the report rather than concealing an existing
   // visual defect by altering design in the testing phase.
@@ -132,6 +137,16 @@ try {
     else await page.click('[aria-label="Hurrengo pantaila"]');
     await wait(n);
   }
+  // A 1366×768 desktop at 200% page zoom has about 683×384 CSS px.
+  // This is a reduced-layout-viewport proxy, not a browser zoom certification.
+  await page.setViewportSize({width:683,height:384});
+  size='zoom-proxy';
+  for(let n=1;n<=26;n++){
+    if(n===1)await page.locator('select').first().selectOption('0');
+    else await page.click('[aria-label="Hurrengo pantaila"]');
+    await wait(n);
+  }
+  await page.setViewportSize({width:390,height:844});size='mobile';
   for (const g of [1, 4, 0, 3, 5, 2]) {
     await page.locator('select').first().selectOption(String(g));
     await wait([1, 7, 13, 16, 19, 22][g]);
@@ -141,9 +156,9 @@ try {
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   assert.equal(await page.evaluate(() => sessionStorage.length), 0);
   assert.deepEqual(errors, []);
-  assert.equal(new Set(report.map(x=>x.size+':'+x.screen)).size,52);
+  assert.equal(new Set(report.map(x=>x.size+':'+x.screen)).size,78);
   console.log('PHASE5_VISUAL_REPORT '+JSON.stringify(report));
-  console.log('Free preview OK · 26 desktop + 26 mobile screens');
+  console.log('Free preview OK · 26 desktop + 26 mobile + 26 zoom-proxy screens');
 } finally {
   if(process.env.SHOTS){const {writeFile}=await import('node:fs/promises');await writeFile(process.env.SHOTS+'/phase5-visual-report.json',JSON.stringify(report,null,2))}
   await browser.close();
