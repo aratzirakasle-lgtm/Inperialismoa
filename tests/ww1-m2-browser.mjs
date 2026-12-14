@@ -63,6 +63,19 @@ try {
         await key('review-' + i + '-1').selectOption(id);
       }
       await key('verify').click();
+      assert.equal(await f(0).locator('.review-copy').count(), 6);
+      assert.ok(
+        await f(0)
+          .locator('.review-field')
+          .evaluateAll((fields) =>
+            fields.every(
+              (field) =>
+                field.lastElementChild.textContent ===
+                  field.firstElementChild.selectedOptions[0].textContent &&
+                field.scrollWidth <= field.clientWidth + 1,
+            ),
+          ),
+      );
     }
     if (j === 3) {
       await key('ticket').click();
@@ -83,6 +96,18 @@ try {
     await click('token-' + id);
     await click('target-' + i);
   }
+  await f(1).locator('.art-used').nth(3).waitFor();
+  assert.ok(
+    await f(1)
+      .locator('.art-token-copy')
+      .evaluateAll((labels) =>
+        labels.every(
+          (label) =>
+            getComputedStyle(label).color === 'rgb(255, 243, 206)' &&
+            label.scrollHeight <= label.clientHeight + 1,
+        ),
+      ),
+  );
   await click('next');
   await click('next');
   await click('down-loss');
@@ -209,6 +234,8 @@ try {
   assert.equal(await page.locator('h1').textContent(), pages[0].title);
   await page.locator('.bank button').nth(1).dragTo(page.locator('#pin1'));
   assert.equal(await page.locator('.slot').nth(1).textContent(), pages[0].bank[1]);
+  // Bring both ends into view before the pointer goes down on narrow screens.
+  await page.locator('.slot').nth(2).scrollIntoViewIfNeeded();
   await page.locator('.bank button').nth(3).dragTo(page.locator('.slot').nth(2));
   assert.equal(await page.locator('#pin2 .tag').textContent(), pages[0].bank[3]);
   await page.locator('.bank button').nth(2).press('Enter');

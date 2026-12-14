@@ -66,6 +66,7 @@ function map(s){
  });
  targets.forEach((rect,i)=>{
   const id=s.map[i];const b=control('target-'+i,(i+1)+'. kokalekua · '+(id?game.labels[id]:'Hutsik'),rect,1,'art-map-target '+(i<2?'art-front':'art-place'),()=>game.placeMap(i));
+  b.style.setProperty('--map-y', (rect[1]-sourceHeader[1]+headerHeight(765))/765*175+'cqw');
   b.dataset.token=id||'';b.dataset.empty=String(!id);
   if(id){const icon=document.createElement('span');icon.className='art-pin';icon.textContent=id==='west'||id==='east'?'♦':'○';icon.setAttribute('aria-hidden','true');b.append(icon,document.createTextNode(game.labels[id]))}
   else b.textContent='· · ·';
@@ -180,6 +181,14 @@ function scene(s){
   ornament('event-heading','Gertaerak (ordenatu)');
   ornament('effect-heading','Ondorioak (lotu)');
   events(s);
+  // A row keeps the two controls and their move buttons together on narrow screens.
+  s.order.forEach((id,i)=>{
+   const row=ornament('pair-row');
+   for(const name of ['event-'+id,'up-'+id,'down-'+id,'effect-'+effectOrder[i]]){
+    const item=layer.querySelector('#art-'+name);
+    if(item)row.append(item);
+   }
+  });
  }
  if(p===3){
   ornament('dispatch');

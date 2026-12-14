@@ -27,9 +27,9 @@ const groups = [
 ];
 groups.at(-1)[1].push('1916ko amaiera', 'Egunkari osoa');
 const routes = [
-  ['fronterako-bidean.html?v=objects1', 'ww1-m2-e1'],
-  ['bi-fronte-gerra-bakarra.html?v=objects1', 'ww1-m2-e2'],
-  ['lubakien-infernua.html?v=objects1', 'ww1-m2-book'],
+  ['fronterako-bidean.html?v=cartelas1', 'ww1-m2-e1'],
+  ['bi-fronte-gerra-bakarra.html?v=cartelas1', 'ww1-m2-e2'],
+  ['lubakien-infernua.html?v=cartelas1', 'ww1-m2-book'],
 ];
 
 export function openPreview(host, onExit, standalone = false) {
@@ -50,7 +50,7 @@ export function openPreview(host, onExit, standalone = false) {
  .m2-preview iframe{width:100%;flex:1;min-height:0;border:0}
  .m2-preview output{min-width:4em;text-align:center}
  @media(max-width:950px){.m2-preview nav{font-size:14px}.m2-preview select{flex:1;max-width:47%;min-width:0}.m2-preview b{display:none}}
- @media(max-width:680px){.m2-preview select{order:-1;flex:0 0 48%}}
+ @media(max-width:680px){.m2-preview select{order:-1;flex:1 0 100%;max-width:100%;min-height:32px}.m2-preview nav{gap:4px;padding:4px}}
  </style>
  <nav aria-label="Aurrebista · Nabigazio librea"><b>Aurrebista</b>
  <select aria-label="Ariketa"></select><select aria-label="Pantaila"></select>

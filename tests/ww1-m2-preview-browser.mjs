@@ -34,6 +34,24 @@ const wait = async (n) => {
   if (n === 26) await frame.locator('dialog[open] article').nth(3).waitFor();
   assert.equal(await frame.locator('audio, video').count(), 0);
   assert.equal(await frame.locator('body').evaluate((body) => body.ownerDocument.getAnimations().length), 0);
+  assert.ok(
+    await frame.locator('body').evaluate((body) => body.scrollWidth <= innerWidth + 1),
+    'Page width ' + n,
+  );
+  if (n <= 12) {
+    const clipped = await frame
+      .locator('.layer button,.review-copy,.art-printed,.art-control,.reference-controls button')
+      .evaluateAll((nodes) =>
+        nodes
+          .filter(
+            (node) =>
+              node.clientWidth &&
+              (node.scrollWidth > node.clientWidth + 3 || node.scrollHeight > node.clientHeight + 3),
+          )
+          .map((node) => node.id || node.textContent),
+      );
+    assert.deepEqual(clipped, [], 'Clipped labels on page ' + n);
+  }
   console.log(n, await menu.inputValue());
 };
 try {
@@ -56,6 +74,11 @@ try {
   await page.click('[aria-label="Aurreko pantaila"]');
   await wait(25);
   await page.setViewportSize({ width: 390, height: 844 });
+  for (let n = 1; n <= 12; n++) {
+    if (n === 1) await page.locator('select').first().selectOption('0');
+    else await page.click('[aria-label="Hurrengo pantaila"]');
+    await wait(n);
+  }
   for (const g of [1, 4, 0, 3, 5, 2]) {
     await page.locator('select').first().selectOption(String(g));
     await wait([1, 7, 13, 16, 19, 22][g]);
