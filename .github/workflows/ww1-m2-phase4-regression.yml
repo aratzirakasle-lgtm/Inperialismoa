@@ -1,0 +1,73 @@
+name: WW1 M2 · Regresión fase 4 (rama aislada)
+on:
+  push:
+    branches: ['chat/ww1-mision2-mejoras']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in js/*.js js/*.mjs; do node --check "$f" || exit 1; done
+          node tests/check-html-scripts.mjs
+          node --test tests/*.test.mjs
+  postgres-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_fixture_only
+          POSTGRES_DB: ww1_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ww1_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar propuestas y pruebas de permisos en PostgreSQL desechable
+        env:
+          PGPASSWORD: local_fixture_only
+        run: psql -h 127.0.0.1 -p 5432 -U postgres -d ww1_fixture -v ON_ERROR_STOP=1 -f tests/ww1-m2-postgres-fixture.sql
+  browser:
+    name: Navegador · ${{ matrix.script }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [ww1-m2-browser, ww1-m2-preview-browser, ww1-m2-e2-artwork-browser, browser-smoke, mission1-classroom-browser]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - name: Ejecutar contra servidor local, sin credenciales de producción
+        env:
+          SMOKE_USE_CHROME: '1'
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          mkdir -p test-output
+          export SHOTS="$PWD/test-output"
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ww1-fixture-server.log 2>&1 &
+          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:8765/ >/dev/null
+          node tests/${{ matrix.script }}.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fase4-${{ matrix.script }}
+          path: test-output/
+          if-no-files-found: ignore
