@@ -29,7 +29,7 @@ function sharpen(img,p){
  return result;
 }
 export const plates=[[767,342],[765,342],[767,329],[765,329],[767,347],[765,347]];
-const titles=['Sarrera · Bi fronte, gerra bakarra','Bi fronteak kokatu','Gertaerak eta ondorioak','Jeanen partea','Ariketa osatuta!','Egunkaria (2.2)'];
+const titles=['Sarrera · Bi fronte, gerra bakarra','Bi fronteak kokatu','Gertaerak eta ondorioak','Jeanen txostena','Ariketa osatuta!','Egunkaria (2.2)'];
 const sources=titles.map((_,i)=>'./assets/ww1-m2-e2-0'+(i+1)+'-hd.png');
 const load=url=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url});
 const images=sources.map(load);for(const p of images)p.catch(()=>{});
@@ -121,14 +121,14 @@ function report(s){
  if(s.report!==null){
   const p=REPORTS[s.report].split(' / ').map(x=>x[0].toLowerCase()+x.slice(1).replace(/\.$/,''));
   // Fill the four existing manuscript lines, not a new paper panel.
-  const group=document.createElement('div');group.id='art-filled-letter';group.className='art-reading';group.textContent='Ekialdean, errusiarrek '+p[0]+' hasi zuten, baina Tannenbergen eta Masuriar lakuetan '+p[1]+' izan zituzten. Hala ere, Alemaniak '+p[2]+', eta '+p[3]+'.';layer.append(group);
+  const group=document.createElement('div');group.id='art-filled-letter';group.className='art-reading';group.textContent='Ekialdean, errusiarrek '+p[0]+' hasi zuten, baina Tannenbergen eta Masuriako lakuetan '+p[1]+' izan zituzten. Hala ere, Alemaniak '+p[2]+', eta '+p[3]+'.';layer.append(group);
   p.forEach((t,i)=>{const e=paper('ink-'+i,t,blanks[i],3,'art-ink');const max=i<2?12:22;e.style.fontSize=Math.min(1.75, max/t.length*1.3)+'cqw'});
  }
 }
 function nextLabel(s){return s.page===0?'Hasi ariketa':s.page===5?'2.3 Lubakien labirintoa':s.page===4?'Jarraitu':s.passed[s.page-1]?'Hurrengoa':'Egiaztatu'}
 function navigation(s){
  const p=s.page,next=$('art-next'),archive=$('art-archive');
- $('artwork-subtitle').textContent=['Sarrera','Bi fronteak kokatu','Gertaerak eta ondorioak','Jeanen partea','Ariketa osatuta!','Jeanen egunkaria'][p];
+ $('artwork-subtitle').textContent=['Sarrera','Bi fronteak kokatu','Gertaerak eta ondorioak','Jeanen txostena','Ariketa osatuta!','Jeanen egunkaria'][p];
  next.hidden=p===0||p===4;next.textContent=nextLabel(s)+' →';next.setAttribute('aria-label',nextLabel(s));
  archive.setAttribute('aria-disabled',String(!s.passed.every(Boolean)));
  document.querySelector('.artwork-shared-header').dataset.complete=String(s.passed.every(Boolean));
@@ -137,10 +137,10 @@ function navigation(s){
 // The original map, photos and draggable objects retain their registered coordinates.
 const briefs=[
  ['Bi fronte, gerra bakarra','Estazioan nago, eta oraintsu telegrama bat jaso dut: errusiarrek ofentsiba handia hasi dute Alemaniaren aurka. Ekialdean gertatzen denak ez al du Mendebaldeko frontean ere eraginik?'],
- ['Bi fronteak kokatu','Identifikatu Lehen Mundu Gerran 1914an zabaldu ziren bi fronte nagusiak eta kokatu mapan Tannenberg eta Masuriar lakuak.'],
+ ['Bi fronteak kokatu','Identifikatu Lehen Mundu Gerran 1914an zabaldu ziren bi fronte nagusiak eta kokatu mapan Tannenberg eta Masuriako lakuak.'],
  ['Gertaerak eta ondorioak','Ordenatu kronologikoki gertaerak eta lotu bakoitza bere ondorioarekin. Ondoren, ziurtatu kate osoak zentzua duela.'],
- ['Jeanen partea','Idatzi Jeanen parte laburra: laburbildu Errusiaren ofentsibaren emaitza eta azaldu zein eragin izan zuen Frantziarengan eta aukeratu azalpen osoa ematen duen testua.'],
- ['Ariketa osatuta!','Ongi egina, Jean.\nOrain argiago dut: Ekialdean gertatutakoak eragina izan zuen Mendebaldeko frontean. Gerra ez da leku bakarreko gatazka bat, baizik eta fronte askoren arteko sare bat.']
+ ['Jeanen txostena','Osatu Jeanen txostena: hautatu Errusiaren ofentsibaren emaitza eta Frantziarengan izan zuen eragina azaltzen dituen aukera.'],
+ ['Ariketa osatuta!','Ongi egina, Jean.\nOrain argiago dut: Ekialdean gertatutakoak eragina izan zuen mendebaldeko frontean. Gerra ez da leku bakarreko gatazka bat, baizik eta fronte askoren arteko sare bat.']
 ];
 function makeInspectable(node,title,copy){
  const b=document.createElement('button');b.type='button';b.className='examine';b.textContent='＋';b.setAttribute('aria-label',title);
@@ -193,10 +193,10 @@ function scene(s){
  if(p===3){
   ornament('dispatch');
   const sheet=ornament('manuscript');
-  const h=document.createElement('h2');h.textContent='Jean Moreauren partea';sheet.append(h);
+  const h=document.createElement('h2');h.textContent='Jean Moreauren txostena';sheet.append(h);
   const date=document.createElement('em');date.textContent='1914ko iraila';sheet.append(date);
   const parts=s.report===null?[]:REPORTS[s.report].split(' / ').map(t=>t[0].toLowerCase()+t.slice(1).replace(/\.$/,''));
-  ['Ekialdean, errusiarrek ',' hasi zuten, baina Tannenbergen eta Masuriar lakuetan ',' izan zuten. Hala ere, Alemaniak ', ' eta '].forEach((t,i)=>{
+  ['Ekialdean, errusiarrek ',' hasi zuten, baina Tannenbergen eta Masuriako lakuetan ',' izan zituzten. Hala ere, Alemaniak ', ' eta '].forEach((t,i)=>{
    sheet.append(t);const v=document.createElement('span');v.textContent=parts[i]||'……………';sheet.append(v);
   });
   sheet.append('.');
@@ -205,7 +205,7 @@ function scene(s){
  if(p===5){
   ornament('open-book');ornament('album-photo');
   const ticket=ornament('rail-ticket','REIMS    •    MARNE    /    1914');
-  makeInspectable(ticket,'Jeanen egunkaria · 1914','Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.');
+  makeInspectable(ticket,'Jeanen egunkaria · 1914','Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer dugun zain hemendik aurrera.');
   makeInspectable(ornament('wire'),'Telegrama',DIARY);
   ornament('album-title','Egunkaria (2.2)');ornament('entry-date','1914ko iraila, estazioan');
   paper('diary-copy',DIARY,[317,124,269,152],5,'art-handwriting diary-copy');
@@ -218,7 +218,7 @@ function render(){
  canvas.setAttribute('aria-label',titles[idx]);$('reference-count').textContent=(idx+1)+' / 6';
  $('reference-back').textContent=idx?'← Atzera':'← 1. ariketa';
  $('reference-reset').hidden=idx===0||idx>=4||s.passed[idx-1];
- $('reference-status').textContent=game.feedback||(idx>=4?'✓ Ariketa gaindituta.':idx>0&&s.passed[idx-1]?'✓ Fasea gaindituta.':idx===2?'Hautatu edo arrastatu gertaera, eta lotu ondorioarekin. ↑ ↓: ordenatu.':idx===1?'Hautatu kartela eta kokatu mapan.':idx===3?'Hautatu aukera bat eta egiaztatu partea.':'');
+ $('reference-status').textContent=game.feedback||(idx>=4?'✓ Ariketa gaindituta.':idx>0&&s.passed[idx-1]?'✓ Fasea gaindituta.':idx===2?'Hautatu edo arrastatu gertaera, eta lotu ondorioarekin. ↑ ↓: ordenatu.':idx===1?'Hautatu kartela eta kokatu mapan.':idx===3?'Hautatu aukera bat eta egiaztatu txostena.':'');
  if(game.syncText)$('reference-status').textContent+=' · '+game.syncText;
  layer.replaceChildren();
  images[idx].then(img=>{

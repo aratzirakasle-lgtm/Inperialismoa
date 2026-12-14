@@ -18,7 +18,7 @@ const groups = [
       'Sarrera',
       'Bi fronteak kokatu',
       'Gertaerak eta ondorioak',
-      'Jeanen partea',
+      'Jeanen txostena',
       'Ariketa osatuta',
       'Jeanen egunkaria',
     ],

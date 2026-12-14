@@ -185,23 +185,23 @@ const answers=[["bel","fra","rus"],["bel-res","delay","marne","stop"],["taxi","t
 const orders=[["both","rus","bel","east-first","fra"],["stop","marne","delay","bel-res"],["map","taxi","report","troops"],["1914","belg","tax","rus","mar","40"]];
 const planSlots=[[740,300,172,78],[690,590,216,86],[1100,263,210,82]];
 const realSlots=[[1381,328,232,61],[1381,415,232,61],[1381,526,232,61],[1381,613,232,61]];
-const claims=["Parisko taxiak erabili zituzten.","Errefortzuko soldaduak frontera eraman zituzten.","Marneko gudua Parisko inguruan gertatu zen.","Frantziarrek alemaniarren aurrerapena geldiarazi zuten."];
+const claims=["Parisko taxiak erabili zituzten.","Errefortzuko soldaduak frontera garraiatu zituzten.","Marneko gudua Paris inguruan gertatu zen.","Frantziarrek alemaniarren aurrerapena geldiarazi zuten."];
 const docs={
- taxi:{label:"Parisko taxiak",kind:"Irudi berreraikia",crop:[425,286,300,290],description:"Erreparatu 1914ko Pariseko taxiaren itxurari: karrozeria, gurpilak eta bidaiarientzako lekua. Irudia berreraikuntza didaktikoa da; 66. diapositibako argazkietan oinarrituta."},
+ taxi:{label:"Parisko taxiak",kind:"Irudi berreraikia",crop:[425,286,300,290],description:"Erreparatu 1914ko Pariseko taxiaren itxurari: karrozeria, gurpilak eta bidaiarientzako lekua. Irudia 66. diapositibako argazkietan oinarritutako berreraikuntza didaktikoa da."},
  troops:{label:"Soldaduen garraioa",kind:"Irudi berreraikia",crop:[730,295,443,275],description:"Ikusi nola doazen soldaduak ibilgailuen barruan, ekipamendua aldean. Berreraikuntza didaktikoa, 66. diapositibako edukian oinarrituta."},
- map:{label:"Marneko mapa",kind:"Mapa eskematikoa",description:"Paris eta Marne inguruko eremua kokatzen dituen eskema orientagarria; 64–66. diapositibetako geografian oinarrituta."},
+ map:{label:"Marneko mapa",kind:"Mapa eskematikoa",description:"Paris eta Marne inguruko eremua kokatzen dituen eskema orientagarria; 64–66. diapositibetako geografian oinarritua."},
  report:{label:"Gerrako txostena",kind:"Laburpen didaktikoa",description:"1914ko irailean, frantziarrek alemaniarren aurrerapena geldiarazi zuten Marneko guduan. 65. diapositibako azalpenaren laburpena; ez da jatorrizko agiri militarra."}
 };
 // Historical inferences based exclusively on the teacher's slide 65.
 const PROOFS=[
  {id:"B",label:"Belgikako atzerapena",text:"Belgika konkistatzeko aurreikusitakoa baino denbora gehiago behar izan zuten."},
- {id:"D",label:"Ibilbidea",text:"Alemaniako aurrerapenaren aurreikusitako ibilbidea Belgikan barrena zihoan."},
+ {id:"D",label:"Ibilbidea",text:"Alemaniarren aurrerapenerako aurreikusitako ibilbidea Belgikan barrena zihoan."},
  {id:"A",label:"40 eguneko helburua",text:"Frantzia 40 egunetan konkistatu eta gero Errusiari fronte bakarrean erasotzea zen helburua."},
  {id:"C",label:"Marneko gudua",text:"Frantziarrek alemaniarrak geldiarazi zituzten Marneko guduan."}
 ];
 const REVIEW=[
  {q:"Zergatik zen denbora funtsezkoa Alemaniaren planean?",options:["Frantziako frontea lehenbailehen itxi eta Errusiakoan indarrak biltzeko.","Belgikarekin aliantza militarra osatzeko.","Bi fronteetan gerra luzea mantentzeko."],correct:0,proof:"A"},
- {q:"Zer arriskutan jarri zuen Belgikako atzerapenak?",options:["Frantziaren aurkako gerraren beharra desagertzea.","Frantzia azkar garaitzeko aurreikusitako epea betetzea.","Errusia gerran ez sartzea ziurtatzea."],correct:1,proof:"B"},
+ {q:"Zer jarri zuen arriskuan Belgikako atzerapenak?",options:["Frantziaren aurkako gerraren beharra desagertzea.","Frantzia azkar garaitzeko aurreikusitako epea betetzea.","Errusia gerran ez sartzea ziurtatzea."],correct:1,proof:"B"},
  {q:"Zein ondorio atera daiteke Marneko gudutik?",options:["Alemaniak 1914an gerra osoa galdu zuela.","Alemaniak aurreikusitako helburu guztiak bete zituela.","Frantzia azkar garaitzeko plana ez zela aurreikusi bezala bete."],correct:2,proof:"C"}
 ];
 const blankState=()=>({step:0,a:answers.map(a=>a.map(()=>null)),passed:[false,false,false,false],causalPassed:false,review:REVIEW.map(()=>[null,null])});
@@ -328,8 +328,8 @@ function drawDiary(){stage.dataset.page="notebook";
  const a=el("p");a.append("Alemaniak ",diaryBlank(0)," egunetan konkistatu nahi zuen Frantzia.");p.append(a);
  const b=el("p");b.append("Hala ere, ",diaryBlank(1)," erresistentziak alemaniarren aurrerapena atzeratu zuen.");p.append(b);
  const c=el("p");c.append("Frantziarrek ",diaryBlank(2)," guduan geldiarazi zituzten alemaniarrak.");p.append(c);
- const d=el("p");d.append(diaryBlank(3)," erabili zituzten errefortzuko soldaduak frontera eramateko.");p.append(d);
- if(st.passed[3]){const right=add("section","reflection",[1197,497,363,282]);right.append(el("h3","","Nire gogoeta"),el("p","","«Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.»"));const keepsake=button("stamp",[1265,777,220,89],"1. ARIKETA GAINDITUTA · Treneko txartela","ticket",()=>{
+ const d=el("p");d.append(diaryBlank(3)," erabili zituzten errefortzuko soldaduak frontera garraiatzeko.");p.append(d);
+ if(st.passed[3]){const right=add("section","reflection",[1197,497,363,282]);right.append(el("h3","","Nire gogoeta"),el("p","","«Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer dugun zain hemendik aurrera.»"));const keepsake=button("stamp",[1265,777,220,89],"1. ARIKETA GAINDITUTA · Treneko txartela","ticket",()=>{
  modalTrigger=keepsake;$("doc-title").textContent="Jeanen egunkaria · 1914";
  const body=$("doc-body");body.replaceChildren(el("div","rail-ticket","REIMS    •    MARNE    /    1914"),miniMap(),el("p","",right.querySelector("p").textContent));$("doc").showModal();$("close-doc").focus()
  });keepsake.textContent="1. ARIKETA GAINDITUTA ＋"}

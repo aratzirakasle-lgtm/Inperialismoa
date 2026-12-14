@@ -115,7 +115,7 @@ function diary() {
   add(
     first,
     'p',
-    'Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.',
+    'Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer dugun zain hemendik aurrera.',
   );
   const second = add(body, 'article', '');
   add(second, 'b', '1914 · Bi fronte, gerra bakarra');
@@ -529,9 +529,9 @@ $('#next').onclick = () => {
     return;
   }
   if (index < done) return show(index + 1);
-  if (answers[index].includes(null)) $('#feedback').textContent = 'Osatu eremu guztiak';
+  if (answers[index].includes(null)) $('#feedback').textContent = 'Osatu eremu guztiak.';
   else if (!valid(pages[index], answers[index]))
-    $('#feedback').textContent = 'Berrikusi erantzun guztiak eta saiatu berriro';
+    $('#feedback').textContent = 'Berrikusi erantzun guztiak eta saiatu berriro.';
   else if (grading && index % 3 === 2) {
     pendingGrade = 3 + Math.floor(index / 3);
     $('#next').disabled = true;

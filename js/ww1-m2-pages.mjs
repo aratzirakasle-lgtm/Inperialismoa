@@ -68,20 +68,20 @@ export const pages = [
     ],
   },
   {
-    title: 'Bi parte, urtebeteko aldea',
+    title: 'Bi txosten, urtebeteko aldea',
     pdf: '65, 68',
     art: 'ilara',
     alt: 'Soldadu ilara paisaia zabalean',
     voice:
       'Treneko txartela aurkitu dut poltsikoan. Orduan egunetan neurtzen genuen bidea. Orain hilabeteak daramatzagu toki berean.',
     source:
-      'A · 1914. Belgikan barrena abiatu ziren alemaniarrak. Marnen geldiarazi zituzten.\nB · 1915. Lerroak ia aldatu gabe daude. Soldaduek hilabeteak daramatzate lubakietan.\nBi parteak ikasmaterialetik moldatuak dira.',
-    task: 'Sailkatu hiru oharrak eta aukeratu bi parteek batera erakusten duten aldaketa.',
+      'A · 1914. Belgikan barrena abiatu ziren alemaniarrak. Marnen geldiarazi zituzten.\nB · 1915. Lerroak ia aldatu gabe daude. Soldaduek hilabeteak daramatzate lubakietan.\nBi txostenak ikasmaterialetik moldatu ditugu.',
+    task: 'Sailkatu hiru oharrak eta aukeratu bi txostenek batera erakusten duten aldaketa.',
     rows: [
       ['Belgikako aurrerapena', ['A · Mugimendua', 'B · Posizioak'], 0],
       ['Lerro egonkorrak', ['A · Mugimendua', 'B · Posizioak'], 1],
       ['Marneko geldialdia', ['A · Mugimendua', 'B · Posizioak'], 0],
-      ['Bi parteen artean…', ['frontea desagertu zen', 'mugimendutik posizio-gerrara igaro ziren'], 1],
+      ['Bi txostenen artean…', ['frontea desagertu zen', 'mugimendu-gerratik posizio-gerrara igaro ziren'], 1],
     ],
   },
   {
@@ -90,14 +90,14 @@ export const pages = [
     art: 'gaua',
     alt: 'Lubakiko bizimoduaren irudikapena',
     voice:
-      'Bost paper puska gorde ditut motxilan. Etxera bidali aurretik, zer kontatzen duen bakoitzak argitu nahi dut.',
+      'Bost paper-zati gorde ditut motxilan. Etxera bidali aurretik, ohar bakoitzak zer kontatzen duen argitu nahi dut.',
     source:
       '«Baldintza gogorretan» bizi ziren hilabete luzez. Jeanen bost oharrak fikziozko adibideak dira. 70. orrialdeko irudia giroa irudikatzeko erabili dugu.',
     bank: ['Beldurra', 'Lokatza', 'Bakardadea', 'Hotza', 'Atseden falta'],
     rows: [
       ['Ez dut hatzetan berorik sentitzen.', 3],
-      ['Bota bakoitzak lur bustia dakar itsatsita.', 1],
-      ['Begia itxi orduko esnatu naute.', 4],
+      ['Bota bakoitzean lur bustia daramat itsatsita.', 1],
+      ['Begiak itxi orduko esnatu naute.', 4],
       ['Aspaldian ez dut etxekoen berririk.', 2],
       ['Zarata bakoitzak bihotza bizkortzen dit.', 0],
     ],
@@ -107,7 +107,7 @@ export const pages = [
     pdf: '68–70',
     art: 'ilara',
     alt: 'Gizonak bata bestearen atzetik, lubaki luze batean',
-    voice: 'Gaur eskutitza hirutan hasi dut. Nekeak ez dit lerro bat zuzen idazten uzten.',
+    voice: 'Gaur gutuna hirutan hasi dut. Nekeak ez dit lerro bat zuzen idazten uzten.',
     source:
       'Jeanen ohar asmatuak: «Lo gutxi egin dut. Oinetakoak lokatzetan hondoratzen zaizkit. Geldirik nagoenean hotzak dardarka jartzen nau. Gutunik gabe, etxekoen falta sumatzen dut. Zaratek urduri jartzen naute.»',
     task: 'Lotu esperientziak ondorioekin. Bereizi Jeanen oharra eta soldadu guztiei buruzko baieztapena.',
@@ -126,13 +126,13 @@ export const pages = [
     letter: true,
     voice: 'Ama maitea, ez dakit noiz iritsiko zaizun gutun hau. Gogoan dut oraindik agurrean esan nizuna…',
     source:
-      '1915–1916ko gutuna fikzioa da. Erich Maria Remarqueren Berririk ez mendebaldeko frontean (1928) gerra ondoko literatura da. Ez zen Jeanen motxilan egon.',
+      '1915–1916ko gutuna fikzioa da. Erich Maria Remarqueren «Berririk ez mendebaldeko frontean» (1928) gerraosteko eleberria da. Ez zen Jeanen motxilan egon.',
     task: 'Osatu gutuna Jeanen ahotsez. Azken lerroan, artxiboko oharra hautatu.',
     rows: [
       ['Denbora', ['Egun bakarra daramat hemen.', 'Hilabeteak daramatzat lubakian.'], 1],
       ['Egunero', ['Lo gutxi egiten dut eta nekatuta nago.', 'Atseden ugari hartzen dut beti.'], 0],
       ['Agurra', ['Bihar amaituko da gerra, ziur.', 'Ez dakit noiz itzuliko naizen. Zuen Jean.'], 1],
-      ['Remarque · 1928', ['Gerra ondoko eleberria', '1915eko gutun hau'], 0],
+      ['Remarque · 1928', ['Gerraosteko eleberria', '1915eko gutun hau'], 0],
     ],
   },
   {
@@ -147,7 +147,7 @@ export const pages = [
     voice:
       'Bi egunkari-zati iritsi zaizkit. Ez nintzen bi guduetan egon. Mapan bilatu ditut albisteetako lekuak.',
     source:
-      'Mendebaldeko frontea hausteko bi saiakera izan ziren 1916an. Alemaniarrek Verdungo erasoaldia hasi zuten. Britainiarrek protagonismo handia izan zuten Sommen, frantsesekin batera.',
+      'Mendebaldeko frontea hausteko bi saiakera izan ziren 1916an. Alemaniarrek Verdungo erasoaldia hasi zuten. Britainiarrek protagonismo handia izan zuten Sommen, frantziarrekin batera.',
     bank: ['Verdun', 'Somme'],
     rows: [
       ['Amiens inguruan', 1],
@@ -169,8 +169,8 @@ export const pages = [
       'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. Ikasmaterialak gudurik odoltsuena dela dio.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.',
     task: 'Ireki bi argazkiak. Lotu titularrak guduekin eta bereizi emaitza eta giza kostua.',
     rows: [
-      ['Mendebaldeko gudurik luzeena', ['Somme', 'Verdun'], 1],
-      ['PDFak odoltsuena deitzen diona', ['Somme', 'Verdun'], 0],
+      ['Mendebaldeko fronteko gudurik luzeena', ['Somme', 'Verdun'], 1],
+      ['PDFaren arabera, gudurik odoltsuena', ['Somme', 'Verdun'], 0],
       ['Lurraldean lortutakoa', ['Aurrerapen handia', 'Emaitza eskasa'], 1],
       ['Pertsonengan izandako eragina', ['Galera larriak', 'Galera txikiak'], 0],
     ],
@@ -236,7 +236,7 @@ export const pages = [
       ['Blokeoa ezarri zuen ontzidia', ['Britainiarra', 'Alemaniarra'], 0],
       ['Blokeoaren eragina Alemanian', ['Merkataritza handitu', 'Hornikuntza zaildu'], 1],
       [
-        'Itsaspeko gerra eta blokeoa',
+        'Itsaspeko gerra eta itsas blokeoa',
         ['Blokeoa merkataritza eteteko neurria da.', 'Blokeo oro itsaspeko gerra da.'],
         0,
       ],
