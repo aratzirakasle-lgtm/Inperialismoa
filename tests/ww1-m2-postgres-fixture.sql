@@ -104,3 +104,45 @@ DO $$ BEGIN PERFORM public.ww1_m2_teacher_formative('10000000-0000-4000-8000-000
 DO $$ BEGIN PERFORM public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000007',1,1,'incorrect'); RAISE EXCEPTION 'teacher write accepted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: teacher cannot generate formative events'; END $$;
 RESET ROLE;
 SELECT public.test_assert((SELECT count(*) FROM public.ww1_mission2_exercise_progress)=6 AND (SELECT count(*) FROM public.ww1_mission_completions)=1,'formative events do not change official progress or seals');
+
+-- Phase 7.5, disposable fixture only. Extend class/ownership contract.
+CREATE TABLE public.classes(id uuid PRIMARY KEY,teacher_id uuid NOT NULL REFERENCES public.profiles(id),access_open boolean NOT NULL DEFAULT true);
+INSERT INTO public.profiles VALUES('20000000-0000-4000-8000-000000000004',null,'teacher');
+INSERT INTO public.classes VALUES('40000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000003',true),('40000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000004',true);
+ALTER TABLE public.teams ADD COLUMN class_id uuid REFERENCES public.classes(id);
+UPDATE public.teams SET class_id='40000000-0000-4000-8000-000000000001' WHERE id='10000000-0000-4000-8000-000000000001';
+UPDATE public.teams SET class_id='40000000-0000-4000-8000-000000000002' WHERE id='10000000-0000-4000-8000-000000000002';
+\ir ../supabase/ww1_mission2_teacher_proposal.sql
+SELECT public.test_assert(NOT has_table_privilege('authenticated','ww1_private.m2_teacher_rubric','SELECT'),'rubric raw table private');
+SELECT public.test_assert(NOT has_function_privilege('anon','public.ww1_m2_teacher_save_rubric(uuid,integer,text,bigint)','EXECUTE'),'anonymous rubric write denied');
+SELECT public.test_assert(NOT has_function_privilege('anon','public.ww1_m2_teacher_set_access(uuid,boolean)','EXECUTE'),'anonymous release denied');
+SET ROLE authenticated;
+SELECT set_config('test.uid','20000000-0000-4000-8000-000000000001',false);
+SELECT public.test_assert(public.ww1_m2_access_status()=false,'mission defaults closed');
+DO $$ BEGIN PERFORM public.ww1_m2_confirm_seal('10000000-0000-4000-8000-000000000001'); RAISE EXCEPTION 'closed seal allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: closed mission seal denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_submit_exercise('10000000-0000-4000-8000-000000000001',1,'{}'); RAISE EXCEPTION 'closed submission allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: closed mission submission denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_save_draft('10000000-0000-4000-8000-000000000001',1,1,'{"step":0,"a":[[null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"passed":[false,false,false,false],"causalPassed":false,"review":[[null,null],[null,null],[null,null]]}',2); RAISE EXCEPTION 'closed draft allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: closed mission draft denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000008',1,1,'incorrect'); RAISE EXCEPTION 'closed formative allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: closed mission formative denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_teacher_set_access('40000000-0000-4000-8000-000000000001',true); RAISE EXCEPTION 'student release allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: student release denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_teacher_rubric('10000000-0000-4000-8000-000000000001'); RAISE EXCEPTION 'student rubric read allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: student rubric read denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_teacher_save_rubric('10000000-0000-4000-8000-000000000001',1,'advanced',0); RAISE EXCEPTION 'student rubric write allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: student rubric write denied'; END $$;
+SELECT set_config('test.uid','20000000-0000-4000-8000-000000000003',false);
+SELECT public.test_assert(public.ww1_m2_teacher_set_access('40000000-0000-4000-8000-000000000001',true),'owner opens own class');
+DO $$ BEGIN PERFORM public.ww1_m2_teacher_set_access('40000000-0000-4000-8000-000000000002',true); RAISE EXCEPTION 'foreign release allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: foreign release denied'; END $$;
+SELECT public.test_assert((public.ww1_m2_teacher_save_rubric('10000000-0000-4000-8000-000000000001',1,'developing',0)->>'revision')='1','manual rubric saved');
+SELECT public.test_assert((public.ww1_m2_teacher_save_rubric('10000000-0000-4000-8000-000000000001',1,'advanced',0)->>'status')='conflict','stale rubric write denied');
+SELECT public.test_assert((SELECT level='developing' FROM public.ww1_m2_teacher_rubric('10000000-0000-4000-8000-000000000001') WHERE exercise=1),'manual rubric read own');
+DO $$ BEGIN PERFORM public.ww1_m2_teacher_rubric('10000000-0000-4000-8000-000000000002'); RAISE EXCEPTION 'foreign rubric read allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: foreign rubric read denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_teacher_save_rubric('10000000-0000-4000-8000-000000000002',1,'advanced',0); RAISE EXCEPTION 'foreign rubric write allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: foreign rubric write denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_teacher_save_rubric('10000000-0000-4000-8000-000000000001',7,'advanced',0); RAISE EXCEPTION 'invalid rubric allowed'; EXCEPTION WHEN invalid_parameter_value THEN RAISE NOTICE 'PASS: invalid rubric denied'; END $$;
+SELECT set_config('test.uid','20000000-0000-4000-8000-000000000001',false);
+SELECT public.test_assert(public.ww1_m2_access_status(),'own class open');
+SELECT public.test_assert(public.ww1_m2_confirm_seal('10000000-0000-4000-8000-000000000001') IS NOT NULL,'existing seal preserved on opening');
+SELECT set_config('test.uid','20000000-0000-4000-8000-000000000002',false);
+SELECT public.test_assert(NOT public.ww1_m2_access_status(),'other class remains closed');
+SELECT set_config('test.uid','20000000-0000-4000-8000-000000000003',false);
+SELECT public.test_assert(public.ww1_m2_teacher_set_access('40000000-0000-4000-8000-000000000001',false)=false,'owner closes own class');
+SELECT public.test_assert((SELECT level='developing' FROM public.ww1_m2_teacher_rubric('10000000-0000-4000-8000-000000000001') WHERE exercise=1),'rubric preserved on close');
+SELECT public.test_assert((public.ww1_m2_teacher_save_rubric('10000000-0000-4000-8000-000000000001',1,'unobserved',1)->>'revision')='2','rubric reset retains revision');
+RESET ROLE;
+SELECT public.test_assert((SELECT count(*) FROM public.ww1_mission2_exercise_progress)=6 AND (SELECT count(*) FROM public.ww1_mission_completions)=1 AND (SELECT count(*) FROM public.ww1_mission2_team_drafts)=1,'release and rubric preserve official results and drafts');
