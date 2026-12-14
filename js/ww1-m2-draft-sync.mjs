@@ -22,7 +22,7 @@ export function createWarMission2Sync({store,storage,persistent=null,scope,valid
   const slots=[null,1,2,3].map(section=>section?{
     section,key:prefix[section]+scope,local:null,base:null,revision:null,
     ready:false,conflict:false,completed:false,flight:null,timer:null,status:null,readId:0,
-    sent:null,durableRaw:null,durable:false,backupKey:null,backupRaw:null
+    sent:null,durableRaw:null,durable:false,backupKey:null,backupRaw:null,updatedAt:0
   }:null);
   let closed=false;
   const alive=()=>!closed&&isCurrent();
@@ -70,6 +70,10 @@ export function createWarMission2Sync({store,storage,persistent=null,scope,valid
     }catch{}
     return found.sort((a,b)=>(Number(b.journal.at)||0)-(Number(a.journal.at)||0)||b.key.localeCompare(a.key));
   }
+  function markEdit(s){
+    const found=candidates(s,readRaw(journalKey(s)));
+    s.updatedAt=Math.max(Date.now(),s.updatedAt+1,...found.map(x=>(Number(x.journal.at)||0)+1));
+  }
   function persist(s){
     // Each displaced tab gets a separate durable copy. Never remove an
     // alternative merely because the main journal has been acknowledged.
@@ -87,7 +91,7 @@ export function createWarMission2Sync({store,storage,persistent=null,scope,valid
       }
       return;
     }
-    const next=JSON.stringify({version:2,local:s.local,base:s.base,revision:s.revision,sent:s.sent,at:Date.now()});
+    const next=JSON.stringify({version:2,local:s.local,base:s.base,revision:s.revision,sent:s.sent,at:s.updatedAt||(s.updatedAt=Date.now())});
     try{
       if(s.backupKey||current.raw!==s.durableRaw){
         if(!s.backupKey||readRaw(s.backupKey).raw!==s.backupRaw){
@@ -114,7 +118,7 @@ export function createWarMission2Sync({store,storage,persistent=null,scope,valid
     }
     if(chosen){
       const j=chosen.journal;
-      s.local=j.local;s.base=j.base;s.revision=j.revision;s.sent=j.sent;
+      s.local=j.local;s.base=j.base;s.revision=j.revision;s.sent=j.sent;s.updatedAt=Number(j.at)||0;
       if(chosen.key!==journalKey(s)){
         s.backupKey=chosen.key;s.backupRaw=chosen.raw;s.durableRaw=null;
       }
@@ -171,7 +175,7 @@ export function createWarMission2Sync({store,storage,persistent=null,scope,valid
     if(entering&&s.base!==null&&row.state!==null&&!s.sent){
       const combined=merge(s.section,s.base,s.local,row.state);
       if(validState(s,combined)){
-        s.local=copy(combined);write(s.key,s.local);acknowledge(s,row);
+        s.local=copy(combined);markEdit(s);write(s.key,s.local);acknowledge(s,row);
         if(pending(s)){pendingStatus(s);schedule(s)}else notify(s,'saved');
         return;
       }
@@ -248,6 +252,7 @@ export function createWarMission2Sync({store,storage,persistent=null,scope,valid
   }
   function record(section,state){
     const s=slots[section];if(!s||!alive()||!validState(s,state))return false;
+    if(!equal(s.local,state))markEdit(s);
     s.local=copy(state);write(s.key,s.local);
     if(s.completed){notify(s,'completed');return true}
     persist(s);
