@@ -22,14 +22,14 @@ Revisión conservadora de textos programados. Referencia curricular: PDF «Inper
 - `js/ww1-m2-e2-logic.mjs` (1): «Gertakari urrunak ere, hemen, lubakietan nabari ditzakegu.» → «Urruneko gertaeren eragina ere nabari dugu hemen, lubakietan.».
 - `js/ww1-m2-e2.mjs` (2): «Masuriar lakuak» → «Masuriako lakuak».
 - `js/ww1-m2-e2.mjs` (1): «Masuriar lakuetan» → «Masuriako lakuetan».
-- `js/ww1-m2-e2.mjs` (1): «Idatzi Jeanen parte laburra: laburbildu Errusiaren ofentsibaren emaitza eta azaldu zein eragin izan zuen Frantziarentzat. Aukeratu azalpen osoa ematen duen testua.» → «Osatu Jeanen txostena: hautatu Errusiaren ofentsibaren emaitza eta Frantziarengan izan zuen eragina azaltzen dituen aukera.».
+- `js/ww1-m2-e2.mjs` (1): «Idatzi Jeanen parte laburra: laburbildu Errusiaren ofentsibaren emaitza eta azaldu zein eragin izan zuen Frantziarentzat. Aukeratu azalpen osoa ematen duen testua.» → «Osatu Jeanen txostena: hautatu Errusiaren ofentsibaren emaitza eta Frantzian izan zuen eragina azaltzen dituen aukera.».
 - `js/ww1-m2-e2.mjs` (1): «Jeanen partea» → «Jeanen txostena».
 - `js/ww1-m2-e2.mjs` (1): «Jean Moreauren partea» → «Jean Moreauren txostena».
 - `js/ww1-m2-e2.mjs` (1): «Hala ere, Alemaniak ____________________, eta horrek ____________________.» → «Hala ere, Alemaniak ____________________, eta ____________________.».
 - `js/ww1-m2-e2.mjs` (1): «Ekialdean gertatutakoak eragina izan zuen Mendebaldeko frontean.» → «Ekialdean gertatutakoak eragina izan zuen mendebaldeko frontean.».
 - `js/ww1-m2-e2-reference.mjs` (1): «Masuriar lakuak» → «Masuriako lakuak».
 - `js/ww1-m2-e2-reference.mjs` (2): «Masuriar lakuetan» → «Masuriako lakuetan».
-- `js/ww1-m2-e2-reference.mjs` (1): «Idatzi Jeanen parte laburra: laburbildu Errusiaren ofentsibaren emaitza eta azaldu zein eragin izan zuen Frantziarengan eta aukeratu azalpen osoa ematen duen testua.» → «Osatu Jeanen txostena: hautatu Errusiaren ofentsibaren emaitza eta Frantziarengan izan zuen eragina azaltzen dituen aukera.».
+- `js/ww1-m2-e2-reference.mjs` (1): «Idatzi Jeanen parte laburra: laburbildu Errusiaren ofentsibaren emaitza eta azaldu zein eragin izan zuen Frantziarengan eta aukeratu azalpen osoa ematen duen testua.» → «Osatu Jeanen txostena: hautatu Errusiaren ofentsibaren emaitza eta Frantzian izan zuen eragina azaltzen dituen aukera.».
 - `js/ww1-m2-e2-reference.mjs` (3): «Jeanen partea» → «Jeanen txostena».
 - `js/ww1-m2-e2-reference.mjs` (1): «Jean Moreauren partea» → «Jean Moreauren txostena».
 - `js/ww1-m2-e2-reference.mjs` (1): «egiaztatu partea.» → «egiaztatu txostena.».
@@ -60,3 +60,5 @@ Revisión conservadora de textos programados. Referencia curricular: PDF «Inper
 ## Comprobaciones antes de guardar
 
 Sintaxis de los scripts; igualdad de la estructura de las doce páginas, número de opciones, claves y coordenadas; igualdad del contrato de 2.1 y 2.2; coincidencia de las claves del cuaderno con SQL; CSS incrustado intacto. Las pruebas CI se ejecutan por separado en la rama.
+
+Revisión final de declinación: «Frantzian» en las dos instrucciones del txostena, con referencia al tratamiento de los nombres inanimados en el [Euskara Batuaren Eskuliburua](https://www.euskaltzaindia.eus/index.php?Itemid=392&id=352&lang=eu&option=com_ebe&task=bilaketa). Se opta por la forma locativa para evitar una personificación innecesaria del país.
