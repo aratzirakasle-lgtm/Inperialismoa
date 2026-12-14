@@ -98,6 +98,7 @@ const wait = async (n) => {
     return {count:candidates.length,small,spacing};
   });
   if(size!=='desktop')assert.deepEqual(targets.small,[],'Undersized targets on page '+n+' '+size);
+  if(n===4&&size==='desktop')assert.deepEqual(targets.small.filter(x=>['zmap','ztaxi','zreport','ztroops'].includes(x.id)),[],'Desktop document magnifier target too small');
   report.push({screen:n,size,...result,contrastChecks:checks.length,targets});
   assert.deepEqual(result.broken,[],'Broken images on page '+n+' '+size);
   // Keep the new diagnostics in the report rather than concealing an existing

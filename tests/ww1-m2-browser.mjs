@@ -64,6 +64,16 @@ try {
     await focused(key('verify'));
     assert.equal(await f(0).locator('#next').isVisible(), false);
     if (j === 2) {
+      for(const id of ['map','taxi','report','troops']){
+        const z=key('z'+id),card=key('s'+id);
+        const box=await z.boundingBox();
+        assert.ok(box.width>=23.9&&box.height>=23.9,'Magnifier target '+id);
+        const selectedBefore=await card.getAttribute('aria-pressed');
+        await z.click();await f(0).locator('#doc[open]').waitFor();
+        await f(0).locator('#close-doc').press('Escape');
+        await focused(z);
+        assert.equal(await card.getAttribute('aria-pressed'),selectedBefore,'Magnifier changed selection');
+      }
       await key('ztaxi').press('Enter');
       await f(0).locator('#close-doc').press('Escape');
       await focused(key('ztaxi'));

@@ -1245,3 +1245,20 @@ body[data-page='10'] {
     touch-action: manipulation;
   }
 }
+
+/* Fase 6.6 bis: enlarge the actual desktop hit areas of the four
+   document magnifiers, keeping the centre, circular style and artwork. */
+@media (min-width: 901px) {
+  #stage[data-page='taxi'] .layer > .zoom {
+    min-width: 24px;
+    min-height: 24px;
+    /* The original 26/1648 and 26/928 plate-relative box is centred. */
+    width: max(24px, 1.57767%) !important;
+    height: max(24px, 2.80173%) !important;
+    transform: translate(
+      min(0px, calc((1.57767cqw - 24px) / 2)),
+      min(0px, calc((1.57767cqw - 24px) / 2))
+    );
+    z-index: 3;
+  }
+}
