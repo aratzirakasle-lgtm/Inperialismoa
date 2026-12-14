@@ -61,7 +61,7 @@ export const pages = [
       'Lubakiak milaka kilometrotan hedatu ziren. Defentsarako gaitasuna erasorako gaitasuna baino handiagoa zen. Bi aldeei kosta zitzaien aurrera egitea.',
     task: 'Lotu krokiseko elementuak beren eginkizunekin. Ondoren, osatu azalpena.',
     rows: [
-      ['Lurrazpiko babeslekua', ['Etsaiaren aurrerapena oztopatu', 'Soldaduei babesa eskaini'], 1],
+      ['Lurrazpiko babeslekuaren eginkizun nagusia', ['Etsaiaren aurrerapena oztopatu', 'Soldaduei babesa eskaini'], 1],
       ['Drainatzea', ['Lubakiko ura kanporatu', 'Lurrazpian babesa eskaini'], 0],
       ['Zerk zaildu zuen aurrera egitea?', ['Eraso-gaitasun handiagoak', 'Defentsa-gaitasun handiagoak'], 1],
       ['Horren ondorioz…', ['fronteak egonkortu ziren', 'fronteak azkar mugitu ziren'], 0],
@@ -126,8 +126,8 @@ export const pages = [
     letter: true,
     voice: 'Ama maitea, ez dakit noiz iritsiko zaizun gutun hau. Gogoan dut oraindik agurrean esan nizuna…',
     source:
-      '1915–1916ko gutuna fikzioa da. Erich Maria Remarqueren «Berririk ez mendebaldeko frontean» gerraosteko eleberria da (1928an atalka argitaratua, 1929an liburu gisa). Ez zen Jeanen motxilan egon.',
-    task: 'Osatu gutuna Jeanen ahotsez. Azken lerroan, artxiboko oharra hautatu.',
+      '1915–1916ko gutuna fikzioa da. Jeanek aurreko egunkarian idatzi zuen: «Ez dakit zer dugun zain hemendik aurrera.» Erich Maria Remarqueren «Berririk ez mendebaldeko frontean» gerraosteko eleberria da (1928an atalka argitaratua, 1929an liburu gisa). Ez zen Jeanen motxilan egon.',
+    task: 'Osatu gutuna Jeanen aurreko oharren eta gogoeten arabera. Azken lerroan, artxiboko oharra hautatu.',
     rows: [
       ['Denbora', ['Egun batzuk daramatzat lubakian.', 'Hilabeteak daramatzat lubakian.'], 1],
       ['Egunero', ['Lo gutxi egiten dut eta nekatuta nago.', 'Lo nahikoa egiten dut, baina nekatuta nago.'], 0],
@@ -162,12 +162,12 @@ export const pages = [
     pdf: '71',
     art: 'verdun',
     extra: 'somme',
-    alt: 'Verdungo eta Sommeko lubakietako argazkiak',
+    alt: '1916ko lubakietako irudiak; kokaleku zehatza baieztatu gabe',
     voice:
       'Alde batean guduaren iraupena azpimarratu dut. Bestean, giza galerak. Mapan, berriz, marra ia ez da aldatu.',
     source:
-      'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. PDFak gudurik odoltsuena dela dio; milioi bat inguruko kopurua baja guztiei dagokie, ez hildakoei soilik.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.',
-    task: 'Ireki bi argazkiak. Lotu titularrak guduekin eta bereizi emaitza eta giza kostua.',
+      'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. PDFak gudurik odoltsuena dela dio; milioi bat inguruko kopurua baja guztiei dagokie, ez hildakoei soilik.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.\nIrudiak giroa irudikatzeko dira; kokaleku zehatza ez dago baieztatuta. Titularrak eta PDFko mapa dira ariketaren oinarria.',
+    task: 'Ireki bi albisteak. Lotu titularrak PDFko guduekin eta bereizi emaitza eta giza kostua.',
     rows: [
       ['Mendebaldeko fronteko gudurik luzeena', ['Somme', 'Verdun'], 1],
       ['PDFaren arabera, gudurik odoltsuena', ['Somme', 'Verdun'], 0],
@@ -179,11 +179,11 @@ export const pages = [
     title: 'Higaduraren azalpena',
     pdf: '71',
     art: 'somme',
-    alt: 'Soldaduak Sommeko lur hondatuan',
+    alt: 'Soldaduak gudu-eremu hondatuan; kokaleku zehatza baieztatu gabe',
     voice:
       'Zenbat orri beharko ditut urte hau kontatzeko? Hiru esaldi gorde nahi ditut, albisteek diotena ahaztu ez dadin.',
     source:
-      'A · Helburua. Mendebaldeko lerroa hausteko bi saiakera.\nB · Balantzea. Emaitza eskasak.\nC · Giza kostua. Milaka hildako.',
+      'A · Helburua. Mendebaldeko lerroa hausteko bi saiakera.\nB · Balantzea. Emaitza eskasak.\nC · Giza kostua. Milaka hildako. Irudia giroa irudikatzeko da; kokaleku zehatza ez dago baieztatuta.',
     task: 'Lotu guduen asmoa, benetako emaitza eta giza kostua, higadura azaltzeko.',
     bank: [
       'Milaka lagun hil ziren.',

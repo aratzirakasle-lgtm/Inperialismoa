@@ -137,8 +137,8 @@ function navigation(s){
 // The original map, photos and draggable objects retain their registered coordinates.
 const briefs=[
  ['Bi fronte, gerra bakarra','Estazioan nago, eta oraintsu telegrama bat jaso dut: errusiarrek ofentsiba handia hasi dute Alemaniaren aurka. Ekialdean gertatzen denak ez al du Mendebaldeko frontean ere eraginik?'],
- ['Bi fronteak kokatu','Identifikatu Lehen Mundu Gerran 1914an zabaldu ziren bi fronte nagusiak eta kokatu mapan Tannenberg eta Masuriako lakuak.'],
- ['Gertaerak eta ondorioak','Ordenatu kronologikoki gertaerak eta lotu bakoitza bere ondorioarekin. Ondoren, ziurtatu kate osoak zentzua duela.'],
+ ['Bi fronteak kokatu','Kokatu bi fronteak, Tannenberg eta Masuriako lakuak. Kontsultatu Laguntza.'],
+ ['Gertaerak eta ondorioak','Ordenatu gertaerak denboran eta lotu ondorioekin. Kontsultatu Laguntzako erreferentzia.'],
  ['Jeanen txostena','Osatu Jeanen txostena: hautatu Errusiaren ofentsibaren emaitza eta Frantzian izan zuen eragina azaltzen dituen aukera.'],
  ['Ariketa osatuta!','Ongi egina, Jean.\nOrain argiago dut: Ekialdean gertatutakoak eragina izan zuen mendebaldeko frontean. Gerra ez da leku bakarreko gatazka bat, baizik eta fronte askoren arteko sare bat.']
 ];

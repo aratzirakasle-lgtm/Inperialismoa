@@ -96,7 +96,7 @@ function sources() {
     photo(
       body,
       p.extra,
-      p.extra === 'krokisa' ? '69. orrialdeko eskema' : p.extra === 'somme' ? 'Somme' : 'Jutlandiako gudua',
+      p.extra === 'krokisa' ? '69. orrialdeko eskema' : p.extra === 'somme' ? 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe' : 'Jutlandiako gudua',
     );
 }
 function diary() {
@@ -140,8 +140,8 @@ function diary() {
             .join(' '),
       );
     if (j === 2) {
-      photo(entry, 'verdun', 'Verdun');
-      photo(entry, 'somme', 'Somme');
+      photo(entry, 'verdun', 'Lubakietako irudia; kokaleku zehatza baieztatu gabe');
+      photo(entry, 'somme', 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
     }
     if (j === 3) add(entry, 'p', journal[11].map((v, i) => choices(pages[11], i)[v]).join(' '));
   }
@@ -485,11 +485,12 @@ function show(j) {
         ['somme', 'B · Somme'],
       ]) {
         const clipping = button('', () => {
-          const body = dialog(title);
-          photo(body, id, title);
+          const body = dialog(title + ' · Albistea');
+          photo(body, id, 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
           add(body, 'p', p.source.split('\n')[id === 'verdun' ? 0 : 1]);
+          add(body, 'p', 'Irudia giroa irudikatzeko da; kokaleku zehatza ez dago baieztatuta.');
         });
-        photo(clipping, id, title);
+        photo(clipping, id, 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
         add(clipping, 'b', title + ' ＋');
         $('#photo').append(clipping);
       }

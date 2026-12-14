@@ -2,8 +2,8 @@ export const TOKENS=['west','east','tannenberg','masurian'];
 export const MAP_ANSWER=['west','east','tannenberg','masurian'];
 export const EVENTS=[
  {id:'fr',text:'Frantziak Errusiari laguntza eskatu zion.',effect:'Errusiak Alemaniaren aurkako erasoa bizkortu zuen.'},
- {id:'ru',text:'Errusiak Alemaniaren aurkako ofentsiba hasi zuen.',effect:'Alemaniak bi fronteetan borrokatu behar izan zuen.'},
- {id:'de',text:'Alemaniak tropak ekialdera bidali zituen.',effect:'Mendebaldeko fronteko presioa arintzen lagundu zuen.'},
+ {id:'ru',text:'Errusiak Alemaniaren aurkako ofentsiba hasi zuen.',effect:'Alemaniaren ekialdeko fronteko presioa handitu zen.'},
+ {id:'de',text:'Alemaniak tropak ekialdera bidaltzea erabaki zuen.',effect:'Lekualdatzeak mendebaldeko fronteko presioa arintzen lagundu zuen.'},
  {id:'loss',text:'Errusiak porrot gogorrak jasan zituen (Tannenberg eta Masuriako lakuak).',effect:'Ekialdeko frontean Alemaniak garaipen handiak lortu zituen.'}
 ];
 export const ORDER=EVENTS.map(e=>e.id);
