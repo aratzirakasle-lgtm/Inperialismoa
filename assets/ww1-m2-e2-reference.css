@@ -33,3 +33,10 @@
 .reference-view .reference-controls output{color:#f9ecd4;font-weight:bold;text-align:center;min-width:4em}
 .reference-view .reference-status{margin:0;padding:7px 12px;min-height:32px;color:#f9ecd4;text-align:center;background:#32291f;font-size:14px}
 @media(max-width:700px){.reference-view .reference-controls button{font-size:14px;padding:8px 10px}.reference-view .reference-status{font-size:13px}}
+
+.artwork-controls .art-phase{display:grid;place-items:center;transform:rotate(-3deg);border:.12cqw solid #b68b53;border-radius:.7cqw;background:linear-gradient(125deg,#76512c,#4e321b);box-shadow:0 .2cqw .3cqw #37251570;color:#fff4de;font:bold 2.45cqw Georgia,serif}
+.artwork-controls .art-effect .art-stamp{left:2.7%;right:auto;top:50%;transform:translateY(-50%);width:2.65cqw;height:2.65cqw;font-size:1.55cqw}
+.artwork-controls .art-event .art-stamp{left:13%;right:auto}
+.artwork-controls .art-original .art-stamp{left:6%;right:auto}
+.artwork-controls .art-good{box-shadow:inset 0 0 0 .25cqw #526d3e!important}
+.artwork-controls .art-bad{box-shadow:inset 0 0 0 .25cqw #a64b37!important}

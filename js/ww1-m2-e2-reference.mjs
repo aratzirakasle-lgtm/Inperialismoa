@@ -1,7 +1,7 @@
 // The original PNGs remain intact. The art is the surface of the same
 // exercise, not a second, freely navigable slideshow.
 import {artwork as game} from './ww1-m2-e2.mjs?v=2';
-import {EVENTS,REPORTS,DIARY} from './ww1-m2-e2-logic.mjs';
+import {EVENTS,REPORTS,DIARY,mapResults,orderResults,linkResults,isCorrect} from './ww1-m2-e2-logic.mjs';
 const $=id=>document.getElementById(id);
 const view=$('reference-view'),stage=$('stage'),canvas=$('reference-canvas'),ctx=canvas.getContext('2d'),layer=$('artwork-controls');
 const W=1672,H=754,HH=Math.round(W*941/1672*.135);
@@ -48,7 +48,7 @@ function map(s){
  });
  targets.forEach((rect,i)=>{
   const id=s.map[i];const b=control('target-'+i,(i+1)+'. kokalekua · '+(id?game.labels[id]:'Hutsik'),rect,1,'art-map-target',()=>game.placeMap(i));
-  b.textContent=id?game.labels[id]:'＋';b.dataset.token=id||'';b.disabled=s.passed[0];if(!b.disabled){drop(b,'application/x-ww1-map',x=>game.placeMap(i,x));if(id)drag(b,'application/x-ww1-map',id)}
+  b.textContent=id?game.labels[id]:'＋';b.dataset.token=id||'';if(game.checked)b.classList.add(mapResults(s)[i]?'art-good':'art-bad');b.disabled=s.passed[0];if(!b.disabled){drop(b,'application/x-ww1-map',x=>game.placeMap(i,x));if(id)drag(b,'application/x-ww1-map',id)}
  });
 }
 const eventRects=[[254,42,252,45],[254,92,252,44],[254,142,252,45],[254,193,252,55]];
@@ -63,7 +63,7 @@ function crop(b,rect,page){
 function events(s){
  s.order.forEach((id,i)=>{
   const event=EVENTS.find(e=>e.id===id),source=EVENTS.indexOf(event),b=control('event-'+id,(i+1)+'. '+event.text+' · ↑ ↓',eventRects[i],2,'art-event',()=>{activeEvent=activeEvent===id?null:id;render()});
-  crop(b,eventRects[source],2);mark(b,activeEvent===id);b.disabled=s.passed[1];if(s.links[id])stamp(b,String(i+1));
+  crop(b,eventRects[source],2);mark(b,activeEvent===id);if(game.checked)b.classList.add(orderResults(s)[i]?'art-good':'art-bad');b.disabled=s.passed[1];if(s.links[id])stamp(b,String(i+1));
   if(!b.disabled){
    drag(b,'application/x-ww1-event',id);drop(b,'application/x-ww1-event',x=>game.moveEvent(x,i));
    b.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();game.moveEvent(id,i+(e.key==='ArrowUp'?-1:1))}});
@@ -76,7 +76,7 @@ function events(s){
   const event=EVENTS.find(e=>e.id===id),b=control('effect-'+id,event.effect,effectRects[i],2,'art-effect',()=>{if(!activeEvent){$('reference-status').textContent='Hautatu lehenik gertaera bat.';return}const from=activeEvent;activeEvent=null;game.linkEvent(from,id)});
   crop(b,effectRects[i],2);
   const t=document.createElement('span');t.className='art-effect-copy';t.textContent=event.effect;b.append(t);
-  const from=s.order.find(x=>s.links[x]===id);if(from)stamp(b,String(s.order.indexOf(from)+1));b.disabled=s.passed[1];
+  const from=s.order.find(x=>s.links[x]===id);if(from){stamp(b,String(s.order.indexOf(from)+1));if(game.checked)b.classList.add(linkResults(s)[EVENTS.findIndex(e=>e.id===from)]?'art-good':'art-bad')}b.disabled=s.passed[1];
   if(!b.disabled)drop(b,'application/x-ww1-event',x=>{activeEvent=null;game.linkEvent(x,id)});
  });
 }
@@ -85,7 +85,7 @@ function report(s){
  REPORTS.forEach((text,i)=>{
   const b=control('report-'+i,text,rects[i],3,'art-report',()=>game.pickReport(i));
   const ring=document.createElement('span');ring.className='art-radio';ring.setAttribute('aria-hidden','true');b.append(ring);
-  const t=document.createElement('span');t.textContent=text;b.append(t);mark(b,s.report===i);b.disabled=s.passed[2];
+  const t=document.createElement('span');t.textContent=text;b.append(t);mark(b,s.report===i);if(game.checked&&s.report===i)b.classList.add(isCorrect(s,2)?'art-good':'art-bad');b.disabled=s.passed[2];
  });
  if(s.report!==null){
   const p=REPORTS[s.report].split(' / ').map(x=>x[0].toLowerCase()+x.slice(1));
@@ -95,7 +95,7 @@ function report(s){
 function scene(s){
  const p=s.page;
  if(p===0)control('start','Hasi ariketa',[395,244,197,38],0,'art-original',()=>game.next());
- if(p===1)map(s);
+ if(p===1){paper('phase-one','1. fasea',[19,4,105,34],1,'art-phase');map(s)}
  if(p===2)events(s);
  if(p===3)report(s);
  if(p===4)control('continue','Jarraitu',[362,214,206,47],4,'art-original',()=>game.next());
@@ -111,10 +111,10 @@ function render(){
  $('reference-reset').hidden=idx===0||idx>=4;
  $('reference-status').textContent=game.feedback||(idx===2&&!s.passed[1]?'Hautatu edo arrastatu gertaera, eta lotu ondorioarekin. ↑ ↓: ordenatu.':idx===1&&!s.passed[0]?'Hautatu kartela eta kokatu mapan.':idx>=4?'✓ Ariketa gaindituta.':idx>0&&s.passed[idx-1]?'✓ Fasea gaindituta.':'');
  layer.replaceChildren();scene(s);
- if(focusId?.startsWith('art-'))$(focusId)?.focus({preventScroll:true});
+ if(focusId?.startsWith('art-'))($(focusId)||$('reference-next')).focus({preventScroll:true});
  Promise.all([header,bodies[idx]]).then(([head,body])=>{
   if(current!==revision||view.hidden)return;
-  ctx.drawImage(body,0,HH,W,H-HH);headerPaint(head);
+  ctx.drawImage(body,0,HH,W,H-HH);headerPaint(head);canvas.dataset.page=String(idx);
  }).catch(()=>{
   if(current!==revision)return;
   setMode(false);$('status').textContent='Ezin izan da irudia kargatu. Testu modua erabil dezakezu.';

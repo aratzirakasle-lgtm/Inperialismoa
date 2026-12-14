@@ -2144,3 +2144,6 @@ try{
 }finally{await browser.close()}
 console.log('Resultado: '+passed+' pruebas superadas; '+failed+' fallidas');
 if(failed)process.exitCode=1;
+
+// Regression: the six WW1 mission 2.2 illustrations are the actual exercise.
+await import('./ww1-m2-e2-artwork-browser.mjs');
