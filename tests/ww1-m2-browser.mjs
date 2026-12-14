@@ -82,13 +82,20 @@ try {
       await f(0).locator('#close-doc').press('Escape');
       await focused(key('ztaxi'));
     }
+    if(j===0){
+      for(const [i,id] of ['fra','bel','rus'].entries()){
+        await key('s'+id).press('Space');await key('pin'+i).press('Enter');
+      }
+      await key('verify').click();
+      assert.match(await f(0).locator('#status').innerText(),/Berrikusi/);
+      await f(0).locator('#reset').click();
+    }
     for (const [i, id] of ids.entries()) {
       await key('s' + id).press('Space');
       await focused(key('s'+id));
       await key((j === 0 ? 'pin' : 't') + i).press('Enter');
       await focused(key('t'+i));
     }
-    if(j===0){await key('sfra').press('Space');await key('pin0').press('Enter');await key('verify').click();await key('sbel').press('Space');await key('pin0').press('Enter');await key('sfra').press('Space');await key('pin1').press('Enter');}
     await key('verify').click();
     if (j === 1) {
       for (const [i, id] of ['A', 'B', 'C'].entries()) {
@@ -127,6 +134,11 @@ try {
   await f(1).locator('.wire .examine').click();
   await f(1).locator('dialog.dispatch-view button').click();
   await click('start');
+  for(const [i,id] of ['east','west','tannenberg','masurian'].entries()){
+    await click('token-'+id);await click('target-'+i);
+  }
+  await click('next');assert.match(await f(1).locator('#reference-status').innerText(),/Berrikusi/);
+  await f(1).locator('#reference-reset').click();
   for (const [i, id] of ['west', 'east', 'tannenberg', 'masurian'].entries()) {
     await click('token-' + id);
     await click('target-' + i);
@@ -143,8 +155,6 @@ try {
         ),
       ),
   );
-  await click('token-east');await click('target-0');await click('token-west');await click('target-1');await click('next');
-  await click('token-west');await click('target-0');await click('token-east');await click('target-1');
   await click('next');
   await click('next');
   await click('down-loss');
