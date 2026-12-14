@@ -35,7 +35,15 @@ export function createWarMission2GradeStore({client,teamId}){
     if(typeof data!=='string'||!data)throw Error('Invalid seal response');
     return data;
   }
-  return {load,submit,seal};
+  async function readSeal(){
+    const {data,error}=await client.from('ww1_mission_completions')
+      .select('completed_at').eq('team_id',teamId).eq('mission_id',2).maybeSingle();
+    if(error)throw error;
+    if(data===null)return null;
+    if(typeof data?.completed_at!=='string'||!data.completed_at)throw Error('Invalid seal record');
+    return data.completed_at;
+  }
+  return {load,submit,seal,readSeal};
 }
 
 export function restoreBookDraft(pages,valid,draft,official,grading){
@@ -48,4 +56,24 @@ export function restoreBookDraft(pages,valid,draft,official,grading){
   let done=grading?restoreBookDone(0,official):0;
   while(done<pages.length&&Number.isInteger(draft?.done)&&done<draft.done&&valid(pages[done],answers[done]))done++;
   return {answers,done:grading?restoreBookDone(done,official):done};
+}
+
+ // Read official records after an uncertain RPC response; never repeat automatically.
+export async function recoverWarMission2Grade(grade,exercise,answers,limited,isCurrent=()=>true){
+  try{return await limited(grade.submit(exercise,answers))}
+  catch(original){
+    if(isCurrent()){
+      try{if((await limited(grade.load(),6000)).includes(exercise)&&isCurrent())return 'completed'}catch{}
+    }
+    throw original;
+  }
+}
+export async function recoverWarMission2Seal(grade,limited,isCurrent=()=>true){
+  try{return await limited(grade.seal())}
+  catch(original){
+    if(isCurrent()){
+      try{const stamp=grade.readSeal?await limited(grade.readSeal(),6000):null;if(stamp&&isCurrent())return stamp}catch{}
+    }
+    throw original;
+  }
 }
