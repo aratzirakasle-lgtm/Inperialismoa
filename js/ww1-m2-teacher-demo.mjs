@@ -5,7 +5,7 @@ let selectedId='';
 for(const c of sample.classes){const o=document.createElement('option');o.value=c.id;o.textContent=c.name;filter.append(o)}
 function show(){
  const partial=scenario.value==='partial';
- const data=partial?{...sample,progress:[],drafts:sample.drafts,seals:[],known:{progress:false,drafts:true,seals:false}}:sample;
+ const data=partial?{...sample,progress:[],drafts:sample.drafts,seals:[],observations:[],known:{progress:false,drafts:true,seals:false,formative:false}}:sample;
  const model=buildWarM2TeacherModel({...data,classId:filter.value});
  if(!model.rows.some(r=>r.id===selectedId))selectedId=model.rows[0]?.id||'';
  root.innerHTML=renderWarM2Board(model,{selectedId});

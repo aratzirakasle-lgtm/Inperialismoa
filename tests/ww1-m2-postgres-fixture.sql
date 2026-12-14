@@ -78,3 +78,29 @@ DO $$ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: teacher cannot submit'; END $$;
 RESET ROLE;
 SELECT public.test_assert((SELECT count(*) FROM public.ww1_mission_completions)=1,'no duplicate stamps');
+
+-- Phase 7.3: disposable fixture only.
+\ir ../supabase/ww1_mission2_formative_proposal.sql
+SELECT public.test_assert(NOT has_table_privilege('authenticated','ww1_private.m2_formative_events','SELECT'),'formative raw events private');
+SELECT public.test_assert(NOT has_function_privilege('anon','public.ww1_m2_record_formative(uuid,uuid,integer,integer,text)','EXECUTE'),'anonymous formative write denied');
+SELECT public.test_assert(NOT has_function_privilege('anon','public.ww1_m2_teacher_formative(uuid)','EXECUTE'),'anonymous formative read denied');
+SET ROLE authenticated;
+SELECT set_config('test.uid','20000000-0000-4000-8000-000000000001',false);
+SELECT public.test_assert(public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',1,1,'incorrect')='accepted','formative incorrect accepted');
+SELECT public.test_assert(public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',1,1,'incorrect')='duplicate','formative retry idempotent');
+SELECT public.test_assert(public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000002',1,1,'passed')='accepted','formative correct accepted');
+SELECT public.test_assert(public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000003',1,0,'technical')='accepted','technical separate');
+DO $$ BEGIN PERFORM public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',1,1,'passed'); RAISE EXCEPTION 'changed UUID accepted'; EXCEPTION WHEN invalid_parameter_value THEN RAISE NOTICE 'PASS: changed UUID rejected'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000004',3,5,'incorrect'); RAISE EXCEPTION 'invalid phase accepted'; EXCEPTION WHEN invalid_parameter_value THEN RAISE NOTICE 'PASS: invalid phase rejected'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000005',1,1,'incorrect'); RAISE EXCEPTION 'foreign formative write'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: foreign formative write denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_teacher_formative('10000000-0000-4000-8000-000000000001'); RAISE EXCEPTION 'student read aggregate'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: student cannot read teacher aggregate'; END $$;
+SELECT set_config('test.class_open','no',false);
+DO $$ BEGIN PERFORM public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000006',1,1,'incorrect'); RAISE EXCEPTION 'closed class accepted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: closed class formative denied'; END $$;
+SELECT set_config('test.class_open','yes',false);
+SELECT set_config('test.uid','20000000-0000-4000-8000-000000000003',false);
+SELECT public.test_assert((SELECT checks=2 AND incorrect=1 AND technical=0 FROM public.ww1_m2_teacher_formative('10000000-0000-4000-8000-000000000001') WHERE exercise=1 AND phase=1),'teacher sees two checks one incorrect, deduplicated');
+SELECT public.test_assert((SELECT checks=0 AND incorrect=0 AND technical=1 FROM public.ww1_m2_teacher_formative('10000000-0000-4000-8000-000000000001') WHERE exercise=1 AND phase=0),'technical not a pedagogical error');
+DO $$ BEGIN PERFORM public.ww1_m2_teacher_formative('10000000-0000-4000-8000-000000000002'); RAISE EXCEPTION 'foreign read allowed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: foreign teacher aggregate denied'; END $$;
+DO $$ BEGIN PERFORM public.ww1_m2_record_formative('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000007',1,1,'incorrect'); RAISE EXCEPTION 'teacher write accepted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: teacher cannot generate formative events'; END $$;
+RESET ROLE;
+SELECT public.test_assert((SELECT count(*) FROM public.ww1_mission2_exercise_progress)=6 AND (SELECT count(*) FROM public.ww1_mission_completions)=1,'formative events do not change official progress or seals');

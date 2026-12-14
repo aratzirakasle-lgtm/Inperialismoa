@@ -28,8 +28,10 @@ try {
     window.calls = [];
     window.confirmedExercises = [];
     window.sealRequests = 0;
+    window.observations=[];
     showWorldScreen('war', {
       warDraftScope: 'test:team',
+      warFormativeStore:()=>({record:async e=>{if(!observations.some(x=>x.id===e.id))observations.push(e);return 'accepted'}}),
       warGradeStore: () => ({
         load: async () => [...confirmedExercises],
         submit: async (exercise, data) => {
@@ -84,6 +86,7 @@ try {
       await key((j === 0 ? 'pin' : 't') + i).press('Enter');
       await focused(key('t'+i));
     }
+    if(j===0){await key('sfra').press('Space');await key('pin0').press('Enter');await key('verify').click();await key('sbel').press('Space');await key('pin0').press('Enter');await key('sfra').press('Space');await key('pin1').press('Enter');}
     await key('verify').click();
     if (j === 1) {
       for (const [i, id] of ['A', 'B', 'C'].entries()) {
@@ -138,6 +141,8 @@ try {
         ),
       ),
   );
+  await click('token-east');await click('target-0');await click('token-west');await click('target-1');await click('next');
+  await click('token-west');await click('target-0');await click('token-east');await click('target-1');
   await click('next');
   await click('next');
   await click('down-loss');
@@ -246,13 +251,20 @@ try {
   const expected = JSON.parse(sql.split("v_expected constant jsonb := '")[1].split("'::jsonb")[0]);
   assert.deepEqual(await page.evaluate(() => calls), expected.map((data,i)=>({exercise:i+1,data})));
   assert.equal(await page.evaluate(()=>sealRequests),2);
+  await page.waitForFunction(()=>observations.filter(e=>e.kind==='passed').length===20);
+  const obs=await page.evaluate(()=>observations);
+  assert.equal(new Set(obs.filter(e=>e.kind==='passed').map(e=>e.exercise+':'+e.phase)).size,20);
+  assert.equal(obs.filter(e=>e.kind==='incorrect').length,3);
+  assert.ok(obs.every(e=>Object.keys(e).sort().join(',')==='exercise,id,kind,phase'));
+  assert.ok(!JSON.stringify(obs).includes('Nire ohar pribatua'));
+  console.log('FORMATIVE_BROWSER_OK 20 passed blocks, 3 incorrect, incomplete checks excluded');
   await next();
   await page.locator('.ww1-m2-frame').first().waitFor({ state: 'detached' });
   // A teacher preview should leave even an existing student session untouched.
   const before = await page.evaluate(() => JSON.stringify(sessionStorage));
   await page.evaluate(async () => {
     const { showWorldScreen } = await import('./js/world-selector.mjs');
-    showWorldScreen('war', { warPreview: true });
+    showWorldScreen('war', { warPreview: true,warFormativeStore:()=>{throw Error('Teacher must not create formative store')} });
   });
   await open();
   await key('sbel').click();
