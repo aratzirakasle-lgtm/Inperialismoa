@@ -68,5 +68,5 @@ export const artwork={
  moveEvent(id,to){if(s.page===2)move(id,to)},
  linkEvent(id,effect){if(s.page!==2||s.passed[1]||!EVENTS.some(e=>e.id===id)||!EVENTS.some(e=>e.id===effect))return;for(const k of Object.keys(s.links))if(s.links[k]===effect)delete s.links[k];s.links[id]=effect;checked=false;feedback='';save();render()},
  pickReport(i){if(s.page!==3||s.passed[2]||!Number.isInteger(i)||i<0||i>=REPORTS.length)return;s.report=i;feedback='';checked=false;save();render()},
- next(){next.click()},back(){$('back').click()},reset(){$('reset').click()},exit(){$('exit').click()},help(){$('help').click()}
+ diary(){$('diary').click()},next(){next.click()},back(){$('back').click()},reset(){$('reset').click()},exit(){$('exit').click()},help(){$('help').click()}
 };
