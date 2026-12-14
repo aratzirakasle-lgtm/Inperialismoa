@@ -67,11 +67,23 @@ const wait = async (n) => {
     const broken=[...body.querySelectorAll('img')].filter(visible).filter(el=>!el.complete||!el.naturalWidth).map(el=>el.getAttribute('src'));
     return {width:w.innerWidth,bodyWidth:body.scrollWidth,clipped,broken};
   });
-  report.push({screen:n,size,...result});
+  // Computed colours: confirm the new rules actually win the cascade.
+  const checks=await frame.locator('body').evaluate(body=>{
+    const visible=e=>e.getClientRects().length&&e.clientWidth>0;
+    const groups=[
+      ['#stage .review-copy','rgb(23, 54, 74)'],
+      ['#reference-view .artwork-controls button.art-map-target','rgb(48, 34, 21)'],
+      ['#reference-view .artwork-controls .art-control:not(.art-selected):not(.art-used) .art-printed','rgb(56, 35, 21)'],
+      ['#spread #answers .row button:not([aria-pressed="true"]):not(.filled),#spread #answers .bank button:not([aria-pressed="true"])','rgb(56, 35, 21)'],
+    ];
+    return groups.flatMap(([selector,expected])=>[...body.querySelectorAll(selector)].filter(visible).map(e=>({label:e.textContent.trim().slice(0,100),expected,actual:getComputedStyle(e).color})));
+  });
+  assert.deepEqual(checks.filter(c=>c.actual!==c.expected),[],'Contrast cascade page '+n+' '+size);
+  report.push({screen:n,size,...result,contrastChecks:checks.length});
   assert.deepEqual(result.broken,[],'Broken images on page '+n+' '+size);
   // Keep the new diagnostics in the report rather than concealing an existing
   // visual defect by altering design in the testing phase.
-  if(result.clipped.length)console.warn('TEXT_CLIP '+JSON.stringify({screen:n,size,clipped:result.clipped}));
+  assert.deepEqual(result.clipped,[],'Text clip page '+n+' '+size);
   console.log('SCREEN_OK',size,n,await menu.inputValue());
   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+size+'-'+String(n).padStart(2,'0')+'.png'});
   if(n===8||n===9){

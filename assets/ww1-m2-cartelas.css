@@ -1101,3 +1101,76 @@ body[data-page='10'] {
     min-height: 30px;
   }
 }
+
+
+/* Fase 6.2: refuerzo local de tinta y pergamino, sin modificar la geometría.
+   Las superficies conservan su textura; la veladura tiene una base opaca
+   y un mínimo de luminosidad independiente de la ilustración subyacente. */
+#stage .review-copy {
+  color: #17364a;
+  background: #f7e5bf;
+}
+#stage .review-select:disabled + .review-copy {
+  background: #ffefcd;
+  color: #17364a;
+}
+#stage .slot:not(.filled):not([aria-pressed='true']) small {
+  color: #512a16;
+}
+#stage .evidence:not([aria-pressed='true']) .kind {
+  color: #503321;
+}
+#reference-view .artwork-controls button.art-map-target {
+  background: linear-gradient(#f7e8c8e8, #f3deb7e8), var(--rag);
+  color: #302215;
+}
+#reference-view .artwork-controls button.art-token:not(.art-used):not(.art-selected),
+#reference-view .artwork-controls button.art-effect:not(.art-selected),
+#reference-view .artwork-controls button.art-report:not(.art-selected) {
+  background: linear-gradient(#f7e8c8e8, #f3deb7e8), var(--rag);
+}
+#reference-view .artwork-controls .art-event:not(.art-selected) .art-event-copy {
+  background: linear-gradient(#f7e8c8e8, #f3deb7e8), var(--rag);
+  color: #382315;
+}
+#reference-view .artwork-controls .art-control:not(.art-selected):not(.art-used) .art-printed {
+  color: #382315;
+}
+/* The darker selected report and used tokens keep their existing light ink. */
+#reference-view .artwork-controls .art-report.art-selected .art-printed,
+#reference-view .artwork-controls .art-token.art-used .art-printed {
+  color: #fff3ce;
+}
+#spread #answers .row button:not([aria-pressed='true']),
+#spread #answers .bank button:not([aria-pressed='true']) {
+  background: linear-gradient(#f7e8c8e8, #f3deb7e8), var(--rag);
+  color: #382315;
+}
+#spread #answers .row .slot.filled:not([aria-pressed='true']) {
+  color: #17364a;
+}
+#spread #photo .pin .tag {
+  background: #f6dfa8;
+  color: #17364a;
+}
+#spread figcaption b,
+#spread figcaption button {
+  color: #65281b;
+}
+[data-view='press'] #spread figcaption b,
+[data-view='press'] #spread figcaption button {
+  color: #ffe7c0;
+  background-color: #302016;
+}
+/* Slightly stronger captions in the existing responsive composition only. */
+@media (max-width: 900px) {
+  #stage .layer .evidence .kind {
+    font-size: 13px;
+  }
+  #spread figcaption {
+    font-size: max(13px, 0.81em);
+  }
+  [data-page='7'] #spread figcaption b {
+    font-size: max(11px, 0.69em);
+  }
+}
