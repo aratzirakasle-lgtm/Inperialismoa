@@ -126,7 +126,7 @@ export const pages = [
     letter: true,
     voice: 'Ama maitea, ez dakit noiz iritsiko zaizun gutun hau. Gogoan dut oraindik agurrean esan nizuna…',
     source:
-      '1915–1916ko gutuna fikzioa da. Erich Maria Remarqueren «Berririk ez mendebaldeko frontean» (1928) gerraosteko eleberria da. Ez zen Jeanen motxilan egon.',
+      '1915–1916ko gutuna fikzioa da. Erich Maria Remarqueren «Berririk ez mendebaldeko frontean» gerraosteko eleberria da (1928an atalka argitaratua, 1929an liburu gisa). Ez zen Jeanen motxilan egon.',
     task: 'Osatu gutuna Jeanen ahotsez. Azken lerroan, artxiboko oharra hautatu.',
     rows: [
       ['Denbora', ['Egun bakarra daramat hemen.', 'Hilabeteak daramatzat lubakian.'], 1],
@@ -166,7 +166,7 @@ export const pages = [
     voice:
       'Alde batean guduaren iraupena azpimarratu dut. Bestean, giza galerak. Mapan, berriz, marra ia ez da aldatu.',
     source:
-      'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. Ikasmaterialak gudurik odoltsuena dela dio.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.',
+      'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. PDFak gudurik odoltsuena dela dio; milioi bat inguruko kopurua baja guztiei dagokie, ez hildakoei soilik.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.',
     task: 'Ireki bi argazkiak. Lotu titularrak guduekin eta bereizi emaitza eta giza kostua.',
     rows: [
       ['Mendebaldeko fronteko gudurik luzeena', ['Somme', 'Verdun'], 1],
@@ -210,14 +210,14 @@ export const pages = [
     voice:
       'Babeslekuko mahaian atlasa ireki dut. Gure lerroa ez da mugitu, baina gero eta urrunagotik datoz albisteak.',
     source:
-      'Gallipolin (1915–1916), britainiarrek Bosforo eta Dardaneloak hartu nahi izan zituzten Turkia isolatzeko. Porrot egin zuten. Alemaniaren koloniak britainiarrek hartu zituzten Afrikan eta japoniarrek Asian. Ekialde Hurbilean, arabiar nazionalistek aliatuei lagundu zieten otomandarren lurraldeak okupatzen.',
+      'Gallipolin (1915–1916), britainiarrek eta haien aliatuek Dardaneloak kontrolatu nahi izan zituzten, Bosfororako bidea irekitzeko eta Otomandar Inperioa (PDFko Turkia) isolatzeko. Porrot egin zuten. Afrikan eta Asian, aliatuek Alemaniaren koloniei eraso zieten; PDFak britainiarrak eta japoniarrak nabarmentzen ditu, hurrenez hurren. Ekialde Hurbilean, arabiar nazionalistek aliatuei lagundu zieten otomandarren lurraldeak okupatzen.',
     bank: ['Afrika eta Asia', 'Ekialde Hurbila', 'Mediterraneoa'],
     rows: [
       ['Gallipoli eta itsasarteak', 2],
       ['Alemaniaren koloniak', 0],
       ['Arabiar nazionalisten laguntza', 1],
-      ['Turkia isolatzeko saiakera', ['Porrota', 'Garaipena'], 0],
-      ['Afrikan eta Asian, hurrenez hurren', ['Japonia eta Britainia', 'Britainia eta Japonia'], 1],
+      ['Otomandar Inperioa (Turkia) isolatzeko saiakera', ['Porrota', 'Garaipena'], 0],
+      ['PDFak Afrikan eta Asian aipatzen dituen potentziak', ['Japonia eta Britainia', 'Britainia eta Japonia'], 1],
     ],
   },
   {
@@ -229,7 +229,7 @@ export const pages = [
     voice:
       'Itsasoa ez da ikusten hemendik. Hala ere, itsasoko merkataritza eteten bada, nola iritsiko dira behar ditugun gauzak?',
     source:
-      'Jutlandiako gudua Ipar itsasoan gertatu zen. Britainiarren ontzidiak Alemania blokeatu zuen, merkataritza eta hornikuntza oztopatzeko. 73. orrialdeko izenburuak itsaspeko gerra aipatzen du. Bereizi bi kontzeptuak.',
+      'Jutlandiako gudua Ipar itsasoan gertatu zen. Britainiarren ontzidiak lehendik ezarritako blokeoa mantendu zuen, Alemaniaren merkataritza eta hornikuntza oztopatzeko. Alemaniak itsaspekoak erabili zituen merkataritza-ontziei erasotzeko. Bereizi bi kontzeptuak (73. orrialdea).',
     task: 'Irakurri mapa eta albistea. Osatu blokeoaren ondorioen katea.',
     rows: [
       ['Jutlandia', ['Ipar itsasoa', 'Mediterraneoa'], 0],

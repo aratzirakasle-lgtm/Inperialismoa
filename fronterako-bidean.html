@@ -176,7 +176,7 @@ const W=1648,H=928,A=["./assets/ww1-m2-e1-01.png","./assets/ww1-m2-e1-02.png",".
 const $=id=>document.getElementById(id),layer=$("layer"),stage=$("stage"),art=$("art"),status=$("status"),next=$("next");
 const screens=[0,0,1,2],titles=["Schlieffen plana","Schlieffen plana","Marnerako bidean","Jeanen egunkaria"];
 const sets=[
- [{id:"bel",label:"Belgikan barrena",symbol:"↙"},{id:"fra",label:"Frantzia 40 egunetan konkistatzea",symbol:"40"},{id:"rus",label:"Errusiari fronte bakarrean erasotzea",symbol:"→"},{id:"east-first",label:"Errusiari lehenik erasotzea",symbol:"←"},{id:"both",label:"Bi fronteetan aldi berean gerra luzatzea",symbol:"↔"}],
+ [{id:"bel",label:"Belgikan barrena",symbol:"↙"},{id:"fra",label:"Frantzia 40 egunetan garaitzea",symbol:"40"},{id:"rus",label:"Errusiari fronte bakarrean erasotzea",symbol:"→"},{id:"east-first",label:"Errusiari lehenik erasotzea",symbol:"←"},{id:"both",label:"Bi fronteetan aldi berean gerra luzatzea",symbol:"↔"}],
  [{id:"delay",label:"Alemaniarren atzerapena",symbol:"⌛"},{id:"marne",label:"Marneko gudua",symbol:"✦"},{id:"stop",label:"Alemaniarren aurrerapena geldiaraztea",symbol:"‖"},{id:"bel-res",label:"Belgikaren erresistentzia",symbol:"◆"}],
  [{id:"taxi",label:"Parisko taxiak"},{id:"troops",label:"Soldaduen garraioa"},{id:"map",label:"Marneko mapa"},{id:"report",label:"Gerrako txostena"}],
  [{id:"1914",label:"1914"},{id:"belg",label:"Belgikaren"},{id:"tax",label:"Parisko taxiak"},{id:"rus",label:"Errusiaren"},{id:"mar",label:"Marneko"},{id:"40",label:"40"}]
@@ -187,16 +187,16 @@ const planSlots=[[740,300,172,78],[690,590,216,86],[1100,263,210,82]];
 const realSlots=[[1381,328,232,61],[1381,415,232,61],[1381,526,232,61],[1381,613,232,61]];
 const claims=["Parisko taxiak erabili zituzten.","Errefortzuko soldaduak frontera garraiatu zituzten.","Marneko gudua Paris inguruan gertatu zen.","Frantziarrek alemaniarren aurrerapena geldiarazi zuten."];
 const docs={
- taxi:{label:"Parisko taxiak",kind:"Irudi berreraikia",crop:[425,286,300,290],description:"Erreparatu 1914ko Pariseko taxiaren itxurari: karrozeria, gurpilak eta bidaiarientzako lekua. Irudia 66. diapositibako argazkietan oinarritutako berreraikuntza didaktikoa da."},
+ taxi:{label:"Parisko taxiak",kind:"Irudi berreraikia",crop:[425,286,300,290],description:"Erreparatu 1914ko Pariseko taxiari. Taxiek errefortzuak garraiatu zituzten; ez zuten, berez, guduaren emaitza erabaki. Irudia 66. diapositibako argazkietan oinarritutako berreraikuntza didaktikoa da."},
  troops:{label:"Soldaduen garraioa",kind:"Irudi berreraikia",crop:[730,295,443,275],description:"Ikusi nola doazen soldaduak ibilgailuen barruan, ekipamendua aldean. Berreraikuntza didaktikoa, 66. diapositibako edukian oinarrituta."},
  map:{label:"Marneko mapa",kind:"Mapa eskematikoa",description:"Paris eta Marne inguruko eremua kokatzen dituen eskema orientagarria; 64–66. diapositibetako geografian oinarritua."},
- report:{label:"Gerrako txostena",kind:"Laburpen didaktikoa",description:"1914ko irailean, frantziarrek alemaniarren aurrerapena geldiarazi zuten Marneko guduan. 65. diapositibako azalpenaren laburpena; ez da jatorrizko agiri militarra."}
+ report:{label:"Gerrako txostena",kind:"Laburpen didaktikoa",description:"1914ko irailean, frantziarrek, britainiarren laguntzarekin, alemaniarren aurrerapena geldiarazi zuten Marneko guduan. 65. diapositiban oinarritutako laburpena; ez da jatorrizko agiri militarra."}
 };
 // Historical inferences based exclusively on the teacher's slide 65.
 const PROOFS=[
  {id:"B",label:"Belgikako atzerapena",text:"Belgika konkistatzeko aurreikusitakoa baino denbora gehiago behar izan zuten."},
  {id:"D",label:"Ibilbidea",text:"Alemaniarren aurrerapenerako aurreikusitako ibilbidea Belgikan barrena zihoan."},
- {id:"A",label:"40 eguneko helburua",text:"Frantzia 40 egunetan konkistatu eta gero Errusiari fronte bakarrean erasotzea zen helburua."},
+ {id:"A",label:"40 eguneko helburua",text:"Frantzia 40 egunetan garaitu eta gero Errusiari fronte bakarrean erasotzea zen helburua (65. diapositibako laburpena)."},
  {id:"C",label:"Marneko gudua",text:"Frantziarrek alemaniarrak geldiarazi zituzten Marneko guduan."}
 ];
 const REVIEW=[
@@ -325,7 +325,7 @@ function drawMarne(){stage.dataset.page="taxi";
 function diaryBlank(j){const id=st.a[3][j],c=byId(id),n=button("blank"+(c?" filled":""),null,(j+1)+". hutsunea · "+(c?c.label:"Hutsik"),"t"+j,()=>target(j));n.textContent=c?c.label:"________";n.disabled=st.passed[3];if(c)drag(n,c.id);drop(n,v=>place(v,j));return n}
 function drawDiary(){stage.dataset.page="notebook";
  const p=add("section","diary-page",[784,486,370,392]);p.append(el("h2","","Jeanen egunkaria · 1914"));
- const a=el("p");a.append("Alemaniak ",diaryBlank(0)," egunetan konkistatu nahi zuen Frantzia.");p.append(a);
+ const a=el("p");a.append("Alemaniak ",diaryBlank(0)," egunetan garaitu nahi zuen Frantzia.");p.append(a);
  const b=el("p");b.append("Hala ere, ",diaryBlank(1)," erresistentziak alemaniarren aurrerapena atzeratu zuen.");p.append(b);
  const c=el("p");c.append("Frantziarrek ",diaryBlank(2)," guduan geldiarazi zituzten alemaniarrak.");p.append(c);
  const d=el("p");d.append(diaryBlank(3)," erabili zituzten errefortzuko soldaduak frontera garraiatzeko.");p.append(d);
