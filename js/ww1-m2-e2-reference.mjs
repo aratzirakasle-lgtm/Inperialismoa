@@ -12,8 +12,11 @@ const sourceHeader=[57,57,56,56,55,55];
 const headerHeight=iw=>iw*.1168;
 const frameHeight=(iw,ih,p)=>ih-sourceHeader[p]+headerHeight(iw);
 const SCALE=3,enhanced=new Map();
+const CACHE_LIMIT=2;
+function cached(p){const item=enhanced.get(p);if(item){enhanced.delete(p);enhanced.set(p,item)}return item}
+function releaseOld(){while(enhanced.size>CACHE_LIMIT){const key=enhanced.keys().next().value,item=enhanced.get(key);enhanced.delete(key);item.surface.width=0;item.surface.height=0;item.url=null}}
 function sharpen(img,p){
- if(enhanced.has(p))return enhanced.get(p);
+ const hit=cached(p);if(hit)return hit;
  const surface=document.createElement('canvas'),sw=img.naturalWidth*SCALE,sh=img.naturalHeight*SCALE;
  surface.width=sw;surface.height=sh;
  const c=surface.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(img,0,0,sw,sh);
@@ -25,14 +28,16 @@ function sharpen(img,p){
  }
  c.putImageData(data,0,0);
  const result={surface,url:p===2?surface.toDataURL('image/png'):null};
- enhanced.set(p,result);if(enhanced.size>2)enhanced.delete(enhanced.keys().next().value);
+ enhanced.set(p,result);releaseOld();
  return result;
 }
 export const plates=[[767,342],[765,342],[767,329],[765,329],[767,347],[765,347]];
 const titles=['Sarrera · Bi fronte, gerra bakarra','Bi fronteak kokatu','Gertaerak eta ondorioak','Jeanen txostena','Ariketa osatuta!','Egunkaria (2.2)'];
 const sources=titles.map((_,i)=>'./assets/ww1-m2-e2-0'+(i+1)+'-hd.png');
-const load=url=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url});
-const images=sources.map(load);for(const p of images)p.catch(()=>{});
+// Only request the active plate. Share concurrent loads; do not retain all decoded sources.
+const pending=new Map();
+function load(p){if(pending.has(p))return pending.get(p);const request=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=sources[p]});pending.set(p,request);request.then(()=>pending.delete(p),()=>pending.delete(p));return request}
+let paintedPage=-1;
 let revision=0,activeEvent=null,lastPage=-1;
 function place(el,rect,page){
  const [x,y,w,h]=rect,[iw,ih]=plates[page],fh=frameHeight(iw,ih,page),fy=y-sourceHeader[page]+headerHeight(iw);
@@ -225,14 +230,22 @@ function render(){
  if(idx===1&&game.selected&&!s.passed[0])$('reference-status').textContent=game.labels[game.selected]+' · Hautatu kokalekua.';
  if(game.syncText)$('reference-status').textContent+=' · '+game.syncText;
  layer.replaceChildren();
- images[idx].then(img=>{
+ const hit=cached(idx);
+ const ready=hit?Promise.resolve(null):load(idx);
+ ready.then(img=>{
   if(current!==revision||view.hidden)return;
-  if(img.naturalWidth!==iw||img.naturalHeight!==ih)throw Error('Reference dimensions changed');
-  const fh=frameHeight(iw,ih,idx),hh=headerHeight(iw),top=sourceHeader[idx],hq=sharpen(img,idx);
-  canvas.width=W;canvas.height=Math.round(W*fh/iw);figure.style.aspectRatio=iw+'/'+fh;
-  ctx.setTransform(canvas.width/iw,0,0,canvas.height/fh,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.fillStyle='#74241d';ctx.fillRect(0,0,iw,hh);
-  ctx.drawImage(hq.surface,0,top*SCALE,iw*SCALE,(ih-top)*SCALE,0,hh,iw,ih-top);scene(s);canvas.dataset.page=String(idx);canvas.dataset.source=sources[idx];canvas.dataset.enhancement='3x-unsharp';
+  if(img&&(img.naturalWidth!==iw||img.naturalHeight!==ih))throw Error('Reference dimensions changed');
+  const hq=cached(idx)||sharpen(img,idx);
+  // The illustration never depends on selected cards: only the HTML overlay does.
+  if(paintedPage!==idx){
+   const fh=frameHeight(iw,ih,idx),hh=headerHeight(iw),top=sourceHeader[idx];
+   canvas.width=W;canvas.height=Math.round(W*fh/iw);figure.style.aspectRatio=iw+'/'+fh;
+   ctx.setTransform(canvas.width/iw,0,0,canvas.height/fh,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.fillStyle='#74241d';ctx.fillRect(0,0,iw,hh);
+   ctx.drawImage(hq.surface,0,top*SCALE,iw*SCALE,(ih-top)*SCALE,0,hh,iw,ih-top);
+   paintedPage=idx;
+  }
+  scene(s);canvas.dataset.page=String(idx);canvas.dataset.source=sources[idx];canvas.dataset.enhancement='3x-unsharp';
   // Restore focus only if the rerender removed it, or the user's navigation control became hidden.
   const active=document.activeElement, lost=active===document.body||!active||active.hidden||active.disabled;
   if(changedPage&&(lost||focusId==='art-next'||focusId==='reference-back'||focusId==='art-archive')&&focusId) $('art-page-title')?.focus({preventScroll:true});
