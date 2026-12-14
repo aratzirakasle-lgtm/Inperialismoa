@@ -11,7 +11,7 @@ try{
  const expectPage=async n=>{await page.waitForFunction(n=>document.querySelector('#reference-canvas').dataset.page===String(n),n);assert.equal(await page.locator('#reference-count').textContent(),(n+1)+' / 6');assert.ok((await page.locator('#reference-canvas').getAttribute('data-source')).endsWith('0'+(n+1)+'-hd.png'))};
  await mkdir('test-output',{recursive:true});
  const shot=async n=>{await expectPage(n);await page.screenshot({path:'test-output/ww1-m2-e2-art-'+n+'.png'})};
- await shot(0);await click('art-help');assert.equal(await page.locator('#help-dialog').isVisible(),true);await page.locator('#help-dialog button').click();await click('art-start');await shot(1);assert.equal(await page.locator('#art-target-0').textContent(),'· · ·');
+ await shot(0);assert.equal(await page.locator('.artwork-shared-header .m2-progress span.active').textContent(),'2');assert.equal(await page.locator('.artwork-shared-header .m2-progress span').count(),6);assert.match(await page.locator('.artwork-shared-header').evaluate(e=>getComputedStyle(e).backgroundImage),/ww1-m2-e1-01\.png/);assert.equal(await page.locator('#reference-canvas').getAttribute('data-enhancement'),'3x-unsharp');await click('art-help');assert.equal(await page.locator('#help-dialog').isVisible(),true);await page.locator('#help-dialog button').click();await click('art-start');await shot(1);assert.equal(await page.locator('#art-target-0').textContent(),'· · ·');assert.equal(await page.locator('.art-token-copy').count(),4);
  await click('art-next');assert.match(await page.locator('#reference-status').textContent(),/Osatu/);
  // An incorrect placement must not unlock the map.
  await click('art-token-east');await click('art-target-0');
@@ -20,7 +20,7 @@ try{
  await click('art-token-west');await click('art-target-0');await click('art-token-east');await click('art-target-1');
  await click('art-next');await click('art-next');await shot(2);
  // The original reference pictures follow the shuffled event IDs.
- assert.equal(await page.locator('.art-event').first().getAttribute('id'),'art-event-loss');
+ assert.equal(await page.locator('.art-event').first().getAttribute('id'),'art-event-loss');assert.equal(await page.locator('.art-event-copy').count(),4);assert.equal(await page.locator('.art-effect-copy').count(),4);
  await page.locator('#art-event-loss').dragTo(page.locator('#art-event-ru'));
  await page.locator('#art-event-de').focus();await page.keyboard.press('ArrowDown');
  for(const id of ['fr','ru','de','loss']){await click('art-event-'+id);await click('art-effect-'+id)}

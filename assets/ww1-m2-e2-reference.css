@@ -81,3 +81,39 @@
 .reference-view .reference-controls button{border:1px solid #9a8159;background:#152b3d;color:#f4e3bf;box-shadow:none;padding:5px 10px;font-size:13px}
 .reference-view .reference-controls output{color:#e4d4b8;font-size:12px;min-width:3em}
 @media(max-width:700px){.reference-view .reference-status{flex-basis:100%;order:-1}.reference-view .reference-controls{gap:7px}}
+
+/* Same approved red header and six mission indicators as exercise 2.1.
+   Keep the shared source and progress styles, and change only the active item. */
+.reference-view .artwork-shared-header.m2-header{height:7.602cqw;z-index:10}
+.reference-view .artwork-shared-header .m2-progress{isolation:isolate}
+.reference-view .artwork-shared-header .m2-progress::before{content:"";position:absolute;left:2.5cqw;right:2.5cqw;top:50%;height:.18cqw;background:#bc9a6b;z-index:-1}
+.reference-view .artwork-shared-header .m2-progress span.active{background:#a76714;color:#fff4ce;box-shadow:0 0 .7cqw #ffb82e;border-color:#ffe8a0}
+/* The text is real browser type at native display density; the painted card,
+   icon, photograph and borders remain the original artwork. The paper sample
+   is the same approved parchment texture used in Fronterako bidean. */
+.artwork-controls .art-printed{
+ position:absolute;display:flex;align-items:center;text-align:left;overflow:hidden;
+ background-color:#f5e5c7;
+ background-image:linear-gradient(100deg,#fff5e3d9,#fff1d7c9),url('./ww1-m2-e1-01.png');
+ background-size:100% 100%,969.4118% 384.2329%;
+ background-position:center,96.2111% 55.3936%;background-repeat:no-repeat;
+ border-radius:.18cqw;padding:.05cqw .15cqw;pointer-events:none;color:#181714;
+ font-family:"Arial Narrow","Liberation Sans Narrow","Roboto Condensed",Arial,sans-serif;
+ font-weight:800;letter-spacing:-.025em;line-height:1.04;text-shadow:0 0 .025cqw currentColor;
+}
+.artwork-controls .art-printed-ink{display:block;width:113.6%;flex:0 0 113.6%;transform:scaleX(.88);transform-origin:left center;white-space:normal;overflow-wrap:normal}
+.artwork-controls .art-token-copy{left:28%;right:3.5%;top:10%;bottom:10%;font-size:1.64cqw}
+.artwork-controls .art-event-copy{left:42.5%;right:2.3%;top:7%;bottom:7%;font-size:1.54cqw}
+.artwork-controls .art-effect-copy{left:32%;right:2%;top:7%;bottom:7%;font-size:1.5cqw}
+.artwork-controls .art-report-copy{left:15%;right:2.5%;top:7%;bottom:7%;font-size:1.49cqw}
+.artwork-controls .art-map-target:not([data-empty="true"]){font-family:"Arial Narrow","Liberation Sans Narrow",Arial,sans-serif;font-weight:800;letter-spacing:-.04em;color:#191715}
+.artwork-controls .art-front:not([data-empty="true"]){font-size:1.52cqw}
+.artwork-controls .art-place:not([data-empty="true"]){font-size:1.45cqw}
+.artwork-controls .art-map-target[data-token="west"] .art-pin{color:#215784}
+.artwork-controls .art-map-target[data-token="east"] .art-pin{color:#982c21}
+.reference-view .reference-controls{background:#211913;border-top:0;gap:7px;min-height:49px;padding:4px 7px}
+.reference-view .reference-controls button{font:bold 14px Georgia,serif;color:#f7e5c4;background:#462e21;border:1px solid #ad8b59;border-radius:5px;padding:8px 10px;white-space:nowrap}
+.reference-view .reference-controls .art-footer-next{background:#7d2c24;border-color:#d5b170}
+.reference-view .reference-status{color:#ecd5a9;font-size:14px;line-height:1.18}
+.reference-view .reference-controls output{color:#ecd5a9}
+@media(max-width:700px){.reference-view .reference-controls button{font-size:12px;padding:6px 8px}}
