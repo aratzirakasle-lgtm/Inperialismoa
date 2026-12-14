@@ -599,7 +599,7 @@ else
     if (e.data?.type === 'ww1-m2-result' && index === pages.length) {
       confirmed = e.data.ok === true;
       $('#next').disabled = false;
-      $('#feedback').textContent = confirmed ? '2. zigilua baieztatuta' : 'Ezin izan da zigilua baieztatu.';
+      $('#feedback').textContent = confirmed ? '2. zigilua baieztatuta' : e.data.reason === 'incomplete' ? 'Sei ariketak zerbitzarian baieztatu behar dira.' : 'Ezin izan da zigilua baieztatu.';
       $('#next').textContent = confirmed ? 'Operazio gelara' : 'Saiatu berriro';
     }
   });
