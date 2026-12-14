@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="eu">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lubakien infernua · Jean Moreau</title>
+  <link rel="stylesheet" href="assets/ww1-mission2-header.css?v=1" />
+  <link rel="stylesheet" href="assets/ww1-m2-book.css" />
+  <body>
+    <main>
+      <header>
+        <div class="m2-header" role="img"><div class="m2-progress" aria-hidden="true"></div></div>
+        <div class="m2-header-title"><strong></strong><span></span></div>
+      </header>
+      <section id="spread">
+        <aside>
+          <figure>
+            <div id="photo"></div>
+            <figcaption></figcaption>
+          </figure>
+          <article>
+            <div id="portrait" role="img" aria-label="Jean Moreau"></div>
+            <div>
+              <b id="byline"></b>
+              <blockquote></blockquote>
+            </div>
+          </article>
+        </aside>
+        <section id="paper">
+          <small id="date"></small>
+          <h1 tabindex="-1"></h1>
+          <p id="task"></p>
+          <div id="answers"></div>
+          <label id="note" hidden
+            >Nola aldatu da Jeanen ikuspegia? <em>Aukerakoa · gailu honetan soilik</em>
+            <textarea rows="2" maxlength="800"></textarea>
+          </label>
+          <div id="actions">
+            <span id="feedback" role="status"></span><button id="next">Egiaztatu</button>
+          </div>
+        </section>
+      </section>
+      <nav>
+        <button id="back">← Atzera</button><button id="reset">↺ Berriro hasi</button><span id="storage"></span
+        ><button id="sources">Iturriak</button><button id="book">Egunkaria</button
+        ><button id="exit">Operazio gelara</button>
+      </nav>
+    </main>
+    <dialog aria-labelledby="heading">
+      <form method="dialog"><button>Itxi ×</button></form>
+      <h2 id="heading"></h2>
+      <div id="contents"></div>
+    </dialog>
+    <script type="module" src="js/ww1-m2-book.mjs"></script>
+  </body>
+</html>

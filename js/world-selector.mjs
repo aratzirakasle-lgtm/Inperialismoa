@@ -157,18 +157,53 @@ function openMission2(){
  const trigger=document.activeElement,older=[...host.children].map(node=>({node,inert:node.inert}));
  older.forEach(({node})=>{node.inert=true});
  const makeFrame=(path,title)=>{const frame=document.createElement("iframe");frame.className="ww1-m2-frame";frame.title=title;frame.src=new URL("../"+path,import.meta.url).href;Object.assign(frame.style,{position:"fixed",inset:"0",width:"100%",height:"100dvh",border:"0",zIndex:"10020",background:"#211913"});return frame};
- const first=makeFrame("fronterako-bidean.html?v=2","2. misioa · Lubakien infernua · 1. ariketa");let second=null;
- const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
- const close=()=>{cleanup();first.remove();second?.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true})};
- const init=(frame,type)=>frame.addEventListener("load",()=>frame.contentWindow?.postMessage({type,scope:handlers.warDraftScope,preview:handlers.warPreview===true},location.origin),{once:true});
- const openSecond=()=>{first.hidden=true;first.inert=true;if(!second){second=makeFrame("bi-fronte-gerra-bakarra.html?v=5","2. misioa · 2.2 Bi fronte, gerra bakarra");init(second,"ww1-m2-e2-init");host.append(second)}second.hidden=false;second.inert=false;second.focus()};
- const receive=e=>{if(e.origin!==location.origin)return;if(e.source===first.contentWindow&&e.data?.type==="ww1-m2-e1"){if(e.data.action==="exit")close();else if(e.data.action==="next")openSecond()}else if(second&&e.source===second.contentWindow&&e.data?.type==="ww1-m2-e2"){if(e.data.action==="exit")close();else if(e.data.action==="back"){second.hidden=true;second.inert=true;first.hidden=false;first.inert=false;first.focus()}}};
- const observer=new MutationObserver(()=>{if(!first.isConnected)cleanup()});
- window.addEventListener("message",receive);init(first,"ww1-m2-e1-init");host.append(first);observer.observe(document.documentElement,{childList:true,subtree:true});first.focus();
+ const routes=[
+  ["fronterako-bidean.html?v=3","ww1-m2-e1"],
+  ["bi-fronte-gerra-bakarra.html?v=7","ww1-m2-e2"],
+  ["lubakien-infernua.html","ww1-m2-book"]
+ ];
+ const frames=[],answers=[],scope=handlers.warDraftScope,preview=handlers.warPreview===true;
+ let current=0;
+ function open(i){
+  current=i;
+  if(!frames[i]){
+   const [path,type]=routes[i];
+   const frame=frames[i]=makeFrame(path,"2. misioa · Lubakien infernua · "+(i+1));
+   frame.addEventListener("load",()=>frame.contentWindow?.postMessage({type:type+"-init",scope,preview},location.origin));
+   host.append(frame);
+  }
+  frames.forEach((f,j)=>{f.hidden=f.inert=i!==j});
+  frames[i].focus();
+ }
+ function cleanup(){window.removeEventListener("message",receive);observer.disconnect()}
+ async function receive(e){
+  if(e.origin!==location.origin||e.source!==frames[current].contentWindow||e.data?.type!==routes[current][1])return;
+  const {action,answers:part}=e.data;
+  if(action==="exit"){
+   cleanup();frames.forEach(f=>f.remove());
+   older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});
+   if(trigger?.isConnected)trigger.focus({preventScroll:true});
+  }else if(action==="back"&&current>0)open(current-1);
+  else if(action==="next"&&current<2){answers[current]=part;open(current+1)}
+  else if(action==="finish"&&current===2&&!preview){
+   let ok=false,timeout;
+   try{
+    if(scope&&scope===handlers.warDraftScope)
+     ok=Boolean(await Promise.race([
+      handlers.completeWarMission2?.([...answers,part]),
+      new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),15000)})
+     ]));
+   }catch{/* The student's completed notebook remains available for retry. */}
+   clearTimeout(timeout);
+   frames[2].contentWindow?.postMessage({type:"ww1-m2-result",ok},location.origin);
+  }
+ }
+ const observer=new MutationObserver(()=>{if(!frames[0].isConnected)cleanup()});
+ window.addEventListener("message",receive);open(0);observer.observe(host,{childList:true});
 }
 function showInfo(action){
  if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview,onComplete:handlers.completeWarMission1});return;}
- if(action==="mission2"&&handlers.warPreview){openMission2();return;}
+ if(action==="mission2"){openMission2();return;}
  const dialog=host.querySelector("dialog");
  const title=dialog.querySelector("h2"),body=dialog.querySelector(".world-dialog-body");
  dialog.classList.toggle("soldier-dialog",action==="helmet"||action==="honors");

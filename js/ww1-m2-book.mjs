@@ -1,0 +1,376 @@
+import { pages, chapters, valid } from './ww1-m2-pages.mjs';
+const $ = (s) => document.querySelector(s);
+const embedded = parent !== window;
+const src = (id) => (id === 'atlas' ? 'assets/m2-e3-mapamundi-mudo-hd.webp' : 'assets/ww1-m2/' + id + '.jpg');
+const fresh = () => pages.map((p) => p.rows.map(() => null));
+let key,
+  preview = false,
+  answers = fresh(),
+  done = 0,
+  index = 0,
+  token = null,
+  zone = null,
+  confirmed = false;
+const send = (action) => {
+  if (embedded) parent.postMessage({ type: 'ww1-m2-book', action, answers }, location.origin);
+  else location.assign(action === 'back' ? 'bi-fronte-gerra-bakarra.html' : 'index.html');
+};
+function save() {
+  if (!key) return;
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ answers, done }));
+    $('#storage').textContent = 'Saio honetan gordeta';
+  } catch {
+    $('#storage').textContent = 'Ezin izan da gailuan gorde';
+  }
+}
+function init(scope, teacher) {
+  preview = teacher;
+  key = !preview && scope ? 'inperialismoa:ww1:m2:book:v1:' + scope : null;
+  $('#storage').textContent = preview ? 'Irakaslearen aurrebista' : 'Gorde gabe';
+  if (key) {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(key));
+      for (const [j, p] of pages.entries()) {
+        answers[j] = p.rows.map((r, i) => {
+          const v = draft?.answers?.[j]?.[i];
+          return Number.isInteger(v) && choices(p, i)[v] !== undefined ? v : null;
+        });
+        if (!Number.isInteger(draft?.done) || j >= draft.done || !valid(p, answers[j])) break;
+        done++;
+      }
+      $('textarea').value = sessionStorage.getItem(key + ':note') || '';
+    } catch {}
+  }
+  show(done);
+}
+function choices(p, i) {
+  return p.rows[i].length === 2 ? p.bank : p.rows[i][1];
+}
+function button(text, action, pressed) {
+  const el = document.createElement('button');
+  el.textContent = text;
+  el.onclick = action;
+  if (pressed !== undefined) el.setAttribute('aria-pressed', String(pressed));
+  return el;
+}
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function dialog(title) {
+  const body = $('#contents');
+  body.replaceChildren();
+  $('#heading').textContent = title;
+  $('dialog').showModal();
+  $('dialog').scrollTop = 0;
+  return body;
+}
+function photo(parent, id, alt) {
+  const img = add(parent, 'img', '');
+  img.alt = alt;
+  img.src = src(id);
+  img.onerror = () => {
+    img.replaceWith(
+      button('Irudia berriro kargatu', (e) => {
+        e.target.replaceWith(img);
+        img.src = src(id);
+      }),
+    );
+  };
+}
+function sources() {
+  const p = pages[index],
+    body = dialog('PDF · ' + p.pdf);
+  add(body, 'p', p.source);
+  photo(body, p.art, p.alt);
+  if (p.extra)
+    photo(
+      body,
+      p.extra,
+      p.extra === 'krokisa' ? '69. orrialdeko eskema' : p.extra === 'somme' ? 'Somme' : 'Jutlandiako gudua',
+    );
+}
+function diary() {
+  const body = dialog('Jean Moreau · Egunkaria');
+  add(body, 'p', 'Fikzio didaktikoa · Reimsetik frontera');
+  add(body, 'h3', '1914 · Mapa eta telegrama');
+  add(
+    body,
+    'p',
+    'Marnen gelditu da aurrerapena. Ekialdean Errusiak galdu arren, Alemaniak hara bidali ditu tropak. Hemen ere sumatu dugu aldaketa.',
+  );
+  for (let j = 0; j < Math.floor(done / 3); j++) {
+    const entry = add(body, 'article', ''),
+      [, year, item, line] = chapters[j];
+    add(entry, 'b', year + ' · ' + item);
+    photo(entry, pages[j * 3].art, pages[j * 3].alt);
+    add(entry, 'p', line);
+    if (j === 0) photo(entry, 'krokisa', 'Lubakiaren krokisa');
+    if (j === 1)
+      add(
+        entry,
+        'p',
+        'Ama maitea, ' +
+          answers[5]
+            .slice(0, 3)
+            .map((v, i) => choices(pages[5], i)[v])
+            .join(' '),
+      );
+    if (j === 2) {
+      photo(entry, 'verdun', 'Verdun');
+      photo(entry, 'somme', 'Somme');
+    }
+    if (j === 3) add(entry, 'p', answers[11].map((v, i) => choices(pages[11], i)[v]).join(' '));
+  }
+}
+function select(i, v) {
+  if (index < done) return;
+  const a = answers[index],
+    p = pages[index];
+  if (p.rows[i].length === 2 && v !== null) {
+    const old = a.findIndex((x, k) => x === v && p.rows[k].length === 2);
+    if (old !== -1 && old !== i) a[old] = a[i];
+  }
+  a[i] = a[i] === v ? null : v;
+  token = zone = null;
+  save();
+  draw();
+}
+function chooseZone(i) {
+  if (token !== null) return select(i, token);
+  zone = zone === i ? null : i;
+  draw();
+}
+function draw() {
+  const p = pages[index],
+    a = answers[index],
+    locked = index < done,
+    body = $('#answers');
+  if ([5, 8, 11].includes(index)) {
+    const draft = $('#draft');
+    draft.replaceChildren();
+    add(draft, 'b', ['', 'Ama maitea,', 'Verdun · Somme', '1916ko abendua'][Math.floor(index / 3)]);
+    const lines = index === 5 ? a.slice(0, 3) : a;
+    add(
+      draft,
+      'p',
+      lines.map((v, i) => (v === null ? '………………' : choices(p, i)[v].replace(/^[ABC] · /, ''))).join(' '),
+    );
+  }
+  const focus = document.activeElement?.dataset.focus;
+  body.replaceChildren();
+  $('#feedback').textContent = locked
+    ? index % 3 === 2
+      ? 'Egunkarian gordeta · ' + chapters[Math.floor(index / 3)][2] + ' · Atala gaindituta'
+      : 'Atala gaindituta'
+    : zone !== null
+      ? p.rows[zone][0]
+      : token !== null
+        ? 'Hautatu kokalekua.'
+        : '';
+  $('#next').textContent = locked ? (index === 11 ? 'Egunkaria itxi →' : 'Hurrengoa →') : 'Egiaztatu';
+  if (p.bank) {
+    const bank = add(body, 'div', '');
+    bank.className = 'bank';
+    p.bank.forEach((text, v) => {
+      const b = button(
+        text,
+        () => {
+          if (zone !== null) return select(zone, v);
+          token = token === v ? null : v;
+          draw();
+        },
+        token === v,
+      );
+      b.disabled = locked;
+      b.dataset.focus = 'bank' + v;
+      bank.append(b);
+    });
+  }
+  p.rows.forEach(([label], i) => {
+    const row = add(body, 'div', '');
+    row.className = 'row';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', label);
+    const options = choices(p, i);
+    if (p.rows[i].length === 2) {
+      add(row, 'em', String(i + 1));
+      add(row, 'span', label);
+      const b = button(options[a[i]] || '···', () => chooseZone(i), zone === i);
+      b.className = 'slot' + (a[i] !== null ? ' filled' : '');
+      b.disabled = locked;
+      b.dataset.focus = 'slot' + i;
+      b.setAttribute('aria-label', label + ' · ' + b.textContent);
+      row.append(b);
+      const pin = $('#pin' + i);
+      if (pin) {
+        pin.disabled = locked;
+        pin.setAttribute('aria-pressed', String(zone === i));
+        pin.title = label + ' · ' + b.textContent;
+        pin.setAttribute('aria-label', pin.title);
+        pin.textContent = i + 1;
+        pin.classList.toggle('placed', a[i] !== null);
+      }
+    } else {
+      add(row, 'span', label);
+      options.forEach((text, v) => {
+        const b = button(text, () => select(i, v), a[i] === v);
+        b.disabled = locked;
+        b.dataset.focus = i + '-' + v;
+        row.append(b);
+      });
+    }
+  });
+  if (focus) document.querySelector('[data-focus="' + focus + '"]')?.focus({ preventScroll: true });
+}
+function show(j) {
+  index = j;
+  token = zone = null;
+  const end = j === pages.length,
+    n = end ? 6 : 3 + Math.floor(j / 3),
+    [name, year, , line] = chapters[n - 3];
+  const p = pages[j] || pages.at(-1);
+  document.body.dataset.view = end
+    ? 'end'
+    : [5, 8, 11].includes(j)
+      ? 'writing'
+      : j === 7
+        ? 'press'
+        : j === 3
+          ? 'notes'
+          : p.pins
+            ? 'pins'
+            : 'archive';
+  document.body.dataset.page = j;
+  $('.m2-header').dataset.exercise = n;
+  $('.m2-header').setAttribute(
+    'aria-label',
+    'Soldadu baten egunkaria · 2. misioa · Lubakien infernua · ' + n + '. ariketa',
+  );
+  $('.m2-progress').replaceChildren();
+  for (let i = 1; i <= 6; i++) {
+    const dot = add($('.m2-progress'), 'span', '');
+    dot.style.setProperty('--x', 39.115 + (i - 1) * 6.878 + 'cqw');
+    dot.classList.toggle('active', i === n);
+    add(dot, 'i', i);
+  }
+  $('strong').textContent = n + '. ' + name;
+  $('.m2-header-title span').textContent = end ? '1917ko urtarrila' : (j % 3) + 1 + '. atala · ' + year;
+  $('#byline').textContent = 'Jean Moreau · ' + year;
+  $('blockquote').textContent = '«' + (end ? line : p.voice) + '»';
+  $('#date').textContent = end
+    ? '1917 · Ireki gabeko gutuna'
+    : year + '   /   ' + ((j % 3) + 1) + ' · 3   /   PDF ' + p.pdf;
+  $('h1').textContent = end ? 'Lubakien infernua · Amaiera' : p.title;
+  $('#task').textContent = end
+    ? 'Sei ariketak osatu dituzu. Ireki egunkaria gordetako oroitzapenak irakurtzeko.'
+    : p.task ||
+      'Hautatu etiketa eta ukitu ' +
+        (p.pins ? 'irudiko zenbakia edo ' : '') +
+        'dagokion lerroa. Aldatzeko, aukeratu berriro.';
+  $('#photo').replaceChildren();
+  $('figcaption').replaceChildren();
+  $('#answers').replaceChildren();
+  $('#note').hidden = j !== 5;
+  $('#reset').hidden = $('#sources').hidden = end;
+  $('#next').disabled = false;
+  if (end) {
+    photo($('#photo'), 'atlas', 'Jeanen atlasa');
+    add($('#answers'), 'h2', '✉  Reims · 1917');
+    add($('#answers'), 'p', line);
+    $('#answers').append(button('Irakurri egunkaria', diary));
+    $('#feedback').textContent = confirmed
+      ? '2. zigilua baieztatuta'
+      : preview
+        ? 'Aurrebista · zigilu ofizialik gabe'
+        : embedded
+          ? 'Zigilua baieztatu gabe'
+          : 'Saio lokala · zigilu ofizialik gabe';
+    $('#next').textContent = confirmed || preview || !embedded ? 'Operazio gelara' : 'Zigilua eskatu';
+  } else {
+    if (document.body.dataset.view === 'writing') {
+      const draft = add($('#photo'), 'div', '');
+      draft.id = 'draft';
+      draft.setAttribute('aria-live', 'polite');
+    } else if (j === 7) {
+      for (const [id, title] of [
+        ['verdun', 'A · Verdun'],
+        ['somme', 'B · Somme'],
+      ]) {
+        const clipping = button('', () => {
+          const body = dialog(title);
+          photo(body, id, title);
+          add(body, 'p', p.source.split('\n')[id === 'verdun' ? 0 : 1]);
+        });
+        photo(clipping, id, title);
+        add(clipping, 'b', title + ' ＋');
+        $('#photo').append(clipping);
+      }
+    } else photo($('#photo'), p.art, p.alt);
+    p.pins?.forEach(([x, y], i) => {
+      const b = button(i + 1, () => chooseZone(i));
+      b.className = 'pin';
+      b.id = 'pin' + i;
+      Object.assign(b.style, { left: x + '%', top: y + '%' });
+      $('#photo').append(b);
+    });
+    add($('figcaption'), 'b', 'PDF ' + p.pdf + ' · Fikzio didaktikoa');
+    $('figcaption').append(
+      button(p.extra ? 'Bi irudiak ikusi ＋' : $('#draft') ? 'Agiria ikusi ＋' : 'Handitu ＋', sources),
+    );
+    draw();
+  }
+  save();
+  window.scrollTo(0, 0);
+}
+$('#next').onclick = () => {
+  if (index === pages.length) {
+    if (confirmed || preview || !embedded) return send('exit');
+    $('#next').disabled = true;
+    $('#feedback').textContent = 'Zerbitzariaren zain…';
+    send('finish');
+    return;
+  }
+  if (index < done) return show(index + 1);
+  if (answers[index].includes(null)) $('#feedback').textContent = 'Osatu eremu guztiak';
+  else if (!valid(pages[index], answers[index]))
+    $('#feedback').textContent = 'Berrikusi erantzun guztiak eta saiatu berriro';
+  else {
+    done++;
+    token = zone = null;
+    save();
+    draw();
+  }
+};
+$('#back').onclick = () => (index ? show(index - 1) : send('back'));
+$('#reset').onclick = () => {
+  if (index < done && !confirm('Atal hau eta hurrengoak berriro hasi nahi dituzu?')) return;
+  done = index;
+  answers = answers.slice(0, index).concat(fresh().slice(index));
+  show(index);
+};
+$('textarea').oninput = (e) => {
+  try {
+    if (key) sessionStorage.setItem(key + ':note', e.target.value);
+  } catch {
+    $('#storage').textContent = 'Ezin izan da gorde';
+  }
+};
+$('#sources').onclick = sources;
+$('#book').onclick = diary;
+$('#exit').onclick = () => send('exit');
+if (!embedded) init('standalone', false);
+else
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== parent) return;
+    if (e.data?.type === 'ww1-m2-book-init') init(e.data.scope, e.data.preview);
+    if (e.data?.type === 'ww1-m2-result' && index === pages.length) {
+      confirmed = e.data.ok === true;
+      $('#next').disabled = false;
+      $('#feedback').textContent = confirmed ? '2. zigilua baieztatuta' : 'Ezin izan da zigilua baieztatu.';
+      $('#next').textContent = confirmed ? 'Operazio gelara' : 'Saiatu berriro';
+    }
+  });

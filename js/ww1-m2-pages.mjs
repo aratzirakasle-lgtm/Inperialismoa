@@ -1,0 +1,265 @@
+// Each row holds a prompt, the choices in display order and the answer index.
+// Coordinates are percentages of the original illustration, independent of screen size.
+export const chapters = [
+  [
+    'Lubakien labirintoa',
+    '1915',
+    'Krokisa',
+    'Frontea ia ez da mugitzen. Atzo marraztutako bihurgune bera ikusten dut gaur ere.',
+  ],
+  [
+    'Lubakietako egunerokoa',
+    '1915–1916',
+    'Etxerako gutuna',
+    'Ez dakit ama lasaituko dudan. Gaur, behintzat, benetan nola bizi garen idatzi diot.',
+  ],
+  [
+    'Verdun eta Somme: higadura',
+    '1916',
+    'Bi egunkari-zati',
+    'Bi albisteak elkarren ondoan itsatsi ditut. Zenbat denbora gehiago iraun dezake honek?',
+  ],
+  [
+    'Gerra mundu osora',
+    '1916',
+    'Atlasa',
+    'Munduko mapa tolestu dut. Gutun-azal berri bat dago mahai gainean. 1917ko urtarrila.',
+  ],
+];
+export const pages = [
+  {
+    title: 'Lur azpiko mundua',
+    pdf: '68–69',
+    art: 'lubakia',
+    alt: 'Lubakiaren ebakidura, babeslekuak eta kanpoko eremua',
+    voice:
+      'Reimsen piezak marrazten nituen tailerrean. Orain, bizi naizen lur zati hau marraztu dut. Zer izen jarri txoko bakoitzari?',
+    source:
+      '68. orrialdeko marrazkia. Konparatu 69. orrialdeko ebakidurarekin. Soldaduek hilabeteak eman zituzten lurrean irekitako pasabide luze eta estuetan.',
+    extra: 'krokisa',
+    pins: [
+      [19, 78],
+      [73, 65],
+      [32, 20],
+      [81, 9],
+    ],
+    bank: ['Inorena ez den lurra', 'Lubakia', 'Lurrazpiko babeslekua', 'Alanbre arantzaduna'],
+    rows: [
+      ['Lurraren azpiko gela estalia', 2],
+      ['Soldaduak dauden pasabidea', 1],
+      ['Burdin hari kiribilduak', 3],
+      ['Bi lerroen arteko eremu irekia', 0],
+    ],
+  },
+  {
+    title: 'Zergatik gelditu da frontea?',
+    pdf: '68–69',
+    art: 'krokisa',
+    alt: '69. orrialdeko krokisa, lurrazpiko gela eta drainatzea',
+    voice: 'Euria hasi da. Oinen azpian ura dabil. Marrazkiaren ertzean hitz bat idatzi dut: drainatzea.',
+    source:
+      'Lubakiak milaka kilometrotan hedatu ziren. Defentsarako gaitasuna erasorako gaitasuna baino handiagoa zen. Bi aldeei kosta zitzaien aurrera egitea.',
+    task: 'Lotu krokiseko elementuak beren eginkizunekin. Ondoren, osatu azalpena.',
+    rows: [
+      ['Babeslekua', ['Ura bideratu', 'Atseden hartzeko tokia eskaini'], 1],
+      ['Drainatzea', ['Ura kanporatu', 'Berriak ekarri'], 0],
+      ['Defentsa sendoagoa zenez…', ['mugimendua azkartu zen', 'aurrera egitea zaildu zen'], 1],
+      ['Horren ondorioz…', ['fronteak egonkortu ziren', 'gerra amaitu zen'], 0],
+    ],
+  },
+  {
+    title: 'Bi parte, urtebeteko aldea',
+    pdf: '65, 68',
+    art: 'ilara',
+    alt: 'Soldadu ilara paisaia zabalean',
+    voice:
+      'Treneko txartela aurkitu dut poltsikoan. Orduan egunetan neurtzen genuen bidea. Orain hilabeteak daramatzagu toki berean.',
+    source:
+      'A · 1914. Belgikan barrena abiatu ziren alemaniarrak. Marnen geldiarazi zituzten.\nB · 1915. Lerroak ia aldatu gabe daude. Soldaduek hilabeteak daramatzate lubakietan.\nBi parteak ikasmaterialetik moldatuak dira.',
+    task: 'Sailkatu hiru oharrak eta aukeratu bi parteek batera erakusten duten aldaketa.',
+    rows: [
+      ['Belgikako aurrerapena', ['A · Mugimendua', 'B · Posizioak'], 0],
+      ['Lerro egonkorrak', ['A · Mugimendua', 'B · Posizioak'], 1],
+      ['Marneko geldialdia', ['A · Mugimendua', 'B · Posizioak'], 0],
+      ['Bi parteen artean…', ['frontea desagertu zen', 'mugimendutik posizio-gerrara igaro ziren'], 1],
+    ],
+  },
+  {
+    title: 'Motxilako bost ohar',
+    pdf: '68–70',
+    art: 'gaua',
+    alt: 'Lubakiko bizimoduaren irudikapena',
+    voice:
+      'Bost paper puska gorde ditut motxilan. Etxera bidali aurretik, zer kontatzen duen bakoitzak argitu nahi dut.',
+    source:
+      '«Baldintza gogorretan» bizi ziren hilabete luzez. Jeanen bost oharrak fikziozko adibideak dira. 70. orrialdeko irudia giroa irudikatzeko erabili dugu.',
+    bank: ['Beldurra', 'Lokatza', 'Bakardadea', 'Hotza', 'Atseden falta'],
+    rows: [
+      ['Ez dut hatzetan berorik sentitzen.', 3],
+      ['Bota bakoitzak lur bustia dakar itsatsita.', 1],
+      ['Begia itxi orduko esnatu naute.', 4],
+      ['Aspaldian ez dut etxekoen berririk.', 2],
+      ['Zarata bakoitzak bihotza bizkortzen dit.', 0],
+    ],
+  },
+  {
+    title: 'Gorputzean eta gogoan',
+    pdf: '68–70',
+    art: 'ilara',
+    alt: 'Gizonak bata bestearen atzetik, lubaki luze batean',
+    voice: 'Gaur eskutitza hirutan hasi dut. Nekeak ez dit lerro bat zuzen idazten uzten.',
+    source:
+      'Jeanen ohar asmatuak: «Lo gutxi egin dut. Oinetakoak lokatzetan hondoratzen zaizkit. Geldirik nagoenean hotzak dardarka jartzen nau. Gutunik gabe, etxekoen falta sumatzen dut. Zaratek urduri jartzen naute.»',
+    task: 'Lotu esperientziak ondorioekin. Bereizi Jeanen oharra eta soldadu guztiei buruzko baieztapena.',
+    rows: [
+      ['Hotza eta lokatza', ['Lo lasaia', 'Dardara eta ibiltzeko zailtasuna'], 1],
+      ['Lo gutxi', ['Indar gehiago', 'Nekea'], 1],
+      ['Bakardadea eta beldurra', ['Herrimina eta urduritasuna', 'Lasaitasuna'], 0],
+      ['Zer ondoriozta dezakegu?', ['Denek gauza bera sentitu zuten.', 'Jeanek egoera gogorra bizi du.'], 1],
+    ],
+  },
+  {
+    title: 'Reimsera bidali gabeko gutuna',
+    pdf: '68–70',
+    art: 'gaua',
+    alt: 'Lubakia ilunabarrean',
+    letter: true,
+    voice: 'Ama maitea, ez dakit noiz iritsiko zaizun gutun hau. Gogoan dut oraindik agurrean esan nizuna…',
+    source:
+      '1915–1916ko gutuna fikzioa da. Erich Maria Remarqueren Berririk ez mendebaldeko frontean (1928) gerra ondoko literatura da. Ez zen Jeanen motxilan egon.',
+    task: 'Osatu gutuna Jeanen ahotsez. Azken lerroan, artxiboko oharra hautatu.',
+    rows: [
+      ['Denbora', ['Egun bakarra daramat hemen.', 'Hilabeteak daramatzat lubakian.'], 1],
+      ['Egunero', ['Lo gutxi egiten dut eta nekatuta nago.', 'Atseden ugari hartzen dut beti.'], 0],
+      ['Agurra', ['Bihar amaituko da gerra, ziur.', 'Ez dakit noiz itzuliko naizen. Zuen Jean.'], 1],
+      ['Remarque · 1928', ['Gerra ondoko eleberria', '1915eko gutun hau'], 0],
+    ],
+  },
+  {
+    title: 'Bi berri Frantziatik',
+    pdf: '71',
+    art: 'frantzia',
+    alt: 'Somme ipar-mendebaldean eta Verdun hego-ekialdean, Reimsetik gertu',
+    pins: [
+      [31, 42],
+      [84, 81],
+    ],
+    voice:
+      'Bi egunkari-zati iritsi zaizkit. Ez nintzen bi guduetan egon. Mapan bilatu ditut albisteetako lekuak.',
+    source:
+      'Mendebaldeko frontea hausteko bi saiakera izan ziren 1916an. Alemaniarrek Verdungo erasoaldia hasi zuten. Britainiarrek protagonismo handia izan zuten Sommen, frantsesekin batera.',
+    bank: ['Verdun', 'Somme'],
+    rows: [
+      ['Amiens inguruan', 1],
+      ['Reimsetik ekialdera', 0],
+      ['Bi guduen urtea', ['1915', '1916'], 1],
+      ['Alemaniarren ekimena', ['Verdun', 'Somme'], 0],
+      ['Britainiarren ekimena', ['Verdun', 'Somme'], 1],
+    ],
+  },
+  {
+    title: 'Bi argazkiren atzean',
+    pdf: '71',
+    art: 'verdun',
+    extra: 'somme',
+    alt: 'Verdungo eta Sommeko lubakietako argazkiak',
+    voice:
+      'Alde batean guduaren iraupena azpimarratu dut. Bestean, giza galerak. Mapan, berriz, marra ia ez da aldatu.',
+    source:
+      'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. Ikasmaterialak gudurik odoltsuena dela dio.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.',
+    task: 'Ireki bi argazkiak. Lotu titularrak guduekin eta bereizi emaitza eta giza kostua.',
+    rows: [
+      ['Mendebaldeko gudurik luzeena', ['Somme', 'Verdun'], 1],
+      ['PDFak odoltsuena deitzen diona', ['Somme', 'Verdun'], 0],
+      ['Lurraldean lortutakoa', ['Aurrerapen handia', 'Emaitza eskasa'], 1],
+      ['Pertsonengan izandako eragina', ['Galera larriak', 'Galera txikiak'], 0],
+    ],
+  },
+  {
+    title: 'Higaduraren azalpena',
+    pdf: '71',
+    art: 'somme',
+    alt: 'Soldaduak Sommeko lur hondatuan',
+    voice:
+      'Zenbat orri beharko ditut urte hau kontatzeko? Hiru esaldi gorde nahi ditut, albisteek diotena ahaztu ez dadin.',
+    source:
+      'A · Helburua. Mendebaldeko lerroa hausteko bi saiakera.\nB · Balantzea. Emaitza eskasak.\nC · Giza kostua. Milaka hildako.',
+    task: 'Antolatu hiru zatiak iturrien arabera, higadura azaltzeko.',
+    bank: [
+      'C · Milaka lagun hil ziren.',
+      'B · Gutxi lortu zuten.',
+      'A · Frontea hautsi nahi zuten.',
+      'B · Frontea erabat hautsi zuten.',
+    ],
+    rows: [
+      ['Asmoa', 2],
+      ['Benetako emaitza', 1],
+      ['Giza ondorioa', 0],
+    ],
+  },
+  {
+    title: 'Atlaseko albisteak',
+    pdf: '72',
+    art: 'atlas',
+    alt: 'Munduko atlasa. Mediterraneo ekialdea, Afrika eta Asia, eta Ekialde Hurbila.',
+    pins: [
+      [60, 35],
+      [52, 58],
+      [67, 46],
+    ],
+    voice:
+      'Babeslekuko mahaian atlasa ireki dut. Gure lerroa ez da mugitu, baina gero eta urrunagotik datoz albisteak.',
+    source:
+      'Gallipolin (1915–1916), britainiarrek Bosforo eta Dardaneloak hartu nahi izan zituzten Turkia isolatzeko. Porrot egin zuten. Alemaniaren koloniak britainiarrek hartu zituzten Afrikan eta japoniarrek Asian. Ekialde Hurbilean, arabiar nazionalistek aliatuei lagundu zieten otomandarren lurraldeak okupatzen.',
+    bank: ['Afrika eta Asia', 'Ekialde Hurbila', 'Mediterraneoa'],
+    rows: [
+      ['Gallipoli eta itsasarteak', 2],
+      ['Alemaniaren koloniak', 0],
+      ['Arabiar nazionalisten laguntza', 1],
+      ['Turkia isolatzeko saiakera', ['Porrota', 'Garaipena'], 0],
+      ['Afrikan eta Asian, hurrenez hurren', ['Japonia eta Britainia', 'Britainia eta Japonia'], 1],
+    ],
+  },
+  {
+    title: 'Ipar itsasoko hariak',
+    pdf: '73',
+    art: 'itsasoa',
+    extra: 'jutlandia',
+    alt: 'Jutlandiako guduaren mapa, Britainia Handiaren eta Danimarkaren artean',
+    voice:
+      'Itsasoa ez da ikusten hemendik. Hala ere, itsasoko merkataritza eteten bada, nola iritsiko dira behar ditugun gauzak?',
+    source:
+      'Jutlandiako gudua Ipar itsasoan gertatu zen. Britainiarren ontzidiak Alemania blokeatu zuen, merkataritza eta hornikuntza oztopatzeko. 73. orrialdeko izenburuak itsaspeko gerra aipatzen du. Bereizi bi kontzeptuak.',
+    task: 'Irakurri mapa eta albistea. Osatu blokeoaren ondorioen katea.',
+    rows: [
+      ['Jutlandia', ['Ipar itsasoa', 'Mediterraneoa'], 0],
+      ['Blokeoa ezarri zuen ontzidia', ['Britainiarra', 'Alemaniarra'], 0],
+      ['Blokeoaren eragina Alemanian', ['Merkataritza handitu', 'Hornikuntza zaildu'], 1],
+      [
+        'Itsaspeko gerra eta blokeoa',
+        ['Blokeoa merkataritza eteteko neurria da.', 'Blokeo oro itsaspeko gerra da.'],
+        0,
+      ],
+    ],
+  },
+  {
+    title: '1916ko azken orria',
+    pdf: '68, 71–73',
+    art: 'jutlandia',
+    alt: 'Jutlandiako itsas guduaren irudikapena',
+    voice:
+      'Koadernoa ixteko unea da. Tren hartan, Gabonetarako etxean izango nintzela uste nuen. Zergatik jarraitzen dugu hemen?',
+    source:
+      '68 · Fronte nagusiak egonkortu ziren.\n71 · Verdunen eta Sommen emaitzak eskasak izan ziren, galerak handiak.\n72 · Borrokak beste eremu batzuetara zabaldu ziren.\n73 · Blokeoak hornikuntza eragotzi nahi zuen.',
+    task: 'Aukeratu lau pasarteak Jeanen urte amaierako txostena osatzeko.',
+    rows: [
+      ['Europan', ['Fronte nagusiak egonkortu dira.', 'Fronte nagusiak itxi dira.'], 0],
+      ['Beste eskualdeetan', ['Gerra hedatu egin da.', 'Gerra amaitu da.'], 0],
+      ['Higadura', ['Galera handiak, emaitza txikiak.', 'Garaipen azkarra.'], 0],
+      ['Itsasoan', ['Hornikuntza bermatuta dago.', 'Blokeoak merkataritza oztopatu du.'], 1],
+    ],
+  },
+];
+export const solution = (p) => p.rows.map((row) => row.at(-1));
+export const valid = (p, a) =>
+  Array.isArray(a) && a.length === p.rows.length && solution(p).every((v, i) => a[i] === v);

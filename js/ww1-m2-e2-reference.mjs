@@ -1,7 +1,7 @@
 // The six complete reference plates uploaded by the teacher are the only
 // visible student route. Coordinates are measured in each original PNG.
-import {artwork as game} from './ww1-m2-e2.mjs?v=3';
-import {EVENTS,REPORTS,DIARY,mapResults,orderResults,linkResults,isCorrect} from './ww1-m2-e2-logic.mjs';
+import {artwork as game} from './ww1-m2-e2.mjs?v=4';
+import {EVENTS,REPORTS,DIARY} from './ww1-m2-e2-logic.mjs';
 const $=id=>document.getElementById(id);
 const view=$('reference-view'),canvas=$('reference-canvas'),ctx=canvas.getContext('2d'),layer=$('artwork-controls'),figure=canvas.parentElement;
 const W=3344;
@@ -70,7 +70,7 @@ function map(s){
   b.dataset.token=id||'';b.dataset.empty=String(!id);
   if(id){const icon=document.createElement('span');icon.className='art-pin';icon.textContent=id==='west'||id==='east'?'♦':'○';icon.setAttribute('aria-hidden','true');b.append(icon,document.createTextNode(game.labels[id]))}
   else b.textContent='· · ·';
-  if(game.checked)b.classList.add(mapResults(s)[i]?'art-good':'art-bad');b.disabled=s.passed[0];if(!b.disabled){drop(b,'application/x-ww1-map',x=>game.placeMap(i,x));if(id)drag(b,'application/x-ww1-map',id)}
+  b.disabled=s.passed[0];if(!b.disabled){drop(b,'application/x-ww1-map',x=>game.placeMap(i,x));if(id)drag(b,'application/x-ww1-map',id)}
  });
 }
 const eventRects=[[254,99,252,45],[254,149,252,45],[254,199,252,45],[254,249,252,56]];
@@ -79,7 +79,7 @@ const effectOrder=['ru','de','loss','fr'];
 function events(s){
  s.order.forEach((id,i)=>{
   const event=EVENTS.find(e=>e.id===id),source=EVENTS.indexOf(event),b=control('event-'+id,(i+1)+'. '+event.text+' · ↑ ↓',eventRects[i],2,'art-event',()=>{activeEvent=activeEvent===id?null:id;render()});
-  crop(b,eventRects[source],2);printed(b,event.text,'art-event-copy');mark(b,activeEvent===id);if(game.checked)b.classList.add(orderResults(s)[i]?'art-good':'art-bad');b.disabled=s.passed[1];if(s.links[id])stamp(b,String(i+1));
+  crop(b,eventRects[source],2);printed(b,event.text,'art-event-copy');mark(b,activeEvent===id);b.disabled=s.passed[1];if(s.links[id])stamp(b,String(i+1));
   if(!b.disabled){
    drag(b,'application/x-ww1-event',id);drop(b,'application/x-ww1-event',x=>game.moveEvent(x,i));
    b.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();game.moveEvent(id,i+(e.key==='ArrowUp'?-1:1))}});
@@ -93,7 +93,7 @@ function events(s){
   // Three printed consequences are semantically identical; the fourth
   // is corrected to the actual answer set without replacing the card.
   printed(b,event.effect,'art-effect-copy');
-  const from=s.order.find(x=>s.links[x]===id);if(from){stamp(b,String(s.order.indexOf(from)+1));if(game.checked)b.classList.add(linkResults(s)[EVENTS.findIndex(e=>e.id===from)]?'art-good':'art-bad')}b.disabled=s.passed[1];
+  const from=s.order.find(x=>s.links[x]===id);if(from){stamp(b,String(s.order.indexOf(from)+1));}b.disabled=s.passed[1];
   if(!b.disabled)drop(b,'application/x-ww1-event',x=>{activeEvent=null;game.linkEvent(x,id)});
  });
 }
@@ -103,7 +103,7 @@ function report(s){
  REPORTS.forEach((text,i)=>{
   const b=control('report-'+i,text,reportRects[i],3,'art-report',()=>game.pickReport(i));
   const ring=document.createElement('span');ring.className='art-radio';ring.setAttribute('aria-hidden','true');b.append(ring);
-  printed(b,text,'art-report-copy');mark(b,s.report===i);if(game.checked&&s.report===i)b.classList.add(isCorrect(s,2)?'art-good':'art-bad');b.disabled=s.passed[2];
+  printed(b,text,'art-report-copy');mark(b,s.report===i);b.disabled=s.passed[2];
  });
  if(s.report!==null){
   const p=REPORTS[s.report].split(' / ').map(x=>x[0].toLowerCase()+x.slice(1).replace(/\.$/,''));
@@ -112,7 +112,7 @@ function report(s){
   p.forEach((t,i)=>{const e=paper('ink-'+i,t,blanks[i],3,'art-ink');const max=i<2?12:22;e.style.fontSize=Math.min(1.75, max/t.length*1.3)+'cqw'});
  }
 }
-function nextLabel(s){return s.page===0?'Hasi ariketa':s.page===5?'Operazio gelara':s.page===4?'Jarraitu':s.passed[s.page-1]?'Hurrengoa':'Egiaztatu'}
+function nextLabel(s){return s.page===0?'Hasi ariketa':s.page===5?'2.3 Lubakien labirintoa':s.page===4?'Jarraitu':s.passed[s.page-1]?'Hurrengoa':'Egiaztatu'}
 function navigation(s){
  const p=s.page,next=$('art-next'),archive=$('art-archive');
  $('artwork-subtitle').textContent=['Sarrera','Bi fronteak kokatu','Gertaerak eta ondorioak','Jeanen partea','Ariketa osatuta!','Jeanen egunkaria'][p];
