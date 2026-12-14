@@ -52,27 +52,34 @@ try {
   await open();
   const f = (i) => page.frameLocator('.ww1-m2-frame[src*="'+['fronterako-bidean','bi-fronte-gerra-bakarra','lubakien-infernua'][i]+'"]');
   const key = (id) => f(0).locator('[data-key="' + id + '"]');
-  const go1 = () => f(0).locator('#next').click();
+  const go1 = () => f(0).locator('#next').press('Enter');
+  const focused=async loc=>{assert.ok(await loc.evaluate(e=>e===e.ownerDocument.activeElement),'Expected focus: '+await loc.getAttribute('data-key'))};
   for (const [j, ids] of [
     ['bel', 'fra', 'rus'],
     ['bel-res', 'delay', 'marne', 'stop'],
     ['taxi', 'troops', 'map', 'report'],
     ['40', 'belg', 'mar', 'tax'],
   ].entries()) {
-    await key('verify').click();
+    await key('verify').press('Enter');
+    await focused(key('verify'));
     assert.equal(await f(0).locator('#next').isVisible(), false);
     if (j === 2) {
-      await key('ztaxi').click();
-      await f(0).locator('#close-doc').click();
+      await key('ztaxi').press('Enter');
+      await f(0).locator('#close-doc').press('Escape');
+      await focused(key('ztaxi'));
     }
     for (const [i, id] of ids.entries()) {
-      await key('s' + id).click();
-      await key((j === 0 ? 'pin' : 't') + i).click();
+      await key('s' + id).press('Space');
+      await focused(key('s'+id));
+      await key((j === 0 ? 'pin' : 't') + i).press('Enter');
+      await focused(key('t'+i));
     }
     await key('verify').click();
     if (j === 1) {
       for (const [i, id] of ['A', 'B', 'C'].entries()) {
+        assert.match(await key('review-'+i+'-0').getAttribute('aria-label'),/Ondorioa/);
         await key('review-' + i + '-0').selectOption(String(i));
+        await focused(key('review-'+i+'-0'));
         await key('review-' + i + '-1').selectOption(id);
       }
       await key('verify').click();
@@ -151,13 +158,14 @@ try {
     assert.equal(await el('h1').textContent(), p.title);
     await next();
     assert.match(await el('#feedback').innerText(), /Osatu/);
-    await el('#sources').click();
-    await el('dialog button').click();
+    await el('#sources').press('Enter');
+    await el('dialog button').press('Escape');
+    assert.ok(await el('#sources').evaluate(e=>e===e.ownerDocument.activeElement));
     const pick = async (i, v) => {
       if (p.rows[i].length === 2) {
-        await el('.bank button').nth(v).click();
-        await (p.pins ? el('#pin' + i) : el('.slot').nth(i)).click();
-      } else await el('.row').nth(i).locator('button').nth(v).click();
+        await el('.bank button').nth(v).press('Space');
+        await (p.pins ? el('#pin' + i) : el('.slot').nth(i)).press('Enter');
+      } else {const choice=el('.row').nth(i).locator('button').nth(v);await choice.press('Space');assert.ok(await choice.evaluate(e=>e===e.ownerDocument.activeElement));}
     };
     if (j === 0 || j === 3 || j === 6 || j === 9) {
       await el('#book').click();
@@ -254,6 +262,7 @@ try {
   await page.locator('.bank button').nth(3).dragTo(page.locator('.slot').nth(2));
   assert.equal(await page.locator('#pin2 .tag').textContent(), pages[0].bank[3]);
   await page.locator('.bank button').nth(2).press('Enter');
+  assert.ok(await page.locator('.bank button').nth(2).evaluate(e=>e===document.activeElement));
   await page.locator('#pin0').press('Space');
   assert.equal(await page.locator('.slot').first().textContent(), pages[0].bank[2]);
   await page.reload();

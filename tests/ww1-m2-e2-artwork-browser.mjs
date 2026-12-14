@@ -8,13 +8,15 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto(new URL('bi-fronte-gerra-bakarra.html',BASE).href);
  const click=id=>page.locator('#'+id).click();
+ const key=async(id,k='Enter')=>{await page.locator('#'+id).press(k)};
+ const focused=async id=>page.waitForFunction(id=>document.activeElement?.id===id,id);
  const expectPage=async n=>{await page.waitForFunction(n=>document.querySelector('#reference-canvas').dataset.page===String(n),n);assert.equal(await page.locator('#reference-count').textContent(),(n+1)+' / 6');assert.equal(await page.locator('.artwork-header-title strong').textContent(),'2. Bi fronte, gerra bakarra');assert.ok(await page.locator('.artwork-header-band').isVisible());assert.match(await page.locator('.artwork-header-band').evaluate(e=>getComputedStyle(e).backgroundImage),/ww1-m2-e1-01\.png/);assert.ok((await page.locator('#reference-canvas').getAttribute('data-source')).endsWith('0'+(n+1)+'-hd.png'))};
  await mkdir('test-output',{recursive:true});
  const shot=async n=>{await expectPage(n);await page.screenshot({path:'test-output/ww1-m2-e2-art-'+n+'.png'})};
  await shot(0);assert.equal(await page.locator('.artwork-shared-header .m2-progress span.active').textContent(),'2');assert.equal(await page.locator('.artwork-shared-header .m2-progress span').count(),6);assert.match(await page.locator('.artwork-shared-header').evaluate(e=>getComputedStyle(e).backgroundImage),/ww1-m2-e1-01\.png/);assert.equal(await page.locator('#reference-canvas').getAttribute('data-enhancement'),'3x-unsharp');await click('art-help');assert.equal(await page.locator('#help-dialog').isVisible(),true);await page.locator('#help-dialog button').click();await click('art-start');await shot(1);assert.equal(await page.locator('#art-target-0').textContent(),'· · ·');assert.equal(await page.locator('.art-token-copy').count(),4);
  await click('art-next');assert.match(await page.locator('#reference-status').textContent(),/Osatu/);
  // An incorrect placement must not unlock the map.
- await click('art-token-east');await click('art-target-0');
+ await key('art-token-east','Space');await focused('art-token-east');assert.match(await page.locator('#reference-status').innerText(),/Ekialdeko frontea/);await key('art-target-0');await focused('art-target-0');assert.match(await page.locator('#art-target-0').getAttribute('aria-label'),/Frantzia eta Alemaniaren arteko eremua/);
  for(const [i,id] of [[1,'west'],[2,'tannenberg'],[3,'masurian']]){await click('art-token-'+id);await click('art-target-'+i)}
  await click('art-next');assert.match(await page.locator('#reference-status').textContent(),/Berrikusi/);
  await click('art-token-west');await click('art-target-0');await click('art-token-east');await click('art-target-1');
@@ -22,8 +24,8 @@ try{
  // The original reference pictures follow the shuffled event IDs.
  assert.equal(await page.locator('.art-event').first().getAttribute('id'),'art-event-loss');assert.equal(await page.locator('.art-event-copy').count(),4);assert.equal(await page.locator('.art-effect-copy').count(),4);
  await page.locator('#art-event-loss').dragTo(page.locator('#art-event-ru'));
- await page.locator('#art-event-de').focus();await page.keyboard.press('ArrowDown');
- for(const id of ['fr','ru','de','loss']){await click('art-event-'+id);await click('art-effect-'+id)}
+ await page.locator('#art-event-de').focus();await page.keyboard.press('ArrowDown');await focused('art-event-de');
+ for(const id of ['fr','ru','de','loss']){await key('art-event-'+id);await focused('art-event-'+id);await key('art-effect-'+id);await focused('art-effect-'+id);assert.match(await page.locator('#art-effect-'+id).getAttribute('aria-label'),/gertaerari lotuta/)}
  await click('art-next');await click('art-next');await shot(3);
  await click('art-report-0');await click('art-next');assert.match(await page.locator('#reference-status').textContent(),/Berrikusi/);
  await click('art-report-1');assert.match(await page.locator('#art-filled-letter').textContent(),/ofentsiba/);assert.equal(await page.locator('.art-ink').count(),4);
