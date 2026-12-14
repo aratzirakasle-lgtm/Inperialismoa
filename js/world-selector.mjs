@@ -186,7 +186,7 @@ function openMission2(){
   const previous=current;
   let init={};
   if(sync){
-   if(frames[previous]?.isConnected)void sync.flush(previous+1);
+   if(frames[previous]?.isConnected){frames[previous].inert=true;void sync.flush(previous+1);}
    init=await sync.enter(i+1);
    if(!currentScope()){cleanup();return}
    // Reload only on deliberate entry, so remote changes never interrupt drag/selection.

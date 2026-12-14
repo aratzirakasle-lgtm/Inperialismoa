@@ -5,12 +5,12 @@ function stable(x){if(Array.isArray(x))return '['+x.map(stable).join(',')+']';if
 const equal=(a,b)=>stable(a)===stable(b);
 const messages={"ready":"Taldearen lana sinkronizatuta.","saving":"Taldearen lana gordetzen…","saved":"✓ Taldearen lana gordeta.","offline":"Konexio-arazoa. Ez dago zerbitzarian baieztatuta.","conflict":"Taldeko beste bertsio bat dago. Tokiko lana ez da gainidatzi.","remote":"Taldeko aldaketak daude. Atala berriz irekitzean kargatuko dira.","completed":"Misioa zerbitzarian osatuta dago."};
 export function createWarMission2Sync({store,storage,scope,valid,isCurrent=()=>true,onStatus=()=>{},onConflict=()=>false,waitMs=6000,debounce=250}){
-  const slots=[null,1,2,3].map(section=>section?{section,key:prefix[section]+scope,local:null,base:null,revision:null,ready:false,conflict:false,completed:false,flight:null,timer:null,status:null}:null);
+  const slots=[null,1,2,3].map(section=>section?{section,key:prefix[section]+scope,local:null,base:null,revision:null,ready:false,conflict:false,completed:false,flight:null,timer:null,status:null,readId:0}:null);
   let closed=false;
   const alive=()=>!closed&&isCurrent();
   function read(key){try{return JSON.parse(storage.getItem(key))}catch{return null}}
   function write(key,value){try{storage.setItem(key,JSON.stringify(value));return true}catch{return false}}
-  function notify(s,status){s.status=status;if(alive())onStatus(s.section,status,messages[status])}
+  function notify(s,status){if(s.status===status)return;s.status=status;if(alive())onStatus(s.section,status,messages[status])}
   function validState(s,x){return valid(s.section,x)}
   function remember(s){
     // Persist only the last confirmed server baseline, separately from the local exercise.
@@ -67,12 +67,14 @@ export function createWarMission2Sync({store,storage,scope,valid,isCurrent=()=>t
   async function bounded(promise){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Timeout')),waitMs)})])}finally{clearTimeout(timer)}}
   async function readRemote(s,entering){
     if(!alive())return;
+    const id=++s.readId;
     try{
       const data=await bounded(store.load());
-      if(!alive())return;
+      // A newer read or save invalidates an older in-flight response.
+      if(!alive()||id!==s.readId)return;
       if(data.status!=='ready')throw Error('Shared drafts unavailable');
       reconcile(s,remoteRow(s,data.drafts),entering);
-    }catch{if(alive()){s.ready=false;notify(s,'offline')}}
+    }catch{if(alive()&&id===s.readId){s.ready=false;notify(s,'offline')}}
   }
   function schedule(s){
     if(!alive()||s.completed||!s.ready||s.conflict||!dirty(s))return;
@@ -83,6 +85,7 @@ export function createWarMission2Sync({store,storage,scope,valid,isCurrent=()=>t
     if(s.flight)return s.flight;
     clearTimeout(s.timer);s.timer=null;
     if(s.completed||!s.ready||s.conflict||!dirty(s))return;
+    ++s.readId;
     const snapshot=copy(s.local),expected=s.revision;
     notify(s,'saving');
     s.flight=(async()=>{

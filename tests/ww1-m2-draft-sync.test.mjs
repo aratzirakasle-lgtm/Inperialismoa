@@ -60,3 +60,20 @@ test('testRestoreAndConflict',testRestoreAndConflict);
 test('testDeferRemote',testDeferRemote);
 test('testOffline',testOffline);
 test('testNoCrossAccount',testNoCrossAccount);
+
+async function testDelayedRead(){
+ const store=mockStore(),storage=mockStorage(),statuses=[];
+ const sync=createWarMission2Sync({store,storage,scope:'race',valid,debounce:10000,onStatus:(s,status)=>statuses.push(status)});
+ await sync.enter(1);sync.record(1,{answer:'A'});await sync.flush(1);
+ const original=store.load;let release;
+ store.load=()=>new Promise(resolve=>{const snapshot=copy(store.rows);release=()=>resolve({status:'ready',drafts:snapshot})});
+ const slow=sync.refresh(1);
+ sync.record(1,{answer:'B'});await sync.flush(1);
+ release();await slow;
+ assert(statuses.at(-1)==='saved','Late read must not undo newer acknowledged write');
+ store.load=original;
+ sync.record(1,{answer:'C'});await sync.flush(1);
+ assert(store.rows[1].revision===3&&store.rows[1].state.answer==='C','Next save uses current revision');
+ sync.close();
+}
+test('testDelayedRead',testDelayedRead);
