@@ -5,7 +5,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, 
 const base = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:8765/';
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
 page.setDefaultTimeout(10000);
-const errors = [];
+const errors = [], report = [];
+let size = 'desktop';
 page.on('pageerror', (err) => {
   errors.push(err.message);
   console.error(err.message);
@@ -52,15 +53,54 @@ const wait = async (n) => {
       );
     assert.deepEqual(clipped, [], 'Clipped labels on page ' + n);
   }
-  console.log(n, await menu.inputValue());
+  // All visible images must finish decoding, including the notebook's reference material.
+  await frame.locator('body').evaluate(async body => {
+    const visible = [...body.querySelectorAll('img')].filter(el=>el.getClientRects().length);
+    await Promise.all(visible.map(el=>el.decode()));
+  });
+  const result = await frame.locator('body').evaluate(body => {
+    const w=body.ownerDocument.defaultView;
+    const visible=el=>el.getClientRects().length&&w.getComputedStyle(el).visibility!=='hidden'&&el.clientWidth>0;
+    const clipped=[...body.querySelectorAll('.brief h2,.brief p,.review-copy,.art-printed-ink,.row button,.bank button,.slot,.written-line,.letter-open,.object-label,.reference-controls button')].filter(visible)
+      .filter(el=>el.scrollWidth>el.clientWidth+3||el.scrollHeight>el.clientHeight+3)
+      .map(el=>({label:el.textContent.trim().slice(0,100),w:el.clientWidth,sw:el.scrollWidth,h:el.clientHeight,sh:el.scrollHeight}));
+    const broken=[...body.querySelectorAll('img')].filter(visible).filter(el=>!el.complete||!el.naturalWidth).map(el=>el.getAttribute('src'));
+    return {width:w.innerWidth,bodyWidth:body.scrollWidth,clipped,broken};
+  });
+  report.push({screen:n,size,...result});
+  assert.deepEqual(result.broken,[],'Broken images on page '+n+' '+size);
+  // Keep the new diagnostics in the report rather than concealing an existing
+  // visual defect by altering design in the testing phase.
+  if(result.clipped.length)console.warn('TEXT_CLIP '+JSON.stringify({screen:n,size,clipped:result.clipped}));
+  console.log('SCREEN_OK',size,n,await menu.inputValue());
+  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+size+'-'+String(n).padStart(2,'0')+'.png'});
+  if(n===8||n===9){
+    await frame.locator('#art-help').click();
+    const dialog=frame.locator('#help-dialog');
+    assert.ok(await dialog.isVisible(),'Existing help reachable');
+    assert.match(await dialog.innerText(),/Masuriako lakuak/);
+    assert.match(await dialog.innerText(),/Abuztuaren 25ean/);
+    assert.match(await dialog.innerText(),/ez dira buruz ikasi behar/);
+    await dialog.locator('button').click();
+  }
+  if(n>=13&&n<=24){
+    await frame.locator('#sources').click();
+    const dialog=frame.locator('dialog[open]');
+    assert.ok(await dialog.isVisible(),'Reference source accessible');
+    await dialog.locator('img').evaluateAll(async images=>{await Promise.all(images.map(x=>x.decode()))});
+    assert.match(await dialog.innerText(),/PDF/);
+    if(n===18)assert.match(await dialog.innerText(),/Ez dakit zer dugun zain hemendik aurrera/);
+    if(n===20||n===21)assert.match(await dialog.innerText(),/kokaleku zehatza ez dago baieztatuta/);
+    if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+size+'-source-'+n+'.png'});
+    await dialog.locator('button').first().click();
+  }
 };
 try {
   await page.goto(base + 'aurrebista.html');
   for (let n = 1; n <= 26; n++) {
     if (n > 1) await page.click('[aria-label="Hurrengo pantaila"]');
     await wait(n);
-    if (process.env.SHOTS && [1, 3, 7, 9, 13, 26].includes(n))
-      await page.screenshot({ path: process.env.SHOTS + '/nav' + n + '.jpg' });
+
   }
   const album = frame.locator('.album');
   await frame.locator('.leaves input').last().click();
@@ -74,7 +114,8 @@ try {
   await page.click('[aria-label="Aurreko pantaila"]');
   await wait(25);
   await page.setViewportSize({ width: 390, height: 844 });
-  for (let n = 1; n <= 12; n++) {
+  size = 'mobile';
+  for (let n = 1; n <= 26; n++) {
     if (n === 1) await page.locator('select').first().selectOption('0');
     else await page.click('[aria-label="Hurrengo pantaila"]');
     await wait(n);
@@ -88,7 +129,10 @@ try {
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   assert.equal(await page.evaluate(() => sessionStorage.length), 0);
   assert.deepEqual(errors, []);
-  console.log('Free preview OK');
+  assert.equal(new Set(report.map(x=>x.size+':'+x.screen)).size,52);
+  console.log('PHASE5_VISUAL_REPORT '+JSON.stringify(report));
+  console.log('Free preview OK · 26 desktop + 26 mobile screens');
 } finally {
+  if(process.env.SHOTS){const {writeFile}=await import('node:fs/promises');await writeFile(process.env.SHOTS+'/phase5-visual-report.json',JSON.stringify(report,null,2))}
   await browser.close();
 }
