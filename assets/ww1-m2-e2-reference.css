@@ -40,3 +40,12 @@
 .artwork-controls .art-original .art-stamp{left:6%;right:auto}
 .artwork-controls .art-good{box-shadow:inset 0 0 0 .25cqw #526d3e!important}
 .artwork-controls .art-bad{box-shadow:inset 0 0 0 .25cqw #a64b37!important}
+
+/* Single continuous illustrated route. On narrow devices the art is panned,
+   rather than shrunk to unreadable lettering or replaced by another exercise. */
+.artwork-viewport{width:100%;overflow:auto;overscroll-behavior-inline:contain;scrollbar-color:#ad8c5c #31261c}
+.artwork-viewport:focus-visible{outline:2px solid #e8ca85;outline-offset:-2px}
+.reference-view figure{min-width:800px}
+@media(min-width:800px){.reference-view figure{min-width:0}}
+.reference-view canvas{image-rendering:auto}
+#stage[hidden]{display:none!important}

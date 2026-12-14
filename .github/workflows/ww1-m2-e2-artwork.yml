@@ -1,0 +1,41 @@
+name: WW1 2.2 · Seis pantallas interactivas
+on:
+  pull_request:
+    paths:
+      - 'bi-fronte-gerra-bakarra.html'
+      - 'js/ww1-m2-e2*.mjs'
+      - 'assets/ww1-m2-e2*'
+      - 'tests/ww1-m2-e2*'
+      - '.github/workflows/ww1-m2-e2-artwork.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'bi-fronte-gerra-bakarra.html'
+      - 'js/ww1-m2-e2*.mjs'
+      - 'assets/ww1-m2-e2*'
+      - 'tests/ww1-m2-e2*'
+      - '.github/workflows/ww1-m2-e2-artwork.yml'
+  workflow_dispatch:
+jobs:
+  six-screens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ww1-m2-e2*.test.mjs
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - name: Ejecutar el recorrido ilustrado
+        env:
+          SMOKE_USE_CHROME: '1'
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ww1-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tests/ww1-m2-e2-artwork-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seis-pantallas-ww1-m2-e2
+          path: test-output/ww1-m2-e2-art-*.png

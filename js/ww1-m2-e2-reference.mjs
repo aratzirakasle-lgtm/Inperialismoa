@@ -6,7 +6,9 @@ const $=id=>document.getElementById(id);
 const view=$('reference-view'),stage=$('stage'),canvas=$('reference-canvas'),ctx=canvas.getContext('2d'),layer=$('artwork-controls');
 const W=1672,H=754,HH=Math.round(W*941/1672*.135);
 const titles=['Sarrera · Bi fronte, gerra bakarra','Bi fronteak kokatu','Gertaerak eta ondorioak','Jeanen partea','Ariketa osatuta!','Egunkaria (2.2)'];
-const heights=[284,284,272,272,291,291];
+const heights=[284,284,271,271,291,291];
+// 2x backing store keeps the painted header and composited art sharp on high-DPI screens.
+ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 const load=url=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url});
 const header=load('./assets/ww1-m2-e1-01.png');
 const bodies=titles.map((_,i)=>load('./assets/ww1-m2-e2-0'+(i+1)+'.png'));
@@ -114,24 +116,18 @@ function render(){
  if(focusId?.startsWith('art-'))($(focusId)||$('reference-next')).focus({preventScroll:true});
  Promise.all([header,bodies[idx]]).then(([head,body])=>{
   if(current!==revision||view.hidden)return;
-  ctx.drawImage(body,0,HH,W,H-HH);headerPaint(head);canvas.dataset.page=String(idx);
+  ctx.drawImage(body,0,HH,W,H-HH);headerPaint(head);canvas.dataset.page=String(idx);$('reference-next').disabled=false;
  }).catch(()=>{
   if(current!==revision)return;
-  setMode(false);$('status').textContent='Ezin izan da irudia kargatu. Testu modua erabil dezakezu.';
+  layer.replaceChildren();$('reference-status').textContent='Ezin izan da irudia kargatu. Kargatu berriro orria.';$('reference-next').disabled=true;
  });
 }
-function setMode(useArt){
- view.hidden=!useArt;stage.hidden=useArt;
- if(useArt){render();$('reference-next').focus({preventScroll:true})}
- else $('reference-open').focus({preventScroll:true});
-}
+function startArtwork(){view.hidden=false;stage.hidden=true;render()}
 layer.style.top=(HH/H*100)+'%';
 $('reference-next').addEventListener('click',()=>game.next());
 $('reference-back').addEventListener('click',()=>game.back());
 $('reference-exit').addEventListener('click',()=>game.exit());
 $('reference-reset').addEventListener('click',()=>{activeEvent=null;game.reset()});
 $('reference-help').addEventListener('click',()=>game.help());
-$('reference-play').addEventListener('click',()=>setMode(false));
-$('reference-open').addEventListener('click',()=>setMode(true));
 window.addEventListener('ww1-e2-state',render);
-setMode(true);
+startArtwork();

@@ -17,3 +17,11 @@ test('the six original illustrations are one interactive validated exercise',()=
  assert.match(html,/id="artwork-controls"/);
  assert.doesNotMatch(html,/reference-image-action/);
 });
+
+test('one student route, with a 2x canvas and no mode switch',()=>{
+ const html=read('bi-fronte-gerra-bakarra.html'),art=read('js/ww1-m2-e2-reference.mjs');
+ assert.match(html,/width="3344" height="1508"/);
+ assert.match(html,/id="stage" class="stage" hidden inert/);
+ assert.doesNotMatch(html,/id="reference-(play|open)"|Ariketa interaktiboa<\/button>/);
+ assert.doesNotMatch(art,/setMode\(/);
+});

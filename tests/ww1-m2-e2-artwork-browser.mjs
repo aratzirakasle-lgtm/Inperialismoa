@@ -28,8 +28,9 @@ try{
  await click('art-report-0');await click('reference-next');assert.match(await page.locator('#reference-status').textContent(),/Berrikusi/);
  await click('art-report-1');assert.match(await page.locator('#art-filled-letter').textContent(),/ofentsiba/);
  await click('reference-next');await shot(4);await click('art-continue');await shot(5);
- await click('reference-play');assert.equal(await page.locator('#scene-title').textContent(),'Egunkaria (2.2)');
- await click('reference-open');await expectPage(5);
+ assert.equal(await page.locator('#reference-play,#reference-open').count(),0);
+ assert.equal(await page.locator('#stage').isVisible(),false);
+ assert.equal(await page.locator('#reference-canvas').getAttribute('width'),'3344');
  await page.reload();await expectPage(5);
  assert.deepEqual(errors,[]);
  console.log('WW1 2.2: illustrated exercise, validation, shared state and reload OK');
