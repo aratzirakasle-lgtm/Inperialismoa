@@ -445,6 +445,7 @@ function draw() {
 }
 function show(j) {
   if (preview) parent.postMessage({ type: 'ww1-m2-position', page: j }, location.origin);
+  const changedPage = index !== j;
   index = j;
   token = zone = null;
   const end = j === pages.length,
@@ -477,7 +478,7 @@ function show(j) {
   }
   $('.m2-header-title strong').textContent = n + '. ' + name;
   $('.m2-header-title span').textContent = end ? '1917ko urtarrila' : (j % 3) + 1 + '. atala · ' + year;
-  $('#byline').textContent = 'Jean Moreau · ' + year;
+  $('#byline').textContent = 'Jean Moreau · ' + (end ? '1917ko urtarrila' : year);
   $('blockquote').textContent = '«' + (end ? line : p.voice) + '»';
   $('#date').textContent = end
     ? '1917 · Ireki gabeko gutuna'
@@ -499,15 +500,29 @@ function show(j) {
   $('#next').disabled = false;
   if (end) {
     photo($('#photo'), 'atlas', 'Jeanen atlasa');
-    add($('#answers'), 'p', line);
+    add($('figcaption'), 'b', 'Jeanen atlasa · 1916');
+    add($('figcaption'), 'span', 'Fikzio didaktikoa');
+    const archive = add($('#answers'), 'div', '');
+    archive.className = 'final-archive';
+    add(archive, 'span', '1917ko urtarrila').className = 'final-date';
+    add(archive, 'strong', '6/6 oroitzapen').className = 'final-count';
+    const reminiscence = add($('#answers'), 'p', line);
+    reminiscence.className = 'final-handwriting';
     const envelope = button('Reims · 1917', () => {
       const body = dialog('1917 · Ireki gabeko gutuna');
-      add(body, 'p', line);
-      photo(body, 'atlas', 'Jeanen atlasa');
+      const letter = add(body, 'div', '');
+      letter.className = 'final-letter';
+      add(letter, 'small', 'Fikzio didaktikoa · Jean Moreau');
+      add(letter, 'span', 'Reims · 1917ko urtarrila').className = 'final-letter-date';
+      add(letter, 'p', line).className = 'final-handwriting';
+      add(letter, 'span', 'Jean Moreau').className = 'final-signature';
+      photo(letter, 'atlas', 'Jeanen atlasa');
     });
     envelope.className = 'sealed-envelope';
-    $('#answers').prepend(envelope);
-    $('#answers').append(button('Irakurri egunkaria', diary));
+    archive.after(envelope);
+    const reopen = button('Irakurri egunkaria', diary);
+    reopen.className = 'final-diary-link';
+    $('#answers').append(reopen);
     $('#feedback').textContent = confirmed
       ? '2. zigilua baieztatuta'
       : preview
@@ -563,6 +578,11 @@ function show(j) {
   $('#book').textContent = 'Egunkaria · ' + (preview ? 6 : 2 + Math.floor(done / 3)) + '/6';
   save();
   window.scrollTo(0, 0);
+  if (changedPage && !preview && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const scene = $('#photo');
+    scene.getAnimations().forEach((a) => a.cancel());
+    scene.animate([{ opacity: .84 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+  }
 }
 $('#next').onclick = () => {
   if (index === pages.length) {

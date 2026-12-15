@@ -196,7 +196,12 @@ try {
     if (j % 3 === 2) console.log('2.' + (3 + Math.floor(j / 3)) + ' OK');
   }
   await shot('end');
+  assert.equal(await el('.final-count').textContent(), '6/6 oroitzapen');
+  assert.match(await el('#feedback').textContent(), /baieztatu gabe/);
   await el('.sealed-envelope').click();
+  assert.match(await el('.final-letter-date').textContent(), /1917ko urtarrila/);
+  assert.equal(await el('.final-signature').textContent(), 'Jean Moreau');
+  await shot('end-letter');
   await el('dialog button').click();
   await el('.desk-diary').click();
   await el('dialog button').click();
