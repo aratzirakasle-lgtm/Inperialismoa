@@ -151,4 +151,27 @@ with sync_playwright() as pw:
  check('Atala gaindituta.')
  click('next');layout();shot('phone')
  assert not errors,errors
+ # Navigate every teacher screen without answers or a network connection.
+ page.set_viewport_size(dict(width=1440,height=900))
+ page.goto(Path('test-output/ww1-m3/Moreau-Irakaslea.html').resolve().as_uri())
+ assert page.locator('#views option').count()==26
+ for screen in range(1,26):
+  page.click('#nextView')
+  assert page.locator('#views').input_value()==str(screen)
+  if screen in (1,5,9,13,17,21,25):continue
+  layout()
+  if screen==12:shot('teacherLetter')
+  click('study')
+  page.locator('dialog .detailPhoto').wait_for()
+  layout()
+  if screen==12:shot('teacherEvidence')
+  click('resume')
+ assert page.locator('.ending').count()==1
+ page.set_viewport_size(dict(width=390,height=844))
+ page.select_option('#views','12')
+ click('study');layout();shot('letterMobile')
+ click('resume')
+ page.click('#prevView')
+ assert page.locator('#views').input_value()=='11'
+ assert not errors,errors
  b.close()

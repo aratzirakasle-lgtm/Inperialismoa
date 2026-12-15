@@ -432,3 +432,78 @@ dialog h2,dialog h3{color:var(--red);margin:0 0 16px}dialog h3{font-size:26px;ma
  #desk .brief section .hand{padding-right:0}
  #desk .dispatch{padding:7px}
 }
+/* Each scene opens on the corresponding surface, with a second view for reading. */
+.workspace{background:linear-gradient(#190f09a6,#100906bd),var(--wood) center/cover fixed}
+#desk{background:#1b100b}
+#desk .table{
+ position:relative;isolation:isolate;
+ background:linear-gradient(90deg,#1208051c,#10070533 38%,#0d07052a 75%,#06060915),var(--wood) center/100% 100% no-repeat;
+ padding-inline:clamp(54px,8.5vw,160px);gap:3%;
+ box-shadow:inset 0 0 38px #0f0604b0
+}
+#desk .table:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 6% 14%,#ffb22944,transparent 36%);mix-blend-mode:screen;animation:lampLight 6s ease infinite alternate}
+#desk .wood1:before,#desk .wood5:before{background:linear-gradient(121deg,transparent 20%,#ffc26b2b 26%,transparent 34%,#ffdda02e 40%,transparent 45%);animation-duration:12s}
+@keyframes lampLight{0%,55%{opacity:.42}39%,80%{opacity:.83}100%{opacity:.6}}
+#desk .brief{align-self:center}
+#desk .brief section{transform:rotate(1.6deg);padding-block:21px 34px}
+#desk .brief section .hand{font-size:clamp(18px,1.52vw,22px)}
+#desk .activity{min-width:0}
+#desk .dispatch{gap:12px;padding:5px 12px 5px 6px;background:linear-gradient(95deg,#20120bf7,#2e180edb);box-shadow:0 3px 9px #0e0705a8}
+#desk .study{display:grid;place-items:center;min-width:68px;border:1px solid #d5ab6599;color:#ffdd9c;font:600 12px Georgia;padding:2px;gap:1px;background:#1a110b}
+#desk .study .obj{width:42px;height:34px;display:block;transition:transform .28s}
+#desk .study:is(:hover,:focus-visible) .obj{transform:rotate(4deg) scale(1.18)}
+#desk .tally{padding-left:12px}
+#desk:has([data-act=next]) .tally{border:3px double #f7c37a;border-radius:50%;padding:5px 10px;transform:rotate(-14deg);animation:stamp .6s both}
+#desk .dispatch .instruction{font-size:clamp(16px,1.18vw,20px)}
+#desk .cards .slip,#desk .tickets .slip,#desk .target,#desk .folder,#desk .letter,#desk .brief section,#desk .mapcase{filter:drop-shadow(3px 5px 4px #100604c2)}
+#desk .cards .slip.chosen{filter:drop-shadow(0 0 9px #ffae46)}
+#desk .tickets .slip:disabled{filter:sepia(.26) brightness(.77)}
+#desk .letter .line{font-size:clamp(19px,1.5vw,23px)}
+#desk details{background:#140d0bc7;padding:5px 10px}
+#desk .table .dropHere{filter:drop-shadow(0 0 9px #ffbb55)}
+#desk .filed{animation:placeNote .28s both}
+@keyframes placeNote{from{transform:translate(-12px,-3px) rotate(-2deg);opacity:.2}}
+dialog.reading{width:min(1150px,96vw);padding:18px 3% 22px;background:linear-gradient(#1b100952,#1b0c063d),var(--wood) center/100% 100%;border:4px double #cda06a;color:#ffefd6}
+.reading #modalTitle{color:#ffe8b6;text-align:center;text-shadow:1px 2px 6px #000;background:#211107d1;padding:8px;width:fit-content;margin:0 auto 15px}
+.reading .field{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:4%;padding:0 7%;color:#351f14}
+.field article,.field aside{filter:drop-shadow(4px 8px 8px #170804e6)}
+.field article{border-image:var(--leaf) 103 138 122 95 fill / 55px 69px 61px 48px;padding:55px 56px 66px 54px;transform:rotate(-1.6deg)}
+.field article h3{margin:8px 0 15px;border-bottom:3px double #743b23;padding-bottom:8px;font-size:clamp(21px,2vw,29px)}
+.field article p{line-height:1.51;font-size:clamp(18px,1.4vw,23px)}
+.field aside{border-image:var(--note) 65 78 54 84 fill / 28px 33px 23px 36px;padding:20px 40px 22px 43px;transform:rotate(2deg)}
+.field .detailPhoto{aspect-ratio:1.25;object-fit:cover;width:96%;margin:auto;border:6px solid #fff4d8;box-shadow:1px 3px 6px #38180780;transform:rotate(2deg)}
+.field .hand{color:#122c41;line-height:1.19}
+.reading .pager{justify-content:center}
+@media(min-width:941px){
+ #desk .table{grid-template-columns:minmax(210px,22.5%) minmax(0,1fr)}
+ #desk .taskhead{padding-block:6px}
+ #desk .brief .polaroid{width:91%;margin-left:4%}
+ #desk .brief section{margin-top:5px}
+ #desk .phase12 .archive{gap:9px}
+}
+@media(min-width:941px) and (max-width:1180px){
+ #desk .table{padding-inline:5%}
+ #desk .folder{overflow-wrap:anywhere}
+}
+@media(max-width:940px){
+ #desk .table{padding-inline:4%;background-size:cover;background-position:25% center}
+ #desk .brief section{transform:none}
+ .reading .field{padding-inline:0;gap:1%}
+ .field article{padding:42px 38px 55px}
+}
+@media(max-width:760px){
+ #desk .table{padding-inline:1.5%;background-size:auto 100%;background-position:14% center}
+ #desk .study{min-width:48px}
+ #desk .study .obj{width:36px;height:30px}
+ #desk .dispatch{gap:6px}
+ #desk .dispatch small{font-size:10px}
+ #desk .tally{padding-left:6px;font-size:13px}
+ #desk .brief section .hand{font-size:17px}
+ .reading .field{display:block}
+ .field article,.field aside{transform:none}
+ .field article{padding:33px 27px 48px;border-image-width:35px 48px 45px 33px}
+ .field .detailPhoto{float:left;width:39%;margin:4px 12px 8px 0}
+ .field aside{display:flow-root;margin-top:8px}
+ .field .hand{font-size:19px}
+ dialog.reading{background-size:cover}
+}

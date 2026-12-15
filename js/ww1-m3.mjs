@@ -170,16 +170,47 @@ function inspect(id,back=false){
  }
 }
 // The filing marks identify documents, never the order of the solution.
+// Objects on the illustrated tables lead to the relevant document, with a reading prompt.
+const evidence=[
+ [0,'Egunkaria','Zer gertatu zen ogi eske kalera atera zirenean?'],
+ [2,'Telegrafoa','Tsarrak agintea galdu ondoren, zer gertatu zen frontean?'],
+ [1,'Betaurrekoak','Nola azalduko zenioke Éliseri zergatik ageri diren bi data?'],
+ [3,'Itsas mapa','Zein hiri dago Atlantikoaren mendebaldean?'],
+ [2,'Kutxa','Zer erakusten du zama-zerrendak? Eta zer ez?'],
+ [1,'Katalejoa','Gerra deklaratu zuten egunean bertan iritsi al ziren soldadu guztiak?'],
+ [1,'Hari gorria','Nori zegokion legeak ezarritako gutxieneko ordainsaria?'],
+ [2,'Guraizeak','Zer lotura dago lantegiko lanaren eta kaleko protesten artean?'],
+ [0,'Gutun-azala','Zer kontatu dizu Élisek bere lanari buruz? Zein xehetasun aipatuko zenuke erantzunean?'],
+ [0,'Lakrezko zigilua','Nork sinatu zuen ituna? Bereizi sinatzaileak eta haien helburuak.'],
+ [1,'Iparrorratza','Zer aldatu da bi mapen artean? Begiratu hirien kokapenari eta aginteari.'],
+ [2,'Koadernoa','Zer aukera eman zion Alemaniari ekialdeko borrokak eteteak?'],
+ [1,'Mapa','Nork hartu zuen ekimena udaberrian? Eta udan?'],
+ [0,'Prismatikoak','Zer alde dago 1916ko frontearen eta 1918koaren artean?'],
+ [2,'Arkatza','Zer ondorio atera dezakezu Amiensko iruditik? Zer baieztatu behar duzu beste iturri batean?'],
+ [0,'Erlojua','Sinadura eta indarrean sartzea egun berean gertatu al ziren beti?'],
+ [1,'Telegrafoa','Zer agindu jaso zuten soldaduek?'],
+ [2,'Mitxoleta','Zer geratzen da erabakitzeko borrokak amaitutakoan?']
+]
+function study(){
+ const [j,item,question]=evidence[idx],n=chapter(),c=chapters[n]
+ const [title,body]=c.sources[j]
+ pop(item,'<div class="field"><article><small>'+c.date+' · Berreraikuntza didaktikoa</small><h3>'+title+'</h3><p>'+body+'</p></article><aside>'+img('d'+idx,prints[idx][1],'detailPhoto')+'<p class="hand">'+question+'</p></aside></div><div class="pager">'+btn('resume','Itzuli mahaira','primary')+'</div>','reading')
+ dialog.style.setProperty('--wood',texture('wood'+n))
+ dialog.style.setProperty('--leaf',texture(idx===8?'paper0':'paper2'))
+ dialog.style.setProperty('--note',texture('paper4'))
+ if([1,16].includes(idx))fx('telegram')
+}
 function dispatch(n,p){
  const kind=['Petrogrado','Atlantikoa','Reims','Brest-Litovsk','Amiens','Compiègne'][n]
  const prop=[4,3,2,6,6,5][n]
- return '<div class="dispatch">'+obj(prop)+'<div><small>'+kind+' &nbsp; ◆ &nbsp; '+chapters[n].date+'</small><p class="instruction">'+p[2]+'</p></div><div class="tally" aria-hidden="true"></div></div>'
+ return '<div class="dispatch">'+btn('study',obj(prop)+'<span>Aztertu</span>','study','aria-label="Aztertu: '+evidence[idx][1]+'"')+'<div><small>'+kind+' &nbsp; ◆ &nbsp; '+chapters[n].date+'</small><p class="instruction">'+p[2]+'</p></div><div class="tally" aria-hidden="true"></div></div>'
 }
 function work(){
  const n=chapter(),p=phases[idx]
  setMode('workspace',n+1)
+ main.style.setProperty('--wood',texture('wood'+n))
  main.innerHTML='<section id="desk" class="task phase'+idx+'"><div class="taskhead">'+btn('close','← Mahaira')+'<div><small>3.'+(n+1)+' · '+(idx%3+1)+'. atala</small><h2 tabindex="-1">'+p[0]+'</h2></div>'+btn('source0',obj(4)+' Agiriak','sources')+'</div>'+
- '<div class="table"><div class="brief">'+btn('doc',img('d'+idx,prints[idx][1])+'<span>'+prints[idx][0]+' ⤢</span>','polaroid')+
+ '<div class="table wood'+n+'"><div class="brief">'+btn('doc',img('d'+idx,prints[idx][1])+'<span>'+prints[idx][0]+' ⤢</span>','polaroid')+
  '<section><small>'+(idx===7?'Élise':'Jean Moreau')+'</small><p class="hand">'+prints[idx][2]+'</p>'+
  ([3,9].includes(idx)?btn('read0',obj(0)+' 1917ko telegrama','old'):'')+
  (idx===17?btn('read2',obj(2)+' Éliseren gutuna','old'):'')+'</section></div>'+
@@ -260,6 +291,7 @@ function board(focus){
 }
 function passed(){
  const c=chapters[chapter()]
+ $('.tally').textContent='✓'
  $('#feedback').textContent='Atala gaindituta.'
  $('.help').textContent=idx%3===2?c.close:''
  const check=$('[data-act=check]');check.dataset.act='next';check.textContent=idx%3===2?'Gorde egunkarian →':'Jarraitu →'
@@ -285,8 +317,8 @@ function check(){
   if(!teacher&&key&&embedded)send('attempt',{answers:state.a.slice(0,idx+1)})
   return
  }
- if(teacher&&idx>state.done){selected=null;passed();$('#board').inert=true;return}
- state.done=Math.max(state.done,idx+1);selected=null;save();board();passed();nav(Math.floor(idx/3));sync()
+ if(teacher&&idx>state.done){selected=null;fx('seal');passed();$('#board').inert=true;return}
+ state.done=Math.max(state.done,idx+1);selected=null;save();board();fx('seal');passed();nav(Math.floor(idx/3));sync()
 }
 function end(){
  setMode('final',7);nav()
@@ -347,6 +379,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.photo!==undefined)return inspect('p'+b.dataset.photo)
  const act=b.dataset.act;if(!act)return
  const k=Number(act.match(/\d+$/)?.[0]),a=state.a[idx]
+ if(act==='study')return study()
  if(act==='doc')return inspect('d'+idx)
  if(act.startsWith('source'))return sources(k)
  if(act.startsWith('leaf'))return diary(k)
