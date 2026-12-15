@@ -143,11 +143,64 @@ with sync_playwright() as pw:
  frame=enter()
  frame.locator('#status [data-act=retry]').wait_for()
  assert not frame.locator('.stamp').count()
- page.evaluate('window.offline=false')
+ # Saving or revisiting a task must not hide a failed server confirmation.
+ frame.locator('[data-act=go2]').click()
+ frame.locator('[data-act=phase8]').first.click()
+ frame.locator('summary').click()
+ frame.locator('textarea').fill('Gogoeta berria')
+ frame.locator('#status [data-act=retry]').wait_for()
+ page.evaluate('window.offline=false;window.rejectStamp=true')
  frame.locator('#status [data-act=retry]').click()
+ frame.locator('#status [data-act=retry]').wait_for()
+ assert not frame.locator('.stamp').count()
+ page.evaluate('window.rejectStamp=false')
+ frame.locator('#status [data-act=retry]').click()
+ frame.locator('[data-act=go5]').click()
+ frame.locator('[data-act=phase17]').first.click()
+ frame.locator('[data-act=next]').click()
  frame.locator('.stamp').wait_for()
  frame.locator('#leave').click()
  page.locator('.ww1-m3-frame').wait_for(state='detached')
+ assert not errors,errors
+ # Full student journey through the actual parent-frame bridge, not a seeded completed draft.
+ page.evaluate("start('student:full')")
+ frame=enter()
+ frame.locator('.wax').click()
+ frame.locator('[data-act=start]').click()
+ for i,correct in enumerate(keys):
+  frame.locator('[data-act=phase'+str(i)+']').first.click()
+  if i in (0,9,12,15):
+   for k in correct:frame.locator('[data-act=order'+str(k)+']').click()
+  else:
+   for j,k in enumerate(correct):
+    frame.locator('[data-act=pick'+str(j)+']').first.click()
+    frame.locator('[data-act=set'+str(k)+']').first.click()
+  frame.locator('[data-act=check]').click()
+  if i<17:
+   frame.locator('#status').get_by_text(str(i+1)+'/18 atal baieztatuta',exact=False).wait_for()
+  frame.locator('[data-act=next]').click()
+ frame.locator('.stamp').wait_for()
+ frame.locator('#leave').click()
+ page.locator('.ww1-m3-frame').wait_for(state='detached')
+ # Fallback to session storage when durable storage refuses writes.
+ page.add_init_script("""(() => {
+  const write=Storage.prototype.setItem
+  Storage.prototype.setItem=function(k,v){
+   if(this===localStorage&&k==='ww1:m3:v1:student:fallback')throw new Error('Storage unavailable')
+   return write.call(this,k,v)
+  }
+ })()""")
+ page.evaluate("start('student:fallback')")
+ frame=enter()
+ frame.locator('.wax').click()
+ frame.locator('[data-act=start]').click()
+ frame.locator('[data-act=phase0]').first.click()
+ frame.locator('[data-act=order1]').click()
+ assert 'Saio honetan gordeta' in frame.locator('#status').inner_text()
+ frame.locator('#leave').click()
+ page.locator('.ww1-m3-frame').wait_for(state='detached')
+ frame=enter()
+ frame.locator('.file button:enabled').wait_for()
  assert not errors,errors
  # The practice copy must run from disk with no network or server.
  page.context.set_offline(True)
