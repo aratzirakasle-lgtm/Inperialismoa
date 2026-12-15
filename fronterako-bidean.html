@@ -172,7 +172,8 @@ dialog::backdrop{background:#160f0cbb}dialog h2{margin-bottom:12px;color:#76251c
 </main>
 <footer class="bar"><button id="back">← Operazio gelara</button><p id="status" role="status" aria-live="polite"></p><button id="reset">↺ Berriro hasi</button><button id="exit">Operazio gelara</button><button id="next" class="next" hidden>Hurrengoa →</button></footer>
 <dialog id="doc" aria-labelledby="doc-title"><h2 id="doc-title"></h2><div id="doc-body"></div><button class="close" id="close-doc">Itxi</button></dialog>
-<script>
+<script type="module">
+import {readProgress,writeProgress} from "./js/ww1-m2-storage.mjs?v=1";
 "use strict";
 const W=1648,H=928,A=["./assets/ww1-m2-e1-01.png","./assets/ww1-m2-e1-02.png","./assets/ww1-m2-e1-03.png"];
 const $=id=>document.getElementById(id),layer=$("layer"),stage=$("stage"),art=$("art"),status=$("status"),next=$("next");
@@ -227,8 +228,8 @@ window.addEventListener("message",e=>{
 let st=blankState(),step=0,selected=null,feedback=null,loaded=false,key=null,version=0,initialized=false,modalTrigger=null;
 const byId=id=>sets[step].find(c=>c.id===id);
 const correct=(i,a)=>answers[i].every((v,j)=>a[j]===v);
-function restore(){try{const v=JSON.parse(sessionStorage.getItem(key));if(!v)return;const safe=blankState();for(let i=0;i<4;i++){const seen=new Set(),allowed=new Set(sets[i].map(c=>c.id));safe.a[i]=safe.a[i].map((_,j)=>{const x=v.a?.[i]?.[j];if(allowed.has(x)&&!seen.has(x)){seen.add(x);return x}return null});if(i===1){safe.causalPassed=Boolean(v.causalPassed&&safe.passed[0]&&correct(1,safe.a[1]));safe.review=REVIEW.map((q,j)=>{const a=v.review?.[j];return[Number.isInteger(a?.[0])&&a[0]>=0&&a[0]<q.options.length?a[0]:null,PROOFS.some(p=>p.id===a?.[1])?a[1]:null]})}safe.passed[i]=Boolean(v.passed?.[i]&&correct(i,safe.a[i])&&(i===0||safe.passed[i-1])&&(i!==1||safe.causalPassed&&reviewCorrect(safe.review)))}safe.step=Math.min(Math.max(0,Number.isInteger(v.step)?v.step:0),safe.passed.findIndex(x=>!x)<0?3:safe.passed.findIndex(x=>!x));st=safe}catch{}}
-function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify(st))}catch{}}
+function restore(){try{const v=JSON.parse(readProgress(key));if(!v)return;const safe=blankState();for(let i=0;i<4;i++){const seen=new Set(),allowed=new Set(sets[i].map(c=>c.id));safe.a[i]=safe.a[i].map((_,j)=>{const x=v.a?.[i]?.[j];if(allowed.has(x)&&!seen.has(x)){seen.add(x);return x}return null});if(i===1){safe.causalPassed=Boolean(v.causalPassed&&safe.passed[0]&&correct(1,safe.a[1]));safe.review=REVIEW.map((q,j)=>{const a=v.review?.[j];return[Number.isInteger(a?.[0])&&a[0]>=0&&a[0]<q.options.length?a[0]:null,PROOFS.some(p=>p.id===a?.[1])?a[1]:null]})}safe.passed[i]=Boolean(v.passed?.[i]&&correct(i,safe.a[i])&&(i===0||safe.passed[i-1])&&(i!==1||safe.causalPassed&&reviewCorrect(safe.review)))}safe.step=Math.min(Math.max(0,Number.isInteger(v.step)?v.step:0),safe.passed.findIndex(x=>!x)<0?3:safe.passed.findIndex(x=>!x));st=safe}catch{}}
+function save(){try{if(key)writeProgress(key,JSON.stringify(st))}catch{}}
 function send(action){if(parent!==window)parent.postMessage({type:"ww1-m2-e1",action,answers:{a:st.a,review:st.review}},location.origin);else if(action==="next")location.assign("./bi-fronte-gerra-bakarra.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds")}
 function pos(n,[x,y,w,h]){Object.assign(n.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%"});return n}
 function el(tag,cls,txt){const n=document.createElement(tag);n.className=cls||"";if(txt!==undefined)n.textContent=txt;return n}
