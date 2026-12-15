@@ -51,6 +51,15 @@ with sync_playwright() as pw:
   assert page.locator('.brief section').evaluate('el => getComputedStyle(el).borderImageSource !== "none"')
   for item in page.locator('.letter,.folder,.target,.slip,.mapcase,.fragments').all():
    assert item.evaluate('el => getComputedStyle(el).borderImageSource !== "none"')
+  if i in (3,10,12):
+   click('unroll')
+   page.locator('#mapZoom').press('End')
+   assert page.locator('#spread .mapWindow').evaluate('el=>el.scrollWidth>el.clientWidth')
+   page.locator('#mapZoom').press('Home')
+   if i==10:page.locator('#bigCompare').press('End')
+   if i==12:click('folioLayer2')
+   shot('atlas'+str(i))
+   click('resume')
   click('doc')
   page.locator('#magnify').press('ArrowRight')
   click('flip')
@@ -77,6 +86,8 @@ with sync_playwright() as pw:
    assign(0,key[0])
   if i in (8,17):page.click("summary");page.fill('textarea','Nire gogoeta <b>…</b>')
   page.evaluate("window.scrollTo(0,0)")
+  if i in (8,17):
+   assert page.locator('textarea').evaluate('el=>el.getBoundingClientRect().bottom<=document.querySelector(".bar").getBoundingClientRect().top')
   shot('desk'+str(i))
   check('Atala gaindituta.')
   if i==4:
@@ -175,6 +186,12 @@ with sync_playwright() as pw:
   else:click('resume')
  assert page.locator('.ending').count()==1
  page.set_viewport_size(dict(width=390,height=844))
+ for k in ['6','15','18']:
+  page.select_option('#views',k)
+  click('unroll')
+  page.locator('#mapZoom').press('End')
+  layout()
+  click('resume')
  page.select_option('#views','12')
  click('study');layout();shot('letterMobile')
  page.click('#dismiss')
