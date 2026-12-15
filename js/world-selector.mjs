@@ -168,6 +168,35 @@ function openMission3(){
  async function receive(e){
   if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=="ww1-m3")return;
   const {action,id,answers}=e.data;
+  if(action==="exit"||action==="fourth"){
+   cleanup();frame.remove();
+   previous.forEach(({node,inert})=>node.inert=inert);
+   trigger?.focus({preventScroll:true});if(action==="fourth")openMission4();return;
+  }
+  if(preview||!scope||scope!==handlers.warDraftScope||!["sync","attempt"].includes(action))return;
+  let result;
+  try{result=await handlers.validateWarMission3?.(scope,answers)}catch{}
+  if(action==="sync"&&scope===handlers.warDraftScope)
+   post({type:"ww1-m3-result",id,ok:result?.ok===true,count:answers.length,stamp:result?.stamp});
+ }
+ window.addEventListener("message",receive);host.append(frame);observer.observe(host,{childList:true});frame.focus();
+}
+function openMission4(){
+ if(host.querySelector(".ww1-m4-frame"))return;
+ const trigger=document.activeElement,scope=handlers.warDraftScope,preview=handlers.warPreview===true;
+ const previous=Array.from(host.children,node=>({node,inert:node.inert}));
+ previous.forEach(({node})=>node.inert=true);
+ const frame=document.createElement("iframe");
+ frame.src=new URL("../bakearen-antolaketa.html?v=2",import.meta.url).href;
+ frame.title="4. misioa · Bakearen antolaketa";frame.className="ww1-m4-frame";
+ frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10020;background:#211913";
+ const post=data=>frame.contentWindow?.postMessage(data,location.origin);
+ frame.onload=()=>post({type:"ww1-m4-init",scope,preview});
+ const observer=new MutationObserver(()=>{if(!frame.isConnected)cleanup()});
+ function cleanup(){observer.disconnect();window.removeEventListener("message",receive)}
+ async function receive(e){
+  if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=="ww1-m4")return;
+  const {action,id,answers}=e.data;
   if(action==="exit"){
    cleanup();frame.remove();
    previous.forEach(({node,inert})=>node.inert=inert);
@@ -175,9 +204,9 @@ function openMission3(){
   }
   if(preview||!scope||scope!==handlers.warDraftScope||!["sync","attempt"].includes(action))return;
   let result;
-  try{result=await handlers.validateWarMission3?.(scope,answers)}catch{}
+  try{result=await handlers.validateWarMission4?.(scope,answers)}catch{}
   if(action==="sync"&&scope===handlers.warDraftScope)
-   post({type:"ww1-m3-result",id,ok:result?.ok===true,count:answers.length,stamp:result?.stamp});
+   post({type:"ww1-m4-result",id,ok:result?.ok===true,count:answers.length,stamp:result?.stamp});
  }
  window.addEventListener("message",receive);host.append(frame);observer.observe(host,{childList:true});frame.focus();
 }
@@ -241,6 +270,7 @@ function showInfo(action){
  if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview,onComplete:handlers.completeWarMission1});return;}
  if(action==="mission2"){openMission2();return;}
  if(action==="mission3"){openMission3();return;}
+ if(action==="mission4"){openMission4();return;}
  const dialog=host.querySelector("dialog");
  const title=dialog.querySelector("h2"),body=dialog.querySelector(".world-dialog-body");
  dialog.classList.toggle("soldier-dialog",action==="helmet"||action==="honors");
@@ -271,7 +301,7 @@ export function showWorldScreen(mode,callbacks={}){
  const war=mode==="war",name=war?"lehen-mundu-gerra":"selector-mundos";
  const title=war?"Lehen Mundu Gerra · Operazio gela":"Aukeratu zure mundua";
  const targets=war?[
-  ...[1,2,3,4].map(n=>hit("world-m"+n,n===1?"1. misioa · Gerraren atarian":n===2?"2. misioa · Lubakien infernua":n===3?"3. misioa · Urte erabakigarria":n+". misioa · Bakearen antolaketa · Prestatzen","mission"+n)),
+  ...[1,2,3,4].map(n=>hit("world-m"+n,n===1?"1. misioa · Gerraren atarian":n===2?"2. misioa · Lubakien infernua":n===3?"3. misioa · Urte erabakigarria":n+". misioa · Bakearen antolaketa","mission"+n)),
   hit("world-war-fallback","Ohoreak · Ikusi lortutakoak","honors"),hit("world-war-fallback","Kaskoa","helmet"),hit("world-return","Aukeratu beste mundu bat","back")
  ].join(""):entryHit("world-museum","Inperialismoaren garaia · Museo digitala · Sartu","museum")+entryHit("world-war","Lehen Mundu Gerra · Operazio gela · Sartu","war");
  host.innerHTML='<main class="world-stage" style="--ratio:'+(war?"1.333333":"1.7768331562167907")+'"><h1 class="world-screen-title" tabindex="-1">'+title+'</h1>'+artwork(name)+'<div class="world-fallback"><h1>'+title+'</h1><p>Irudiak ezin izan dira kargatu.</p></div><div class="world-targets">'+targets+'</div></main><div class="world-controls"><button type="button" class="world-small" data-world-action="pause" aria-pressed="false" aria-label="Animazioa gelditu">Ⅱ</button><button type="button" class="world-small" data-world-action="logout">'+(callbacks.logoutLabel==="← Irakaslearen panelera"?"← Irakaslearen panelera":"Irten ↗")+'</button></div><dialog class="world-dialog" aria-labelledby="world-dialog-title"><h2 id="world-dialog-title"></h2><div class="world-dialog-body"></div><form method="dialog"><button type="submit">Itxi</button></form></dialog>';

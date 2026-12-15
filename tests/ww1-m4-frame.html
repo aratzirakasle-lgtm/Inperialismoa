@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Probak</title>
+<body><script type="module">
+import {showWorldScreen,hideWorldScreen} from '../js/world-selector.mjs'
+import {keys} from '../js/ww1-m4-data.mjs'
+window.calls=0
+window.start=(scope,warPreview=false)=>{
+ hideWorldScreen()
+ showWorldScreen('war',{warPreview,warDraftScope:scope,validateWarMission4:async (scope,a)=>{
+  window.calls++
+  if(window.offline)throw Error()
+  return {ok:a.every((x,i)=>JSON.stringify(x)===JSON.stringify(keys[i])),stamp:a.length===18?'test':null}
+ }})
+}
+start('a:b')
+</script>
