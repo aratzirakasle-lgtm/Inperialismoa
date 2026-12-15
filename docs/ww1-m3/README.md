@@ -4,6 +4,12 @@
 
 La sala de operaciones abre el diario en un marco del mismo origen. La misión 2 conserva la vuelta a la sala y añade el enlace tras la confirmación. La página directa sirve para practicar sin escribir en Supabase. La misión 4 queda anunciada, sin desarrollar.
 
+## Papelería de los seis episodios
+
+Las láminas stock0.webp a stock5.webp representan prensa, etiquetas de transporte, correspondencia, documentos diplomáticos, notas de campaña y telegramas. Se combinan con los seis materiales anteriores. Los 18 diseños comparten cabecera y conservan la validación del ejercicio.
+
+Las manos ilustradas hand0.webp y hand1.webp aparecen en primer plano según el espacio disponible. Se ocultan hasta 1180 píxeles de ancho y no capturan eventos. El monograma de lacre en el botón de comprobación es decorativo. El sello de la misión sigue dependiendo de la confirmación del servidor. Se respeta la preferencia de movimiento reducido.
+
 ## Mesas ilustradas y lectura de documentos
 
 En cada fase, «Aztertu» abre una fuente junto a la ilustración y una pregunta de observación. «Itzuli mahaira» devuelve a la tarea con las respuestas intactas. Las preguntas de lectura son opcionales. La cabecera, los criterios de validación y el seguimiento por equipo se mantienen.
@@ -108,7 +114,7 @@ Los SVG ocean, east y west son proyecciones lineales de costas de [Natural Earth
 - Prueba SQL en PostgreSQL desechable con 30 equipos secuenciales. Comprueba respuestas incompletas e incorrectas, sello repetido, aislamiento y denegación con la clase cerrada. No mide carga simultánea. No se han probado dispositivos físicos, lector de pantalla, pérdida de red durante la descarga inicial ni políticas del proyecto de producción.
 - Se corrigió una regresión al terminar la segunda misión. Se conserva el botón de vuelta anterior y se ofrece el salto a la tercera por separado. [Auditoría de la segunda misión](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49550319209). Los trabajos generales cinema-visual y browser-smoke también fallaban en la [base de la rama](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49527859056). No se modificaron sus aserciones.
 
-[Auditoría superada de la misión 3 y capturas adicionales](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49611816498). Las capturas son de Chrome con movimiento reducido y datos ficticios. El final de práctica no concede el sello.
+[Auditoría superada de la misión 3 y capturas adicionales](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49616422020). Las capturas son de Chrome con movimiento reducido y datos ficticios. El final de práctica no concede el sello.
 
 | [Apertura](start.jpg) | [Cierre](end.jpg) |
 |---|---|
