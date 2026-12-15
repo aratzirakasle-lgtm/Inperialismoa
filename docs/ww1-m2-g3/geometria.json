@@ -1,0 +1,33 @@
+{
+  "frantzia": [
+    {
+      "label": "Sommeko gudua",
+      "lon": 2.75,
+      "lat": 50.04,
+      "pin_percent": [
+        45.07,
+        47.38
+      ]
+    },
+    {
+      "label": "Verdungo gudua",
+      "lon": 5.42,
+      "lat": 49.21,
+      "pin_percent": [
+        80.19,
+        70.12
+      ]
+    }
+  ],
+  "itsasoa": [
+    {
+      "label": "Jutlandiako gudua",
+      "lon": 5.9,
+      "lat": 56.7,
+      "pin_percent": [
+        57.0,
+        42.57
+      ]
+    }
+  ]
+}
