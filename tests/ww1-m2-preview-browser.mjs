@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, args: ['--no-sandbox'] });
 const base = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:8765/';
-const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+const auditSize = process.env.WW1_AUDIT_SIZE?.split('x').map(Number);
+const page = await browser.newPage({ viewport: auditSize ? { width: auditSize[0], height: auditSize[1] } : { width: 1366, height: 768 } });
 page.setDefaultTimeout(10000);
 const errors = [];
 page.on('pageerror', (err) => {
@@ -59,8 +60,8 @@ try {
   for (let n = 1; n <= 26; n++) {
     if (n > 1) await page.click('[aria-label="Hurrengo pantaila"]');
     await wait(n);
-    if (process.env.SHOTS && [1, 3, 7, 9, 13, 26].includes(n))
-      await page.screenshot({ path: process.env.SHOTS + '/nav' + n + '.jpg' });
+    if (process.env.SHOTS && (auditSize || [1, 3, 7, 9, 13, 26].includes(n)))
+      await page.screenshot({ path: process.env.SHOTS + '/nav-' + String(n).padStart(2, '0') + '.jpg' });
   }
   const album = frame.locator('.album');
   await frame.locator('.leaves input').last().click();
