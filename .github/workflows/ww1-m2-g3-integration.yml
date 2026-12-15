@@ -1,0 +1,156 @@
+name: WW1 M2 · G3 · Integrar mapas con referencias originales
+on:
+  push:
+    branches: ['chat/ww1-mision2-mejoras']
+    paths: ['.github/workflows/ww1-m2-g3-integration.yml']
+permissions:
+  contents: read
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/chat/ww1-mision2-mejoras'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Conservar referencias y preparar SVG activos
+        run: |
+          set -euo pipefail
+          cp js/ww1-m2-pages.mjs /tmp/ww1-m2-before.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, shutil
+          from xml.etree import ElementTree as ET
+          root=Path('docs/ww1-m2-g3')
+          assets=Path('assets/ww1-m2')
+          maps=json.loads((root/'geometria.json').read_text())
+          assert [x['label'] for x in maps['frantzia']]==['Sommeko gudua','Verdungo gudua']
+          for name in ['frantzia','itsasoa']:
+              source=root/(name+'-g3.svg')
+              dest=assets/(name+'-g3.svg')
+              assert not dest.exists()
+              svg=ET.parse(source).getroot()
+              assert svg.attrib['viewBox']=='0 0 1100 820'
+              assert not any(e.tag.rsplit('}',1)[-1] in ['script','foreignObject','image'] for e in svg.iter())
+              shutil.copyfile(source,dest)
+          p=Path('js/ww1-m2-pages.mjs')
+          s=p.read_text()
+          pin=maps['frantzia']
+          old='      [31, 42],\n      [84, 81],'
+          new='      '+str(pin[0]['pin_percent'])+',\n      '+str(pin[1]['pin_percent'])+','
+          assert s.count(old)==1
+          s=s.replace(old,new)
+          for old,new in [
+              ("art: 'frantzia',", "art: 'frantzia-g3',"),
+              ("art: 'itsasoa',", "art: 'itsasoa-g3',"),
+              ('Somme ipar-mendebaldean eta Verdun hego-ekialdean, Reimsetik gertu','Somme Amiens inguruan eta Verdun Reimsetik ekialdera; kokapen-mapa didaktikoa'),
+              ('Jutlandiako guduaren mapa, Britainia Handiaren eta Danimarkaren artean','Ipar itsasoko kokapen-mapa didaktikoa; Jutlandiako gudua Danimarkaren mendebaldean')
+          ]:
+              assert s.count(old)==1,old
+              s=s.replace(old,new)
+          p.write_text(s)
+          p=Path('js/ww1-m2-book.mjs')
+          s=p.read_text()
+          old="const src = (id) => (id === 'atlas' ? 'assets/m2-e3-mapamundi-mudo-hd.webp' : 'assets/ww1-m2/' + id + '.jpg');"
+          new="const src = (id) => (id === 'atlas' ? 'assets/m2-e3-mapamundi-mudo-hd.webp' : 'assets/ww1-m2/' + id + (['frantzia-g3','itsasoa-g3'].includes(id) ? '.svg' : '.jpg'));"
+          assert s.count(old)==1
+          s=s.replace(old,new)
+          old="  photo(body, p.art, p.alt);\n  if (p.extra)"
+          new="""  photo(body, p.art, p.alt);
+          if (p.art === 'frantzia-g3' || p.art === 'itsasoa-g3') {
+            add(body, 'p', 'Kokapen-mapa didaktikoa · Natural Earth. Jatorrizko erreferentzia behean dago.');
+            add(body, 'h3', 'Aurreko mapa · Erreferentzia osagarria');
+            photo(body, p.art === 'frantzia-g3' ? 'frantzia' : 'itsasoa', p.art === 'frantzia-g3' ? 'Mendebaldeko frontearen aurreko mapa, gaztelaniaz' : 'Jutlandiako guduaren aurreko mapa, ingelesez');
+          }
+          if (p.extra)"""
+          assert s.count(old)==1
+          s=s.replace(old,new)
+          p.write_text(s)
+          PY
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {pages as before, chapters as oldChapters} from '/tmp/ww1-m2-before.mjs';
+          import {pages as after, chapters} from './js/ww1-m2-pages.mjs';
+          const stable=ps=>ps.map(({art,alt,pins,...other})=>other);
+          assert.deepEqual(stable(after),stable(before));
+          assert.deepEqual(chapters,oldChapters);
+          for(let i=0;i<before.length;i++) if(i!==6) assert.deepEqual(after[i].pins,before[i].pins);
+          assert.deepEqual(after[6].pins,[[45.07,47.38],[80.19,70.12]]);
+          console.log('G3_KEYS_AND_CONTENT_UNCHANGED');
+          JS
+          node --check js/ww1-m2-book.mjs
+          node --check js/ww1-m2-pages.mjs
+          node --test tests/ww1-m2-formative.test.mjs tests/ww1-m2-rubric.test.mjs tests/ww1-m2-contrast.test.mjs tests/resource-paths.test.mjs
+      - name: Probar las 26 pantallas en tres tamaños y selección táctil
+        env:
+          SMOKE_USE_CHROME: '1'
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          mkdir -p test-output
+          export SHOTS="$PWD/test-output"
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ww1-g3-server.log 2>&1 &
+          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:8765/ >/dev/null
+          node tests/ww1-m2-preview-browser.mjs
+          node tests/ww1-m2-touch-browser.mjs
+          node tests/ww1-m2-browser.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          const {chromium}=createRequire(process.cwd()+'/tests/ww1-m2-preview-browser.mjs')('playwright');
+          const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox']});
+          try {
+            for(const [w,h] of [[1366,768],[390,844],[683,384]]) {
+              const page=await browser.newPage({viewport:{width:w,height:h}});
+              await page.goto('http://127.0.0.1:8765/aurrebista.html');
+              const frame=page.frameLocator('iframe');
+              await page.locator('select').first().selectOption('4');
+              await frame.locator('body[data-page="6"] #photo img').waitFor();
+              const geometry=await frame.locator('#photo').evaluate(async el=>{
+                const img=el.querySelector('img');await img.decode();
+                return {src:img.getAttribute('src'),width:img.clientWidth,height:img.clientHeight,markers:[...el.querySelectorAll('.pin')].map(b=>[b.offsetLeft/el.clientWidth*100,b.offsetTop/el.clientHeight*100])};
+              });
+              assert.match(geometry.src,/frantzia-g3\.svg$/);
+              assert.equal(geometry.markers.length,2);
+              for(const [i,p] of [[45.07,47.38],[80.19,70.12]].entries()) for(let j=0;j<2;j++) assert.ok(Math.abs(geometry.markers[i][j]-p[j])<1.5,JSON.stringify(geometry));
+              await frame.locator('#sources').click();
+              await frame.locator('dialog[open] img[src$="frantzia.jpg"]').evaluate(img=>img.decode());
+              await frame.locator('dialog[open] button').first().click();
+              await page.locator('select').first().selectOption('5');
+              await frame.locator('body[data-page="9"] h1').waitFor();
+              await page.locator('[aria-label="Hurrengo pantaila"]').click();
+              await frame.locator('body[data-page="10"] #photo img[src$="itsasoa-g3.svg"]').evaluate(img=>img.decode());
+              await frame.locator('#sources').click();
+              await frame.locator('dialog[open] img[src$="itsasoa.jpg"]').evaluate(img=>img.decode());
+              console.log('G3_MAPS_AND_ORIGINAL_REFERENCES_OK',w,h,JSON.stringify(geometry));
+              await page.close();
+            }
+          }finally{await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g3-integracion-capturas
+          path: test-output/
+          if-no-files-found: ignore
+      - name: Guardar solo si todas las comprobaciones pasan
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'chat/ww1-mision2-mejoras'
+          cat >> docs/ww1-m2-g3/README.md <<'EOF'
+          
+          ## Integración de los dos mapas de localización
+          
+          Los dos SVG se incorporan a la rama de desarrollo. Los originales JPG quedan accesibles en el visor documental como referencias complementarias: no se pierde la línea de frente del mapa de Francia ni el mapa naval de detalle. Se prueban 26 pantallas en tres tamaños (78 vistas; el tamaño reducido es un proxy de zoom, no certificación del zoom real), navegación táctil, coordenadas y acceso a los originales. Las claves, preguntas y textos de respuesta permanecen iguales. Pendientes: revisión humana de capturas, atlas independiente, cartografía de 1914 de 2.2 y aprobación G7/G8.
+          EOF
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/ww1-m2/frantzia-g3.svg assets/ww1-m2/itsasoa-g3.svg js/ww1-m2-pages.mjs js/ww1-m2-book.mjs docs/ww1-m2-g3/README.md
+          git diff --cached --check
+          git commit -m 'feat(ww1-m2): integrate Basque vector location maps and retain source references'
+          git push origin HEAD:refs/heads/chat/ww1-mision2-mejoras
