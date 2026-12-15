@@ -1,21 +1,21 @@
 /* Each vignette is a transparent, inked plate. Decorative marks never supply an answer. */
 :root {
-  --map: url(ww1-m2-marks.svg#map);
-  --watch: url(ww1-m2-marks.svg#watch);
-  --compass: url(ww1-m2-marks.svg#compass);
-  --letter: url(ww1-m2-marks.svg#letter);
-  --book: url(ww1-m2-marks.svg#book);
-  --lens: url(ww1-m2-marks.svg#lens);
-  --flag: url(ww1-m2-marks.svg#flag);
-  --route: url(ww1-m2-marks.svg#route);
-  --anchor: url(ww1-m2-marks.svg#anchor);
-  --photo: url(ww1-m2-marks.svg#photo);
-  --lamp: url(ww1-m2-marks.svg#lamp);
-  --tent: url(ww1-m2-marks.svg#tent);
-  --weather: url(ww1-m2-marks.svg#weather);
-  --moon: url(ww1-m2-marks.svg#moon);
-  --pen: url(ww1-m2-marks.svg#pen);
-  --news: url(ww1-m2-marks.svg#news);
+  --map: url(ww1-m2-engravings.svg#map);
+  --watch: url(ww1-m2-engravings.svg#watch);
+  --compass: url(ww1-m2-engravings.svg#compass);
+  --letter: url(ww1-m2-engravings.svg#letter);
+  --book: url(ww1-m2-engravings.svg#book);
+  --lens: url(ww1-m2-engravings.svg#lens);
+  --flag: url(ww1-m2-engravings.svg#flag);
+  --route: url(ww1-m2-engravings.svg#route);
+  --anchor: url(ww1-m2-engravings.svg#anchor);
+  --photo: url(ww1-m2-engravings.svg#photo);
+  --lamp: url(ww1-m2-engravings.svg#lamp);
+  --tent: url(ww1-m2-engravings.svg#tent);
+  --weather: url(ww1-m2-engravings.svg#weather);
+  --moon: url(ww1-m2-engravings.svg#moon);
+  --pen: url(ww1-m2-engravings.svg#pen);
+  --news: url(ww1-m2-engravings.svg#news);
 }
 .station-chart,
 .pair-row {
@@ -1101,3 +1101,22 @@ body[data-page='10'] {
     min-height: 30px;
   }
 }
+
+/* Engraved vignettes are on the movable labels only, not the destination
+   markers: their content illustrates the printed word, never its solution. */
+:root {
+  --wire:url(ww1-m2-engravings.svg#wire);
+  --trench:url(ww1-m2-engravings.svg#trench);
+  --shelter:url(ww1-m2-engravings.svg#shelter);
+  --boots:url(ww1-m2-engravings.svg#boots);
+  --cold:url(ww1-m2-engravings.svg#cold);
+  --empty:url(ww1-m2-engravings.svg#empty);
+  --fear:url(ww1-m2-engravings.svg#fear);
+}
+[data-page='0'] #spread .bank button:nth-child(1) {--mark:var(--empty)}
+[data-page='0'] #spread .bank button:nth-child(2) {--mark:var(--trench)}
+[data-page='0'] #spread .bank button:nth-child(3) {--mark:var(--shelter)}
+[data-page='0'] #spread .bank button:nth-child(4) {--mark:var(--wire)}
+[data-page='3'] #spread .bank button:nth-child(1) {--mark:var(--fear)}
+[data-page='3'] #spread .bank button:nth-child(2) {--mark:var(--boots)}
+[data-page='3'] #spread .bank button:nth-child(4) {--mark:var(--cold)}

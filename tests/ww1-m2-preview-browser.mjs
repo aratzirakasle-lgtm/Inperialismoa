@@ -61,6 +61,16 @@ try {
     if (n > 1) await page.click('[aria-label="Hurrengo pantaila"]');
     try {
       await wait(n);
+      if ([1, 8, 13, 16].includes(n)) {
+        const rendered = await frame.locator('body').evaluate((body) => {
+          const doc = body.ownerDocument;
+          const target = doc.querySelector('.card .symbol, .art-token, #spread .bank button:not([data-assigned])');
+          if (!target) return null;
+          const style = target.matches('.symbol') ? getComputedStyle(target) : getComputedStyle(target, '::before');
+          return style.backgroundImage;
+        });
+        assert.match(rendered || '', /ww1-m2-engravings\\.svg#/, 'Engraving loaded on view ' + n);
+      }
     } catch (error) {
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/failed-' + String(n).padStart(2, '0') + '.jpg' });
       throw error;
