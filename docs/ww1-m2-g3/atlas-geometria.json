@@ -1,0 +1,29 @@
+[
+  {
+    "label": "Gallipoli",
+    "lon": 26.4,
+    "lat": 40.3,
+    "pin_percent": [
+      56.93,
+      35.72
+    ]
+  },
+  {
+    "label": "Afrika eta Asia (Afrikako erreferentzia)",
+    "lon": 19,
+    "lat": -5,
+    "pin_percent": [
+      54.98,
+      60.29
+    ]
+  },
+  {
+    "label": "Ekialde Hurbila",
+    "lon": 44,
+    "lat": 27,
+    "pin_percent": [
+      61.54,
+      42.93
+    ]
+  }
+]

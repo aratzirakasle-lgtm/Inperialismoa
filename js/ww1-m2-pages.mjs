@@ -201,11 +201,11 @@ export const pages = [
     title: 'Atlaseko albisteak',
     pdf: '72',
     art: 'atlas',
-    alt: 'Munduko atlasa. Mediterraneo ekialdea, Afrika eta Asia, eta Ekialde Hurbila.',
+    alt: 'Munduko mapa fisikoa, muga politikorik gabe. Mediterraneo ekialdea, Afrika eta Asia, eta Ekialde Hurbila.',
     pins: [
-      [60, 35],
-      [52, 58],
-      [67, 46],
+      [56.93, 35.72],
+      [54.98, 60.29],
+      [61.54, 42.93],
     ],
     voice:
       'Babeslekuko mahaian atlasa ireki dut. Gure lerroa ez da mugitu, baina gero eta urrunagotik datoz albisteak.',

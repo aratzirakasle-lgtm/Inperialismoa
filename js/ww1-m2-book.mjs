@@ -4,7 +4,7 @@ import { pages, chapters, valid } from './ww1-m2-pages.mjs';
 import { restoreBookDraft } from './ww1-m2-grade-store.mjs';
 const $ = (s) => document.querySelector(s);
 const embedded = parent !== window;
-const src = (id) => (id === 'atlas' ? 'assets/m2-e3-mapamundi-mudo-hd.webp' : 'assets/ww1-m2/' + id + (['frantzia-g3','itsasoa-g3'].includes(id) ? '.svg' : '.jpg'));
+const src = (id) => (id === 'atlas' ? 'assets/ww1-m2/atlas-g3.svg' : 'assets/ww1-m2/' + id + (['frantzia-g3','itsasoa-g3'].includes(id) ? '.svg' : '.jpg'));
 const fresh = () => pages.map((p) => p.rows.map(() => null));
 let key,
   preview = false,
