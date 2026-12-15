@@ -410,6 +410,7 @@ function check(){
 function end(){
  setMode('final',7);nav()
  main.innerHTML='<section class="cinema ending">'+img('s7',scenes[7],'backdrop')+'<article><small>1918ko azaroaren 11</small><h1>Isiltasuna</h1><p>Urte luzeak igaro dira. Gaur, azkenean, borrokak amaitu dira.</p><p>Ez dakit zer aurkituko dudan etxera itzultzean. Ez dakit nolakoa izango den bakea.</p><p>Gerra amaitu da. Orain, bakea eraiki behar dugu.</p><i>Jean Moreau</i>'+btn('read2',obj(2)+' Éliseren gutuna','keepsake')+'</article></section><div class="epilogue">'+(official?'<b class="stamp" aria-label="3. zigilua">III</b><h2>3. misioa gaindituta</h2>':'<h2>Egunkaria osatuta</h2>'+(embedded&&!teacher?btn('retry','Eskatu zerbitzariaren baieztapena'):'<p>Praktika · zigilu ofizialik gabe</p>'))+'<p>Hurrengo misioa: Bakearen antolaketa</p>'+btn('diary','Itzuli egunkarira','primary')+'</div>'
+ if(embedded&&(official||teacher))main.querySelector('.epilogue').insertAdjacentHTML('beforeend',btn('fourth','4. misioa →','primary'))
  if(official)fx('seal')
 }
 function put(j,k){
@@ -465,6 +466,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.photo!==undefined)return inspect('p'+b.dataset.photo)
  const act=b.dataset.act;if(!act)return
+ if(act==='fourth'&&embedded&&(official||teacher))return send('fourth')
  const k=Number(act.match(/\d+$/)?.[0]),a=state.a[idx]
  if(act==='study'||act==='inspectObject')return study()
  if(act==='unroll')return unfoldMap()
