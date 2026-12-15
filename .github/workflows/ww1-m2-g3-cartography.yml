@@ -1,0 +1,128 @@
+name: WW1 M2 · G3 · Propuestas cartográficas vectoriales
+on:
+  push:
+    branches: ['chat/ww1-mision2-mejoras']
+    paths: ['.github/workflows/ww1-m2-g3-cartography.yml']
+permissions:
+  contents: read
+jobs:
+  candidates:
+    if: github.ref == 'refs/heads/chat/ww1-mision2-mejoras'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Obtener base geográfica física de dominio público
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --max-time 90 https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip -o /tmp/ne-land.zip
+          sha256sum /tmp/ne-land.zip
+          mkdir -p /tmp/ne-land
+          unzip -q /tmp/ne-land.zip -d /tmp/ne-land
+          python3 -m pip install --disable-pip-version-check pyshp==2.3.1 shapely==2.1.1 CairoSVG==2.7.1
+      - name: Generar candidatos SVG, previsualizaciones y coordenadas
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import math, json, hashlib, html
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          import shapefile, cairosvg
+          from shapely.geometry import shape, box
+          from shapely.ops import unary_union
+          root=Path('docs/ww1-m2-g3')
+          root.mkdir(parents=True,exist_ok=True)
+          preview=Path('test-output')
+          preview.mkdir(exist_ok=True)
+          sf=shapefile.Reader('/tmp/ne-land/ne_10m_land.shp')
+          def polygons(g):
+              if g.geom_type=='Polygon':
+                  yield g
+              elif hasattr(g,'geoms'):
+                  for item in g.geoms:
+                      yield from polygons(item)
+          def generate(name,title,subtitle,bounds,cities,regions,water,footer):
+              W,H=1100,820
+              west,south,east,north=bounds
+              c=math.cos(math.radians((south+north)/2))
+              scale=min(1020/((east-west)*c),650/(north-south))
+              x0=(W-(east-west)*c*scale)/2
+              y0=95+(650-(north-south)*scale)/2
+              pw=(east-west)*c*scale
+              ph=(north-south)*scale
+              def xy(lon,lat):
+                  return x0+(lon-west)*c*scale,y0+(north-lat)*scale
+              def path(ring):
+                  return 'M'+' L'.join(f'{x:.2f} {y:.2f}' for x,y in (xy(*p[:2]) for p in ring.coords))+' Z'
+              clip=box(*bounds)
+              geoms=[shape(sh.__geo_interface__).intersection(clip) for sh in sf.iterShapes() if sh.bbox[0]<east and sh.bbox[2]>west and sh.bbox[1]<north and sh.bbox[3]>south]
+              land=unary_union(geoms).simplify(.004,preserve_topology=True)
+              paths=['<path d="'+path(p.exterior)+' '+' '.join(path(r) for r in p.interiors)+'"/>' for p in polygons(land) if p.area>.00001]
+              assert paths
+              def text(x,y,label,size=23,anchor='start',fill='#243944',weight='400'):
+                  return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}" fill="{fill}" font-weight="{weight}">{html.escape(label)}</text>'
+              def label(lon,lat,l,size=23,fill='#456678'):
+                  x,y=xy(lon,lat)
+                  return text(x,y,l,size,'middle',fill,'600')
+              svg=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img"><title>{html.escape(title)}</title><desc>{html.escape(subtitle)}. {html.escape(footer)}</desc><defs><clipPath id="frame"><rect x="{x0:.2f}" y="{y0:.2f}" width="{pw:.2f}" height="{ph:.2f}"/></clipPath></defs><rect width="1100" height="820" fill="#f3eddf"/><g font-family="DejaVu Sans, Arial, sans-serif">']
+              svg+=[text(40,49,title,35,weight='700'),text(42,78,subtitle,19,fill='#54636a'),f'<rect x="{x0:.2f}" y="{y0:.2f}" width="{pw:.2f}" height="{ph:.2f}" fill="#b9d1da"/>',f'<g clip-path="url(#frame)" fill="#e1dfc7" stroke="#718477" stroke-width="1.2" fill-rule="evenodd">',*paths,'</g>']
+              svg += [label(lon,lat,l,size) for lon,lat,l,size in water]
+              coords=[]
+              for lon,lat,l,dx,dy in cities:
+                  x,y=xy(lon,lat)
+                  assert x0<x<x0+pw and y0<y<y0+ph
+                  svg += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="#445864"/>',text(x+dx,y+dy,l,20,'end' if dx<0 else 'start')]
+              for lon,lat,l,dx,dy,rx,ry in regions:
+                  x,y=xy(lon,lat)
+                  assert x0<x<x0+pw and y0<y<y0+ph
+                  svg += [f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx}" ry="{ry}" fill="#a65c38" fill-opacity=".12" stroke="#9e472c" stroke-width="2.4" stroke-dasharray="7 5"/>',f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="#9e472c"/>',text(x+dx,y+dy,l,25,'end' if dx<0 else 'start','#833a27','700')]
+                  coords.append({'label':l,'lon':lon,'lat':lat,'pin_percent':[round(x/W*100,2),round(y/H*100,2)]})
+              svg += [f'<rect x="{x0:.2f}" y="{y0:.2f}" width="{pw:.2f}" height="{ph:.2f}" fill="none" stroke="#80918a" stroke-width="1.5"/>',text(40,778,footer,17,fill='#394e55'),text(40,802,'Oinarri geografikoa: Natural Earth · Mapa didaktikoa, ez garaiko dokumentua.',15,fill='#54636a'),'</g></svg>']
+              data=''.join(svg)
+              ET.fromstring(data)
+              (root/(name+'.svg')).write_text(data)
+              cairosvg.svg2png(bytestring=data.encode(),write_to=str(preview/(name+'.png')),output_width=1650,output_height=1230)
+              return coords
+          maps={}
+          maps['frantzia']=generate('frantzia-g3','Verdun eta Somme','Mendebaldeko frontea · 1916',(-.4,48.55,6.65,51.25),
+            [(1.86,50.95,'Calais',10,-12),(2.30,49.895,'Amiens',-10,23),(2.65,50.00,'Albert',-10,-22),(2.85,50.10,'Bapaume',15,-15),(4.03,49.26,'Reims',-10,22),(2.35,48.86,'Paris',10,-12),(5.38,49.16,'Verdun',10,25)],
+            [(2.75,50.04,'Sommeko gudua',30,42,38,27),(5.42,49.21,'Verdungo gudua',-34,-31,31,25)],
+            [(0.65,50.75,'Mantxako kanala',20)],'Guduen eremuak orientagarriak dira; ez dira fronte-lerroak edo 1916ko mugak.')
+          maps['itsasoa']=generate('itsasoa-g3','Ipar itsasoa','Jutlandiako guduaren kokapena · 1916',(-6.0,50.0,13.2,61.0),
+            [(-2.10,57.15,'Aberdeen',-10,23),(0.12,52.95,'Hull',-10,20),(8.44,53.55,'Wilhelmshaven',-12,25),(8.45,55.47,'Esbjerg',13,17)],
+            [(5.9,56.7,'Jutlandiako gudua',-36,-33,45,65)],
+            [(1.3,55.0,'IPAR ITSASOA',27),(-3.2,55.0,'Britainia Handia',20),(9.7,57.0,'Danimarka',20),(9.1,59.1,'Norvegia',20),(9.4,52.0,'Alemania',20)],'Guduaren kokapena orientagarria da; ez dira ontzien ibilbideak erakusten.')
+          (root/'geometria.json').write_text(json.dumps(maps,ensure_ascii=False,indent=2)+'\n')
+          sha=hashlib.sha256(Path('/tmp/ne-land.zip').read_bytes()).hexdigest()
+          (root/'README.md').write_text('''# WW1 M2 · G3 · Propuestas cartográficas (no activas)
+          
+          Base física Natural Earth 1:10m de dominio público. No se utilizan fronteras políticas actuales como si fueran las de 1916. El área de cada batalla se representa de forma orientativa, no como perímetro exacto. Los SVG incluyen textos en euskera y geometría reproducible; las coordenadas de los pines se calculan sobre el viewBox completo y no son aún cambios en las actividades.
+          
+          - [Francia: Verdun y Somme](frantzia-g3.svg). Referencias: [Library of Congress, teatro occidental](https://www.loc.gov/resource/gdcwdl.wdl_18970/), [Australian War Memorial, mapa de octubre de 1916](https://www.awm.gov.au/collection/LIB100001043). Falta cotejar la línea de frente histórica antes de sustituir frantzia.jpg; no inventarla.
+          - [Mar del Norte: Jutlandia](itsasoa-g3.svg). Referencias: [UK Parliament, Battle of Jutland](https://lordslibrary.parliament.uk/research-briefings/LIF-2016-0029/), [Library of Congress, mapa de 1916](https://www.loc.gov/item/2014592003/). No se reproducen maniobras navales. Revisar legibilidad y equivalencia con PDF p. 73.
+          - [Coordenadas propuestas](geometria.json). Orden Somme, Verdun, como las zonas actuales. Las claves, JS, mapas activos, atlas compartido y producción no cambian.
+          - Pendientes: atlas específico de misión (Africa y Asia no constituyen una única ubicación puntual), mapas de las planchas 2.2 con fronteras de 1914, cotejo de las 26 pantallas y validación de pines en tres tamaños.
+          - G2.4: las planchas/documentos de 2.1 siguen pendientes de inspección individual. Jutlandia.jpg es una pintura de procedencia no acreditada en la aplicación; no atribuir un autor por similitud ni sustituirla sin verificar fuente y licencia. No se cierra G2.4.
+          
+          Fuente física: https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/
+          
+          SHA-256 del ZIP utilizado: '''+sha+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g3-propuestas-cartograficas
+          path: |
+            test-output/
+            docs/ww1-m2-g3/
+      - name: Guardar solamente candidatos de documentación en la rama
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'chat/ww1-mision2-mejoras'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/ww1-m2-g3/
+          git diff --cached --check
+          git commit -m 'docs(ww1-m2): add draft vector geography maps for G3 visual review'
+          git push origin HEAD:refs/heads/chat/ww1-mision2-mejoras
