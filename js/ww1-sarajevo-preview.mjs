@@ -1,4 +1,4 @@
-import {openDocumentReader,documentGallery} from "./ww1-m1-reader.mjs?v=2";
+import {newspaperReader,documentGallery} from "./ww1-m1-reader.mjs?v=3";
 import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {W,H,QUESTIONS,empty,clean,ready,verify,choose} from "./ww1-sarajevo-logic.mjs?v=1";
@@ -103,11 +103,11 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   observer.observe(document.documentElement,{childList:true,subtree:true});
  }
  const next=button("wa-static-back wr-next","Telegramen kronologia",()=>openChronology());next.textContent="Telegramen kronologia →";next.hidden=true;
- const reader=button("wa-static-back","Albistea irakurri",()=>openDocumentReader(root,"Sarajevoko albistea · 1914",dialog=>{const p=el("p","",sr.textContent);dialog.append(p)}));reader.textContent="Albistea ＋";reader.dataset.m1Reader="";
+ const reader=button("wa-static-back","Albistea irakurri",()=>newspaperReader(root,art,{label:"Sarajevoko albistea",crop:[292,210,550,510]},W,H,sr.textContent));reader.textContent="Albistea ＋";reader.dataset.m1Reader="";
  // The two tabs sit on the document edges; the original artwork remains visible.
  const newsTab=box(button("sj-document-tab","Albistea handitu",()=>reader.click()),[690,220,133,30]);
  newsTab.textContent="Albistea ＋";newsTab.dataset.sjDocument="news";
- const wireTab=box(button("sj-document-tab","Telegrama handitu",()=>documentGallery(root,art,[{label:"Telegrama · Fikzio didaktikoa",crop:[399,729,477,191]}],W,H)),[683,895,136,28]);
+ const wireTab=box(button("sj-document-tab","Telegrama handitu",()=>documentGallery(root,art,[{label:"Telegrama · Fikzio didaktikoa",crop:[399,729,477,191]}],W,H,{title:"Sarajevoko telegrama",subtitle:"Telegrama · Fikzio didaktikoa"})),[683,895,136,28]);
  wireTab.textContent="Telegrama ＋";wireTab.dataset.sjDocument="wire";
  layer.append(newsTab,wireTab);
  bar.append(back,status,reader,reset,exit,next);

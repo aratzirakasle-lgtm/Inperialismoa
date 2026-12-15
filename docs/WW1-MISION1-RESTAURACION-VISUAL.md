@@ -14,3 +14,6 @@ Marcos de documentos y profundidad de huecos neutros en los ejercicios 1–3; ac
 Capa SVG reversible con máscaras registradas sobre madera, cuero y márgenes de los documentos. Sin filtros globales, sin reemplazar el arte. Se mantienen los controles y la cartografía. La capa es decorativa e ignora eventos de puntero. Pendiente de comprobación de las nuevas capturas en las cuatro resoluciones.
 
 Se descartó la primera máscara poligonal al detectar bordes artificiales en una previsualización. La versión definitiva utiliza exclusivamente elipses de gradiente radial que se desvanecen hasta transparencia, con luces localizadas sobre el mobiliario y sombras estrechas de contacto. No se aplica una capa global al papel ni a la cartografía.
+
+## Cuarta pasada: archivo documental
+Se retira la iluminación regional (efecto insuficiente). Tres visores de lectura rediseñados: archivo de investigación de Alemania, archivo diplomático con índice, navegación y ampliación, y prensa de Sarajevo a doble página con recorte original y transcripción. El telegrama se integra en el nuevo dossier. El arte base, la cabecera y Jean quedan sin cambios. No se modifican las respuestas. Las pruebas ejercitan índice, navegación y ampliación. El cambio principal aparece al abrir los documentos, no en la lámina inicial.

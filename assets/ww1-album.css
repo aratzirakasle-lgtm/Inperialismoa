@@ -1003,27 +1003,55 @@ body.ww1-m1-plate .source.event-source:not([data-used=true]) {
   box-shadow:inset 0 0 0 .09cqw #fff0cd99,0 .14cqw .25cqw #412a1955;
 }
 
-/* Regional lighting matte. The SVG clips only selected wood, leather and
-   document margins. It excludes the masthead, Jean, and the map surfaces.
-   Pointer-transparent; no change in dimensions, coordinates or grading. */
-.ww1-album > .wa-static-stage::after,body.ww1-m1-plate > .stage::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:var(--m1-light,none) center/100% 100% no-repeat;
-  z-index:0;
+
+/* Document inspection: a separate physical dossier, never a repaint of the
+   approved header, Jean, map or illustrated scene. */
+.ww1-album .wa-document-reader.wa-dossier {
+  width:min(1130px,96vw);max-height:92dvh;padding:clamp(12px,2vw,24px);
+  color:#efd9b7;background:linear-gradient(125deg,#5a3c2a,#30231b 68%);
+  border:3px double #b59766;border-radius:8px;
+  box-shadow:inset 0 0 0 5px #24170f,0 20px 70px #100a07bf;
 }
-.ww1-album > .wa-static-stage:has(.wa-research-overlay){--m1-light:url(ww1-m1-regional-light.svg#research)}
-.ww1-album > .wd-stage{--m1-light:url(ww1-m1-regional-light.svg#diplomacy)}
-.ww1-album > .wa-alliance-stage{--m1-light:url(ww1-m1-regional-light.svg#alliances)}
-.ww1-album > .wa-chronology-stage{--m1-light:url(ww1-m1-regional-light.svg#treaties)}
-.ww1-album > .wa-crisis-stage{--m1-light:url(ww1-m1-regional-light.svg#morocco)}
-.ww1-album > .wa-bosnia-stage{--m1-light:url(ww1-m1-regional-light.svg#bosnia)}
-.ww1-album > .wa-static-stage:has(.bk-overlay){--m1-light:url(ww1-m1-regional-light.svg#balkans)}
-.ww1-album > .wj-stage{--m1-light:url(ww1-m1-regional-light.svg#reflection)}
-.ww1-album > .sj-stage{--m1-light:url(ww1-m1-regional-light.svg#sarajevo)}
-body.ww1-m1-plate > .stage:has(.fields){--m1-light:url(ww1-m1-regional-light.svg#telegrams)}
-body.ww1-m1-plate > .stage:has(.layer){--m1-light:url(ww1-m1-regional-light.svg#mobilization)}
-/* In the painted-canvas views the matte is composited above the art, and
-   below the interaction layer. No answer or map receives a color filter. */
-.ww1-album > :is(.sj-stage,.wj-stage)::after{z-index:2}
-body.ww1-m1-plate > .stage::after{z-index:1}
-body.ww1-m1-plate > .stage > :is(.fields,.layer){z-index:2}
+.ww1-album .wa-dossier-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid #9c7d52}
+.ww1-album .wa-dossier-kicker {display:block;color:#d9bd8e;font:700 11px/1.5 Georgia,serif;letter-spacing:.12em}
+.ww1-album .wa-dossier .wa-dossier-title h2 {margin:4px 0 0;color:#ffebc5;font:700 clamp(22px,3vw,34px)/1.1 Georgia,serif}
+.ww1-album .wa-dossier .wa-reader-close {float:none;flex:none;color:#fce7c3;background:#492f22}
+.ww1-album .wa-dossier-layout {display:grid;grid-template-columns:minmax(170px,25%) minmax(0,1fr);gap:12px}
+.ww1-album .wa-dossier-index {display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 0}
+.ww1-album .wa-index-heading {font:700 12px/1.3 Georgia,serif;color:#d9bd8e;letter-spacing:.11em;padding:0 9px 6px}
+.ww1-album .wa-dossier-tab {display:flex;align-items:center;gap:10px;text-align:left;min-height:54px;padding:9px 12px;color:#ecd9b7;background:linear-gradient(110deg,#5f4631,#463024);border:1px solid #927549;border-radius:4px;font:700 14px/1.3 Georgia,serif;cursor:pointer;overflow-wrap:anywhere}
+.ww1-album .wa-dossier-tab[aria-pressed=true] {color:#35261a;background:linear-gradient(#f3e5c4,#d8bb88);box-shadow:inset 4px 0 #9c5935,0 3px 6px #180f0b66}
+.ww1-album .wa-tab-number {font:700 18px Georgia,serif;opacity:.8;flex:none}
+.ww1-album .wa-dossier-work {min-width:0;background:#c9ae80;padding:10px;border:1px solid #b59766;border-radius:4px;box-shadow:0 3px #98784c,0 6px #694a31,0 8px 12px #160e0a80}
+.ww1-album .wa-dossier-meta {display:flex;align-items:center;gap:12px;padding:6px 6px 10px;color:#523823;border-bottom:3px double #a88755}
+.ww1-album .wa-dossier-position {font:700 13px Georgia,serif;white-space:nowrap;letter-spacing:.05em}
+.ww1-album .wa-dossier-label {font:700 clamp(16px,2vw,22px)/1.25 Georgia,serif;overflow-wrap:anywhere}
+.ww1-album .wa-dossier-stack {overflow:auto;max-height:53dvh;background:radial-gradient(ellipse at 42% 28%,#e8d2a7,#b69a70);padding:12px}
+.ww1-album .wa-dossier .wa-dossier-sheet {box-sizing:border-box;position:relative;margin:0 auto;width:100%;max-width:760px;padding:clamp(10px,2vw,24px);background:#f8ecd0;border:1px solid #b89a6f;box-shadow:2px 4px 7px #53371d77, inset 0 0 14px #b58f4933}
+.ww1-album .wa-dossier-sheet[hidden]{display:none!important}
+.ww1-album .wa-dossier .wa-dossier-sheet canvas {display:block;width:100%;height:auto;max-height:39dvh;object-fit:contain}
+.ww1-album .wa-dossier-stack.wa-zoomed .wa-dossier-sheet {width:160%;max-width:none}
+.ww1-album .wa-dossier-stack.wa-zoomed .wa-dossier-sheet canvas {max-height:none}
+.ww1-album .wa-dossier .wa-dossier-sheet figcaption {color:#563e2b;font:700 16px/1.3 Georgia,serif;text-align:center;padding:12px 0 0}
+.ww1-album .wa-dossier-controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:10px 0 0}
+.ww1-album .wa-dossier-button {min-height:44px;background:linear-gradient(#67462f,#432d20);color:#fff1d2;border:1px solid #8e6e45;border-radius:3px;padding:8px 13px;font:700 14px Georgia,serif;cursor:pointer}
+.ww1-album .wa-dossier-button:disabled {opacity:.45;cursor:default}
+.ww1-album .wa-dossier .wa-dossier-note {margin:15px 0 0;color:#dfc8a4;font:13px/1.4 Georgia,serif;text-align:center}
+.ww1-album .wa-news-spread {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.ww1-album .wa-dossier .wa-news-spread .wa-dossier-sheet canvas {max-height:58dvh}
+.ww1-album .wa-news-text {min-width:0;background:linear-gradient(110deg,#fff1d4,#e7d2ab);color:#38261a;padding:clamp(16px,2.4vw,32px);border:1px solid #b49668;box-shadow:0 3px 6px #190e0a77}
+.ww1-album .wa-news-masthead {font:700 clamp(21px,3vw,34px)/1.05 Georgia,serif;text-align:center;border-bottom:3px double #8a6743;padding-bottom:10px}
+.ww1-album .wa-news-date {font:12px/1.4 Georgia,serif;text-align:center;padding:8px 0;border-bottom:1px solid #b18f61}
+.ww1-album .wa-news-text h3 {font:700 clamp(21px,3vw,30px)/1.1 Georgia,serif;color:#3a261c;margin:18px 0 12px}
+.ww1-album .wa-dossier .wa-news-text p {font:clamp(17px,2vw,21px)/1.55 Georgia,serif;color:#302217;margin:0}
+@media(max-width:720px){
+ .ww1-album .wa-dossier-layout,.ww1-album .wa-news-spread {grid-template-columns:1fr}
+ .ww1-album .wa-dossier-index {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0}
+ .ww1-album .wa-index-heading {grid-column:1/-1}
+ .ww1-album .wa-dossier-tab {min-height:44px;padding:7px;gap:6px;font-size:12px}
+ .ww1-album .wa-tab-number {font-size:14px}
+ .ww1-album .wa-dossier-stack {max-height:39dvh;padding:6px}
+ .ww1-album .wa-dossier .wa-dossier-sheet canvas {max-height:30dvh}
+ .ww1-album .wa-dossier .wa-news-spread .wa-dossier-sheet canvas {max-height:44dvh}
+ .ww1-album .wa-dossier-button {font-size:12px;padding:8px}
+}

@@ -1,7 +1,7 @@
-import {documentGallery} from "./ww1-m1-reader.mjs";
+import {documentGallery} from "./ww1-m1-reader.mjs?v=3";
 import {preloadNext,confirmReset,imageRetry,singleFlight} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft,collectMission1} from "./ww1-m1-storage.mjs?v=1";
-import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1visual1";
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1visual4";
 import {resumeCheckpoint,CHECKPOINTS} from "./ww1-m1-resume.mjs";
 import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-flow2";
 import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-flow2";
@@ -9,10 +9,10 @@ import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-flow2";
 import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-flow2";
 import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-flow2";
 import {showReflection} from "./ww1-reflection.mjs?v=m1-flow2";
-import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1visual3";
+import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1visual4";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
-const css=new URL("../assets/ww1-album.css?v=m1visual3",import.meta.url).href;
+const css=new URL("../assets/ww1-album.css?v=m1visual4",import.meta.url).href;
 const art=new URL("../assets/alemaniaren-gorakada.webp",import.meta.url).href;
 const keyPrefix="inperialismoa:ww1:research:v1:";
 const W=1648,H=928; // coordinates measured on the proportional 1648 × 928 reference
@@ -41,7 +41,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
  const reset=button("wa-static-back","Berriro hasi");reset.dataset.reset="";reset.textContent="↺ Berriro hasi";
  const status=document.createElement("p");status.className="wa-message wr-status";status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.textContent="Irudia kargatzen…";
  const next=button("wa-static-back wr-next","2. ariketa · Diplomaziaren artxiboa");next.textContent="2. ariketa →";next.dataset.nextExercise="2";next.hidden=true;
- const reader=button("wa-static-back","Agiriak handitu");reader.textContent="Agiriak ＋";reader.dataset.m1Reader="";reader.onclick=()=>documentGallery(root,image,DOCUMENTS,W,H);
+ const reader=button("wa-static-back","Agiriak handitu");reader.textContent="Agiriak ＋";reader.dataset.m1Reader="";reader.onclick=()=>documentGallery(root,image,DOCUMENTS,W,H,{title:"Alemaniaren gorakada · Ikerketa-agiriak"});
  bar.append(back,status,reader,reset,next);root.append(stage,bar);host.append(root);
  const scopeKey=!preview&&scope?keyPrefix+scope:null;
  let state=emptyResearch(),selected=null,dragged=null,passed=false,message="",loaded=false;

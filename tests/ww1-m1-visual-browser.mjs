@@ -47,8 +47,6 @@ try{
    assert.deepEqual(small,[],name+' touch targets');
   }
   await page.screenshot({path:shots+'/'+name+'.jpg'});
-  const matte=await page.locator(fn?'.ww1-album > .wa-static-stage':'body > .stage').evaluate(n=>getComputedStyle(n,'::after').backgroundImage);
-  assert.ok(matte.includes('ww1-m1-regional-light.svg#'),name+' regional light missing');
   if(name==='09-sarajevo'){
    await page.locator('[data-sj-document="wire"]').click();
    await page.locator('.wa-document-reader[open] canvas').waitFor();
@@ -64,6 +62,13 @@ try{
    await page.locator('[data-m1-reader]').click();
    await page.locator('.wa-document-reader[open]').waitFor();
    await page.screenshot({path:shots+'/'+name+'-reader.jpg'});
+   if(name==='01-research'||name==='02-diplomacy'){
+    const tabs=page.locator('.wa-dossier-tab');assert.ok(await tabs.count()>1);
+    await tabs.nth(1).click();assert.equal(await tabs.nth(1).getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.wa-dossier-sheet:visible').count(),1);
+    await page.locator('.wa-dossier-controls button').nth(1).click();assert.ok(await page.locator('.wa-dossier-stack.wa-zoomed').count());
+    await page.locator('.wa-dossier-controls button').nth(1).click();
+   }
    await page.keyboard.press('Escape');
    await page.locator('.wa-document-reader').waitFor({state:'detached'});
   }
