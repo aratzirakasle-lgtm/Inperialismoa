@@ -59,7 +59,12 @@ try {
   await page.goto(base + 'aurrebista.html');
   for (let n = 1; n <= 26; n++) {
     if (n > 1) await page.click('[aria-label="Hurrengo pantaila"]');
-    await wait(n);
+    try {
+      await wait(n);
+    } catch (error) {
+      if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/failed-' + String(n).padStart(2, '0') + '.jpg' });
+      throw error;
+    }
     if (process.env.SHOTS && (auditSize || [1, 3, 7, 9, 13, 26].includes(n)))
       await page.screenshot({ path: process.env.SHOTS + '/nav-' + String(n).padStart(2, '0') + '.jpg' });
   }

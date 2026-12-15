@@ -175,3 +175,19 @@ dialog:has(.album) {
     transition:none!important;animation:none!important;
   }
 }
+
+/* Panoramic audit: the two shallow map targets (Tannenberg and Masuriar
+   lakuak) have only 22/23 source pixels of height. Use a compact line box
+   for the empty marker, without altering the map or the hit area. */
+@media(min-width:901px) {
+  #reference-view .artwork-controls .art-place[data-empty="true"] {
+    font-size:1.55cqw;
+    line-height:1;
+    padding:0 .2cqw;
+  }
+  #reference-view .artwork-controls .art-place[data-empty="false"] {
+    line-height:1;
+    padding-block:0;
+    overflow-wrap:anywhere;
+  }
+}
