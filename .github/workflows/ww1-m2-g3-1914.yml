@@ -1,0 +1,137 @@
+name: WW1 M2 · G3 · Cartografía histórica de 1914
+on:
+  push:
+    branches: ['chat/ww1-mision2-mejoras']
+    paths: ['.github/workflows/ww1-m2-g3-1914.yml']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/chat/ww1-mision2-mejoras'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Obtener base histórica licenciada y verificar integridad
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --max-time 120 'https://zenodo.org/records/21341486/files/europe_1914_low_res.geojson?download=1' -o /tmp/europe1914.geojson
+          echo '7b560ae07390a4396b73bc7fca48a1b4  /tmp/europe1914.geojson' | md5sum -c -
+          python3 -m pip install --disable-pip-version-check shapely==2.1.1 CairoSVG==2.7.1 Pillow==11.3.0
+      - name: Generar candidato vectorial y geometría de cuatro objetivos
+        run: |
+          set -euo pipefail
+          mkdir -p docs/ww1-m2-g3 test-output
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, math, html, hashlib
+          from xml.etree import ElementTree as ET
+          from shapely.geometry import shape, box
+          from shapely import make_valid
+          import cairosvg
+          from PIL import Image,ImageOps,ImageDraw
+          root=Path('docs/ww1-m2-g3')
+          data=json.loads(Path('/tmp/europe1914.geojson').read_text())
+          assert data['type']=='FeatureCollection'
+          features=[]
+          for feature in data['features']:
+              if not feature.get('geometry'): continue
+              geom=shape(feature['geometry'])
+              if not geom.is_valid:geom=make_valid(geom)
+              features.append(geom)
+          assert len(features)>10
+          def polys(g):
+              if g.geom_type=='Polygon': yield g
+              elif hasattr(g,'geoms'):
+                  for c in g.geoms:yield from polys(c)
+          W,H=1600,1000
+          s=['<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Europa, 1914</title><desc>1914ko muga politikoen berreraikuntza. Ekialdeko Prusiaren xehetasuna. Fronte-eremuak orientagarriak dira, ez fronte-lerro zehatzak.</desc><rect width="1600" height="1000" fill="#efe4cc"/><g font-family="DejaVu Sans, Arial, sans-serif">']
+          def text(x,y,label,size=24,anchor='start',color='#283c44',weight='400'):
+              s.append(f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size}" text-anchor="{anchor}" fill="{color}" font-weight="{weight}">{html.escape(label)}</text>')
+          text(48,57,'Europa, 1914',43,weight='700')
+          text(50,91,'Bi fronte, gerra bakarra · Kokapen-mapa',24)
+          def panel(bounds,rect,name):
+              west,south,east,north=bounds
+              x,y,w,h=rect
+              c=math.cos(math.radians((north+south)/2))
+              k=min(w/((east-west)*c),h/(north-south))
+              pw,ph=(east-west)*c*k,(north-south)*k
+              x0,y0=x+(w-pw)/2,y+(h-ph)/2
+              def xy(lon,lat):return x0+(lon-west)*c*k,y0+(north-lat)*k
+              def ring(r):return 'M'+' L'.join(f'{a:.2f} {b:.2f}' for a,b in (xy(*p[:2]) for p in r.coords))+' Z'
+              s.append(f'<rect x="{x0:.2f}" y="{y0:.2f}" width="{pw:.2f}" height="{ph:.2f}" fill="#b9d1da"/>')
+              clip=box(*bounds)
+              count=0
+              for g in features:
+                  if not g.intersects(clip):continue
+                  for p in polys(g.intersection(clip).simplify(.015 if name=='Europe' else .004,preserve_topology=True)):
+                      if p.area<.00002:continue
+                      s.append('<path d="'+ring(p.exterior)+' '+' '.join(ring(r) for r in p.interiors)+'" fill="#e1dfc7" stroke="#7c7868" stroke-width="1.25" fill-rule="evenodd"/>')
+                      count+=1
+              assert count>2,name
+              s.append(f'<rect x="{x0:.2f}" y="{y0:.2f}" width="{pw:.2f}" height="{ph:.2f}" fill="none" stroke="#85765f" stroke-width="2"/>')
+              return xy
+          europe=panel((-12,40,36,61),(42,122,940,750),'Europe')
+          east=panel((17.5,52.4,24.5,55.8),(1012,240,548,530),'Prussia')
+          text(1024,176,'Ekialdeko Prusia',32,weight='700')
+          text(1024,211,'Xehetasuna · 1914',23)
+          for lon,lat,label in [(1.6,46.6,'Frantzia'),(10.3,51.2,'Alemaniar Inperioa'),(30.5,57.7,'Errusiar Inperioa'),(18,46.2,'Austria-Hungaria'),(-3,55,'Britainia Handia'),(12,43,'Italia')]:
+              x,y=europe(lon,lat);text(x,y,label,23,'middle')
+          for lon,lat,label,dx,dy in [(20.5,54.71,'Königsberg',4,-12),(18.65,54.35,'Danzig',-7,-14),(20.49,53.78,'Allenstein',-8,-18)]:
+              x,y=east(lon,lat);s.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="4" fill="#324650"/>');text(x+dx,y+dy,label,19,'end' if dx<0 else 'start')
+          # Neutral numbered anchors; no answer names appear in the visible SVG.
+          # The two fronts are region references, not reconstructed military lines.
+          targets=[
+              ('west',europe,3.8,49.7,'Frantzia eta Belgika inguruko fronte-eremua'),
+              ('east',europe,23.5,53.5,'Ekialdeko frontearen eremua, orientagarria'),
+              ('tannenberg',east,20.13605,53.49632,'Tannenberg/Stębark, erreferentzia geografikoa'),
+              ('masurian',east,21.65,53.93,'Masuriako lakuen eskualdea, orientagarria'),
+          ]
+          records=[]
+          for i,(id,projection,lon,lat,note) in enumerate(targets):
+              x,y=projection(lon,lat)
+              s.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="18" fill="#f8ead2" stroke="#9e683d" stroke-width="3"/>')
+              text(x,y+8,str(i+1),23,'middle','#473728','700')
+              records.append({'index':i,'id':id,'longitude':lon,'latitude':lat,'center':[round(x,2),round(y,2)],'percent':[round(x/W*100,3),round(y/H*100,3)],'note':note})
+          text(48,902,'Muga politikoak: 1914ko berreraikuntza. Zenbakiak kokapen orientagarriak dira; ez dira fronte-lerroak.',21)
+          text(48,940,'Jack Kavanagh, Map of Europe, c. 1914 · CC BY 4.0 · Egokitzapen kartografikoa.',19)
+          text(48,969,'doi:10.5281/zenodo.21341486 · Mapa didaktikoa, ez garaiko dokumentua.',17)
+          s.append('</g></svg>')
+          svg=''.join(s);ET.fromstring(svg)
+          (root/'europa-1914-g3.svg').write_text(svg)
+          (root/'europa-1914-geometria.json').write_text(json.dumps(records,ensure_ascii=False,indent=2)+'\n')
+          cairosvg.svg2png(bytestring=svg.encode(),write_to='test-output/europa-1914-g3.png')
+          # Contact sheet: actual current plates, no upscaling presented as native art.
+          sheet=Image.new('RGB',(1548,1110),'#e7d8bd');draw=ImageDraw.Draw(sheet)
+          inventory=[]
+          for i in range(1,7):
+              p=Path(f'assets/ww1-m2-e2-0{i}-hd.png')
+              with Image.open(p) as im:
+                  inventory.append({'plate':i,'file':str(p),'native':list(im.size),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()})
+                  im=ImageOps.contain(im.convert('RGB'),(750,335))
+                  x=12+((i-1)%2)*768;y=12+((i-1)//2)*366
+                  draw.text((x,y),f'2.2 / {i} | {inventory[-1]["native"][0]} x {inventory[-1]["native"][1]} px',fill='#33271a')
+                  sheet.paste(im,(x,y+21))
+          sheet.save('test-output/g4-planchas-originales.jpg',quality=92)
+          (root/'g4-inventario-planchas.json').write_text(json.dumps(inventory,indent=2)+'\n')
+          print('G3_HISTORICAL_CANDIDATE_OK',len(features),records)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: g3-1914-y-g4-inventario
+          path: |
+            test-output/
+            docs/ww1-m2-g3/europa-1914*
+            docs/ww1-m2-g3/g4-inventario-planchas.json
+      - name: Guardar exclusivamente propuestas no activas
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'chat/ww1-mision2-mejoras'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/ww1-m2-g3/europa-1914-g3.svg docs/ww1-m2-g3/europa-1914-geometria.json docs/ww1-m2-g3/g4-inventario-planchas.json
+          git diff --cached --check
+          git commit -m 'docs(ww1-m2): historical 1914 vector map candidate and native plate inventory'
+          git push origin HEAD:refs/heads/chat/ww1-mision2-mejoras
