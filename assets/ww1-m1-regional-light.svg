@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 565" preserveAspectRatio="none">
+<title>Gerraren atarian — argi leuna</title>
+<style>g.scene{display:none}g.scene:target{display:inline}</style>
+<defs>
+<radialGradient id="warm"><stop stop-color="#ffd18a" stop-opacity=".42"/><stop offset=".38" stop-color="#eeb16a" stop-opacity=".24"/><stop offset=".72" stop-color="#d89a50" stop-opacity=".08"/><stop offset="1" stop-color="#d89a50" stop-opacity="0"/></radialGradient>
+<radialGradient id="shade"><stop stop-color="#1b100d" stop-opacity=".55"/><stop offset=".4" stop-color="#211510" stop-opacity=".27"/><stop offset=".75" stop-color="#211510" stop-opacity=".07"/><stop offset="1" stop-color="#211510" stop-opacity="0"/></radialGradient>
+<radialGradient id="cool"><stop stop-color="#9abec3" stop-opacity=".26"/><stop offset=".45" stop-color="#4f7887" stop-opacity=".15"/><stop offset="1" stop-color="#4f7887" stop-opacity="0"/></radialGradient>
+</defs>
+<g class="scene" id="research"><ellipse cx="194" cy="340" rx="9" ry="175" fill="url(#shade)"/><ellipse cx="596" cy="552" rx="379" ry="12" fill="url(#shade)"/><ellipse cx="574" cy="546" rx="220" ry="17" fill="url(#warm)"/><ellipse cx="991" cy="351" rx="8" ry="180" fill="url(#shade)"/></g>
+<g class="scene" id="diplomacy"><ellipse cx="190" cy="236" rx="10" ry="106" fill="url(#shade)"/><ellipse cx="534" cy="237" rx="8" ry="105" fill="url(#shade)"/><ellipse cx="581" cy="338" rx="326" ry="5" fill="url(#shade)"/><ellipse cx="575" cy="556" rx="360" ry="9" fill="url(#shade)"/><ellipse cx="904" cy="349" rx="70" ry="16" fill="url(#warm)"/><ellipse cx="834" cy="548" rx="140" ry="17" fill="url(#warm)"/><ellipse cx="985" cy="465" rx="9" ry="60" fill="url(#shade)"/></g>
+<g class="scene" id="alliances"><ellipse cx="194" cy="335" rx="8" ry="167" fill="url(#shade)"/><ellipse cx="583" cy="551" rx="363" ry="12" fill="url(#shade)"/><ellipse cx="575" cy="550" rx="180" ry="13" fill="url(#warm)"/></g>
+<g class="scene" id="treaties"><ellipse cx="194" cy="330" rx="8" ry="162" fill="url(#shade)"/><ellipse cx="580" cy="552" rx="365" ry="12" fill="url(#shade)"/><ellipse cx="330" cy="551" rx="125" ry="13" fill="url(#warm)"/></g>
+<g class="scene" id="morocco"><ellipse cx="194" cy="328" rx="9" ry="155" fill="url(#shade)"/><ellipse cx="577" cy="543" rx="350" ry="18" fill="url(#warm)"/><ellipse cx="608" cy="562" rx="370" ry="9" fill="url(#shade)"/><ellipse cx="988" cy="341" rx="9" ry="170" fill="url(#shade)"/></g>
+<g class="scene" id="bosnia"><ellipse cx="194" cy="328" rx="9" ry="155" fill="url(#shade)"/><ellipse cx="574" cy="543" rx="340" ry="18" fill="url(#cool)"/><ellipse cx="608" cy="562" rx="370" ry="9" fill="url(#shade)"/><ellipse cx="988" cy="341" rx="9" ry="170" fill="url(#shade)"/></g>
+<g class="scene" id="balkans"><ellipse cx="31" cy="490" rx="30" ry="62" fill="url(#warm)"/><ellipse cx="584" cy="558" rx="366" ry="7" fill="url(#shade)"/></g>
+<g class="scene" id="reflection"><ellipse cx="581" cy="558" rx="365" ry="7" fill="url(#shade)"/><ellipse cx="615" cy="550" rx="220" ry="12" fill="url(#warm)"/></g>
+<g class="scene" id="sarajevo"><ellipse cx="194" cy="295" rx="9" ry="150" fill="url(#shade)"/><ellipse cx="524" cy="290" rx="8" ry="145" fill="url(#shade)"/><ellipse cx="26" cy="495" rx="25" ry="68" fill="url(#warm)"/><ellipse cx="157" cy="502" rx="90" ry="35" fill="url(#warm)"/><ellipse cx="166" cy="557" rx="103" ry="7" fill="url(#shade)"/><ellipse cx="717" cy="542" rx="108" ry="19" fill="url(#warm)"/><ellipse cx="762" cy="560" rx="216" ry="5" fill="url(#shade)"/><ellipse cx="991" cy="395" rx="7" ry="120" fill="url(#shade)"/></g>
+<g class="scene" id="telegrams"><ellipse cx="585" cy="560" rx="365" ry="5" fill="url(#shade)"/><ellipse cx="810" cy="548" rx="110" ry="15" fill="url(#warm)"/></g>
+<g class="scene" id="mobilization"><ellipse cx="584" cy="558" rx="365" ry="7" fill="url(#shade)"/><ellipse cx="574" cy="548" rx="180" ry="12" fill="url(#warm)"/></g>
+</svg>
