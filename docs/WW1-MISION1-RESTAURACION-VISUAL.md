@@ -6,3 +6,6 @@ Se conservan todos los archivos gráficos aprobados, cabeceras, retratos, bander
 - Lectura accesible de la noticia de Sarajevo a partir del texto existente.
 - Pruebas de apertura/cierre con teclado y anchura de la barra en móvil.
 Pendiente: comprobar capturas en las cuatro resoluciones y reordenar individualmente las láminas en móvil. No se sustituyen ilustraciones ni se simula una adaptación integral ya realizada.
+
+## Segunda pasada
+Marcos de documentos y profundidad de huecos neutros en los ejercicios 1–3; acabado de controles de recuerdos de 1906–1913; fichas y destinos de movilización. Sarajevo: nueva superficie de papel de los cuatro campos y pestañas de acceso al lector sobre la noticia y el telegrama. El visor del telegrama usa un recorte del arte existente. Sin reemplazar ninguna imagen, cabecera, retrato o mapa. La nueva auditoría captura los visores y comprueba su cierre.

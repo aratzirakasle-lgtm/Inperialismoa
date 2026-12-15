@@ -47,6 +47,17 @@ try{
    assert.deepEqual(small,[],name+' touch targets');
   }
   await page.screenshot({path:shots+'/'+name+'.jpg'});
+  if(name==='09-sarajevo'){
+   await page.locator('[data-sj-document="wire"]').click();
+   await page.locator('.wa-document-reader[open] canvas').waitFor();
+   await page.screenshot({path:shots+'/'+name+'-telegram.jpg'});
+   await page.keyboard.press('Escape');
+   await page.locator('.wa-document-reader').waitFor({state:'detached'});
+   await page.locator('[data-sj-document="news"]').click();
+   await page.locator('.wa-document-reader[open]').waitFor();
+   await page.keyboard.press('Escape');
+   await page.locator('.wa-document-reader').waitFor({state:'detached'});
+  }
   if(fn&&await page.locator('[data-m1-reader]').count()){
    await page.locator('[data-m1-reader]').click();
    await page.locator('.wa-document-reader[open]').waitFor();

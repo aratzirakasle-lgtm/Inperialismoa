@@ -1,4 +1,4 @@
-import {openDocumentReader} from "./ww1-m1-reader.mjs";
+import {openDocumentReader,documentGallery} from "./ww1-m1-reader.mjs?v=2";
 import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {W,H,QUESTIONS,empty,clean,ready,verify,choose} from "./ww1-sarajevo-logic.mjs?v=1";
@@ -65,7 +65,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   closeMenu(false);
   const frame=el("iframe","sj-chronology-frame");
   frame.title="5. ariketa · Sarajevoko telegrama · 2. atala";
-  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1visual1",import.meta.url).href;
+  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1visual2",import.meta.url).href;
   Object.assign(frame.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
   let mobilization=null;
   const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
@@ -73,7 +73,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
    if(mobilization)return;
    mobilization=el("iframe","sj-mobilization-frame");
    mobilization.title="6. ariketa · Mobilizazio-agindua";
-   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1visual1",import.meta.url).href;
+   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1visual2",import.meta.url).href;
    Object.assign(mobilization.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
    mobilization.addEventListener("load",()=>mobilization?.contentWindow?.postMessage({type:"ww1-mobilization-init",scope,preview},location.origin),{once:true});
    frame.hidden=true;frame.style.display="none";root.append(mobilization);
@@ -104,6 +104,12 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
  }
  const next=button("wa-static-back wr-next","Telegramen kronologia",()=>openChronology());next.textContent="Telegramen kronologia →";next.hidden=true;
  const reader=button("wa-static-back","Albistea irakurri",()=>openDocumentReader(root,"Sarajevoko albistea · 1914",dialog=>{const p=el("p","",sr.textContent);dialog.append(p)}));reader.textContent="Albistea ＋";reader.dataset.m1Reader="";
+ // The two tabs sit on the document edges; the original artwork remains visible.
+ const newsTab=box(button("sj-document-tab","Albistea handitu",()=>reader.click()),[690,220,133,30]);
+ newsTab.textContent="Albistea ＋";newsTab.dataset.sjDocument="news";
+ const wireTab=box(button("sj-document-tab","Telegrama handitu",()=>documentGallery(root,art,[{label:"Telegrama · Fikzio didaktikoa",crop:[399,729,477,191]}],W,H)),[683,895,136,28]);
+ wireTab.textContent="Telegrama ＋";wireTab.dataset.sjDocument="wire";
+ layer.append(newsTab,wireTab);
  bar.append(back,status,reader,reset,exit,next);
  let texture="",originals=new Map(),loading=false;
  function crop(src,dst){const sx=art.naturalWidth/W,sy=art.naturalHeight/H;ctx.drawImage(art,src[0]*sx,src[1]*sy,src[2]*sx,src[3]*sy,...dst)}
@@ -150,7 +156,8 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);
  function render(){
   const active=loaded&&!failed;
-  for(const q of QUESTIONS){const {b,content}=fields.get(q.id),o=q.options.find(o=>o.id===state[q.id]);b.disabled=!active||passed;b.setAttribute("aria-label",q.question+" · "+(o?o.label:"Aukeratu erantzuna"));content.replaceChildren();if(o){content.append(el("span","sj-letter",letter(q,o)),iconset(o),el("span","sj-option-label",o.label))}else content.append(el("span","sj-placeholder","—"))}
+  newsTab.hidden=wireTab.hidden=!active;reader.disabled=!active;
+  for(const q of QUESTIONS){const {b,content}=fields.get(q.id),o=q.options.find(o=>o.id===state[q.id]);b.disabled=!active||passed;b.setAttribute("aria-label",q.question+" · "+(o?o.label:"Aukeratu erantzuna"));content.replaceChildren();if(o){content.append(el("span","sj-letter",letter(q,o)),iconset(o),el("span","sj-option-label",o.label))}else content.append(el("span","sj-placeholder","Hautatu"))}
   check.disabled=!active||!ready(state)||passed;reset.disabled=!active;next.hidden=!active||(!preview&&!passed);
   status.textContent=failed?"Irudia ezin izan da kargatu.":!loaded?"Irudia kargatzen…":message||(passed?"✓ Sarajevoko albistea gaindituta.":Object.values(state).filter(Boolean).length+"/4 galdera beteta");
   status.classList.toggle("success",passed);paint();

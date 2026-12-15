@@ -14,7 +14,7 @@ export function openDocumentReader(root,title,render){
 export function documentGallery(root,image,documents,W,H){
  if(!image.complete||!image.naturalWidth)return;
  openDocumentReader(root,"Agiriak · Handitu",dialog=>{
-  const grid=document.createElement("div");grid.className="wa-reader-grid";
+  const grid=document.createElement("div");grid.className="wa-reader-grid"+(documents.length===1?" wa-reader-single":"");
   for(const item of documents){
    const f=document.createElement("figure"),c=document.createElement("canvas"),cap=document.createElement("figcaption");
    const [x,y,w,h]=item.crop,sx=image.naturalWidth/W,sy=image.naturalHeight/H;
