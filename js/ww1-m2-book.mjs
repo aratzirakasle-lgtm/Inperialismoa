@@ -1,3 +1,4 @@
+import {readProgress,writeProgress} from "./ww1-m2-storage.mjs?v=1";
 import { DIARY } from './ww1-m2-e2-logic.mjs';
 import { pages, chapters, valid } from './ww1-m2-pages.mjs';
 const $ = (s) => document.querySelector(s);
@@ -5,6 +6,7 @@ const embedded = parent !== window;
 const src = (id) => (id === 'atlas' ? 'assets/m2-e3-mapamundi-mudo-hd.webp' : 'assets/ww1-m2/' + id + '.jpg');
 const fresh = () => pages.map((p) => p.rows.map(() => null));
 let key,
+  initialized = false,
   preview = false,
   answers = fresh(),
   done = 0,
@@ -19,19 +21,21 @@ const send = (action) => {
 function save() {
   if (!key) return;
   try {
-    sessionStorage.setItem(key, JSON.stringify({ answers, done }));
-    $('#storage').textContent = 'Saio honetan gordeta';
+    if (!writeProgress(key, JSON.stringify({ answers, done }))) throw Error('storage');
+    $('#storage').textContent = 'Erantzunak gordeta';
   } catch {
     $('#storage').textContent = 'Ezin izan da gailuan gorde';
   }
 }
 function init(scope, teacher) {
-  preview = teacher;
+  if (initialized) return;
+  initialized = true;
+  preview = teacher === true;
   key = !preview && scope ? 'inperialismoa:ww1:m2:book:v1:' + scope : null;
   $('#storage').textContent = preview ? 'Irakaslearen aurrebista' : 'Gorde gabe';
   if (key) {
     try {
-      const draft = JSON.parse(sessionStorage.getItem(key));
+      const draft = JSON.parse(readProgress(key));
       for (const [j, p] of pages.entries()) {
         answers[j] = p.rows.map((r, i) => {
           const v = draft?.answers?.[j]?.[i];
