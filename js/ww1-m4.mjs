@@ -109,8 +109,11 @@ function reader(page){
  $('#allpages').onchange=e=>reader(+e.target.value)
  $('#zoom').oninput=e=>$('.paperView img').style.width=e.target.value+'%'
 }
+function galleryView(){
+ return '<div class="exhibit">'+[1,2,0].map((n,k)=>'<article>'+photos[n]()+'<strong>'+stages[16][3][n][1].split('|')[answers[16][n]]+'</strong><p>'+stages[16][3][n][0]+'</p>'+stages[16][3][k+3][1].split('|')[answers[16][k+3]]+'</article>').join('')+'</div>'
+}
 function archive(){
- modal('Jeanen artxiboa',`<div class="collection">${episodes.map((e,k)=>button('relic:'+k,img('o'+k)+'<small>4.'+(k+1)+'</small>'+(teacher||done>=3*k+3?e[3]:'Itxita'),'paper',(!teacher&&done<3*k+3)?'disabled':'')).join('')}</div>${button('elise','Éliseren gutuna')}${teacher||done===18?button('go:27','Epilogoa →'):''}`)
+ modal('Jeanen artxiboa',`<div class="collection">${episodes.map((e,k)=>button('relic:'+k,img('o'+k)+'<small>4.'+(k+1)+'</small>'+(teacher||done>=3*k+3?e[3]:'Itxita'),'paper',(!teacher&&done<3*k+3)?'disabled':'')).join('')}</div>${button('elise','Éliseren gutuna')}${done>=17?button('museum','Bakearen museoa'):''}${teacher||done===18?button('go:27','Epilogoa →'):''}`)
 }
 
 const rows=()=>stages[i][3], choices=r=>rows()[r][1].split('|')
@@ -157,9 +160,10 @@ function central(){
  if(i===10)return `<div class="phone">${tabs(['01','02','03'])}${img('o3')}${openCall?'<p>«'+label(j)+'»</p>'+button('speak','▷ Entzun','more')+options():button('answer','Hartu deia','gold')}</div>`
  return `<div class="assembly"><div class="chairs">${rows().slice(0,6).map((r,k)=>button('turn:'+k,'<span></span><b>'+r[0]+'</b><small>'+(value(k)||'···')+'</small>','seat s'+answers[i][k],off())).join('')}</div>${[6,7].map(k=>'<div class="line">'+label(k)+wheel(k,'↻ Hautatu')+'</div>').join('')}</div>`
 }
+const proof=[0,2,0,1,0]
 function press(){
- if(i===12)return `<div class="gazette"><small>Inprimatzeko proba &nbsp; ◆ &nbsp; Versailles</small><h2>La Gazette de Reims</h2>${rows().map((r,k)=>'<p>'+r[0]+' '+wheel(k,r[1].split('|')[1-r[2]])+'</p>').join('')}<small>Jean Moreau &nbsp; • &nbsp; 1919</small></div>`
- if(i===13)return '<div class="editions">'+['Berliner Blatt','Il Giornale'].map((t,k)=>`<div class="gazette"><small>${k?'Erroma':'Berlin'} · 1919</small><h2>${t}</h2>${wheel(k,'↻ Izenburua')}${button('turn:'+(k+2),value(k+2)?printPic(answers[i][k+2]):'▧ &nbsp; Irudia','picture',off())}${wheel(k+4,'↻ Azpititulua')}</div>`).join('')+'</div>'
+ if(i===12)return `<div class="gazette"><small>Inprimatzeko proba &nbsp; ◆ &nbsp; Versailles</small><h2>La Gazette de Reims</h2>${rows().map((r,k)=>'<p>'+r[0]+' '+wheel(k,r[1].split('|')[proof[k]])+'</p>').join('')}<small>Jean Moreau &nbsp; • &nbsp; 1919</small></div>`
+ if(i===13)return '<div class="editions">'+['Berliner Blatt','Il Giornale'].map((t,k)=>`<div class="gazette"><small>${k?'Erroma':'Berlin'} · 1919</small><h2>${t}</h2>${wheel(k,'↻ Izenburua')}${button('turn:'+(k+2),value(k+2)?printPic(answers[i][k+2]):img('o4','blankPress')+' Irudia ↻','picture',off())}${wheel(k+4,'↻ Azpititulua')}</div>`).join('')+'</div>'
  return `<div class="gazette redaction"><small>Atzera begira · Gerraosteko interpretazioak</small><div class="inks">${choices(0).map((t,k)=>button('ink:'+k,t,'pen p'+k+(ink===k?' now':''))).join('')}</div>${rows().slice(0,5).map((r,k)=>button('set:'+k+':'+ink,r[0]+(value(k)?' · '+value(k):''),'passage p'+answers[i][k],off())).join('')}<div class="line">${label(5)}${wheel(5,'↻ Ondorioa')}</div></div>`
 }
 function exhibit(){
@@ -204,7 +208,7 @@ function check(){
  if(!teacher){done=i+1;position=done===18?27:done%3?screen(done):chapter(done/3);save();sync()}
  flash='Atala gaindituta';draw('advance')
  const c=Math.floor(i/3)
- let art=i===1?img('s9','reward','Reims berreraikitzen · Birsorkuntza'):i===16?'<div class="exhibit">'+[1,2,0].map((n,k)=>'<article>'+photos[n]()+'<strong>'+value(n)+'</strong><p>'+label(n)+'</p>'+value(k+3)+'</article>').join('')+'</div>':i===13?$('.editions').outerHTML:i===0?'<div class="negatives">'+stagePics.map(([x,y])=>'<span style="background-image:url('+asset('s1')+');background-position:'+x+'% '+y+'%"></span>').join('')+'</div>':img('o'+c,'prize')
+ let art=i===1?img('s9','reward','Reims berreraikitzen · Birsorkuntza'):i===16?galleryView():i===13?$('.editions').outerHTML:i===0?'<div class="negatives">'+stagePics.map(([x,y])=>'<span style="background-image:url('+asset('s1')+');background-position:'+x+'% '+y+'%"></span>').join('')+'</div>':img('o'+c,'prize')
  modal('Atala gaindituta',art+'<p>'+(i%3===2?episodes[c][4]:i===1?'Reims · Urte batzuk geroago. Berreraikuntzaren irudikapena.':stages[i][0])+'</p>'+button('advance',i===17?'Ireki kutxa →':'Jarraitu →','gold'),'success')
  if(i===13)dialog.querySelectorAll('.editions button').forEach(b=>b.disabled=true)
 }
@@ -238,10 +242,10 @@ document.addEventListener('click',e=>{
  case 'go':return go(r)
  case 'resume':return go(done===18?27:screen(done))
  case 'pick':j=r;openCall=false;window.speechSynthesis?.cancel();break
- case 'turn':return assign(r,((answers[i][r]??(i===12?1-keys[i][r]:-1))+1)%choices(r).length,act)
+ case 'turn':return assign(r,((answers[i][r]??(i===12?proof[r]:-1))+1)%choices(r).length,act)
  case 'set':return assign(r,+q,act)
  case 'place':return assign(j,r,act)
- case 'capture':captures[j]=answers[0][j];save();j=(j+1)%6;$('#work').animate([{opacity:.25},{opacity:1}],220);break
+ case 'capture':captures[j]=answers[0][j];save();j=(j+1)%6;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#work').animate([{opacity:.25},{opacity:1}],220);break
  case 'answer':openCall=true;break
  case 'speak':return speak()
  case 'ink':ink=r;break
@@ -253,6 +257,7 @@ document.addEventListener('click',e=>{
  case 'close':return dialog.close()
  case 'letter':return showLetter()
  case 'case':return archive()
+ case 'museum':return modal('Bakearen museoa',galleryView(),'success')
  case 'elise':return modal('Éliseren gutuna · 1918',img('~d8','prize')+'<p>«Uniformeak garaiz bidali ditugu. Baina zergatik kobratzen dugu gutxiago? Bihar arduradunarekin hitz egingo dugu denok batera. Gerra amaitzean neure tailerra ireki nahi dut.»</p><p>3. misioa · Birsorkuntza</p>'+button('page:79','79. orrialdea'))
  case 'relic':return modal(episodes[r][0],img('o'+r,'prize')+'<p>'+episodes[r][4]+'</p>'+button('go:'+chapter(r),'Ireki','gold'))
  default:return

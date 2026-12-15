@@ -16,7 +16,7 @@ create policy ww1_m4_teacher on public.ww1_m4_progress for select to authenticat
 create or replace function public.ww1_validate_mission4(p_answers jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
- expected constant jsonb := '[[1,0,1,0,1,2],[3,0,2,1],[0,1,2,1],[3,2,0,1,1,0],[0,0,0,1,2,2,2,2,2,2,2,2,2,3],[1,0,1,1,0,0],[2,4,0,3,1],[0,1,1,0,1,0],[1,1,0,2,2],[0,2,1],[1,0,2],[0,1,1,0,1,0,0,1],[1,0,1,0,1],[1,0,0,1,1,0],[0,1,2,3,3,1],[2,0,1],[2,1,0,0,1,0],[2,0,3,1,0,1,0]]'::jsonb;
+ expected constant jsonb := '[[1,0,1,0,1,2],[3,0,2,1],[0,1,2,1],[3,2,0,1,1,0],[0,0,0,1,2,2,2,2,2,2,2,2,2,3],[1,0,1,1,0,0],[2,4,0,3,1],[0,1,1,0,1,0],[1,1,0,2,2],[0,2,1],[1,0,2],[0,1,1,0,1,0,0,1],[2,0,1,0,1],[1,0,0,1,1,0],[0,1,2,3,0,1],[2,0,1],[2,1,0,0,1,0],[2,0,3,1,0,1,0]]'::jsonb;
  team uuid := public.my_team();
  n integer;
  stamp timestamptz;

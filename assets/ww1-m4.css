@@ -330,3 +330,15 @@ body{--h:calc(100dvh - var(--head) - var(--foot) - var(--teacher))}
  #case{border-left:1px solid #937544;padding-left:5px}
 }
 
+.blankPress{display:block;height:70%;margin:auto}
+.picture{height:14vh}
+.editions .gazette{padding:48px 6% 52px}
+.editions .wheel{font-size:16px}
+.glass .cut,.gallery .cut{max-width:100%}
+.assembly .chairs button{min-width:0}
+.assembly .chairs button small{letter-spacing:1px}
+.dial button:before{content:'↻';font-size:17px}
+.dial button.set:before{content:'◆';font-size:12px}
+.t14 .passage{font-size:16px}
+.t16 .pieces button{font-size:16px}
+@media(max-width:800px){.editions .gazette{padding:48px 10%}.capsule,.ledger{padding:42px 10%}.collection button{padding:20px 10px}.gallery .paper{padding:40px 10%}}

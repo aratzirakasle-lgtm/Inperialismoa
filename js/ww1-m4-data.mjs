@@ -15,7 +15,7 @@ const costs='Giza galerak|Kalte materialak|Zorpetzea'
 const right='Frantzia|Nazioen Elkartea|Britainia Handia'
 const facts='Gertakaria|Iritzia|Iragarpena|Ondorengo erabilera politikoa'
 export const stages=[
- ['Hiriaren arrastoak','Bilatu sei aztarna. Aukeratu kamerarekin zer jaso nahi duzun eta atera argazkia.',[81,82,80],shared('Teilaturik gabeko etxea|Zauritutako beteranoa|Hondatutako zubia|Ospitaleko zaintza|Landu ezineko lurrak|Maileguen agiria',costs,[1,0,1,0,1,2])],
+ ['Hiriaren arrastoak','Bilatu sei aztarna. Aukeratu kamerarekin zer jaso nahi duzun eta atera argazkia.',[81,82,80],shared('Teilaturik gabeko etxea|Zauritutako beteranoa|Hondatutako zubia|Ospitaleko zaintza|Landu ezineko lurrak|Bankua · Maileguen agiria',costs,[1,0,1,0,1,2])],
  ['Hiria berreraiki','Ireki hiriko lau lan-eremuak. Erabaki zer egin behar den bakoitzean.',[81,82],shared('Bizilekua galdu duten familiak|Ezin da ibaia zeharkatu|Nekazariek ezin dute erein|Aurpegian zauri larriak dituzten pertsonak','Zubia konpondu|Arreta medikoa eskaini|Soroak berreskuratu|Etxebizitzak berreraiki',[3,0,2,1])],
  ['Gerraren kostua','Aldatu ikuspegia eta osatu hiriko kontu-liburuaren hiru orriak.',[81,82],[
  ['Giza galerak · «Gueules cassées»','Aurpegian zauri larriak zituzten beteranoak|Etxerik gabe geratutako familiak|Zorpetutako estatuak',0],
@@ -26,7 +26,7 @@ export const stages=[
  ...shared('David Lloyd George|Woodrow Wilson|Georges Clemenceau|Vittorio Emanuele Orlando',states,[3,2,0,1]),
  ['Nork hartu zituen erabaki nagusiak?','Parte hartu zuten 27 estatuek, maila berean|Lau Handiek|Galtzaileek',1],
  ['Zer leku izan zuten galtzaileek?','Baldintzak onartu behar izan zituzten, negoziatu gabe|Betoa izan zuten|Baldintzak eurek ezarri zituzten',0]]],
- ['Hamalau fotograma','Mugitu film-zerrenda. Ezarri gaiaren ikurra Wilsonen proposamen bakoitzean.',[87,86],shared('Isilpeko itunak ezabatu|Nabigazio askea bermatu|Merkataritzako oztopoak kendu|Armagintza murriztu|Kolonien gaineko erreklamazioak berrikusi|Lurralde okupatuak hustu|Belgikako lurraldea lehengoratu|Alsazia eta Lorena Frantziari itzuli|Italiako mugak berrikusi|Austria-Hungariako herriak askatu|Balkanetatik erretiratu|Otomandar Inperioko herriei askatasuna eman|Polonia independentea izan|Nazioen Elkartea sortu','Diplomazia eta merkataritza|Armagabetzea|Lurraldeak eta herriak|Nazioarteko erakundea',[0,0,0,1,2,2,2,2,2,2,2,2,2,3])],
+ ['Hamalau fotograma','Mugitu film-zerrenda. Ezarri gaiaren ikurra Wilsonen proposamen bakoitzean.',[87,86],shared('Isilpeko itunak ezabatu|Nabigazio askea bermatu|Merkataritzako oztopoak kendu|Armak murriztu|Kolonien gaineko erreklamazioak berrikusi|Lurralde okupatuak hustu|Belgikako lurraldea lehengoratu|Alsazia eta Lorena Frantziari itzuli|Italiako mugak berrikusi|Austria-Hungariako herriak askatu|Balkanetatik erretiratu|Otomandar Inperioko herriei askatasuna eman|Polonia independentea izan|Nazioen Elkartea sortu','Diplomazia eta merkataritza|Armagabetzea|Lurraldeak eta herriak|Nazioarteko erakundea',[0,0,0,1,2,2,2,2,2,2,2,2,2,3])],
  ['Bi proiekzio','Doitu bi proiektoreak. Ezkerrean, Wilsonen programa. Eskuinean, garaileen helburuak.',[86,87,89],[
  ['Wilson · Bakea babesteko','Errusia bakartu|Nazioen Elkartea sortu|Alemania suspertzea eragotzi',1],
  ['Paris · Alemania','Suspertzea eragotzi|Muga guztiak bere horretan utzi',0],
@@ -50,16 +50,16 @@ export const stages=[
  ['Gatazken aurrean','Negoziatu, gerra saihesteko|Gerra deklaratu berehala',0],
  ['Hasierako absentziek…','arrakasta bermatu zuten|eraginkortasuna mugatu zuten',1]]],
  ['Inprimategiko akatsak','Zuzendu azpimarratutako hitzak. Sakatu testua berunezko tipoak aldatzeko eta prestatu inprimaketa.',[96,95],[
- ['Alemaniar askorentzat, Versaillesko Ituna','adostasun askea izan zen.','inposaketa izan zen.'],
- ['Aliatuek gerraren erantzule egin zuten','Italia.','Alemania.'],
- ['Alemaniak','ez zuen kalte-ordainik ordaindu behar.','kalte-ordain handiak ordaindu behar zituen.'],
- ['Itunak Alemaniako armada','handitu zuen.','mugatu zuen.'],
- ['Renania','militarizatu zuten.','desmilitarizatu zuten.']].map(([l,x,y],i)=>[l,i%2?y+'|'+x:x+'|'+y,1-i%2])],
+ ['Alemaniar askorentzat, Versaillesko Ituna','adostasun askea izan zen.|garaipena izan zen.|inposaketa izan zen.',2],
+ ['Aliatuek gerraren erantzule egin zuten','Alemania.|Italia.|Japonia.',0],
+ ['Alemaniak','ez zuen kalte-ordainik ordaindu behar.|kalte-ordain handiak ordaindu behar zituen.|kalte-ordainak jaso zituen.',1],
+ ['Itunak Alemaniako armada','mugatu zuen.|handitu zuen.|bere horretan utzi zuen.',0],
+ ['Renania','militarizatu zuten.|desmilitarizatu zuten.|Italiari eman zioten.',1]]],
  ['Bi egunkari, bi ikuspegi','Maketatu bi egunkarien azalak. Aukeratu izenburua, irudia eta azpititulua. Ondoren, eragin prentsari.',[96,97],[
  ...shared('Berlin · Izenburua|Erroma · Izenburua','Vittoria mutilata|Diktat',[1,0]),
  ...shared('Berlin · Irudia|Erroma · Irudia','Ordainak|Fiume',[0,1]),
  ...shared('Berlin · Azpititulua|Erroma · Azpititulua','Dalmazia eta Fiume, aginduak auzitan|Garaileek baldintzak ezarri dituzte',[1,0])]],
- ['Kazetariaren lupa','Markatu pasarte bakoitza dagokion tintaz. Bereizi garaiko ahotsak eta gerora gertatutakoa.',[96,97],shared('Alemaniari kalte-ordainak ezarri zizkioten.|Garaipena «elbarri» geratu zaigu, D’Annunzioren hitzetan.|Keynesen ustez, bake gogorregiak mendeku-gogoa piztuko zuen.|Mussolinik atsekabe hori faxismoa justifikatzeko baliatu zuen.|Gerora, naziek Alemaniako erresumina politikoki baliatu zuten.',facts,[0,1,2,3,3]).concat([['Beste gerra bat','Saihestezina zen|Arriskua zegoen, baina ez zen ezinbestekoa',1]])],
+ ['Kazetariaren lupa','Markatu pasarte bakoitza dagokion tintaz. Bereizi garaiko ahotsak eta gerora gertatutakoa.',[96,97],shared('Alemaniari kalte-ordainak ezarri zizkioten.|Garaipena «elbarri» geratu zaigu, D’Annunzioren hitzetan.|Keynesen ustez, bake gogorregiak mendeku-gogoa piztuko zuen.|Mussolinik atsekabe hori faxismoa justifikatzeko baliatu zuen.|Gerora, Hitler eta alderdi nazia agertu ziren.',facts,[0,1,2,3,0]).concat([['Beste gerra bat','Saihestezina zen|Arriskua zegoen, baina ez zen ezinbestekoa',1]])],
  ['Hiru ahots','Ireki hiru argazkiak. Irakurri aldarrikapenak eta identifikatu hizlariak. Testuak birsorkuntzak dira.',[98,99,100,79,78],shared('Gure gobernuan parte hartu nahi dugu. Esklabotza eta bortxazko lana amaitu behar dira.|Arrazagatik edo nazionalitateagatik atzerritarrak bereizkeriaz ez tratatzeko printzipioa proposatu dugu.|Botoa, soldata-berdintasuna eta ezkontzean nazionalitateari lotutako eskubide berak aldarrikatzen ditugu.',voices,[2,0,1])],
  ['Bakearen museoa','Jarri erakusgaiak hiru beira-arasetan eta osatu azalpenak. Ireki erakusketa amaitutakoan.',[98,99,100,79],[
  ...shared('Du Bois · Hezkuntza, osasuna eta autogobernua|Sufragioa, laneko babesa, hezkuntza eta bakea|Arraza-berdintasuna eta migrazio-oztopoak kentzea',voices,[2,1,0]),

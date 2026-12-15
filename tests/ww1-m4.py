@@ -44,8 +44,8 @@ with sync_playwright() as pw:
   for r,k in enumerate(key):
    if i in (0,1,2,3,4,7,8,9,10,15,17) or (i==16 and r<3):do('pick:'+str(r))
    if i==10:do('answer')
-   if i in [5,6,12,13] or i==11 and r<6 or i==14 and r==5 or i==16 and r>=3:
-    for _ in range(1 if i==12 else k+1):do('turn:'+str(r))
+   if i in [5,6,11,12,13] or i==14 and r==5 or i==16 and r>=3:
+    for _ in range(([2,1,1,2,1][r] if i==12 else k+1)):do('turn:'+str(r))
    elif i==16:do('place:'+str(k))
    else:
     if i==14:do('ink:'+str(k))
