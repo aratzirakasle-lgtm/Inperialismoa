@@ -1,0 +1,62 @@
+[
+  {
+    "index": 0,
+    "id": "west",
+    "longitude": 3.8,
+    "latitude": 49.7,
+    "center": [
+      351.42,
+      521.63
+    ],
+    "percent": [
+      21.964,
+      52.163
+    ],
+    "note": "Frantzia eta Belgika inguruko fronte-eremua"
+  },
+  {
+    "index": 1,
+    "id": "east",
+    "longitude": 23.5,
+    "latitude": 53.5,
+    "center": [
+      737.21,
+      404.64
+    ],
+    "percent": [
+      46.076,
+      40.464
+    ],
+    "note": "Ekialdeko frontearen eremua, orientagarria"
+  },
+  {
+    "index": 2,
+    "id": "tannenberg",
+    "longitude": 20.13605,
+    "latitude": 53.49632,
+    "center": [
+      1218.37,
+      585.6
+    ],
+    "percent": [
+      76.148,
+      58.56
+    ],
+    "note": "Tannenberg/Stębark, erreferentzia geografikoa"
+  },
+  {
+    "index": 3,
+    "id": "masurian",
+    "longitude": 21.65,
+    "latitude": 53.93,
+    "center": [
+      1336.89,
+      527.7
+    ],
+    "percent": [
+      83.555,
+      52.77
+    ],
+    "note": "Masuriako lakuen eskualdea, orientagarria"
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "plate": 1,
+    "file": "assets/ww1-m2-e2-01-hd.png",
+    "native": [
+      767,
+      342
+    ],
+    "bytes": 500425,
+    "sha256": "087bd1009319ef3a73cf05c681b4b0a4075af4461fac2f28cbf0a94290187158"
+  },
+  {
+    "plate": 2,
+    "file": "assets/ww1-m2-e2-02-hd.png",
+    "native": [
+      765,
+      342
+    ],
+    "bytes": 526444,
+    "sha256": "a5c236a63ab01bd5fe889f7e093afd6e43d3a08a20ccb441b9cbdde993aaf05a"
+  },
+  {
+    "plate": 3,
+    "file": "assets/ww1-m2-e2-03-hd.png",
+    "native": [
+      767,
+      329
+    ],
+    "bytes": 461084,
+    "sha256": "ac6920ac8aeb3ee3a6f119c5a53164e5773f8a450ca5d08d78ab791028951929"
+  },
+  {
+    "plate": 4,
+    "file": "assets/ww1-m2-e2-04-hd.png",
+    "native": [
+      765,
+      329
+    ],
+    "bytes": 462592,
+    "sha256": "5f4f2e4ff76e3f938884c44c59970b3331e3c8b5d1d10a54d8b4521783f5dbd9"
+  },
+  {
+    "plate": 5,
+    "file": "assets/ww1-m2-e2-05-hd.png",
+    "native": [
+      767,
+      347
+    ],
+    "bytes": 478803,
+    "sha256": "1b99dcf1ca95aa7546415b778bea57a5a8356f622f3b0e77cf50022dfa2a5e0f"
+  },
+  {
+    "plate": 6,
+    "file": "assets/ww1-m2-e2-06-hd.png",
+    "native": [
+      765,
+      347
+    ],
+    "bytes": 526990,
+    "sha256": "0701c4309105ac6377834b6cd98bef56789999bdf6ebffdf5baeab417c804a16"
+  }
+]
