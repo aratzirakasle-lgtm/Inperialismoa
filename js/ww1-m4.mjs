@@ -131,7 +131,7 @@ function wheel(r,placeholder='···'){
 function panorama(){
  const pts=i?aims:stagePics
  const [x,y]=pts[j]
- return `<div class="city"><div class="panorama">${img('s1','','Reims · Irudikapena')}${pts.map(([u,v],r)=>button('pick:'+r,r+1,'spot '+(j===r?'now ':'')+((i?value(r):captures[r]!=null)?'marked':''),`style="left:${u}%;top:${v}%" aria-label="${label(r)}"`)).join('')}</div>
+ return `<div class="city"><div class="panorama">${img('s1','','Reims · Irudikapena')}${pts.map(([u,v],r)=>button('pick:'+r,r+1,'spot '+(j===r?'now ':'')+((i?value(r):captures[r]!=null&&captures[r]===answers[0][r])?'marked':''),`style="left:${u}%;top:${v}%" aria-label="${label(r)}"`)).join('')}</div>
  <div class="console"><div class="lens" style="background-image:url(${asset('s1')});background-position:${x}% ${y}%"></div><small>${i?'Lan-eremua':'Kamera'} · 0${j+1}</small><h2>${label(j)}</h2>${options()}${i?'':button('capture',img('o0')+' Atera argazkia','capture',off()+(value(j)?'':' disabled'))}</div></div>`
 }
 const cut=(n,x,y,w,h,alt='')=>`<span class="cut" style="aspect-ratio:${w}/${h}">${img('p'+n,'',alt).replace('<img','<img style="width:'+100*425/w+'%;left:'+(-x*100/w)+'%;top:'+(-y*100/h)+'%"')}</span>`
@@ -139,9 +139,10 @@ const photos=[()=>cut(100,33,45,140,84),()=>cut(98,35,65,108,95),()=>cut(99,262,
 const printPic=k=>k===0?cut(96,164,76,80,54):cut(97,310,25,72,108)
 function cinema(){
  if(i===5)return '<div class="twin">'+['Wilson · 1918','Paris · 1919'].map((t,k)=>'<div class="film"><small>'+t+'</small>'+ (k?cut(88,38,38,213,181):img('face1'))+[k,k+2,k+4].map(r=>'<div class="line"><b>'+label(r).split(' · ')[1]+'</b>'+wheel(r,'↻ Hautatu')+'</div>').join('')+'</div>').join('')+'</div>'
- const frames=rows().map((r,k)=>i===3&&k<4?img('face'+k):String(k+1).padStart(2,'0'))
+ const frame=k=>'<span class="still" style="background-image:url('+asset('frames')+');background-position:'+((k%4)*100/3)+'% '+(Math.floor(k/4)*100/3)+'%"></span>'
+ const frames=rows().map((r,k)=>i===4?frame(k):k<4?img('face'+k):String(k+1).padStart(2,'0'))
  return `<div class="project"><div class="film"><small>${i===3?'Paris · 1919':'Wilson · 1918'} &nbsp; ◆ &nbsp; ${j+1} / ${frames.length}</small>
- <div class="projection">${i===3?j<4?img('face'+j):cut(88,36,38,215,179):'<strong>'+String(j+1)+'</strong>'}<h2>${label(j)}</h2></div>${options()}</div>
+ <div class="projection">${i===3?j<4?img('face'+j):cut(88,36,38,215,179):frame(j)}<h2>${label(j)}</h2></div>${options()}</div>
  <div class="reel">${button('scroll:-1','‹')}${tabs(frames)}${button('scroll:1','›')}</div></div>`
 }
 function atlasDesk(){
@@ -167,7 +168,7 @@ function exhibit(){
  return `<div class="capsule">${tabs(['I','II','III','IV','A','B','C'])}${j<4?img(['o4','~d13','~d16','o8'][j],'relic'):img('o7','relic')}<h2>${label(j)}</h2>${options()}${button('letter','✎ &nbsp; Idatzi gutuna · Aukerakoa','more')}</div>`
 }
 function draw(focus){
- const work=$('#work'),a=answers[i],num=a.filter(v=>v!=null).length
+ const work=$('#work'),a=answers[i],num=a.filter((v,r)=>v!=null&&(i!==0||captures[r]===v)).length
  const inner=i<2?panorama():i===2?`<div class="ledger">${tabs(['Giza galerak','Kalte materialak','Maileguak','Zorra'])}${img(['~d13','s1','o6','o8'][j])}<h2>${label(j)}</h2>${options()}</div>`:i<6?cinema():i<9?atlasDesk():i<12?central():i<15?press():exhibit()
  work.innerHTML=inner
  if($('#roll'))$('#roll').oninput=e=>{roll=+e.target.value;$('#overlay').style.clipPath='inset(0 '+(100-roll)+'% 0 0)'}
@@ -175,7 +176,7 @@ function draw(focus){
  $('#feedback').textContent=flash
  $('#actions').innerHTML=off()?button('advance','Jarraitu →','gold'):button('check',({1:'Hasi lanak',6:'Eragin mekanismoari',12:'Inprimatu',13:'Inprimatu',16:'Ireki erakusketa',17:'Itxi kutxa'})[i]||'Egiaztatu','gold')
  if(focus)document.querySelector('[data-a="'+focus+'"]')?.focus({preventScroll:true})
- if($('.reel .now'))$('.reel .now').scrollIntoView({block:'nearest',inline:'center'})
+ if($('.reel .now')){const t=$('.reel .tabs'),b=$('.reel .now');t.scrollLeft=b.offsetLeft-t.offsetLeft-t.clientWidth/2+b.clientWidth/2}
 }
 
 
@@ -194,6 +195,7 @@ function assign(r,k,focus){
  save();draw(focus)
 }
 function check(){
+ if(off())return
  if(answers[i].includes(null)||i===0&&captures.some((v,r)=>v!==answers[0][r])){flash='Osatu eremu guztiak';draw('check');return}
  if(!valid(i)){
   if(embedded&&!teacher&&key)post('attempt',{answers:answers.slice(0,i+1)})
