@@ -1,5 +1,5 @@
 """Run from repository root with a local HTTP server on port 8833 and Playwright."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import json,re
 Path("test-output/ww1-m3").mkdir(parents=True,exist_ok=True)
@@ -177,7 +177,7 @@ with sync_playwright() as pw:
     frame.locator('[data-act=set'+str(k)+']').first.click()
   frame.locator('[data-act=check]').click()
   if i<17:
-   frame.locator('#status').get_by_text(str(i+1)+'/18 atal baieztatuta',exact=False).wait_for()
+   expect(frame.locator('#status')).to_contain_text(str(i+1)+'/18 atal baieztatuta',timeout=7000)
   frame.locator('[data-act=next]').click()
  frame.locator('.stamp').wait_for()
  frame.locator('#leave').click()
