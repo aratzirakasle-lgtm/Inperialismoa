@@ -519,3 +519,137 @@ dialog.reading{width:min(1150px,96vw);padding:18px 3% 22px;background:linear-gra
  .trace:is(:hover,:focus-visible) span{opacity:1}
  .trace:is(:hover,:focus-visible){background:#673816d9}
 }
+/* Painted foreground and period stationery. The objects never intercept user input. */
+.sleeves{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.sleeves img{position:absolute;bottom:-4%;width:13%;max-width:205px;filter:drop-shadow(7px 8px 6px #100703a8)}
+.sleeves .resting{left:-2.3%}
+.sleeves .withPen{right:-2.1%;bottom:-3%}
+.reading .sleeves img{width:15%}
+.reading .sleeves{z-index:-1}
+#desk .trace{z-index:2}
+#desk .table{padding-inline:9.1%;gap:2.4%;box-shadow:inset 0 -18px 34px #0e040485,inset 0 8px 12px #10060888}
+#desk .taskhead,#desk .bar{background:linear-gradient(90deg,#140d0bdb,#251711d9,#100b09df),var(--wood) center 70%/cover;color:#ffebc1;border-color:#c49c64}
+#desk .taskhead h2{color:#ffe7b2;text-shadow:0 2px 3px #000}
+#desk .taskhead button,#desk .study,.reading .primary{
+ color:#2b160a;text-shadow:0 1px #ffefbf;box-shadow:inset 0 0 0 2px #935728,inset 0 0 0 3px #ffe4a8,1px 3px 4px #0e0704b0;
+ background:var(--grain),linear-gradient(110deg,#96602b,#f4d18c 18%,#cea060 34%,#f3d9a1 68%,#af7738);
+ border:1px solid #663817;border-radius:6px;font-weight:bold
+}
+#desk .study{padding:4px 8px}
+#desk .dispatch{border:0;background:linear-gradient(90deg,#28150df7,#392116e6),var(--wood) center/cover;outline:1px dashed #c49357;outline-offset:-4px;box-shadow:0 2px #1f0c05,0 4px 7px #130703ad;padding:7px 14px 7px 8px;transform:rotate(-.25deg)}
+#desk .dispatch small{color:#e8bc78;font-size:11px}
+#desk .dispatch .instruction{line-height:1.2}
+#desk .tally{text-align:center}
+.ledger{display:flex;gap:4px;justify-content:center;margin-top:3px}
+.ledger i{width:6px;height:7px;border:1px solid #dcb875;transform:skew(-12deg)}
+.ledger .inked{background:#ffdf92;box-shadow:0 0 5px #f4bc68}
+#desk .bar{gap:10px;border-top:3px double #b8894b}
+#desk .bar .primary{position:relative;background:linear-gradient(100deg,#401510,#8c3222,#501a12);box-shadow:inset 0 0 0 3px #43160e,inset 0 0 0 4px #da9e59,2px 3px 6px #150705;padding:9px 18px 9px 50px}
+#desk .bar .primary:before{content:'JM';font:21px Jean,Georgia;display:grid;place-items:center;position:absolute;left:-9px;color:#ffcf80;text-shadow:1px 2px #51150d;width:49px;height:47px;border-radius:54% 46% 58% 47%;background:radial-gradient(ellipse at 38% 30%,#bf4730,#7a1913 62%,#ca5e3a 65%,#431109 74%);box-shadow:inset 1px 1px #ff9461,1px 3px 4px #130502b8;transform:rotate(-13deg)}
+#desk .bar [data-act=next]:before{content:'✓';animation:stamp .5s both}
+#desk .help{font:italic 16px/1.2 Georgia;color:#f5dcad}
+#desk #feedback:not(:empty){font:21px/1.15 Jean,Georgia;color:#ffe7b2}
+#desk .table :is(.cards .slip,.tickets .slip,.target,.filed){
+ border-image:var(--stock) 93 86 79 110 fill / 16px 16px 14px 22px;
+ padding:15px 19px 14px 24px;min-height:54px
+}
+#desk .table .slip em{margin-top:3px;line-height:1.08;font-size:.95em}
+#desk .table :is(.slip,.target,.folder,.filed){transition:filter .2s,translate .22s}
+#desk .table .slip.chosen{color:#231409;outline:2px solid #ffe89b;outline-offset:-2px;box-shadow:0 0 16px #fea64080}
+#desk .table .slip.chosen .folioNo{background:#7d2a19}
+#desk .table .link svg path{stroke-dasharray:1;animation:drawThread .56s ease both}
+@keyframes drawThread{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#desk .table .letter{border-image:var(--folio) 104 104 100 106 fill / 38px; padding:33px 36px 34px}
+#desk .table .letter .line{line-height:1.13;color:#122d45;margin:3px 0;padding:5px 8px}
+#desk .table .letter .line.chosen{color:#fff3dd}
+#desk .letter small{font-size:11px}
+#desk .letter .folio{font:bold 12px Georgia;text-transform:uppercase;letter-spacing:.08em}
+#desk .fragments .slip{border-image:var(--stock) 88 90 84 100 fill / 16px 15px 15px 21px;padding:17px 18px 16px 22px;filter:drop-shadow(2px 3px 3px #3a170b8c)}
+#desk .fragments .slip:hover{translate:0 -3px}
+#desk .file{background:linear-gradient(90deg,#33170dc7,#743b1c99,#33170db5),var(--wood) center/cover;box-shadow:inset 2px 2px 4px #d9a356,2px 4px 6px #090503a8}
+#desk .file li{background:#281609aa;border:1px solid #1d100a;box-shadow:inset 0 3px 6px #140b06,0 1px #d19862}
+#desk .table .filed{padding-block:12px}
+#desk .filed b{min-width:19px}
+#desk .brief section .hand{color:#39271c}
+#desk .comparison .print{transition:transform .28s}
+#desk .comparison .print:is(:hover,:focus-visible){transform:translateY(-3px) rotate(0) scale(1.05)}
+#desk .table .tickets .slip:disabled{filter:sepia(.4) brightness(.78)}
+#desk .table .tickets small{font-size:11px;letter-spacing:.12em}
+#desk .table .tickets small:after{content:'✦'}
+/* Chapter-specific arrangements */
+#desk.gazette .tickets{padding:8px;background:var(--paper);box-shadow:3px 5px 8px #170804ad;gap:2px;transform:rotate(-.65deg)}
+#desk.gazette .tickets:before{content:'PETROGRADO';font:bold 20px/1.2 Georgia;text-align:center;border-block:3px double #55371d;letter-spacing:.16em}
+#desk.gazette .tickets .slip{font:16px Georgia;min-height:48px;display:flex;align-items:center;gap:10px;text-align:left;padding-block:12px}
+#desk.gazette .tickets small{border:0;font:700 11px Georgia;min-width:64px}
+#desk.gazette .tickets small:after{content:''}
+#desk.inquiry .links{background:linear-gradient(#130b068a,#110904a8),var(--wood) center/cover;padding:17px 13px;border:5px ridge #83502e;box-shadow:inset 0 0 16px #0d0502,1px 4px 9px #0b0402;gap:15%}
+#desk.inquiry .target{border-image-source:var(--paper1)}
+#desk.wire .letter .line,#desk.logbook .letter .line{font:600 16px/1.25 'Courier New',monospace}
+#desk.wire .letter{transform:rotate(1deg)}
+#desk.manifest .cards .slip,#desk.crossing .cards .slip{padding-left:32px;border-image-width:12px 15px 11px 28px}
+#desk.manifest .folder{min-height:100px}
+#desk .wood1 .target{border-image-source:var(--paper1)}
+#desk.logbook .letter{transform:rotate(-1.3deg)}
+#desk.albumPage .cards{background:linear-gradient(#2a1308ab,#351b0bcc),var(--wood) center/cover;padding:13px;border:4px double #bc8e52;gap:7px;box-shadow:0 4px 10px #0e0404}
+#desk.albumPage .cards .slip{border-image-source:var(--paper2);min-height:85px}
+#desk.albumPage .cards .slip:last-child{grid-column:1/-1;min-height:55px}
+#desk.albumPage .tiny{transform:rotate(-5deg);height:64px;width:43%;object-fit:cover}
+#desk.voices .cards .slip{font:21px/1.1 Jean,Georgia;transform:rotate(-1deg)}
+#desk.voices .target{border-image-source:var(--paper2)}
+#desk.correspondence .letter{transform:rotate(-1.1deg);padding:36px 42px 38px}
+#desk.correspondence .letter .folio{font:23px Jean,Georgia;text-transform:none;letter-spacing:0;color:#163952}
+#desk.correspondence .letter small{color:#365673}
+#desk.treaty .tickets .slip{font:16px Georgia;border-image-width:18px 23px 15px 24px}
+#desk.treaty .filed{border-image-source:var(--paper1)}
+#desk.boundaries .mapcase{transform:rotate(-.6deg)}
+#desk.rail .target{border-image-source:var(--paper1)}
+#desk.campaign .slip{font:600 15px/1.15 'Courier New',monospace}
+#desk.contactSheet .comparison{gap:36px}
+#desk.contactSheet .comparison .print img{width:215px;height:122px}
+#desk.fieldNotes .letter,#desk.lastPage .letter{border-image:var(--paper4) 60 79 56 85 fill / 30px 40px 28px 42px;padding:22px 48px 24px 51px}
+#desk.telegraph .tickets .slip{font:600 16px/1.2 'Courier New',monospace;letter-spacing:.045em}
+#desk.signatures .slip{border-image-source:var(--folio)}
+#desk.lastPage .letter i{font-size:31px}
+@media(min-width:1181px){
+ #desk .table{grid-template-columns:minmax(208px,22%) minmax(0,1fr)}
+ #desk:is(.wire,.correspondence,.fieldNotes,.lastPage) .writing{grid-template-columns:1.8fr 1fr}
+ #desk:is(.wire,.manifest,.voices,.treaty,.contactSheet) .table{grid-template-columns:minmax(0,1fr) minmax(208px,22%)}
+ #desk:is(.wire,.manifest,.voices,.treaty,.contactSheet) .brief{order:2}
+ #desk:is(.crossing,.boundaries) .assign{grid-template-columns:1.16fr 1fr;gap:12px}
+ #desk.crossing .mapcase{transform:rotate(1.2deg)}
+ #desk.logbook .writing{grid-template-columns:1fr 1.65fr}
+ #desk.logbook .letter{order:2}
+ #desk.treaty .tickets{order:2}
+ #desk.rail .links{gap:17%}
+ #desk.campaign .archive{grid-template-columns:1.17fr 1fr}
+ #desk.signatures .sort .links{grid-template-columns:1.8fr 1fr}
+ #desk.lastPage .writing{grid-template-columns:2fr 1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+ .field article,.task .mapcase{animation:openLeaf .5s ease both;transform-origin:left center}
+ @keyframes openLeaf{from{opacity:.35;clip-path:inset(0 75% 0 0)}to{opacity:1;clip-path:inset(0)}}
+ .task .folder.dropHere{transform:perspective(450px) rotateX(-9deg)}
+ .task .fragments .slip{animation:placeNote .32s ease both}
+}
+@media(max-width:1180px){
+ #desk .table{padding-inline:4%}
+ .sleeves{display:none}
+}
+@media(max-width:760px){
+ #desk .table{padding-inline:1%}
+ #desk .dispatch{padding:8px}
+ #desk .dispatch small{font-size:10px}
+ #desk .study{padding:5px}
+ #desk .help{font-size:14px}
+ #desk .bar .primary{margin-left:10px}
+ #desk .table :is(.cards .slip,.target,.tickets .slip,.filed){padding:12px 11px 13px 15px;border-image-width:13px 12px 12px 15px;font-size:15px;overflow-wrap:anywhere}
+ #desk .table .letter{padding:29px 25px 28px;border-image-width:27px}
+ #desk .table .letter .line{font-size:19px}
+ #desk .table .letter small{font-size:10px}
+ #desk .table .cards{gap:5px}
+ #desk .table .tiny{width:100%;height:62px;float:none;margin:auto}
+ #desk .table .folioNo{width:18px;height:18px;font-size:12px}
+ #desk.contactSheet .comparison{gap:8px}
+ #desk.lastPage .letter,#desk.fieldNotes .letter{padding-inline:32px;border-image-width:22px 28px}
+ #desk.albumPage .cards{padding:7px}
+}

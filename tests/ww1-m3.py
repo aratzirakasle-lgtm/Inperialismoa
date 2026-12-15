@@ -42,6 +42,11 @@ with sync_playwright() as pw:
     image.src=getComputedStyle(document.querySelector('main')).getPropertyValue('--paper'+i).split('"')[1]
     return image.decode()
    }))''')
+  page.evaluate('''() => Promise.all(['--stock','--folio','--wood'].map(key=>{
+   const image=new Image()
+   image.src=getComputedStyle(document.querySelector('main')).getPropertyValue(key).split('"')[1]
+   return image.decode()
+  }))''')
   if i in (0,1,6,8,15):shot('startDesk'+str(i))
   assert page.locator('.brief section').evaluate('el => getComputedStyle(el).borderImageSource !== "none"')
   for item in page.locator('.letter,.folder,.target,.slip,.mapcase,.fragments').all():
@@ -161,6 +166,7 @@ with sync_playwright() as pw:
   if screen in (1,5,9,13,17,21,25):continue
   layout()
   if screen==12:shot('teacherLetter')
+  if screen in (4,8,12,16,20,24):shot('chapter'+str(screen//4))
   click('inspectObject' if screen%2==0 else 'study')
   page.locator('dialog .detailPhoto').wait_for()
   layout()

@@ -197,26 +197,34 @@ function trace(){
  const name=evidence[idx][1]
  return btn('inspectObject','<span>'+name+'</span>','trace '+(x<50?'left':'right'),'aria-label="Aztertu: '+name+'" style="--px:'+x+'%;--py:'+y+'%"')
 }
+// The ink, paper stock and layout are editorial choices, independent of validation.
+const documentForms=['gazette','inquiry','wire','crossing','manifest','logbook','albumPage','voices','correspondence','treaty','boundaries','rail','campaign','contactSheet','fieldNotes','telegraph','signatures','lastPage']
+function onDesk(){
+ const left=![7,11].includes(idx),right=phases[idx][1]==='write'
+ return '<div class="sleeves" aria-hidden="true">'+(left?img('hand0','','resting'):'')+(right?img('hand1','','withPen'):'')+'</div>'
+}
 function study(){
  const [j,item,question]=evidence[idx],n=chapter(),c=chapters[n]
  const [title,body]=c.sources[j]
- pop(item,'<div class="field"><article><small>'+c.date+' · Berreraikuntza didaktikoa</small><h3>'+title+'</h3><p>'+body+'</p></article><aside>'+img('d'+idx,prints[idx][1],'detailPhoto')+'<p class="hand">'+question+'</p></aside></div><div class="pager">'+btn('resume','Itzuli mahaira','primary')+'</div>','reading')
+ pop(item,onDesk()+'<div class="field"><article><small>'+c.date+' · Berreraikuntza didaktikoa</small><h3>'+title+'</h3><p>'+body+'</p></article><aside>'+img('d'+idx,prints[idx][1],'detailPhoto')+'<p class="hand">'+question+'</p></aside></div><div class="pager">'+btn('resume','Itzuli mahaira','primary')+'</div>','reading')
  dialog.style.setProperty('--wood',texture('wood'+n))
- dialog.style.setProperty('--leaf',texture(idx===8?'paper0':'paper2'))
+ dialog.style.setProperty('--leaf',texture('stock'+n))
  dialog.style.setProperty('--note',texture('paper4'))
  if([1,16].includes(idx))fx('telegram')
 }
 function dispatch(n,p){
  const kind=['Petrogrado','Atlantikoa','Reims','Brest-Litovsk','Amiens','Compiègne'][n]
- const prop=[4,3,2,6,6,5][n]
+ const prop=[4,5,7,3,1,6,0,2,2,7,6,7,3,4,7,5,5,2][idx]
  return '<div class="dispatch">'+btn('study',obj(prop)+'<span>Aztertu</span>','study','aria-label="Aztertu: '+evidence[idx][1]+'"')+'<div><small>'+kind+' &nbsp; ◆ &nbsp; '+chapters[n].date+'</small><p class="instruction">'+p[2]+'</p></div><div class="tally" aria-hidden="true"></div></div>'
 }
 function work(){
  const n=chapter(),p=phases[idx]
  setMode('workspace',n+1)
  main.style.setProperty('--wood',texture('wood'+n))
- main.innerHTML='<section id="desk" class="task phase'+idx+'"><div class="taskhead">'+btn('close','← Mahaira')+'<div><small>3.'+(n+1)+' · '+(idx%3+1)+'. atala</small><h2 tabindex="-1">'+p[0]+'</h2></div>'+btn('source0',obj(4)+' Agiriak','sources')+'</div>'+
- '<div class="table wood'+n+'">'+trace()+'<div class="brief">'+btn('doc',img('d'+idx,prints[idx][1])+'<span>'+prints[idx][0]+' ⤢</span>','polaroid')+
+ main.style.setProperty('--stock',texture('stock'+n))
+ main.style.setProperty('--folio',texture('stock'+[0,0,5,1,1,4,2,2,2,3,3,4,4,4,4,5,3,4][idx]))
+ main.innerHTML='<section id="desk" class="task phase'+idx+' '+documentForms[idx]+'"><div class="taskhead">'+btn('close','← Mahaira')+'<div><small>3.'+(n+1)+' · '+(idx%3+1)+'. atala</small><h2 tabindex="-1">'+p[0]+'</h2></div>'+btn('source0',obj([4,3,2,7,4,5][n])+' Agiriak','sources')+'</div>'+
+ '<div class="table wood'+n+'">'+onDesk()+trace()+'<div class="brief">'+btn('doc',img('d'+idx,prints[idx][1])+'<span>'+prints[idx][0]+' ⤢</span>','polaroid')+
  '<section><small>'+(idx===7?'Élise':'Jean Moreau')+'</small><p class="hand">'+prints[idx][2]+'</p>'+
  ([3,9].includes(idx)?btn('read0',obj(0)+' 1917ko telegrama','old'):'')+
  (idx===17?btn('read2',obj(2)+' Éliseren gutuna','old'):'')+'</section></div>'+
@@ -247,7 +255,7 @@ function orderDesk(rows,a,locked){
 }
 function writeDesk(rows,a,locked){
  const lines=rows.map(([t,...opts],j)=>'<div data-line="'+j+'"><small>'+t+'</small>'+btn('pick'+j,a[j]===null?'＋ Erantsi pasartea':opts[a[j]],'line'+choose(j),off(locked))+'</div>').join('')
- return '<div class="writing"><div class="letter"><div class="folio">'+(idx===8?'Élise · Reims':chapters[chapter()].date)+'</div>'+lines+'<i>Jean Moreau</i></div><div class="fragments">'+obj(idx===8?2:7)+(selected===null?'<p>Hautatu lerro bat koadernoan.</p>':rows[selected].slice(1).map((s,k)=>btn('set'+k,s,'slip','draggable="true"')).join(''))+'</div></div>'
+ return '<div class="writing"><div class="letter"><div class="folio">'+([,, 'Telegrama',,, 'Atlantikoa',,, 'Élise · Reims',,,,,, 'Amiens',,, 'Jeanen egunkaria'][idx]+' · '+chapters[chapter()].date)+'</div>'+lines+'<i>Jean Moreau</i></div><div class="fragments">'+obj(idx===8?2:7)+(selected===null?'<p>Hautatu lerro bat.</p>':rows[selected].slice(1).map((s,k)=>btn('set'+k,s,'slip','draggable="true"')).join(''))+'</div></div>'
 }
 function relationDesk(rows,a,options,type,locked){
  const isMap=['east','ocean'].includes(type),sort=type==='sort'
@@ -257,7 +265,7 @@ function relationDesk(rows,a,options,type,locked){
   const photoID=[2,null,0,3,null][j]
   const mini=idx===6&&photoID!=null?img('p'+photoID,photos[photoID],'tiny'):''
   const mark=isMap?'':'<span class="folioNo" aria-hidden="true">'+String.fromCharCode(65+j)+'</span>'
-  return btn('pick'+j,mark+mini+(isMap&&j<3?'ABC'[j]+' · ':'')+v+(a[j]!==null?'<em> ↳ '+options[a[j]]+'</em>':''),'slip'+choose(j),'draggable="'+!locked+'" aria-pressed="'+(selected===j)+'" '+off(locked))
+  return btn('pick'+j,mini+mark+(isMap&&j<3?'ABC'[j]+' · ':'')+v+(a[j]!==null?'<em> ↳ '+options[a[j]]+'</em>':''),'slip'+choose(j),'draggable="'+!locked+'" aria-pressed="'+(selected===j)+'" '+off(locked))
  }).join('')
  const targets=options.map((v,k)=>{
   const blocked=isMap&&selected!==null&&(selected<3)!==(k<3)
@@ -269,14 +277,15 @@ function relationDesk(rows,a,options,type,locked){
 }
 function threads(){
  const root=$('.link .links')
- if(!root||innerWidth<761)return
+ if(!root)return
  root.querySelector('svg')?.remove()
+ if(innerWidth<761)return
  const box=root.getBoundingClientRect(),lines=[]
  state.a[idx].forEach((v,j)=>{
   if(v===null)return
   const from=root.querySelectorAll('.slip')[j].getBoundingClientRect(),to=root.querySelectorAll('.target')[v].getBoundingClientRect()
-  const x=from.right-box.left,y=from.top+from.height/2-box.top,X=to.left-box.left,Y=to.top+to.height/2-box.top
-  lines.push('<path d="M'+x+' '+y+' Q'+(x+X)/2+' '+((y+Y)/2+14)+' '+X+' '+Y+'"/>')
+  const x=from.right-box.left-9,y=from.top+from.height/2-box.top,X=to.left-box.left+9,Y=to.top+to.height/2-box.top
+  lines.push('<path pathLength="1" d="M'+x+' '+y+' Q'+(x+X)/2+' '+((y+Y)/2+14)+' '+X+' '+Y+'"/>')
  })
  root.insertAdjacentHTML('beforeend','<svg aria-hidden="true" width="100%" height="100%">'+lines.join('')+'</svg>')
 }
@@ -286,7 +295,8 @@ function board(focus){
  const hints={order:'Sakatu agiriak hurrenkeran. Sakatu berriro ateratzeko.',write:'Hautatu lerroa eta dagokion pasartea.',link:'Lotu bi oharrak hariz.',sort:'Eraman agiria karpetara edo sakatu biak.'}
  $('.help').textContent=hints[type]||'Hautatu puntua edo oharra eta lotu izenarekin.'
  $('#board').innerHTML=type==='order'?orderDesk(rows,a,locked):type==='write'?writeDesk(rows,a,locked):relationDesk(rows,a,options,type,locked)
- $('.tally').textContent=a.filter(v=>v!==null).length+' / '+a.length
+ const count=a.filter(v=>v!==null).length
+ $('.tally').innerHTML='<span>'+count+' / '+a.length+'</span><span class="ledger">'+a.map(v=>'<i class="'+(v===null?'pending':'inked')+'"></i>').join('')+'</span>'
  if($('#compare'))$('#compare').oninput=e=>{cut=+e.target.value;$('.atlas').style.setProperty('--cut',cut+'%')}
  if(type==='link')requestAnimationFrame(threads)
  if(focus){
