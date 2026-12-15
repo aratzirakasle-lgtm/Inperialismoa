@@ -6,9 +6,11 @@ const photo=n=>'<button class="print" data-photo="'+n+'">'+img('p'+n,photos[n])+
 const btn=(a,t,c='',extra='')=>'<button class="'+c+'" data-act="'+a+'" '+extra+'>'+t+'</button>'
 const blank=()=>({a:phases.map(p=>p[4].map(()=>null)),done:0,notes:{},opened:false})
 let state=blank(),key,teacher=false,official=false,confirmed=0,busy=false,idx=0,selected=null,layer=0,started=false,storageOK=true
-let seq=0,pendingCount=0,syncFailed=false,sessionOnly=false
+let seq=0,pendingCount=0,syncFailed=false,sessionOnly=false,replay=null,teacherPassed=false
 const embedded=parent!==window
 function send(action,data={}){if(embedded)parent.postMessage({type:'ww1-m3',action,...data},location.origin)}
+const answers=()=>replay?replay.a:state.a[idx]
+const phaseLocked=()=>replay?replay.passed:teacher?teacherPassed:idx<state.done
 function status(){
  const el=$('#status')
  const storage=!storageOK?'Ezin izan da gailuan gorde.':sessionOnly?'Saio honetan gordeta':key?'Gailuan gordeta':'Saio honetan bakarrik'
@@ -29,7 +31,8 @@ function save(){
 }
 function init(scope,preview){
  if(started)return
- started=true;teacher=preview
+ started=true;teacher=preview===true
+ if(teacher)setupTeacher()
  key=!teacher&&scope?'ww1:m3:v1:'+scope:null
  if(key)try{
   let raw=null
@@ -123,7 +126,8 @@ function texture(name){
  return 'url("'+(path.startsWith('data:')?path:new URL(path,document.baseURI).href)+'")'
 }
 function setMode(m,n){
- mode=m;main.className=m;main.style.setProperty('--art',texture('s'+n))
+ mode=m;main.className=m
+ if(teacher)updateViews(m==='intro'?0:m==='final'?25:1+4*chapter()+(m==='room'?0:1+idx%3));main.style.setProperty('--art',texture('s'+n))
  if(m==='workspace')for(let i=0;i<6;i++)main.style.setProperty('--paper'+i,texture('paper'+i))
  main.scrollTop=0;window.scrollTo(0,0)
  if(ambience)ambience.gain.setTargetAtTime(m==='final'?0:.055,audio.currentTime,.45)
@@ -138,11 +142,11 @@ function cover(){
 function diary(n){
  fx('turn')
  pageNo=n
- const c=chapters[n],earned=state.done>=3*n+3,available=state.done>=3*n||teacher
- const contents=chapters.map((v,i)=>btn('leaf'+i,obj(i)+'<span>'+numeral[i]+' · '+(state.done>=3*i+3?v.sources[v.memory][0]:v.title)+'</span>',(i===n?'chosen ':'')+(state.done<3*i+3?'muted':''))).join('')
- pop('Jeanen egunkaria','<div class="pages"><section><small>Oroigarriak · '+Math.floor(state.done/3)+' / 6</small>'+contents+'</section><section class="turn"><small>'+c.date+'</small><h3>'+c.title+'</h3>'+img('t'+(n+1),scenes[n+1],'thumb')+
+ const c=chapters[n],earned=teacher||state.done>=3*n+3,available=state.done>=3*n||teacher
+ const contents=chapters.map((v,i)=>btn('leaf'+i,obj(i)+'<span>'+numeral[i]+' · '+(teacher||state.done>=3*i+3?v.sources[v.memory][0]:v.title)+'</span>',(i===n?'chosen ':'')+(!teacher&&state.done<3*i+3?'muted':''))).join('')
+ pop('Jeanen egunkaria','<div class="pages"><section><small>Oroigarriak · '+(teacher?6:Math.floor(state.done/3))+' / 6</small>'+contents+'</section><section class="turn"><small>'+c.date+'</small><h3>'+c.title+'</h3>'+img('t'+(n+1),scenes[n+1],'thumb')+
  (earned?'<p class="hand">'+c.close+'</p>'+btn('read'+n,'Aztertu oroigarria','primary'):available?'<p>'+c.voice+'</p>':'<p>Oraindik itxita</p>')+
- (available?btn('go'+n,'Ireki ariketa →'):'')+'</section></div><div class="pager">'+btn('leaf'+(n-1),'← Aurrekoa','',off(!n))+(state.done===18?btn('end','Azken orrialdea'):'')+btn('leaf'+(n+1),'Hurrengoa →','',off(n===5))+'</div>','album')
+ (available?btn('go'+n,'Ireki ariketa →'):'')+'</section></div><div class="pager">'+btn('leaf'+(n-1),'← Aurrekoa','',off(!n))+(teacher||state.done===18?btn('end','Azken orrialdea'):'')+btn('leaf'+(n+1),'Hurrengoa →','',off(n===5))+'</div>','album')
 }
 function read(n){
  if(!teacher&&state.done<n*3+3)return
@@ -152,7 +156,7 @@ function read(n){
 }
 function scene(i,open=false){
  if(i<0||i>17||(!teacher&&i>state.done))return
- idx=i;selected=null;layer=0;cut=50;drag=null
+ idx=i;selected=null;layer=0;cut=50;drag=null;replay=null;teacherPassed=false
  const n=chapter(),c=chapters[n]
  nav(n);setMode('room',n+1)
  if(open)return work()
@@ -254,10 +258,10 @@ function work(){
  (idx===17?btn('read2',obj(2)+' Éliseren gutuna','old'):'')+'</section></div>'+
  '<div class="activity">'+dispatch(n,p)+'<div id="board"></div>'+
 
- '</div></div><div class="bar"><span class="help"></span><strong id="feedback" role="status"></strong>'+btn('check',img('tool0','','deskSeal')+'Egiaztatu erantzunak','primary')+'</div></section>'
+ '</div></div><div class="bar">'+btn('reset',!teacher&&idx<state.done?'↺ Errepikatu':'↺ Berriro hasi','resetTask')+'<span class="help"></span><strong id="feedback" role="status"></strong>'+btn('check',img('tool0','','deskSeal')+'Egiaztatu erantzunak','primary')+'</div></section>'
  
  board()
- if(idx<state.done)passed()
+ if(phaseLocked())passed()
  $('.task h2').focus({preventScroll:true})
  if([0,15].includes(idx))fx('telegram');else fx('paper')
 }
@@ -270,7 +274,7 @@ function atlas(type,full=false){
  const names=west?[]:phases[idx][3].slice(0,3)
  const tags=points.map(([x,y],j)=>{
   const label=names[j]
-  return '<span class="pinAnchor pa'+j+'" style="left:'+x+'%;top:'+y+'%">'+(full?'<b>'+label+'</b>':btn('pick'+j,'ABC'[j],'point'+choose(j),'aria-label="'+label+'" '+off(idx<state.done)))+'</span>'
+  return '<span class="pinAnchor pa'+j+'" style="left:'+x+'%;top:'+y+'%">'+(full?'<b>'+label+'</b>':btn('pick'+j,'ABC'[j],'point'+choose(j),'aria-label="'+label+'" '+off(phaseLocked())))+'</span>'
  }).join('')
  const paths=['M660 75 Q520 30 380 107','M430 114 Q355 122 285 185','M277 192 Q328 181 369 146']
  const line=west?'<svg class="route" viewBox="0 0 720 360" aria-hidden="true"><defs><marker id="tip'+(full?1:0)+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2 5Z" fill="'+(layer===2?"#275770":"#9a301c")+'" stroke="none"/></marker></defs><path marker-end="url(#tip'+(full?1:0)+')" class="stroke'+layer+'" d="'+paths[layer]+'"/><circle cx="281" cy="188" r="13"/></svg>':''
@@ -364,7 +368,7 @@ function threads(){
  root.querySelector('svg')?.remove()
  if(innerWidth<761)return
  const box=root.getBoundingClientRect(),lines=[]
- state.a[idx].forEach((v,j)=>{
+ answers().forEach((v,j)=>{
   if(v===null)return
   const from=root.querySelectorAll('.slip')[j].getBoundingClientRect(),to=root.querySelectorAll('.target')[v].getBoundingClientRect()
   const x=from.right-box.left-9,y=from.top+from.height/2-box.top,X=to.left-box.left+9,Y=to.top+to.height/2-box.top
@@ -374,7 +378,7 @@ function threads(){
 }
 window.addEventListener('resize',threads)
 function board(focus){
- const [,type,,rows,,options]=phases[idx],a=state.a[idx],locked=idx<state.done
+ const [,type,,rows,,options]=phases[idx],a=answers(),locked=phaseLocked()
  const hints={order:'Sakatu agiriak hurrenkeran. Sakatu berriro ateratzeko.',write:'Hautatu lerroa eta dagokion pasartea.',link:'Lotu bi oharrak hariz.',sort:'Eraman agiria karpetara edo sakatu biak.'}
  $('.help').textContent=hints[type]||'Hautatu puntua edo oharra eta lotu izenarekin.'
  const keepOpen=$('.diaryNote')?.open
@@ -416,42 +420,48 @@ function result(ok){
  if(ok&&official&&$('.ending'))end()
 }
 function check(){
- const a=state.a[idx]
+ const a=answers()
  if(a.includes(null)){$('#feedback').textContent='Osatu eremu guztiak.';return}
  if(!valid(idx,a)){
   $('#feedback').textContent='Berrikusi erantzun guztiak eta saiatu berriro.'
-  if(!teacher&&key&&embedded)send('attempt',{answers:state.a.slice(0,idx+1)})
+  if(!teacher&&!replay&&key&&embedded)send('attempt',{answers:state.a.slice(0,idx+1)})
   return
  }
- if(teacher&&idx>state.done){selected=null;fx('seal');passed();$('#board').inert=true;return}
+ if(teacher||replay){
+  if(replay)replay.passed=true;else teacherPassed=true
+  selected=null;board();fx('seal');passed()
+  if(replay)$('#feedback').textContent='Praktika osatuta. Aurrerapena mantendu da.'
+  return
+ }
  state.done=Math.max(state.done,idx+1);selected=null;save();board();fx('seal');passed();nav(Math.floor(idx/3));sync()
 }
 function end(){
+ replay=null;teacherPassed=false
  setMode('final',7);nav()
- main.innerHTML='<section class="cinema ending">'+img('s7',scenes[7],'backdrop')+'<article><small>1918ko azaroaren 11</small><h1>Isiltasuna</h1><p>Urte luzeak igaro dira. Gaur, azkenean, borrokak amaitu dira.</p><p>Ez dakit zer aurkituko dudan etxera itzultzean. Ez dakit nolakoa izango den bakea.</p><p>Gerra amaitu da. Orain, bakea eraiki behar dugu.</p><i>Jean Moreau</i>'+btn('read2',obj(2)+' Éliseren gutuna','keepsake')+'</article></section><div class="epilogue">'+(official?'<b class="stamp" aria-label="3. zigilua">III</b><h2>3. misioa gaindituta</h2>':'<h2>Egunkaria osatuta</h2>'+(embedded&&!teacher?btn('retry','Eskatu zerbitzariaren baieztapena'):'<p>Praktika · zigilu ofizialik gabe</p>'))+'<p>Hurrengo misioa: Bakearen antolaketa</p>'+btn('diary','Itzuli egunkarira','primary')+'</div>'
+ main.innerHTML='<section class="cinema ending">'+img('s7',scenes[7],'backdrop')+'<article><small>1918ko azaroaren 11</small><h1>Isiltasuna</h1><p>Urte luzeak igaro dira. Gaur, azkenean, borrokak amaitu dira.</p><p>Ez dakit zer aurkituko dudan etxera itzultzean. Ez dakit nolakoa izango den bakea.</p><p>Gerra amaitu da. Orain, bakea eraiki behar dugu.</p><i>Jean Moreau</i>'+btn('read2',obj(2)+' Éliseren gutuna','keepsake')+'</article></section><div class="epilogue">'+(official?'<b class="stamp" aria-label="3. zigilua">III</b><h2>3. misioa gaindituta</h2>':'<h2>'+(teacher?'Azken orrialdea':'Egunkaria osatuta')+'</h2>'+(embedded&&!teacher?btn('retry','Eskatu zerbitzariaren baieztapena'):'<p>'+(teacher?'Irakaslearen aurrebista':'Praktika · zigilu ofizialik gabe')+'</p>'))+'<p>Hurrengo misioa: Bakearen antolaketa</p>'+btn('diary','Itzuli egunkarira','primary')+btn('leave',embedded?'Operazio gelara':'Hasierara')+'</div><section class="finalArchive"><h2>Jeanen oroigarriak · '+(teacher?6:Math.floor(state.done/3))+'/6</h2><div class="finalMemories">'+chapters.map((c,n)=>btn('read'+n,img('t'+(n+1),scenes[n+1])+'<span>'+c.sources[c.memory][0]+'</span>','finalMemory',off(!teacher&&state.done<3*n+3))).join('')+'</div></section>'
  if(official)fx('seal')
 }
 function put(j,k){
- const p=phases[idx],a=state.a[idx]
- if(idx<state.done||j===null||j<0||j>=a.length)return
+ const p=phases[idx],a=answers()
+ if(phaseLocked()||j===null||j<0||j>=a.length)return
  if(['east','ocean'].includes(p[1])&&(j<3)!==(k<3))return
  a[j]=k;selected=null;changed()
 }
 function changed(){
  $('#feedback').textContent=''
- fx(phases[idx][1]==='link'?'pin':'paper');save()
- const a=state.a[idx],next=a.indexOf(null)
+ fx(phases[idx][1]==='link'?'pin':'paper');if(!replay)save()
+ const a=answers(),next=a.indexOf(null)
  board(next===-1?'check':phases[idx][1]==='order'?'order'+phases[idx][3].findIndex((_,j)=>!a.includes(j)):'pick'+next)
 }
 function order(k,slot){
- const a=state.a[idx],free=a.indexOf(null)
+ const a=answers(),free=a.indexOf(null)
  if(free<0||a.includes(k))return
  const pos=slot===undefined?free:Math.min(free,slot)
  a.splice(pos,0,k);a.pop();changed()
 }
 document.addEventListener('dragstart',e=>{
  const b=e.target.closest('#board button[draggable=true]')
- if(!b||idx<state.done)return
+ if(!b||phaseLocked())return
  drag=b.dataset.act;e.dataTransfer.setData('text/plain',drag)
 })
 document.addEventListener('dragover',e=>{
@@ -472,7 +482,7 @@ document.addEventListener('dragend',()=>{unmark();drag=null})
 document.addEventListener('drop',e=>{
  unmark()
  const dest=e.target.closest('[data-target],[data-slot],[data-line]')
- if(!drag||!dest||idx<state.done)return
+ if(!drag||!dest||phaseLocked())return
  e.preventDefault()
  const k=Number(drag.match(/\d+$/)[0]),d=dest.dataset
  if(drag.startsWith('order')&&d.slot!=null)order(k,+d.slot)
@@ -484,7 +494,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.photo!==undefined)return inspect('p'+b.dataset.photo)
  const act=b.dataset.act;if(!act)return
- const k=Number(act.match(/\d+$/)?.[0]),a=state.a[idx]
+ const k=Number(act.match(/\d+$/)?.[0]),a=answers()
  if(act==='study'||act==='inspectObject')return study()
  if(act==='unroll')return unfoldMap()
  if(act==='doc')return inspect('d'+idx)
@@ -498,6 +508,15 @@ document.addEventListener('click',e=>{
  if(act==='diary')return diary(chapter())
  if(act==='end')return end()
  if(act==='retry')return sync()
+ if(act==='leave')return embedded?send('exit'):cover()
+ if(act==='reset'){
+  if(!teacher&&!window.confirm(idx<state.done?'Atal hau praktikan errepikatu? Lortutako aurrerapena mantenduko da.':'Atal honetako erantzunak ezabatu?'))return
+  const empty=phases[idx][4].map(()=>null)
+  if(!teacher&&idx<state.done)replay={a:empty,passed:false}
+  else{state.a[idx]=empty;teacherPassed=false;save()}
+  selected=null;drag=null;work();$('#feedback').textContent=replay?'Praktika · aurrerapen ofiziala mantenduta':''
+  return
+ }
  if(act==='explore'){
   const n=chapter(),[title,body]=relics[n]
   pop(title,photo(chapters[n].pic)+'<p class="hand">'+body+'</p>'+([0,5].includes(n)?btn('listen','Entzun telegrafoa'):'')+btn('resume','Itzuli mahaira'),'memory')
@@ -507,9 +526,9 @@ document.addEventListener('click',e=>{
  if(act.startsWith('go')){state.opened=true;save();return scene(Math.max(3*k,Math.min(state.done,3*k+2)))}
  if(act.startsWith('phase'))return scene(k,true)
  if(act==='close'){scene(idx);($('.pin.active')||$('.tools button:enabled'))?.focus({preventScroll:true});return}
- if(act==='next')return idx===17?(state.done===18?end():diary(5)):scene(idx+1)
+ if(act==='next')return idx===17?(teacher||state.done===18?end():diary(5)):scene(idx+1)
  if(act.startsWith('layer')){fx('turn');layer=k;cut=k?100:0;return board(act)}
- if(idx<state.done||!$('#board'))return
+ if(phaseLocked()||!$('#board'))return
  if(act==='check')return check()
  $('#feedback').textContent=''
  if(act.startsWith('pick')){
@@ -544,4 +563,28 @@ document.addEventListener('error',e=>{
  again.onclick=event=>{event.stopPropagation();again.remove();image.src=image.src}
  image.after(again)
 },true)
+const views=$('#views'),prevView=$('#prevView'),nextView=$('#nextView')
+const screens=[['Hasiera',cover]]
+chapters.forEach((c,n)=>{
+ screens.push(['3.'+(n+1)+' · '+c.title,()=>scene(3*n)])
+ for(let j=0;j<3;j++){
+  const i=3*n+j
+  screens.push(['3.'+(n+1)+'.'+(j+1)+' · '+phases[i][0],()=>scene(i,true)])
+ }
+})
+screens.push(['Amaiera · Isiltasuna',end])
+function updateViews(i){
+ views.selectedIndex=i
+ prevView.disabled=i===0
+ nextView.disabled=i===screens.length-1
+}
+function jump(i){if(screens[i]){if(dialog.open)dialog.close();screens[i][1]()}}
+function setupTeacher(){
+ $('#teacherBar').hidden=false
+ document.body.classList.add('teacherMode')
+ screens.forEach(([label],i)=>views.add(new Option(label,String(i))))
+ views.onchange=()=>jump(views.selectedIndex)
+ prevView.onclick=()=>jump(views.selectedIndex-1)
+ nextView.onclick=()=>jump(views.selectedIndex+1)
+}
 if(!embedded)init('practice',false)
