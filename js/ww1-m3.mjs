@@ -179,18 +179,24 @@ const evidence=[
  [2,'Kutxa','Zer erakusten du zama-zerrendak? Eta zer ez?'],
  [1,'Katalejoa','Gerra deklaratu zuten egunean bertan iritsi al ziren soldadu guztiak?'],
  [1,'Hari gorria','Nori zegokion legeak ezarritako gutxieneko ordainsaria?'],
- [2,'Guraizeak','Zer lotura dago lantegiko lanaren eta kaleko protesten artean?'],
+ [2,'Artilea','Zer lotura dago lantegiko lanaren eta kaleko protesten artean?'],
  [0,'Gutun-azala','Zer kontatu dizu Élisek bere lanari buruz? Zein xehetasun aipatuko zenuke erantzunean?'],
- [0,'Lakrezko zigilua','Nork sinatu zuen ituna? Bereizi sinatzaileak eta haien helburuak.'],
+ [0,'Kandela','Nork sinatu zuen ituna? Bereizi sinatzaileak eta haien helburuak.'],
  [1,'Iparrorratza','Zer aldatu da bi mapen artean? Begiratu hirien kokapenari eta aginteari.'],
  [2,'Koadernoa','Zer aukera eman zion Alemaniari ekialdeko borrokak eteteak?'],
  [1,'Mapa','Nork hartu zuen ekimena udaberrian? Eta udan?'],
  [0,'Prismatikoak','Zer alde dago 1916ko frontearen eta 1918koaren artean?'],
- [2,'Arkatza','Zer ondorio atera dezakezu Amiensko iruditik? Zer baieztatu behar duzu beste iturri batean?'],
+ [2,'Mapa','Zer ondorio atera dezakezu Amiensko iruditik? Zer baieztatu behar duzu beste iturri batean?'],
  [0,'Erlojua','Sinadura eta indarrean sartzea egun berean gertatu al ziren beti?'],
  [1,'Telegrafoa','Zer agindu jaso zuten soldaduek?'],
  [2,'Mitxoleta','Zer geratzen da erabakitzeko borrokak amaitutakoan?']
 ]
+// Percentages in the full 2:1 desk art. Narrow layouts use the equivalent Aztertu control.
+function trace(){
+ const [x,y]=[[95,49],[5,46],[95,83],[95,29],[5,17],[95,47],[5,47],[6,72],[95,12],[6,19],[95,22],[5,88],[95,79],[5,54],[94,79],[94,28],[5,18],[95,63]][idx]
+ const name=evidence[idx][1]
+ return btn('inspectObject','<span>'+name+'</span>','trace '+(x<50?'left':'right'),'aria-label="Aztertu: '+name+'" style="--px:'+x+'%;--py:'+y+'%"')
+}
 function study(){
  const [j,item,question]=evidence[idx],n=chapter(),c=chapters[n]
  const [title,body]=c.sources[j]
@@ -210,7 +216,7 @@ function work(){
  setMode('workspace',n+1)
  main.style.setProperty('--wood',texture('wood'+n))
  main.innerHTML='<section id="desk" class="task phase'+idx+'"><div class="taskhead">'+btn('close','← Mahaira')+'<div><small>3.'+(n+1)+' · '+(idx%3+1)+'. atala</small><h2 tabindex="-1">'+p[0]+'</h2></div>'+btn('source0',obj(4)+' Agiriak','sources')+'</div>'+
- '<div class="table wood'+n+'"><div class="brief">'+btn('doc',img('d'+idx,prints[idx][1])+'<span>'+prints[idx][0]+' ⤢</span>','polaroid')+
+ '<div class="table wood'+n+'">'+trace()+'<div class="brief">'+btn('doc',img('d'+idx,prints[idx][1])+'<span>'+prints[idx][0]+' ⤢</span>','polaroid')+
  '<section><small>'+(idx===7?'Élise':'Jean Moreau')+'</small><p class="hand">'+prints[idx][2]+'</p>'+
  ([3,9].includes(idx)?btn('read0',obj(0)+' 1917ko telegrama','old'):'')+
  (idx===17?btn('read2',obj(2)+' Éliseren gutuna','old'):'')+'</section></div>'+
@@ -379,7 +385,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.photo!==undefined)return inspect('p'+b.dataset.photo)
  const act=b.dataset.act;if(!act)return
  const k=Number(act.match(/\d+$/)?.[0]),a=state.a[idx]
- if(act==='study')return study()
+ if(act==='study'||act==='inspectObject')return study()
  if(act==='doc')return inspect('d'+idx)
  if(act.startsWith('source'))return sources(k)
  if(act.startsWith('leaf'))return diary(k)

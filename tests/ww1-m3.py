@@ -161,16 +161,17 @@ with sync_playwright() as pw:
   if screen in (1,5,9,13,17,21,25):continue
   layout()
   if screen==12:shot('teacherLetter')
-  click('study')
+  click('inspectObject' if screen%2==0 else 'study')
   page.locator('dialog .detailPhoto').wait_for()
   layout()
   if screen==12:shot('teacherEvidence')
-  click('resume')
+  if screen==12:page.click('#dismiss')
+  else:click('resume')
  assert page.locator('.ending').count()==1
  page.set_viewport_size(dict(width=390,height=844))
  page.select_option('#views','12')
  click('study');layout();shot('letterMobile')
- click('resume')
+ page.click('#dismiss')
  page.click('#prevView')
  assert page.locator('#views').input_value()=='11'
  assert not errors,errors
