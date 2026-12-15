@@ -1,0 +1,190 @@
+name: WW1 M2 · G3 · Atlas independiente
+on:
+  push:
+    branches: ['chat/ww1-mision2-mejoras']
+    paths: ['.github/workflows/ww1-m2-g3-atlas.yml']
+permissions:
+  contents: read
+jobs:
+  atlas:
+    if: github.ref == 'refs/heads/chat/ww1-mision2-mejoras'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Crear atlas físico mundial en SVG
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --max-time 90 https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_land.zip -o /tmp/ne-land.zip
+          mkdir -p /tmp/ne-land test-output
+          unzip -q /tmp/ne-land.zip -d /tmp/ne-land
+          python3 -m pip install --disable-pip-version-check pyshp==2.3.1 shapely==2.1.1 CairoSVG==2.7.1
+          python3 - <<'PY'
+          from pathlib import Path
+          import shapefile, json, hashlib, cairosvg
+          from shapely.geometry import shape, box
+          from xml.etree import ElementTree as ET
+          W,H=1440,820
+          # World map in equirectangular projection, no contemporary political borders.
+          west,east,south,north=-180,180,-62,85
+          x0,y0,sw,sh=40,94,1360,654
+          def xy(lon,lat):
+              return x0+(lon-west)/(east-west)*sw,y0+(north-lat)/(north-south)*sh
+          def ring(r):
+              return 'M'+' L'.join(f'{x:.2f} {y:.2f}' for x,y in (xy(*p[:2]) for p in r.coords))+' Z'
+          def polys(g):
+              if g.geom_type=='Polygon':
+                  yield g
+              elif hasattr(g,'geoms'):
+                  for c in g.geoms:yield from polys(c)
+          reader=shapefile.Reader('/tmp/ne-land/ne_50m_land.shp')
+          frame=box(west,south,east,north)
+          paths=[]
+          for item in reader.iterShapes():
+              g=shape(item.__geo_interface__)
+              if not g.is_valid:g=g.buffer(0)
+              for p in polys(g.intersection(frame).simplify(.12,preserve_topology=True)):
+                  if p.area>.015:paths.append('<path d="'+ring(p.exterior)+' '+' '.join(ring(r) for r in p.interiors)+'"/>')
+          assert len(paths)>100
+          s=['<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img"><title>Gerra mundu osora</title><desc>Munduko mapa fisikoa, 1914–1916ko testuinguru didaktikorako. Ez dago muga politikorik.</desc><rect width="1440" height="820" fill="#f3eddf"/><g font-family="DejaVu Sans, Arial, sans-serif"><text x="40" y="49" font-size="36" font-weight="700" fill="#243944">Gerra mundu osora</text><text x="42" y="78" font-size="21" fill="#54636a">1914–1916 · Munduko kokapen-mapa</text><rect x="40" y="94" width="1360" height="654" fill="#b9d1da"/>']
+          for lon in range(-150,180,30):
+              x,_=xy(lon,0)
+              s.append(f'<path d="M{x:.1f} 94 V748" stroke="#718e9a" stroke-opacity=".22" fill="none"/>')
+          for lat in range(-60,85,30):
+              _,y=xy(0,lat)
+              s.append(f'<path d="M40 {y:.1f} H1400" stroke="#718e9a" stroke-opacity=".22" fill="none"/>')
+          s+=['<g fill="#e1dfc7" stroke="#718477" stroke-width="1.1" fill-rule="evenodd">',*paths,'</g>']
+          # Geographic names only; the exercise still supplies the historical associations.
+          for lon,lat,label,size in [(-105,52,'Ipar Amerika',25),(-60,-15,'Hego Amerika',25),(10,59,'Europa',24),(13,5,'Afrika',28),(88,55,'Asia',28),(137,-26,'Ozeania',24),(-38,18,'Ozeano Atlantikoa',22),(-130,0,'Ozeano Barea',22),(76,-30,'Indiako ozeanoa',22)]:
+              x,y=xy(lon,lat)
+              s.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="#405961" font-weight="600" text-anchor="middle">{label}</text>')
+          # Three response anchors, in existing order. The second anchor represents
+          # the African part of the combined Africa/Asia category, not all colonies.
+          markers=[('Gallipoli',26.4,40.3),('Afrika eta Asia (Afrikako erreferentzia)',19, -5),('Ekialde Hurbila',44,27)]
+          pins=[]
+          for label,lon,lat in markers:
+              x,y=xy(lon,lat)
+              pins.append({'label':label,'lon':lon,'lat':lat,'pin_percent':[round(x/W*100,2),round(y/H*100,2)]})
+          s+=['<rect x="40" y="94" width="1360" height="654" fill="none" stroke="#80918a" stroke-width="1.5"/><text x="40" y="781" font-size="19" fill="#394e55">Kokapen orientagarriak · Ez dira 1914ko muga politikoak erakusten.</text><text x="40" y="804" font-size="16" fill="#54636a">Natural Earth · Mapa didaktikoa, ez garaiko dokumentua.</text></g></svg>']
+          svg=''.join(s)
+          ET.fromstring(svg)
+          p=Path('assets/ww1-m2/atlas-g3.svg')
+          assert not p.exists()
+          p.write_text(svg)
+          cairosvg.svg2png(bytestring=svg.encode(),write_to='test-output/atlas-g3.png')
+          Path('docs/ww1-m2-g3/atlas-geometria.json').write_text(json.dumps(pins,ensure_ascii=False,indent=2)+'\n')
+          Path('/tmp/atlas-sha').write_text(hashlib.sha256(Path('/tmp/ne-land.zip').read_bytes()).hexdigest())
+          PY
+      - name: Integrar exclusivamente en el cuaderno WW1 M2
+        run: |
+          set -euo pipefail
+          test "$(git hash-object assets/m2-e3-mapamundi-mudo-hd.webp)" = 39a37327cf5659ab441c94d705a76c048f554f38
+          cp js/ww1-m2-pages.mjs /tmp/ww1-m2-before.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('js/ww1-m2-pages.mjs')
+          s=p.read_text()
+          old='      [60, 35],\n      [52, 58],\n      [67, 46],'
+          pins=json.loads(Path('docs/ww1-m2-g3/atlas-geometria.json').read_text())
+          assert s.count(old)==1
+          s=s.replace(old,''.join('      '+str(p['pin_percent'])+',\n' for p in pins).rstrip())
+          old='Munduko atlasa. Mediterraneo ekialdea, Afrika eta Asia, eta Ekialde Hurbila.'
+          assert s.count(old)==1
+          s=s.replace(old,'Munduko mapa fisikoa, muga politikorik gabe. Mediterraneo ekialdea, Afrika eta Asia, eta Ekialde Hurbila.')
+          p.write_text(s)
+          p=Path('js/ww1-m2-book.mjs')
+          s=p.read_text()
+          old="'assets/m2-e3-mapamundi-mudo-hd.webp'"
+          assert s.count(old)==1
+          s=s.replace(old,"'assets/ww1-m2/atlas-g3.svg'")
+          p.write_text(s)
+          PY
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {pages as before,chapters as oldChapters} from '/tmp/ww1-m2-before.mjs';
+          import {pages as after,chapters} from './js/ww1-m2-pages.mjs';
+          import {readFileSync} from 'node:fs';
+          assert.deepEqual(chapters,oldChapters);
+          for(let i=0;i<before.length;i++){
+            if(i!==9)assert.deepEqual(after[i],before[i]);
+            else {
+              const {alt:a,pins:p,...rest}=after[i],{alt:b,pins:q,...old}=before[i];
+              assert.deepEqual(rest,old);
+              assert.deepEqual(p,JSON.parse(readFileSync('docs/ww1-m2-g3/atlas-geometria.json','utf8')).map(x=>x.pin_percent));
+            }
+          }
+          console.log('ATLAS_KEYS_UNCHANGED');
+          JS
+          node --check js/ww1-m2-book.mjs
+          node --test tests/ww1-m2-formative.test.mjs tests/ww1-m2-rubric.test.mjs tests/ww1-m2-contrast.test.mjs tests/resource-paths.test.mjs
+      - name: Comprobar pantallas, atlas y navegación táctil
+        env:
+          SMOKE_USE_CHROME: '1'
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          export SHOTS="$PWD/test-output"
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ww1-g3-atlas.log 2>&1 &
+          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:8765/ >/dev/null
+          node tests/ww1-m2-preview-browser.mjs
+          node tests/ww1-m2-touch-browser.mjs
+          node tests/ww1-m2-browser.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          import {readFileSync} from 'node:fs';
+          const {chromium}=createRequire(process.cwd()+'/tests/ww1-m2-preview-browser.mjs')('playwright');
+          const expected=JSON.parse(readFileSync('docs/ww1-m2-g3/atlas-geometria.json','utf8')).map(x=>x.pin_percent);
+          const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox']});
+          try{
+            for(const [w,h] of [[1366,768],[390,844],[683,384]]){
+              const page=await browser.newPage({viewport:{width:w,height:h}});
+              await page.goto('http://127.0.0.1:8765/aurrebista.html');
+              const frame=page.frameLocator('iframe');
+              await page.locator('select').first().selectOption('5');
+              await frame.locator('body[data-page="9"] #photo img[src$="atlas-g3.svg"]').waitFor();
+              const geometry=await frame.locator('#photo').evaluate(async el=>{
+                const img=el.querySelector('img');await img.decode();
+                return {width:el.clientWidth,height:el.clientHeight,pins:[...el.querySelectorAll('.pin')].map(b=>[b.offsetLeft/el.clientWidth*100,b.offsetTop/el.clientHeight*100])};
+              });
+              assert.equal(geometry.pins.length,3);
+              for(const [i,p] of expected.entries())for(let j=0;j<2;j++)assert.ok(Math.abs(geometry.pins[i][j]-p[j])<1.5,JSON.stringify(geometry));
+              await page.screenshot({path:'test-output/atlas-'+w+'.png'});
+              await frame.locator('#sources').click();
+              await frame.locator('dialog[open] img[src$="atlas-g3.svg"]').evaluate(img=>img.decode());
+              console.log('G3_ATLAS_GEOMETRY_OK',w,h,JSON.stringify(geometry));
+              await page.close();
+            }
+          }finally{await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g3-atlas-capturas
+          path: test-output/
+          if-no-files-found: ignore
+      - name: Guardar solo después de superar las pruebas
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'chat/ww1-mision2-mejoras'
+          test "$(git hash-object assets/m2-e3-mapamundi-mudo-hd.webp)" = 39a37327cf5659ab441c94d705a76c048f554f38
+          cat >> docs/ww1-m2-g3/README.md <<'EOF'
+          
+          ## Atlas propio de WW1 M2
+          
+          Atlas físico mundial vectorial de Natural Earth 1:50m, sin fronteras contemporáneas ni reconstrucciones coloniales no verificadas. Etiquetas geográficas neutrales en euskera. Conserva el orden de los tres pines y las claves de respuesta. El segundo pin es una referencia africana para la categoría conjunta África y Asia; no representa la ubicación de todas las colonias. El atlas compartido del museo permanece idéntico. La revisión visual humana y la valoración de esta representación conjunta quedan pendientes de G7. Fuentes: https://www.naturalearthdata.com/about/terms-of-use/ y https://www.nam.ac.uk/explore/first-world-war.
+          EOF
+          printf '\nSHA-256 del ZIP del atlas: %s\n' "$(cat /tmp/atlas-sha)" >> docs/ww1-m2-g3/README.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/ww1-m2/atlas-g3.svg js/ww1-m2-pages.mjs js/ww1-m2-book.mjs docs/ww1-m2-g3/README.md docs/ww1-m2-g3/atlas-geometria.json
+          git diff --cached --check
+          git commit -m 'feat(ww1-m2): independent Basque world atlas with preserved exercise keys'
+          git push origin HEAD:refs/heads/chat/ww1-mision2-mejoras
