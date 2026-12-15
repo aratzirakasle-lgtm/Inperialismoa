@@ -4,6 +4,12 @@
 
 La sala de operaciones abre el diario en un marco del mismo origen. La misión 2 conserva la vuelta a la sala y añade el enlace tras la confirmación. La página directa sirve para practicar sin escribir en Supabase. La misión 4 queda anunciada, sin desarrollar.
 
+## Atlas y documentos de trabajo
+
+En 3.2.1, 3.4.2 y 3.5.1, «Handitu» despliega el mapa. «Lupa» permite ampliar hasta el 300 %. Se puede recorrer con arrastre, desplazamiento táctil o flechas al enfocar el mapa. Para comparar 1914 y 1918 se usa el deslizador. En el frente occidental se elige invierno, primavera o verano. «Itzuli mahaira» devuelve a la tarea.
+
+Los recursos tool0.webp a tool3.webp representan el tampón, la carpeta, la rosa de los vientos y el lacre. La bandeja guía la ordenación, las chinchetas anclan las conexiones y la hoja de reflexión opcional acompaña la correspondencia y el cierre. La prueba abre los tres mapas en Chrome, comprueba la ampliación, cambia las capas y verifica que el campo de reflexión no quede bajo la barra.
+
 ## Papelería de los seis episodios
 
 Las láminas stock0.webp a stock5.webp representan prensa, etiquetas de transporte, correspondencia, documentos diplomáticos, notas de campaña y telegramas. Se combinan con los seis materiales anteriores. Los 18 diseños comparten cabecera y conservan la validación del ejercicio.
@@ -104,7 +110,7 @@ Todos los WebP de esta tabla son recreaciones generadas para esta misión. Las r
 
 El retrato jean.webp identifica la cabecera. Los objetos o0–o8 representan un paquete, una caja, una carta, un mapa, fotografías, un telégrafo, una brújula, el diario y una lupa. Los botones tienen etiquetas independientes de las imágenes.
 
-Los SVG ocean, east y west son proyecciones lineales de costas de [Natural Earth 1:110m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson), dominio público. Recortes en grados de oeste a este y de sur a norte, respectivamente (−100, 18, 26, 65), (14, 34, 48, 59) y (−5, 14, 45, 54). Las referencias de Washington, Londres, París, Varsovia, Vilnius, Minsk y Amiens son aproximadas. El cambio de capa ilustra una situación regional esquemática. Las leyendas y botones dan alternativas textuales. No se puntúan trazados ni se usan los mapas generados de las mesas para localizar lugares.
+Los SVG ocean, east y west usan [costas](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_land.geojson) y [ríos](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_rivers_lake_centerlines.geojson) de Natural Earth 1:50m, de dominio público. Recortes en grados de oeste a este y de sur a norte, respectivamente (−100, 18, 26, 65), (14, 34, 48, 59) y (−2, 9, 47.5, 52.5). Las proyecciones lineales sirven para situar las ciudades. La travesía y las flechas son esquemáticas. Las manchas señalan cambios de control en las ciudades, sin representar fronteras. No se puntúan trazados.
 
 ## Comprobaciones y límites
 
@@ -114,7 +120,7 @@ Los SVG ocean, east y west son proyecciones lineales de costas de [Natural Earth
 - Prueba SQL en PostgreSQL desechable con 30 equipos secuenciales. Comprueba respuestas incompletas e incorrectas, sello repetido, aislamiento y denegación con la clase cerrada. No mide carga simultánea. No se han probado dispositivos físicos, lector de pantalla, pérdida de red durante la descarga inicial ni políticas del proyecto de producción.
 - Se corrigió una regresión al terminar la segunda misión. Se conserva el botón de vuelta anterior y se ofrece el salto a la tercera por separado. [Auditoría de la segunda misión](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49550319209). Los trabajos generales cinema-visual y browser-smoke también fallaban en la [base de la rama](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49527859056). No se modificaron sus aserciones.
 
-[Auditoría superada de la misión 3 y capturas adicionales](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49616422020). Las capturas son de Chrome con movimiento reducido y datos ficticios. El final de práctica no concede el sello.
+[Auditoría superada de la misión 3 y capturas adicionales](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49620057551). Las capturas son de Chrome con movimiento reducido y datos ficticios. El final de práctica no concede el sello.
 
 | [Apertura](start.jpg) | [Cierre](end.jpg) |
 |---|---|
