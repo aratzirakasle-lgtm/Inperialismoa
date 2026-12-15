@@ -43,7 +43,7 @@ export const chapters = [
  {
  title:'Ozeanoaz bestaldeko laguntza',date:'1917ko abendua',pic:1,
  objects:[['Atlasa',48,73],['Kutxak',89,39],['Txostenak',86,90]],
- voice:'Ozeanoaren beste aldetik dator ontzia. Zer dakar sotoan? Eta zenbat lagun datoz ontzigainean?',
+ voice:'Ozeanoaren beste aldetik dator ontzia. Zer dakar sotoan? Eta zenbat lagun datoz ontzian?',
  sources:[
  ['Itsasoko kronika · 1916','Britainiarrek Alemaniako merkataritza oztopatu zuten itsas blokeoaren bidez. Alemaniako urpeko ontziek merkataritza ontziei eraso zieten. Orduan, AEBak ez ziren oraindik gerran sartu.'],
  ['Portuko albistea · 1917','Apirilaren 6an Ameriketako Estatu Batuek gerra deklaratu zioten Alemaniari. Aliatuen alde sartu ziren. Lehen soldadu estatubatuarrak ekainean iritsi ziren Frantziara. Laguntza pixkanaka handitu zen.'],

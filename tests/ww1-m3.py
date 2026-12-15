@@ -70,7 +70,7 @@ with sync_playwright() as pw:
   assert not errors,errors
  assert page.locator('.ending').count()==1 and not page.locator('.stamp').count()
  shot("end")
- page.reload();page.click('#book');click('leaf2');shot('diary');click('read2')
+ page.reload();page.click('#book');click('leaf2');shot('diary');page.locator('dialog [data-act=read2]').click()
  assert '<b>' in page.inner_text('#myNote')
  page.click('#dismiss')
  for w in (390,768):
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
  page.evaluate("start(null,true)")
  frame=enter()
  frame.locator('[data-act=go5]').click()
- frame.locator('[data-act=phase17]').click()
+ frame.locator('[data-act=phase17]').first.click()
  assert not page.evaluate('calls')
  page.evaluate("""() => {
   localStorage.setItem('ww1:m3:v1:a:b',localStorage.getItem('ww1:m3:v1:practice'))
@@ -120,5 +120,19 @@ with sync_playwright() as pw:
  frame.locator('.stamp').wait_for()
  frame.locator('#leave').click()
  page.locator('.ww1-m3-frame').wait_for(state='detached')
+ assert not errors,errors
+ # The practice copy must run from disk with no network or server.
+ page.context.set_offline(True)
+ page.goto(Path('test-output/ww1-m3/Jeanen-egunkaria-2.html').resolve().as_uri())
+ click('open');click('start')
+ layout()
+ page.locator('.pin.active').press('Enter')
+ page.locator('[data-act=order1]').drag_to(page.locator('[data-slot="0"]'))
+ assert page.locator('.filed').count()==1
+ page.locator('[data-act=remove0]').press('Enter')
+ assert page.locator('.filed').count()==0
+ page.click('[data-act=close]')
+ page.locator('.pin.extra').click()
+ page.locator('#dismiss').press('Escape')
  assert not errors,errors
  b.close()
