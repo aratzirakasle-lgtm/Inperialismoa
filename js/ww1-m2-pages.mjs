@@ -70,12 +70,12 @@ export const pages = [
   {
     title: 'Bi txosten, urtebeteko aldea',
     pdf: '65, 68',
-    art: 'ilara',
-    alt: 'Soldadu ilara paisaia zabalean',
+    art: 'belgika-1914',
+    alt: 'Soldadu alemaniarrak eta gurdiak Belgikan, 1914',
     voice:
       'Treneko txartela aurkitu dut poltsikoan. Orduan egunetan neurtzen genuen bidea. Orain hilabeteak daramatzagu toki berean.',
     source:
-      'A · 1914. Belgikan barrena abiatu ziren alemaniarrak. Marnen geldiarazi zituzten.\nB · 1915. Lerroak ia aldatu gabe daude. Soldaduek hilabeteak daramatzate lubakietan.\nBi txostenak ikasmaterialetik moldatu ditugu.',
+      'A · 1914. Belgikan barrena abiatu ziren alemaniarrak. Marnen geldiarazi zituzten.\nB · 1915. Lerroak ia aldatu gabe daude. Soldaduek hilabeteak daramatzate lubakietan.\nBi txostenak ikasmaterialetik moldatu ditugu. Argazkia: alemaniarrak Belgikan, 1914 (Bain News Service; Library of Congress, ggbain.17980; domeinu publikoa).',
     task: 'Sailkatu hiru oharrak eta aukeratu bi txostenek batera erakusten duten aldaketa.',
     rows: [
       ['Belgikako aurrerapena', ['A · Mugimendua', 'B · Posizioak'], 0],
@@ -87,12 +87,12 @@ export const pages = [
   {
     title: 'Motxilako bost ohar',
     pdf: '68–70',
-    art: 'gaua',
-    alt: 'Lubakiko bizimoduaren irudikapena',
+    art: 'lubaki-ura-1915',
+    alt: 'Soldaduak urez betetako lubaki batean, 1915eko abendua',
     voice:
       'Bost paper-zati gorde ditut motxilan. Etxera bidali aurretik, ohar bakoitzak zer kontatzen duen argitu nahi dut.',
     source:
-      '«Baldintza gogorretan» bizi ziren hilabete luzez. Jeanen bost oharrak fikziozko adibideak dira. 70. orrialdeko irudia giroa irudikatzeko erabili dugu.',
+      '«Baldintza gogorretan» bizi ziren hilabete luzez. Jeanen bost oharrak fikziozko adibideak dira. Argazki historikoa: urez betetako lubakia, 1915eko abendua (Agence Rol, 46024; Gallica / Bibliothèque nationale de France; domeinu publikoa). Ez da Jeanen irudia.',
     bank: ['Beldurra', 'Lokatza', 'Bakardadea', 'Hotza', 'Atseden falta'],
     rows: [
       ['Ez dut hatzetan berorik sentitzen.', 3],
@@ -105,11 +105,11 @@ export const pages = [
   {
     title: 'Gorputzean eta gogoan',
     pdf: '68–70',
-    art: 'ilara',
-    alt: 'Gizonak bata bestearen atzetik, lubaki luze batean',
+    art: 'lubaki-bizitza-1916',
+    alt: '164. infanteria-erregimentuko soldaduak Verdun inguruko lubaki batean, 1916ko uztaila',
     voice: 'Gaur gutuna hirutan hasi dut. Nekeak ez dit lerro bat zuzen idazten uzten.',
     source:
-      'Jeanen ohar asmatuak: «Lo gutxi egin dut. Oinetakoak lokatzetan hondoratzen zaizkit. Geldirik nagoenean hotzak dardarka jartzen nau. Gutunik gabe, etxekoen falta sumatzen dut. Zaratek urduri jartzen naute.»',
+      'Jeanen ohar asmatuak: «Lo gutxi egin dut. Oinetakoak lokatzetan hondoratzen zaizkit. Geldirik nagoenean hotzak dardarka jartzen nau. Gutunik gabe, etxekoen falta sumatzen dut. Zaratek urduri jartzen naute.» Argazki historikoa: 164. infanteria-erregimentua, Verdun ingurua, 1916ko uztaila (Agence Rol, 47413; Gallica / Bibliothèque nationale de France; domeinu publikoa).',
     task: 'Jeanen oharren arabera, lotu esperientziak ondorioekin. Bereizi haren bizipena eta soldadu guztiei buruzko baieztapena.',
     rows: [
       ['Hotza eta lokatza', ['Herrimina eta urduritasuna', 'Dardara eta ibiltzeko zailtasuna'], 1],
@@ -121,12 +121,12 @@ export const pages = [
   {
     title: 'Reimsera bidali gabeko gutuna',
     pdf: '68–70',
-    art: 'gaua',
-    alt: 'Lubakia ilunabarrean',
+    art: 'lubaki-bizitza-1916',
+    alt: 'Soldaduak Verdun inguruko lubaki batean, 1916ko uztaila; testuinguruko argazkia',
     letter: true,
     voice: 'Ama maitea, ez dakit noiz iritsiko zaizun gutun hau. Gogoan dut oraindik agurrean esan nizuna…',
     source:
-      '1915–1916ko gutuna fikzioa da. Jeanek aurreko egunkarian idatzi zuen: «Ez dakit zer dugun zain hemendik aurrera.» Erich Maria Remarqueren «Berririk ez mendebaldeko frontean» gerraosteko eleberria da (1928an atalka argitaratua, 1929an liburu gisa). Ez zen Jeanen motxilan egon.',
+      '1915–1916ko gutuna fikzioa da. Jeanek aurreko egunkarian idatzi zuen: «Ez dakit zer dugun zain hemendik aurrera.» Erich Maria Remarqueren «Berririk ez mendebaldeko frontean» gerraosteko eleberria da (1928an atalka argitaratua, 1929an liburu gisa). Ez zen Jeanen motxilan egon. Argazkia testuinguru historikorako da, ez Jeanena: Agence Rol, 47413, 1916ko uztaila; Gallica / Bibliothèque nationale de France; domeinu publikoa.',
     task: 'Osatu gutuna Jeanen aurreko oharren eta gogoeten arabera. Azken lerroan, artxiboko oharra hautatu.',
     rows: [
       ['Denbora', ['Egun batzuk daramatzat lubakian.', 'Hilabeteak daramatzat lubakian.'], 1],

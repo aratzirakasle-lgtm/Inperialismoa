@@ -38,3 +38,15 @@ Descartar como mejora HD el JPEG de [soldados hacia Albert](https://commons.wiki
 ## 4. Importación de Verdun
 
 Original Rol 47402 incorporado tras comprobar SHA-1, 1474705 bytes y JPEG nativo de 4176 × 3024. Se conserva la imagen anterior en el commit 2c54dcc. La atribución y el alt se actualizan sin modificar preguntas ni claves. Cotejo visual G7 y regresión integral G8 pendientes.
+
+## 5. Integración de vida cotidiana y columna
+
+Archivos originales de archivo descargados y dimensiones comprobadas. La tabla registra la huella de cada original y las copias JPEG locales de hasta 3200 px, sin recorte ni reescalado al alza. Se conservan gaua.jpg e ilara.jpg como originales anteriores, ya no referenciados en estas cuatro páginas. La carta sigue siendo ficción; la fotografía de 1916 se utiliza como contexto, no como una escena nocturna ni retrato de Jean. Créditos y textos alternativos de Verdun también corregidos en el visor y diario.
+
+| Copia | Fuente | Original | Copia px | Bytes | SHA-256 original |
+|---|---|---|---|---:|---|
+| lubaki-ura-1915.jpg | Agence Rol 46024, BnF/Gallica btv1b53115873s, 1915-12 | 6144 × 8446 | 2328 × 3200 | 1677790 | 9cc13b58e2620cfc400fbffba13fff0a136a79deff017e19e48651ee691fdf67 |
+| lubaki-bizitza-1916.jpg | Agence Rol 47413, BnF/Gallica btv1b6951876f, 1916-07 | 4056 × 2928 | 3200 × 2310 | 1240048 | e85e4603af32105b367f83ce3bdfb2a02145e9e936ce3d148c83391e9203d981 |
+| belgika-1914.jpg | Bain News Service, Library of Congress ggbain.17980 / LCCN 2014703590, 1914 | 5697 × 4160 | 3200 × 2337 | 1296513 | 17a51258c08ff4a29cc1853af92ab12103eaecadd17986791f14901c3e387da1 |
+
+Fuentes: [Rol 46024](https://gallica.bnf.fr/ark:/12148/btv1b53115873s), [Rol 47413](https://gallica.bnf.fr/ark:/12148/btv1b6951876f), [LOC original TIFF](https://commons.wikimedia.org/wiki/File:Germans_in_Belgium_-_on_the_way_to_the_front_LCCN2014703590.tif). La copia de la columna procede del TIFF maestro, no del JPEG marcado LOC upscale. Cotejo visual G7 y regresión G8 pendientes.

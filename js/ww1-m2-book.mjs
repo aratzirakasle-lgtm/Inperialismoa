@@ -145,7 +145,7 @@ function diary() {
             .join(' '),
       );
     if (j === 2) {
-      photo(entry, 'verdun', 'Lubakietako irudia; kokaleku zehatza baieztatu gabe');
+      photo(entry, 'verdun', 'Soldaduak Verdun inguruko lubakietan, 1916ko uztaila');
       photo(entry, 'somme', 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila');
     }
     if (j === 3) add(entry, 'p', journal[11].map((v, i) => choices(pages[11], i)[v]).join(' '));
@@ -492,11 +492,11 @@ function show(j,moveFocus=false) {
       ]) {
         const clipping = button('', () => {
           const body = dialog(title + ' · Albistea');
-          photo(body, id, id === 'somme' ? 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila' : 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
+          photo(body, id, id === 'somme' ? 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila' : 'Soldaduak Verdun inguruko lubakietan, 1916ko uztaila');
           add(body, 'p', p.source.split('\n')[id === 'verdun' ? 0 : 1]);
-          add(body, 'p', id === 'somme' ? 'Somme: Cheshire erregimentuko soldaduak, Ovillers-la-Boisselle, 1916ko uztaila (IWM Q 3990; Wikimedia Commons, domeinu publikoa).' : 'Irudia giroa irudikatzeko da; kokaleku zehatza ez dago baieztatuta.');
+          add(body, 'p', id === 'somme' ? 'Somme: Cheshire erregimentuko soldaduak, Ovillers-la-Boisselle, 1916ko uztaila (IWM Q 3990; Wikimedia Commons, domeinu publikoa).' : 'Verdun ingurua, 1916ko uztaila (Agence Rol, 47402; Gallica / Bibliothèque nationale de France; Wikimedia Commons, domeinu publikoa). Lubakiaren kokaleku zehatza ez dago dokumentatuta.');
         });
-        photo(clipping, id, id === 'somme' ? 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila' : 'Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe');
+        photo(clipping, id, id === 'somme' ? 'Cheshire erregimentuko soldaduak Sommeko lubaki batean, Ovillers-la-Boisselle, 1916ko uztaila' : 'Soldaduak Verdun inguruko lubakietan, 1916ko uztaila');
         add(clipping, 'b', title + ' ＋');
         $('#photo').append(clipping);
       }
