@@ -84,11 +84,12 @@ with sync_playwright() as pw:
    for j,k in enumerate(key):assign(j,k if j else (k+1)%2)
    check('Berrikusi erantzun guztiak eta saiatu berriro.')
    assign(0,key[0])
-  if i in (8,17):page.click("summary");page.fill('textarea','Nire gogoeta <b>…</b>')
+  if i in (8,17):page.click("summary");page.fill('textarea','Zer aldatuko da Éliseren tailerrean?' if i==8 else 'Nolakoa izango da etxerako bidea?')
   page.evaluate("window.scrollTo(0,0)")
   if i in (8,17):
    assert page.locator('textarea').evaluate('el=>el.getBoundingClientRect().bottom<=document.querySelector(".bar").getBoundingClientRect().top')
   shot('desk'+str(i))
+  if i in (8,17):page.fill('textarea','Nire gogoeta <b>…</b>')
   check('Atala gaindituta.')
   if i==4:
    page.reload()

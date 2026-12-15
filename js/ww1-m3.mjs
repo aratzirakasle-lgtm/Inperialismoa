@@ -257,14 +257,25 @@ function atlas(type,full=false){
  const line=west?'<svg class="route" viewBox="0 0 720 360" aria-hidden="true"><defs><marker id="tip'+(full?1:0)+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2 5Z" fill="'+(layer===2?"#275770":"#9a301c")+'" stroke="none"/></marker></defs><path marker-end="url(#tip'+(full?1:0)+')" class="stroke'+layer+'" d="'+paths[layer]+'"/><circle cx="281" cy="188" r="13"/></svg>':''
  const comparison=east?'<div class="tissue"></div><div class="crease"></div>':''
  const legend=west?caption[layer]:names.map((v,j)=>'ABC'[j]+' · '+v).join(' &nbsp; ')
- const note=east?'Itzaldurak aginte aldaketa iradokitzen du, ez muga zehatzak.':west?'Geziek norabide orokorra erakusten dute.':'Itsasbidearen irudikapen eskematikoa.'
- const tabs=labels.map((v,j)=>btn((full?'folioLayer':'layer')+j,v,layer===j?'chosen':'','aria-pressed="'+(layer===j)+'"')).join('')
+ const note=east?comparisonText():west?'Geziek norabide orokorra erakusten dute.':'Itsasbidearen irudikapen eskematikoa.'
+ const tabs=labels.map((v,j)=>btn((full?'folioLayer':'layer')+j,v,(east&&cut>=35&&cut<=65?false:layer===j)?'chosen':'','aria-pressed="'+(layer===j&&!(east&&cut>=35&&cut<=65))+'"')).join('')
  const scale=full?'':'<button class="unroll" data-act="unroll" aria-label="Handitu mapa">⤢ Handitu</button>'
  const slider=east?'<div class="mapSlider">1914<input id="'+(full?'bigCompare':'compare')+'" type="range" min="0" max="100" value="'+cut+'" aria-label="Bi mapak gainjarri">1918</div>':''
  return '<div class="mapcase"><div class="layers">'+(tabs||'<strong>'+mapNames[type]+'</strong>')+scale+'</div><div class="mapWindow" tabindex="0" aria-label="'+mapNames[type]+'"><div class="atlas '+type+'" style="--cut:'+cut+'%">'+comparison+(west?line:tags)+img('tool2','','rose')+'</div></div>'+slider+'<p class="legend">'+legend+'</p><p class="mapNote">'+note+'</p></div>'
 }
+function comparisonText(){
+ return cut<35?'1914 · Hiru hiriak Errusiar Inperioaren barruan zeuden.':cut>65?'1918 · Errusiak hiru hirien gaineko kontrola galdu zuen.':'Mugitu irristagailua bi garaiak alderatzeko.'
+}
 function adjustCut(e){
  cut=Number(e.target.value)
+ layer=cut>65?1:cut<35?0:-1
+ for(const map of document.querySelectorAll('.mapcase:has(.east)')){
+  map.querySelector('.mapNote').textContent=comparisonText()
+  map.querySelectorAll('.layers button:not(.unroll)').forEach((tab,i)=>{
+   tab.classList.toggle('chosen',i===layer)
+   tab.setAttribute('aria-pressed',String(i===layer))
+  })
+ }
  document.querySelectorAll('.atlas.east').forEach(el=>el.style.setProperty('--cut',cut+'%'))
  for(const id of ['#compare','#bigCompare'])if($(id))$(id).value=cut
 }

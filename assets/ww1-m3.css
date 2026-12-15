@@ -905,3 +905,5 @@ dialog.reading{width:min(1150px,96vw);padding:18px 3% 22px;background:linear-gra
 }
 .cartography .atlas.ocean{background-image:url(ww1-m3/ocean.svg)}
 .cartography .atlas.east{background-image:url(ww1-m3/east.svg)}
+.cartography .mapWindow{max-width:max(540px,105dvh);margin:6px auto}
+.atlas.east .tissue{background:radial-gradient(ellipse 13% 23% at 35% 62%,#92271373,transparent),radial-gradient(ellipse 13% 23% at 56% 39%,#92271373,transparent),radial-gradient(ellipse 13% 23% at 68% 46%,#92271373,transparent)}
