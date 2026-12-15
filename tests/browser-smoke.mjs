@@ -16,6 +16,7 @@ async function open(role,path,viewport={width:1365,height:900}){
  // Aislado del servidor: se inyectan insignias de prueba, nunca datos reales.
  const params=new URL(path,BASE).searchParams;
  const freshWorldLogin=params.has('smoke_world_selector');
+ const warTracking=params.has('smoke_ww1_tracking');
  const badges=(params.get('smoke_badges')||'').split(',').map(Number).filter(id=>id===1||id===2);
  const completedSteps=Math.min(5,Math.max(0,Number(params.get('smoke_m1_steps'))||0));
  const atlasComplete=params.has('smoke_atlas_complete');
@@ -30,7 +31,7 @@ async function open(role,path,viewport={width:1365,height:900}){
  if(!params.has('smoke_m2_closed')){
  await context.route('**/js/mission-release.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:"export const MISSION2_OPEN=true;export const MISSION2_LOCKED_TEXT='Bigarren misioa irakasleak irekiko du.';"}));
  }
- await context.addInitScript(({role,badges,completedSteps,m2Open,atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception,freshWorldLogin})=>{
+ await context.addInitScript(({role,badges,completedSteps,m2Open,atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception,freshWorldLogin,warTracking})=>{
    const userId=role==='teacher'?'teacher1':'student1';
    const people=[
      {id:'teacher1',display_name:'Profesor de pruebas',role:'teacher',team_id:null,class_id:'class1'},
@@ -65,6 +66,12 @@ async function open(role,path,viewport={width:1365,height:900}){
      bi_sistema_attempts:[],gallery_attempts:[],empire_dossier_clue_reads:[],
      gallery_team_drafts:previousDraft?[previousDraft]:[]
    };
+   if(warTracking){
+     tables.ww1_mission_completions=[{team_id:'team1',mission_id:2,completed_at:'2026-12-15T10:00:00Z'}];
+     tables.ww1_m12_progress=[{team_id:'team1',mission_id:1,passed:5,submissions:8,started_at:'2026-12-15T09:00:00Z',updated_at:'2026-12-15T09:05:00Z',advanced_at:'2026-12-15T09:04:00Z'}];
+     tables.ww1_m3_progress=[{team_id:'team1',passed:9,attempts:12,started_at:'2026-12-15T10:10:00Z',updated_at:'2026-12-15T10:20:00Z'}];
+     window.__smokeWarRows=tables;window.__ww1ProgressReports=[];
+   }
    const saveMockDraft=()=>{
      const row=tables.gallery_team_drafts[0]||null;
      try{
@@ -166,6 +173,9 @@ async function open(role,path,viewport={width:1365,height:900}){
        }
        window.__smokeRpcCalls.push(name);
        if(role==='teacher')throw Error('No se permiten RPC en una simulación docente');
+       if(warTracking&&name==='ww1_record_team_progress'){
+         window.__ww1ProgressReports.push(args);return {data:1,error:null};
+       }
        // Modelo de servidor: dos fases enteras, sin pistas por tarjeta.
        if(name==='submit_bi_sistema'){
          let row=tables.bi_sistema_team_state[0];
@@ -355,7 +365,7 @@ async function open(role,path,viewport={width:1365,height:900}){
    };
    window.__smokeRpcCalls=[];
    window.supabase={createClient:()=>client};
- },{role,badges,completedSteps,m2Open:!params.has('smoke_m2_closed'),atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception,freshWorldLogin});
+ },{role,badges,completedSteps,m2Open:!params.has('smoke_m2_closed'),atlasComplete,m3Steps,m3Open,m4Steps,m4Open,m4Ready,m4Exception,freshWorldLogin,warTracking});
  const page=await context.newPage();
  const errors=[];
  page.on('pageerror',err=>errors.push(err.message));
@@ -411,6 +421,45 @@ function verifyCardsInsideZones(page){
 }
 
 try{
+ await scenario('WW1 seguimiento docente: tres misiones, detalle y actualización',async()=>{
+   const {page,context,errors}=await open('teacher','index.html?smoke_ww1_tracking=1');
+   try{
+     const board=page.locator('#ww1-teacher-board');
+     await board.locator('progress').first().waitFor();
+     assert.deepEqual(await board.locator('progress').evaluateAll(nodes=>nodes.map(n=>[n.value,n.max])),[[5,11],[19,19],[9,18]]);
+     assert.match(await board.innerText(),/Sello oficial/);
+     await board.locator('summary').click();
+     assert.match(await board.locator('details').innerText(),/Envíos de seguimiento: 12/);
+     await page.evaluate(()=>window.__smokeWarRows.ww1_m12_progress[0].passed=6);
+     await board.locator('[data-war-refresh]').click();
+     await page.waitForFunction(()=>document.querySelector('#ww1-teacher-board progress')?.value===6);
+     assert.equal(await board.locator('details').getAttribute('open'),'');
+     assert.ok(!(await page.evaluate(()=>window.__smokeRpcCalls)).includes('ww1_record_team_progress'));
+     assert.deepEqual(errors,[]);
+     await mkdir('test-output',{recursive:true});
+     await board.screenshot({path:'test-output/ww1-seguimiento-docente.png',animations:'disabled'});
+   }finally{await context.close()}
+ });
+ await scenario('WW1 seguimiento docente: envío del alumno y privacidad',async()=>{
+   const {page,context,errors}=await open('student','index.html?smoke_world_selector=1&smoke_ww1_tracking=1');
+   try{
+     await waitVisible(page,'#login-screen');
+     await page.locator('#login-user').fill('alumno');
+     await page.locator('#login-password').fill('prueba-simulada');
+     await page.locator('#login-submit').click();
+     await waitVisible(page,'#world-screen');
+     await page.evaluate(()=>{
+       localStorage.setItem('inperialismoa:ww1:research:v1:student1:team1',JSON.stringify({state:{chrono:['bateratzea'],chain:[]},note:'PRIVATE'}));
+       localStorage.setItem('inperialismoa:ww1:m2:book:v1:student1:team1',JSON.stringify({answers:[[1]],note:'PRIVATE'}));
+     });
+     await page.locator('[data-world-action="war"]').click();
+     await page.waitForFunction(()=>window.__ww1ProgressReports.length===2);
+     const reports=await page.evaluate(()=>window.__ww1ProgressReports);
+     assert.deepEqual(reports.map(r=>r.p_mission).sort(),[1,2]);
+     assert.ok(!JSON.stringify(reports).includes('PRIVATE'));
+     assert.deepEqual(errors,[]);
+   }finally{await context.close()}
+ });
  await scenario('Selector de mundos HD tras iniciar sesión',async()=>{
    const {page,context,errors}=await open('student','index.html?smoke_world_selector=1',{width:1672,height:941});
    try{
