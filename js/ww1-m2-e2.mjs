@@ -1,3 +1,4 @@
+import {readProgress,writeProgress} from "./ww1-m2-storage.mjs?v=1";
 import {TERRITORIES} from './ww1-alliance-map.mjs';
 import {TOKENS,EVENTS,REPORTS,DIARY,fresh,mapResults,orderResults,linkResults,isCorrect,restoreState} from './ww1-m2-e2-logic.mjs';
 const $=id=>document.getElementById(id),scene=$('scene'),next=$('next'),status=$('status');
@@ -5,8 +6,8 @@ const labels={west:'Mendebaldeko frontea',east:'Ekialdeko frontea',tannenberg:'T
 const icons={west:'◆ M',east:'◆ E',tannenberg:'T',masurian:'ML'};
 const pages=['intro','map','events','report','complete','diary'];
 let s=fresh(),selected=null,feedback='',checked=false,initialized=false,key=parent===window?'inperialismoa:ww1:m2:e2:standalone:v1':null;
-function load(){try{if(key)s=restoreState(JSON.parse(sessionStorage.getItem(key)))}catch{}}
-function save(){try{if(key)sessionStorage.setItem(key,JSON.stringify(s))}catch{}}
+function load(){try{if(key)s=restoreState(JSON.parse(readProgress(key)))}catch{}}
+function save(){try{if(key)writeProgress(key,JSON.stringify(s))}catch{}}
 function send(action){if(parent!==window)parent.postMessage({type:'ww1-m2-e2',action,answers:{map:s.map,order:s.order,links:s.links,report:s.report}},location.origin);else if(action==='next')location.assign('./lubakien-infernua.html');else if(action==='back')location.assign('./fronterako-bidean.html');else if(action==='exit')location.assign('./index.html#teacherpreviewworlds')}
 function node(tag,cls='',text=''){const e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
 function button(text,fn,cls=''){const e=node('button',cls,text);e.type='button';e.addEventListener('click',fn);return e}
