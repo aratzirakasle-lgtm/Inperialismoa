@@ -1,0 +1,91 @@
+name: WW1 M2 · G2 · Importar Verdun de archivo
+on:
+  push:
+    branches: ['chat/ww1-mision2-mejoras']
+    paths: ['.github/workflows/ww1-m2-g2-verdun.yml']
+permissions:
+  contents: read
+jobs:
+  import-and-check:
+    if: github.ref == 'refs/heads/chat/ww1-mision2-mejoras'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Descargar original y validar integridad
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --max-time 90 --user-agent 'Inperialismoa educational history project (archive import)' 'https://upload.wikimedia.org/wikipedia/commons/7/77/R%C3%A9gion_de_Verdun_%28soldats_dans_les_tranch%C3%A9es%29_-_btv1b6951870z.jpg' -o /tmp/verdun-g2.jpg
+          echo '37c49b2b337837174b2caf90b10b7550e0e8499f  /tmp/verdun-g2.jpg' | sha1sum -c -
+          test "$(wc -c </tmp/verdun-g2.jpg)" -eq 1474705
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 - <<'PY'
+          from PIL import Image
+          with Image.open('/tmp/verdun-g2.jpg') as im:
+              assert im.format == 'JPEG'
+              assert im.size == (4176, 3024)
+              im.verify()
+          with Image.open('/tmp/verdun-g2.jpg') as im:
+              im.load()
+          print('VERDUN_G2_ORIGINAL_OK')
+          PY
+      - name: Integrar de forma reversible, sin modificar claves
+        run: |
+          set -euo pipefail
+          test "$(git hash-object assets/ww1-m2/verdun.jpg)" = b0b4fc931993e6e692bc225f697184c36e0ff9ec
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          p = Path('js/ww1-m2-pages.mjs')
+          s = p.read_text()
+          changes = {
+              'Verduneko albistearen irudia; kokalekua baieztatu gabe': 'Soldaduak Verdun inguruko lubakietan, 1916ko uztaila',
+              'Verduneko irudiaren kokaleku zehatza ez dago baieztatuta.': 'Verdun: soldaduak eskualdeko lubakietan, 1916ko uztaila (Agence Rol, 47402; Gallica / Bibliothèque nationale de France; Wikimedia Commons, domeinu publikoa). Lubakiaren kokaleku zehatza ez dago dokumentatuta.'
+          }
+          for old, new in changes.items():
+              assert s.count(old) == 1, old
+              s = s.replace(old, new)
+          p.write_text(s)
+          shutil.copyfile('/tmp/verdun-g2.jpg', 'assets/ww1-m2/verdun.jpg')
+          # Preserve the G2 comparison's original image, pinned to its historical commit.
+          doc = Path('docs/WW1-MISION2-RENOVACION-FOTOGRAFICA-G2.md')
+          old = doc.read_text()
+          new = old.replace('![Actual](../assets/ww1-m2/verdun.jpg)', '![Original anterior](https://raw.githubusercontent.com/aratzirakasle-lgtm/Inperialismoa/2c54dcc948dce11b1071b95ff25f246d56ae2d2b/assets/ww1-m2/verdun.jpg)')
+          assert new != old
+          doc.write_text(new + '\n## 4. Importación de Verdun\n\nOriginal Rol 47402 incorporado tras comprobar SHA-1, 1474705 bytes y JPEG nativo de 4176 × 3024. Se conserva la imagen anterior en el commit 2c54dcc. La atribución y el alt se actualizan sin modificar preguntas ni claves. Cotejo visual G7 y regresión integral G8 pendientes.\n')
+          PY
+          node --check js/ww1-m2-pages.mjs
+          node --test tests/ww1-m2-formative.test.mjs tests/ww1-m2-rubric.test.mjs tests/ww1-m2-contrast.test.mjs tests/resource-paths.test.mjs
+      - name: Probar ejercicio en navegador aislado
+        env:
+          SMOKE_USE_CHROME: '1'
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          mkdir -p test-output
+          export SHOTS="$PWD/test-output"
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ww1-g2-server.log 2>&1 &
+          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:8765/ >/dev/null
+          node tests/ww1-m2-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g2-verdun-capturas
+          path: test-output/
+          if-no-files-found: ignore
+      - name: Guardar exclusivamente en rama de desarrollo
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'chat/ww1-mision2-mejoras'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/ww1-m2/verdun.jpg js/ww1-m2-pages.mjs docs/WW1-MISION2-RENOVACION-FOTOGRAFICA-G2.md
+          git diff --cached --check
+          git commit -m 'feat(ww1-m2): use verified archival Verdun photograph'
+          git push origin HEAD:refs/heads/chat/ww1-mision2-mejoras
