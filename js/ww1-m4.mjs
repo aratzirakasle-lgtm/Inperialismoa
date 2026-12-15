@@ -110,7 +110,13 @@ function reader(page){
  $('#zoom').oninput=e=>$('.paperView img').style.width=e.target.value+'%'
 }
 function galleryView(){
- return '<div class="exhibit">'+[1,2,0].map((n,k)=>'<article>'+photos[n]()+'<strong>'+stages[16][3][n][1].split('|')[answers[16][n]]+'</strong><p>'+stages[16][3][n][0]+'</p>'+stages[16][3][k+3][1].split('|')[answers[16][k+3]]+'</article>').join('')+'</div>'
+ const data=stages[16][3],a=answers[16]
+ // Photographs are indexed by the order of the testimonies in 4.6.1.
+ // Find the matching exhibit independently using the student's confirmed placement.
+ return '<div class="exhibit">'+[1,2,0].map((photo,k)=>{
+  const doc=a.slice(0,3).indexOf(k)
+  return '<article>'+photos[photo]()+'<strong>'+data[doc][1].split('|')[k]+'</strong><p>'+data[doc][0]+'</p>'+data[k+3][1].split('|')[a[k+3]]+'</article>'
+ }).join('')+'</div>'
 }
 function archive(){
  modal('Jeanen artxiboa',`<div class="collection">${episodes.map((e,k)=>button('relic:'+k,img('o'+k)+'<small>4.'+(k+1)+'</small>'+(teacher||done>=3*k+3?e[3]:'Itxita'),'paper',(!teacher&&done<3*k+3)?'disabled':'')).join('')}</div>${button('elise','Éliseren gutuna')}${done>=17?button('museum','Bakearen museoa'):''}${teacher||done===18?button('go:27','Epilogoa →'):''}`)
@@ -138,7 +144,7 @@ function panorama(){
  <div class="console"><div class="lens" style="background-image:url(${asset('s1')});background-position:${x}% ${y}%"></div><small>${i?'Lan-eremua':'Kamera'} · 0${j+1}</small><h2>${label(j)}</h2>${options()}${i?'':button('capture',img('o0')+' Atera argazkia','capture',off()+(value(j)?'':' disabled'))}</div></div>`
 }
 const cut=(n,x,y,w,h,alt='')=>`<span class="cut" style="aspect-ratio:${w}/${h}">${img('p'+n,'',alt).replace('<img','<img style="width:'+100*425/w+'%;left:'+(-x*100/w)+'%;top:'+(-y*100/h)+'%"')}</span>`
-const photos=[()=>cut(100,33,45,140,84),()=>cut(98,35,65,108,95),()=>cut(99,262,19,131,102)]
+const photos=[()=>cut(100,35,57,139,71),()=>cut(98,35,65,108,94),()=>cut(99,262,19,131,102)]
 const printPic=k=>k===0?cut(96,164,76,80,54):cut(97,310,25,72,108)
 function cinema(){
  if(i===5)return '<div class="twin">'+['Wilson · 1918','Paris · 1919'].map((t,k)=>'<div class="film"><small>'+t+'</small>'+ (k?cut(88,38,38,213,181):img('face1'))+[k,k+2,k+4].map(r=>'<div class="line"><b>'+label(r).split(' · ')[1]+'</b>'+wheel(r,'↻ Hautatu')+'</div>').join('')+'</div>').join('')+'</div>'

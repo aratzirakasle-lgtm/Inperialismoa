@@ -60,9 +60,17 @@ with sync_playwright() as pw:
    do('letter');page.fill('textarea','Bakea <b>…</b>');page.click('#x')
   shot('done'+str(i));do('check')
   assert page.locator('dialog[open]').count(),(i,errors)
+  if i==16:
+   assert page.locator('.exhibit strong').all_text_contents()==['Japoniako ordezkaritza','Emakume aliatuen konferentzia','Panafrikar Kongresua']
+   for row,term in enumerate(['Arraza-berdintasuna','Sufragioa','Du Bois']):
+    assert term in page.locator('.exhibit article').nth(row).inner_text()
   if i in [0,1,13,16]:shot('success'+str(i))
   page.locator('dialog [data-a=advance]').click()
  assert 'Leihoak' in page.inner_text('main') and not page.locator('.stamp').count()
+ page.click('#case');do('museum')
+ assert page.locator('.exhibit article').count()==3
+ page.click('#x');do('letter')
+ assert page.locator('textarea').input_value()=='Bakea <b>…</b>'
  assert not errors,errors
  page.context.set_offline(False)
  page.goto('http://127.0.0.1:8833/tests/ww1-m4-frame.html')

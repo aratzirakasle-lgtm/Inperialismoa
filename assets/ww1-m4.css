@@ -342,3 +342,8 @@ body{--h:calc(100dvh - var(--head) - var(--foot) - var(--teacher))}
 .t14 .passage{font-size:16px}
 .t16 .pieces button{font-size:16px}
 @media(max-width:800px){.editions .gazette{padding:48px 10%}.capsule,.ledger{padding:42px 10%}.collection button{padding:20px 10px}.gallery .paper{padding:40px 10%}}
+.success:has(.exhibit){padding:64px 7vw 68px}
+.exhibit .cut{margin-bottom:10px;width:100%;height:auto;background:#d7be92;box-shadow:0 2px 6px #40261577}
+.exhibit article{padding:10px;background:#fff2d6ad;border:1px solid #977042}
+.exhibit strong{color:#70291b}
+@media(max-width:800px){.exhibit{grid-template-columns:1fr}.exhibit .cut{height:auto}}
