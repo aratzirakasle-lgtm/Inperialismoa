@@ -1,0 +1,44 @@
+name: WW1 1 · Auditoría visual de las vistas principales
+on:
+  pull_request:
+    paths:
+      - 'assets/ww1-album.css'
+      - 'assets/ww1-m1*'
+      - 'js/ww1-*'
+      - 'sarajevoko-telegrama*.html'
+      - 'mobilizazio-agindua.html'
+      - 'azken-hausnarketa.html'
+      - 'tests/ww1-m1-visual-browser.mjs'
+      - '.github/workflows/ww1-m1-visual-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        size: ['1672x941', '1366x768', '768x1024', '390x844']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - name: Capturar vistas principales y visores
+        env:
+          WW1_AUDIT_SIZE: ${{ matrix.size }}
+          SHOTS: test-output/ww1-m1-audit
+          CHROME_BIN: /usr/bin/google-chrome
+        run: |
+          mkdir -p "$SHOTS"
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ww1-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tests/ww1-m1-visual-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ww1-m1-vistas-${{ matrix.size }}
+          path: test-output/ww1-m1-audit

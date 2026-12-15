@@ -1,3 +1,4 @@
+import {documentGallery} from "./ww1-m1-reader.mjs";
 import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-flow2";
@@ -53,7 +54,8 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
  const reset=button("wa-static-back","Berriro hasi");reset.textContent="↺ Berriro hasi";
  const exit=button("wa-static-back","Operazio gelara");exit.textContent="Operazio gelara";exit.addEventListener("click",onExit);
  const next=button("wa-static-back wr-next","3. ariketa · Aliantza sekretuak");next.textContent="3. ariketa →";next.dataset.nextExercise="3";next.hidden=true;
- bar.append(back,status,reset,exit,next);
+ const reader=button("wa-static-back","Agiriak handitu");reader.textContent="Agiriak ＋";reader.dataset.m1Reader="";reader.onclick=()=>documentGallery(root,image,CARDS.filter(c=>c.crop),W,H);
+ bar.append(back,status,reader,reset,exit,next);
  root.setAttribute("aria-label","2. ariketa · Diplomaziaren artxiboa");root.replaceChildren(stage,bar);
  const key=!preview&&scope?KEY+scope:null;
  let state=emptyState(),selected=null,dragged=null,passed=false,loaded=false,message="",dateMenu=null;

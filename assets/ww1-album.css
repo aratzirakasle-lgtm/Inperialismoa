@@ -918,3 +918,7 @@ body.ww1-m1-plate .source.paper:not([data-used=true]):not(.event-source) {
 @media(prefers-reduced-motion:reduce) {
   .ww1-album .wa-document-reader,.ww1-album .wr-toolbar,body.ww1-m1-plate .toolbar {animation:none!important;transition:none!important}
 }
+
+.ww1-album .wr-toolbar:has([data-m1-reader]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center}
+.ww1-album .wr-toolbar:has([data-m1-reader]) .wr-status{flex:1 1 160px}
+@media(max-aspect-ratio:1/1){.ww1-album .wr-toolbar:has([data-m1-reader]) .wr-status{flex:0 0 100%}}
