@@ -1,0 +1,88 @@
+/* Lubakien infernua: light, depth and final desk.
+   Original plates are never edited; no grading, map positions or hit areas change. */
+#stage.stage:before {
+  background:radial-gradient(ellipse at 29% 24%,#ffdb961b,transparent 58%),
+    radial-gradient(ellipse at 50% 54%,transparent 50%,#1e120c46 100%);
+  box-shadow:inset 0 0 2cqw #1b100b40;
+}
+#stage.stage:is([data-screen="3"],[data-screen="4"]):before {
+  background:radial-gradient(ellipse at 31% 32%,#d6c5a319,transparent 54%),
+    linear-gradient(90deg,transparent 65%,#211b1828);
+}
+#reference-view figure {isolation:isolate}
+#reference-view figure:after {
+  content:"";position:absolute;inset:11.68cqw 0 0;pointer-events:none;z-index:0;
+  box-shadow:inset 0 0 1.6cqw #332b2530;
+  background:linear-gradient(90deg,#2c231310,transparent 16%,transparent 84%,#31241516);
+}
+#reference-view .artwork-controls {z-index:1}
+/* The original backgrounds remain recognizable. Light is behind the documents. */
+body:has(#spread) {--scene-pool:#ded7ae1a;--scene-falloff:#1b201d44;--scene-floor:#16141165;--scene-edge:#1d170f55}
+body:is([data-page="0"],[data-page="1"],[data-page="2"]) {--scene-pool:#b8c5a229;--scene-falloff:#23382b49;--scene-floor:#151b1677;--scene-edge:#161f1555}
+body:is([data-page="3"],[data-page="4"],[data-page="5"]) {--scene-pool:#ffcf8434;--scene-falloff:#241e2a62;--scene-floor:#170f1388;--scene-edge:#251b1b66}
+body:is([data-page="6"],[data-page="7"],[data-page="8"]) {--scene-pool:#ddd9cf16;--scene-falloff:#353a3a4d;--scene-floor:#17191a77;--scene-edge:#27252555}
+body:is([data-page="9"],[data-page="10"],[data-page="11"]) {--scene-pool:#b3c9cc24;--scene-falloff:#1c38455e;--scene-floor:#101b2477;--scene-edge:#152b3666}
+body[data-page="12"] {--scene-pool:#f6cb873c;--scene-falloff:#2c293263;--scene-floor:#1a12188a;--scene-edge:#251d2b66}
+#spread:before {
+  background:radial-gradient(ellipse at 29% 21%,var(--scene-pool),transparent 58%),
+    radial-gradient(ellipse at 50% 35%,transparent 52%,var(--scene-edge)),
+    linear-gradient(0deg,var(--scene-floor),transparent 34%),
+    linear-gradient(90deg,transparent 30%,var(--scene-falloff));
+  box-shadow:inset 0 0 2cqw var(--scene-edge);
+}
+#spread figure {box-shadow:0 1px 2px #160e0a88,0 6px 12px #160e0a65,0 12px 23px #100a073b}
+#spread #paper:before {filter:drop-shadow(.4cqw .65cqw .4cqw #0f09065e)}
+#spread #photo img {filter:none}
+#spread article {box-shadow:0 3px 6px #100a0788,0 8px 18px #100a0740}
+[data-view="writing"] #spread #photo {box-shadow:none}
+[data-view="writing"] #spread .souvenir {filter:drop-shadow(2px 3px 3px #20150e44)}
+/* Closing desk: personal mementos, deliberately separate from the official seal. */
+[data-view="end"] #spread #answers {
+  margin:.8em 0 1em;padding:1em .9em 1.2em;transform:none;
+  background:linear-gradient(115deg,#fff1ce9c,#e7cca05c),var(--rag);
+  border:1px solid #9a794f;box-shadow:0 4px 10px #1e130d50;
+}
+[data-view="end"] #spread #answers:after {content:none}
+.final-archive {
+  display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap;
+  padding:0 0 .45em;margin-bottom:.6em;
+  border-bottom:3px double #ac9068;color:#5a402a;
+}
+.final-date,.final-count {font:700 .77em/1.3 Georgia,serif;letter-spacing:.04em}
+.final-count {border:1px solid #ad8c62;padding:.35em .6em;border-radius:2px;background:#eddec1}
+[data-view="end"] #spread #answers .sealed-envelope {
+  display:block;width:min(78%,19em);max-width:100%;
+  margin:.5em auto .6em;padding:2.6em .7em .65em;transform:rotate(-2deg);
+  background:linear-gradient(150deg,transparent 49%,#8c542d77 50%,transparent 51%) top left/50% 62% no-repeat,
+    linear-gradient(210deg,transparent 49%,#8c542d77 50%,transparent 51%) top right/50% 62% no-repeat,
+    linear-gradient(135deg,#f6e5c4,#d6b98b);
+  box-shadow:0 1px 2px #3a291d60,0 5px 9px #3a291d55;
+}
+[data-view="end"] #spread #answers .final-handwriting {
+  color:#263d4b;font:1.35em/1.32 Jean,Georgia,serif;
+  margin:.6em 0;overflow-wrap:anywhere;background:none;
+}
+[data-view="end"] #spread #answers .final-diary-link {
+  min-height:44px;background:linear-gradient(#6f4930,#3e281b);border:1px solid #9d7b50;
+  box-shadow:inset 0 0 0 2px #d0ad7844,0 2px 5px #26170d66;
+}
+[data-view="end"] #spread figure {width:64%;max-width:94%;transform:rotate(3deg)}
+[data-view="end"] #spread figcaption {color:#62452e;line-height:1.3}
+#contents .final-letter {
+  position:relative;padding:clamp(16px,4vw,36px);
+  background:linear-gradient(110deg,#fff4d280,#d3b98e40),#f1e0bb;
+  border:1px solid #b69a73;box-shadow:0 3px 8px #2c1f1550;
+}
+#contents .final-letter small {display:block;text-transform:uppercase;letter-spacing:.09em;font-size:11px;color:#7a5735}
+#contents .final-letter-date {display:block;text-align:right;font:700 14px Georgia,serif;color:#694b32;margin:1em 0}
+#contents .final-letter .final-handwriting {font:clamp(22px,3vw,34px)/1.4 Jean,Georgia,serif;color:#263d4b}
+#contents .final-signature {display:block;text-align:right;font:28px Jean,Georgia,serif;color:#263d4b;margin:1em 0}
+#contents .final-letter img {max-height:34vh;border:3px solid #f6e9c9;box-shadow:0 2px 5px #50391f55}
+@media(max-width:900px) {
+  [data-view="end"] #spread figure {width:78%}
+  [data-view="end"] #spread #answers .sealed-envelope {width:85%}
+  .final-archive {font-size:15px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #stage .art,#reference-canvas,#spread #photo {animation:none!important;transition:none!important}
+}

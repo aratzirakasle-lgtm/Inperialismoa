@@ -1,5 +1,5 @@
 // The teacher’s six reference plates supply the original registered artwork.
-import {artwork as game} from './ww1-m2-e2.mjs?v=5';
+import {artwork as game} from './ww1-m2-e2.mjs?v=cinema1';
 import {EVENTS,REPORTS,DIARY} from './ww1-m2-e2-logic.mjs';
 const $=id=>document.getElementById(id);
 const view=$('reference-view'),canvas=$('reference-canvas'),ctx=canvas.getContext('2d'),layer=$('artwork-controls'),figure=canvas.parentElement;
@@ -214,6 +214,7 @@ function scene(s){
 function render(){
  if(view.hidden)return;
  const s=game.state,idx=s.page,current=++revision,focusId=document.activeElement?.id,[iw,ih]=plates[idx];
+ const change=lastPage>=0&&idx!==lastPage&&!game.preview;
  if(idx!==lastPage){activeEvent=null;lastPage=idx}
  canvas.setAttribute('aria-label',titles[idx]);$('reference-count').textContent=(idx+1)+' / 6';
  $('reference-back').textContent=idx?'← Atzera':'← 1. ariketa';
@@ -228,6 +229,7 @@ function render(){
   ctx.setTransform(canvas.width/iw,0,0,canvas.height/fh,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.fillStyle='#74241d';ctx.fillRect(0,0,iw,hh);
   ctx.drawImage(hq.surface,0,top*SCALE,iw*SCALE,(ih-top)*SCALE,0,hh,iw,ih-top);scene(s);canvas.dataset.page=String(idx);canvas.dataset.source=sources[idx];canvas.dataset.enhancement='3x-unsharp';
+  if(change&&!matchMedia('(prefers-reduced-motion: reduce)').matches){canvas.getAnimations().forEach(a=>a.cancel());canvas.animate([{opacity:.84},{opacity:1}],{duration:240,easing:'ease-out'})}
   if(focusId?.startsWith('art-'))($(focusId)||$('art-next'))?.focus({preventScroll:true});
  }).catch(()=>{
   if(current!==revision)return;

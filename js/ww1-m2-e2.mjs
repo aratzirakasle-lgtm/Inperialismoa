@@ -69,6 +69,7 @@ load();render();
 // Both visual presentations use the same validated state, controls and session.
 export const artwork={
  get state(){return structuredClone(s)},
+ get preview(){return browsing},
  get selected(){return selected},
  get feedback(){return feedback},
  get checked(){return checked},
