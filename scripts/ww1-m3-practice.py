@@ -24,7 +24,7 @@ html = Path('urte-erabakigarria.html').read_text()
 for name in ['jean','o7']:
     html = html.replace('assets/ww1-m3/'+name+'.webp', assets[name])
 html = html.replace('<link rel="stylesheet" href="assets/ww1-m3.css?v=2">','<style>'+css+'</style>')
-html = html.replace('<script type="module" src="js/ww1-m3.mjs?v=2"></script>', '<script>'+data+'\n'+code+'</script>')
+html = html.replace('<script type="module" src="js/ww1-m3.mjs?v=3"></script>', '<script>'+data+'\n'+code+'</script>')
 assert 'assets/' not in html and 'url(ww1-' not in html and 'const embedded=false' in html
 out = Path('test-output/ww1-m3/Jeanen-egunkaria-2.html')
 out.parent.mkdir(parents=True,exist_ok=True)
