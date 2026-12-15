@@ -12,3 +12,5 @@ Marcos de documentos y profundidad de huecos neutros en los ejercicios 1–3; ac
 
 ## Tercera pasada: luz regional
 Capa SVG reversible con máscaras registradas sobre madera, cuero y márgenes de los documentos. Sin filtros globales, sin reemplazar el arte. Se mantienen los controles y la cartografía. La capa es decorativa e ignora eventos de puntero. Pendiente de comprobación de las nuevas capturas en las cuatro resoluciones.
+
+Se descartó la primera máscara poligonal al detectar bordes artificiales en una previsualización. La versión definitiva utiliza exclusivamente elipses de gradiente radial que se desvanecen hasta transparencia, con luces localizadas sobre el mobiliario y sombras estrechas de contacto. No se aplica una capa global al papel ni a la cartografía.
