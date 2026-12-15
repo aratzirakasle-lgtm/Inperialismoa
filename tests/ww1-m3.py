@@ -36,6 +36,13 @@ with sync_playwright() as pw:
   if i%3==0:shot('scene'+str(i//3+1))
   click('phase'+str(i))
   layout()
+  if i==0:
+   page.evaluate('''() => Promise.all(Array.from({length:6},(_,i)=>{
+    const image=new Image()
+    image.src=getComputedStyle(document.querySelector('main')).getPropertyValue('--paper'+i).split('"')[1]
+    return image.decode()
+   }))''')
+  if i in (0,1,6,8,15):shot('startDesk'+str(i))
   click('doc')
   page.locator('#magnify').press('ArrowRight')
   click('flip')

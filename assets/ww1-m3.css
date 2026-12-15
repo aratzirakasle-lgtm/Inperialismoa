@@ -362,3 +362,73 @@ dialog h2,dialog h3{color:var(--red);margin:0 0 16px}dialog h3{font-size:26px;ma
  .task .tiny{width:44px;height:40px}
  .folioNo{width:20px;height:20px;margin-right:4px}
 }
+/* Painted materials use nine-slice borders so the corners keep their scale. */
+#desk{background:linear-gradient(90deg,#120b05a3,#1b0e08b8 38%,#130905c4),var(--art) center bottom/cover}
+#desk .table{box-shadow:inset 0 0 50px #10080591}
+#desk .dispatch{background:linear-gradient(90deg,#100d0bfa,#362419e6 52%,#1b1009ec);border-block:3px double #b79459}
+#desk :is(.letter,.brief section,.mapcase,.fragments,.folder,.cards .slip,.tickets .slip,.target,.filed){
+ background:none;border:0;border-radius:0;box-shadow:none;
+ filter:drop-shadow(2px 4px 3px #0e0504a8);
+ color:#312015;text-shadow:0 1px #fff3d777
+}
+#desk .brief section{
+ border-image:var(--paper0) 96 145 124 95 fill / 34px 49px 43px 33px;
+ padding:25px 22px 35px;transform:rotate(1deg);margin-top:-2px
+}
+#desk .brief section:before,#desk .folder:before{display:none}
+#desk .brief section .hand{line-height:1.16;margin-top:5px}
+#desk .letter{border-image:var(--paper4) 60 79 56 85 fill / 31px 43px 28px 45px;padding:24px 54px 25px 55px}
+#desk .line:not(.chosen){background:#fff5da55;border-bottom:1px dotted #684223;color:#192e3e}
+#desk .line.chosen{color:white}
+#desk .mapcase{border-image:var(--paper5) 107 110 105 109 fill / 38px 38px 38px 38px;padding:26px 31px 29px}
+#desk .fragments{border-image:var(--paper0) 92 143 122 90 fill / 32px 47px 41px 30px;padding:28px 21px 45px}
+#desk .folder{border-image:var(--paper3) 114 87 70 84 fill / 36px 26px 21px 25px;min-height:96px;margin:0;padding:24px 19px 10px 20px}
+#desk .fileCount{top:3px;left:8%;color:#51290f;line-height:16px;min-width:16px;background:none;border:0;padding:0}
+#desk .sort .targets{gap:4px}
+#desk .tickets .slip,#desk .target,#desk .filed{
+ border-image:var(--paper1) 124 62 56 110 fill / 27px 14px 12px 25px;
+ padding:11px 18px 10px 29px;min-height:56px
+}
+#desk .tickets .slip:disabled{filter:sepia(.26) brightness(.77)}
+#desk .cards .slip,#desk.phase0 .tickets .slip{
+ border-image:var(--paper2) 102 73 90 91 fill / 26px 20px 24px 24px;
+ padding:12px 21px 17px 26px;min-height:59px
+}
+#desk .sort .slip{padding:18px 24px 21px 30px;min-height:94px}
+#desk .slip.chosen{color:#261409;outline:3px solid #ffca60;outline-offset:0;filter:drop-shadow(0 0 7px #ffae46)}
+#desk .slip.chosen :is(em,.folioNo){color:#772818;border-color:currentColor}
+#desk .slip.chosen .folioNo{color:white;background:#7b301e}
+#desk .dropHere{outline:3px solid #ffdb85;filter:drop-shadow(0 0 8px #fbc159)}
+#desk button:focus-visible{outline:3px solid #43e6ff;outline-offset:2px}
+#desk .link .slip:after{right:4px}
+#desk .link .target:before{left:4px}
+#desk .table{padding-block:12px}
+#desk .dispatch{margin-bottom:10px}
+#desk .file li{border:0}
+#desk .filed{padding-left:22px}
+#desk .brief .old{max-width:85%}
+@media(min-width:941px){
+ #desk .tickets,#desk .cards,#desk .targets{row-gap:5px}
+ #desk .table{min-height:calc(var(--height) - 183px)}
+ #desk .bar{position:sticky;bottom:0;z-index:3;min-height:58px;padding-block:6px}
+}
+@media(max-width:940px){
+ #desk .brief section{padding:20px 18px 29px;transform:none;margin:0}
+ #desk .brief section .hand{padding-right:10px}
+ #desk .letter{padding:22px 39px 24px 40px;border-image-width:24px 32px 22px 33px}
+ #desk .cards .slip,#desk .tickets .slip,#desk .target{overflow-wrap:anywhere}
+}
+@media(max-width:760px){
+ #desk .table{padding-block:2px}
+ #desk .mapcase{padding:20px;border-image-width:28px}
+ #desk .cards .slip,#desk.phase0 .tickets .slip{border-image-width:18px 15px 19px 17px;padding:11px 14px 15px 18px}
+ #desk .target,#desk .tickets .slip{border-image-width:20px 10px 10px 16px;padding:9px 10px 9px 17px}
+ #desk .folder{padding:24px 11px 9px;min-height:86px;border-image-width:33px 17px 14px 16px}
+ #desk .letter{padding:18px 27px 20px 30px;border-image-width:19px 23px 18px 25px}
+ #desk .line{font-size:19px;padding:7px}
+ #desk .folder .obj{width:29px;height:29px}
+ #desk .sort .targets{gap:6px}
+ #desk .brief section{padding:19px 13px 31px}
+ #desk .brief section .hand{padding-right:0}
+ #desk .dispatch{padding:7px}
+}

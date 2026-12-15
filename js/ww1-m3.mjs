@@ -98,8 +98,14 @@ function pop(title,body,cls=''){
 $('#dismiss').onclick=()=>dialog.close()
 $('#leave').onclick=()=>embedded?send('exit'):cover()
 $('#book').onclick=()=>diary(chapter())
+// Resolve URLs at the document, including when variables are used by an external sheet.
+function texture(name){
+ const path=asset(name)
+ return 'url("'+(path.startsWith('data:')?path:new URL(path,document.baseURI).href)+'")'
+}
 function setMode(m,n){
- mode=m;main.className=m;main.style.setProperty('--art','url("'+asset('s'+n)+'")')
+ mode=m;main.className=m;main.style.setProperty('--art',texture('s'+n))
+ if(m==='workspace')for(let i=0;i<6;i++)main.style.setProperty('--paper'+i,texture('paper'+i))
  main.scrollTop=0;window.scrollTo(0,0)
  if(ambience)ambience.gain.setTargetAtTime(m==='final'?0:.055,audio.currentTime,.45)
 }
