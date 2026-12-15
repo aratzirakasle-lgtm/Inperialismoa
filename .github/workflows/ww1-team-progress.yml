@@ -7,6 +7,7 @@ on:
       - 'js/app.js'
       - 'supabase/ww1_team_progress.sql'
       - 'tests/ww1-team-progress*'
+      - 'tests/browser-smoke.mjs'
       - '.github/workflows/ww1-team-progress.yml'
 permissions:
   contents: read
@@ -20,3 +21,12 @@ jobs:
           sudo -u postgres psql -X -v ON_ERROR_STOP=1 < tests/ww1-team-progress.sql
       - run: node tests/ww1-team-progress.mjs
       - run: node --input-type=module --check < js/app.js
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          SMOKE_USE_CHROME=1 SMOKE_ONLY='WW1 seguimiento docente' node tests/browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ww1-panel-docente
+          path: test-output/ww1-seguimiento-docente.png
