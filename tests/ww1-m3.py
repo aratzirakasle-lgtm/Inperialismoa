@@ -43,6 +43,9 @@ with sync_playwright() as pw:
     return image.decode()
    }))''')
   if i in (0,1,6,8,15):shot('startDesk'+str(i))
+  assert page.locator('.brief section').evaluate('el => getComputedStyle(el).borderImageSource !== "none"')
+  for item in page.locator('.letter,.folder,.target,.slip,.mapcase,.fragments').all():
+   assert item.evaluate('el => getComputedStyle(el).borderImageSource !== "none"')
   click('doc')
   page.locator('#magnify').press('ArrowRight')
   click('flip')

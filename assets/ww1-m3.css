@@ -366,7 +366,7 @@ dialog h2,dialog h3{color:var(--red);margin:0 0 16px}dialog h3{font-size:26px;ma
 #desk{background:linear-gradient(90deg,#120b05a3,#1b0e08b8 38%,#130905c4),var(--art) center bottom/cover}
 #desk .table{box-shadow:inset 0 0 50px #10080591}
 #desk .dispatch{background:linear-gradient(90deg,#100d0bfa,#362419e6 52%,#1b1009ec);border-block:3px double #b79459}
-#desk :is(.letter,.brief section,.mapcase,.fragments,.folder,.cards .slip,.tickets .slip,.target,.filed){
+#desk :where(.letter,.brief section,.mapcase,.fragments,.folder,.cards .slip,.tickets .slip,.target,.filed){
  background:none;border:0;border-radius:0;box-shadow:none;
  filter:drop-shadow(2px 4px 3px #0e0504a8);
  color:#312015;text-shadow:0 1px #fff3d777
