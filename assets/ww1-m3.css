@@ -920,3 +920,15 @@ dialog.reading{width:min(1150px,96vw);padding:18px 3% 22px;background:linear-gra
 .cartography .atlas.east{background-image:url(ww1-m3/east.svg)}
 .cartography .mapWindow{max-width:max(540px,105dvh);margin:6px auto}
 .atlas.east .tissue{background:radial-gradient(ellipse 13% 23% at 35% 62%,#92271373,transparent),radial-gradient(ellipse 13% 23% at 56% 39%,#92271373,transparent),radial-gradient(ellipse 13% 23% at 68% 46%,#92271373,transparent)}
+
+/* Keep the closing scene full-height; the memory album is below it, not in its space. */
+.final{height:auto;grid-template-rows:auto auto auto}
+@media(min-width:761px){
+ .final .ending{min-height:max(510px,calc(var(--height) - 94px))}
+}
+/* Long Basque labels on the armistice folders must never collapse to single letters. */
+@media(max-width:760px){
+ #desk.signatures .table .sort .links{grid-template-columns:minmax(0,1fr);gap:12px}
+ #desk.signatures .table .sort .targets{grid-template-columns:minmax(0,1fr);gap:8px}
+ #desk.signatures .table .sort .folder{flex-direction:row;gap:10px;padding:17px 14px;min-height:64px;font-size:16px;overflow-wrap:normal}
+}
