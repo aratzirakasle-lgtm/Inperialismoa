@@ -234,3 +234,14 @@ dialog h2,dialog h3{color:var(--red);margin:0 0 16px}dialog h3{font-size:26px;ma
  .pager{gap:5px}.pager button{padding:6px;font-size:14px}.viewer .pager label{order:3}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(max-width:940px){
+ .room{grid-template-rows:auto 1fr}
+ .dock{display:flex;flex-direction:column;justify-content:center;gap:12px;background:linear-gradient(#1b120ffc,#211306cc),var(--art) bottom/cover}
+ .voice{max-width:620px}.voice p{font-size:clamp(21px,3vw,25px)}
+ .tools button{padding:10px 12px}
+}
+@media(max-width:760px){
+ .dock{gap:0;justify-content:flex-start;padding:clamp(10px,4vh,38px) 2%}
+ .tools button{padding:9px 5px}
+}
+.atlas .city{position:absolute;width:7px;height:7px;border-radius:50%;background:#812817;border:1px solid #fff4bc;transform:translate(-50%,-50%);pointer-events:none}

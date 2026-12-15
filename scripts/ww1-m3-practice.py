@@ -18,7 +18,7 @@ css = css.replace('MarckScript-Regular.ttf', uri(Path('assets/MarckScript-Regula
 assets = {p.stem:uri(p) for p in art.glob('*.webp')}
 data = Path('js/ww1-m3-data.mjs').read_text().replace('export ', '')
 code = Path('js/ww1-m3.mjs').read_text().split('\n', 1)[1]
-code = code.replace("const asset=n=>'assets/ww1-m3/'+n+'.webp'", "const images="+json.dumps(assets)+";const asset=n=>images[n]")
+code = code.replace("const asset=n=>'assets/ww1-m3/'+n+'.webp'", "const images="+json.dumps(assets,sort_keys=True)+";const asset=n=>images[n]")
 code = code.replace('const embedded=parent!==window', 'const embedded=false')
 html = Path('urte-erabakigarria.html').read_text()
 for name in ['jean','o7']:

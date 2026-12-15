@@ -14,6 +14,7 @@ with sync_playwright() as pw:
  page.goto(url+'urte-erabakigarria.html')
  def click(a):page.locator('[data-act="'+a+'"]').first.click()
  def shot(name):
+  page.evaluate("Promise.all(Array.from(document.images, i => i.decode()))")
   page.screenshot(path='test-output/ww1-m3/'+name+'.jpg',quality=84)
  def check(t):
   click('check')
@@ -134,5 +135,10 @@ with sync_playwright() as pw:
  page.click('[data-act=close]')
  page.locator('.pin.extra').click()
  page.locator('#dismiss').press('Escape')
+ page.set_viewport_size(dict(width=390,height=844))
+ click('phase0')
+ for k in keys[0]:click('order'+str(k))
+ check('Atala gaindituta.')
+ click('next');layout();shot('phone')
  assert not errors,errors
  b.close()
