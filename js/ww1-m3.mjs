@@ -6,23 +6,42 @@ const photo=n=>'<button class="print" data-photo="'+n+'">'+img('p'+n,photos[n])+
 const btn=(a,t,c='',extra='')=>'<button class="'+c+'" data-act="'+a+'" '+extra+'>'+t+'</button>'
 const blank=()=>({a:phases.map(p=>p[4].map(()=>null)),done:0,notes:{},opened:false})
 let state=blank(),key,teacher=false,official=false,confirmed=0,busy=false,idx=0,selected=null,layer=0,started=false,storageOK=true
-let seq=0
+let seq=0,pendingCount=0,syncFailed=false,sessionOnly=false
 const embedded=parent!==window
 function send(action,data={}){if(embedded)parent.postMessage({type:'ww1-m3',action,...data},location.origin)}
+function status(){
+ const el=$('#status')
+ const storage=!storageOK?'Ezin izan da gailuan gorde.':sessionOnly?'Saio honetan gordeta':key?'Gailuan gordeta':'Saio honetan bakarrik'
+ el.textContent=teacher?'Irakaslearen aurrebista':storage+(embedded?' · '+(official?'Zerbitzariak baieztatuta':busy?'Bidaltzen…':confirmed+'/18 atal baieztatuta'):' · Praktika')
+ if(syncFailed&&!teacher&&!official)el.insertAdjacentHTML('beforeend',' · Zerbitzariaren baieztapenik gabe. '+btn('retry','Saiatu berriro'))
+}
 function save(){
- if(key)try{localStorage.setItem(key,JSON.stringify(state));storageOK=true}catch{storageOK=false}
- $('#status').textContent=teacher?'Irakaslearen aurrebista':!storageOK?'Ezin izan da gailuan gorde.':official?'Zerbitzariak baieztatuta':(key?'Gailuan gordeta':'Saio honetan bakarrik')+(embedded?' · '+confirmed+'/18 atal baieztatuta':' · Praktika')
+ if(key){
+  const serialized=JSON.stringify(state)
+  try{
+   localStorage.setItem(key,serialized);storageOK=true;sessionOnly=false
+   try{sessionStorage.removeItem(key)}catch{}
+  }catch{
+   try{sessionStorage.setItem(key,serialized);storageOK=true;sessionOnly=true}catch{storageOK=false;sessionOnly=false}
+  }
+ }
+ status()
 }
 function init(scope,preview){
  if(started)return
  started=true;teacher=preview
  key=!teacher&&scope?'ww1:m3:v1:'+scope:null
  if(key)try{
-  const d=JSON.parse(localStorage.getItem(key))
-  if(d?.a?.length===18&&phases.every((p,i)=>Array.isArray(d.a[i])&&d.a[i].length===p[4].length&&d.a[i].every(v=>v===null||Number.isInteger(v)&&v>=0&&v<(p[1]==='write'?2:(p[5]||p[3]).length)))){
+  let raw=null
+  try{raw=sessionStorage.getItem(key)}catch{}
+  if(raw===null)try{raw=localStorage.getItem(key)}catch{}
+  const d=JSON.parse(raw)
+  if(Array.isArray(d?.a)&&d.a.length===18&&phases.every((p,i)=>Array.isArray(d.a[i])&&d.a[i].length===p[4].length&&d.a[i].every(v=>v===null||Number.isInteger(v)&&v>=0&&v<(p[1]==='write'?2:(p[5]||p[3]).length)))){
    state.a=d.a;state.opened=!!d.opened
    for(const i of [8,17])if(typeof d.notes?.[i]==='string')state.notes[i]=d.notes[i].slice(0,2000)
-   while(state.done<18&&state.done<d.done&&valid(state.done,state.a[state.done]))state.done++
+   const completed=Number.isInteger(d.done)?Math.max(0,Math.min(18,d.done)):0
+   while(state.done<completed&&valid(state.done,state.a[state.done]))state.done++
+   if(state.done)state.opened=true
   }
  }catch{}
  save()
@@ -385,16 +404,16 @@ function passed(){
  check.focus({preventScroll:true})
 }
 function sync(){
- if(teacher||!embedded||!key||busy||official)return
- busy=true;const id=++seq
- send('sync',{id,answers:state.a.slice(0,state.done)})
+ if(teacher||!embedded||!key||busy||official||!state.done)return
+ busy=true;syncFailed=false;pendingCount=state.done;const id=++seq
+ status()
+ send('sync',{id,answers:state.a.slice(0,pendingCount)})
  setTimeout(()=>{if(busy&&seq===id)result(false)},15000)
 }
 function result(ok){
- busy=false
- if(!ok){$('#status').innerHTML='Zerbitzariaren baieztapenik gabe. '+btn('retry','Saiatu berriro');return}
- save()
- if(official&&$('.ending'))end()
+ busy=false;syncFailed=!ok
+ status()
+ if(ok&&official&&$('.ending'))end()
 }
 function check(){
  const a=state.a[idx]
@@ -487,7 +506,7 @@ document.addEventListener('click',e=>{
  if(act==='listen'){if($('#sound').getAttribute('aria-pressed')==='false')$('#sound').click();fx('telegram');return}
  if(act.startsWith('go')){state.opened=true;save();return scene(Math.max(3*k,Math.min(state.done,3*k+2)))}
  if(act.startsWith('phase'))return scene(k,true)
- if(act==='close'){scene(idx);$('.pin.active').focus({preventScroll:true});return}
+ if(act==='close'){scene(idx);($('.pin.active')||$('.tools button:enabled'))?.focus({preventScroll:true});return}
  if(act==='next')return idx===17?(state.done===18?end():diary(5)):scene(idx+1)
  if(act.startsWith('layer')){fx('turn');layer=k;cut=k?100:0;return board(act)}
  if(idx<state.done||!$('#board'))return
@@ -508,14 +527,15 @@ document.addEventListener('click',e=>{
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==parent||!embedded)return
  const m=e.data
- if(m?.type==='ww1-m3-init'){init(m.scope,m.preview);if(state.done)sync()}
- if(m?.type==='ww1-m3-result'&&m.id===seq){
-  if(m.ok){confirmed=m.count;official=m.count===18&&!!m.stamp&&state.done===18}
-  result(m.ok)
-  if(m.ok&&confirmed<state.done)sync()
+ if(m?.type==='ww1-m3-init'&&!started){init(m.scope,m.preview);if(state.done)sync()}
+ if(m?.type==='ww1-m3-result'&&busy&&m.id===seq){
+  const ok=m.ok===true&&m.count===pendingCount&&(pendingCount!==18||!!m.stamp)
+  if(ok){confirmed=Math.max(confirmed,m.count);official=confirmed===18&&state.done===18&&!!m.stamp}
+  result(ok)
+  if(ok&&confirmed<state.done)sync()
  }
 })
-window.addEventListener('online',()=>{if(state.done>confirmed)sync()})
+window.addEventListener('online',()=>{if(state.done>confirmed||state.done===18&&!official)sync()})
 document.addEventListener('error',e=>{
  const image=e.target
  if(image.tagName!=='IMG'||image.nextElementSibling?.classList.contains('recover'))return
