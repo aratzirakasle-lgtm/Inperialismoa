@@ -67,7 +67,7 @@ function scene(i,open=false){
  else $('#desk').innerHTML='<div class="prompt"><small>'+(i%3+1)+'. ATALA</small><h2>'+phases[i][0]+'</h2>'+btn('phase'+i,'Ireki · '+c.objects[i%3][0]+' →','primary')+'</div>'
 }
 function documents(n){
- const c=chapters[n],pics=n===2?[2,3,0]:n===4?[7,5]:n===5?[6,8]:[c.pic]
+ const c=chapters[n],pics=idx===13||idx===16?[]:n===2?[2,3,0]:n===4?[7,5]:n===5?[6,8]:[c.pic]
  return '<aside><small>AGIRIAK · BERRERAIKUNTZAK</small><div class="prints">'+pics.map(photo).join('')+'</div>'+
  (n===3?btn('old','1917 · Lehengo telegrama','ink'):'')+
  c.sources.map(([title,t],j)=>'<details '+(j===0?'open':'')+'><summary>'+title+'</summary><p>'+t+'</p></details>').join('')+
@@ -96,6 +96,10 @@ function board(focus){
  const [,type,,rows,solution,options]=phases[idx],a=state.a[idx],locked=idx<state.done
  let h=''
  if(['ocean','east'].includes(type)||idx===12)h+=atlas(idx===12?'west':type)
+ if(idx===13||idx===16){
+  const pair=idx===13?[7,5]:[6,8]
+  h+='<div class="viewer">'+pair.map((v,j)=>'<figure>'+photo(v)+'<figcaption>'+(idx===13?['1916 · Lubakiak','1918 · Amiens'][j]:['Compiègne · Sinadura','Reims · Itzulera'][j])+'</figcaption></figure>').join('')+'</div>'
+ }
  if(type==='order'){
   h+='<p class="guide">Sakatu agiriak hurrenkeran. Agiri bat ateratzeko, sakatu berriro zerrendan.</p><div class="tickets">'+rows.map((s,i)=>btn('order'+i,s,'slip',a.includes(i)||!a.includes(null)||locked?'disabled':'')).join('')+'</div><ol class="file">'+a.map((v,i)=>'<li>'+btn('remove'+i,v===null?'···':rows[v]+' ↶','',v===null||locked?'disabled':'')+'</li>').join('')+'</ol>'
  }else if(type==='write'){
@@ -105,7 +109,7 @@ function board(focus){
  }
  $('#board').innerHTML=h
  if(focus){
-  const next=$('#board [data-act="'+focus+'"]:enabled')
+  const next=$('#board .links [data-act="'+focus+'"]:enabled')||$('#board [data-act="'+focus+'"]:enabled')
   next?.focus({preventScroll:true})
  }
 }
@@ -135,7 +139,7 @@ function check(){
   if(!teacher&&key&&embedded)send('attempt',{answers:state.a.slice(0,idx+1)})
   return
  }
- if(teacher&&idx>state.done){selected=null;passed();return}
+ if(teacher&&idx>state.done){selected=null;passed();$('#board').inert=true;return}
  state.done=Math.max(state.done,idx+1);selected=null;save();board();passed();nav(Math.floor(idx/3));sync()
 }
 function end(){
@@ -160,8 +164,11 @@ document.addEventListener('click',e=>{
  if(act==='old')return pop(chapters[0].sources[2][0],'<p>'+chapters[0].sources[2][1]+'</p>')
  if(act.startsWith('read'))return read(k)
  if(act.startsWith('go')){state.opened=true;save();return scene(Math.max(3*k,Math.min(state.done,3*k+2)))}
- if(act.startsWith('phase'))return scene(k,true)
- if(act==='close')return scene(idx)
+ if(act.startsWith('phase')){
+  if(k===idx && $('#board')){$('#desk').scrollIntoView();$('.task h2').focus({preventScroll:true});return}
+  return scene(k,true)
+ }
+ if(act==='close'){window.scrollTo(0,0);$('.pin.active').focus({preventScroll:true});return}
  if(act==='next')return idx===17?(state.done===18?end():diary()):scene(idx+1)
  if(act.startsWith('layer')){layer=k;return board(act)}
  if(idx<state.done)return

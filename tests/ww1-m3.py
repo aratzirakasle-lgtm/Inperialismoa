@@ -48,7 +48,9 @@ with sync_playwright() as pw:
    check('Berrikusi erantzun guztiak eta saiatu berriro.')
    assign(0,key[0])
   if i in (8,17):page.fill('textarea','Nire gogoeta <b>…</b>')
-  if i in (3,6,10,17):shot('desk'+str(i))
+  if i in (3,6,10,13,16,17):
+   page.locator('.task h2').evaluate('el=>el.scrollIntoView()')
+   shot('desk'+str(i))
   check('Atala gaindituta.')
   if i==4:
    page.reload()
@@ -56,6 +58,7 @@ with sync_playwright() as pw:
   else:click('next')
   assert not errors,errors
  assert page.locator('.ending').count()==1 and not page.locator('.stamp').count()
+ shot("end")
  page.reload();page.click('#book');click('read2')
  assert '<b>' in page.inner_text('#myNote')
  page.click('#dismiss')
@@ -105,6 +108,6 @@ with sync_playwright() as pw:
  frame.locator('#status [data-act=retry]').click()
  frame.locator('.stamp').wait_for()
  frame.locator('#leave').click()
- assert not page.locator('.ww1-m3-frame').count()
+ page.locator('.ww1-m3-frame').wait_for(state='detached')
  assert not errors,errors
  b.close()
