@@ -27,8 +27,8 @@ export const chapters = [
  voice:'Bi albiste, hiri bera. Lehenengoan tsarra ageri da. Bigarrenean, Lenin. Zer gertatu da bien artean?',
  sources:[
  ['Petrogradoko kronika','Neguan ogia falta zen, eta gerraz nazkatuta zegoen jendea. Martxoaren 8an, Emakumeen Nazioarteko Egunean, ehungintzako langileak kalera atera ziren. Grebak zabaldu ziren. Martxoaren 15ean tsarrak abdikatu egin zuen. Behin-behineko gobernuak gerran jarraitu zuen.'],
- ['Bi egutegi','Frantzian egutegi gregoriotarra darabilgu. Errusiako egutegi juliotarrean egun horietako datak gurean baino 13 egun atzerago doaz. Gure martxoaren 8a hango otsailaren 23a da, eta azaroaren 7a, urriaren 25a. Hortik datoz Otsaileko eta Urriko iraultzen izenak.'],
- ['Errusiatik iritsitako telegrama','Azaroaren 7an boltxebikeek behin-behineko gobernua kendu zuten boteretik. Leninen gobernuak bakea eskatu du. Abenduan armistizioa adostu dute ekialdean. Oraindik ez dakigu bake baldintzak zein izango diren.']],
+ ['Bi egutegi','Frantzian egutegi gregoriotarra darabilgu. Errusian egutegi juliotarra erabiltzen dute. Bi egutegien artean 13 eguneko aldea dago. Gure martxoaren 8a hango otsailaren 23a da, eta azaroaren 7a, urriaren 25a. Hortik datoz Otsaileko eta Urriko iraultzen izenak.'],
+ ['Errusiatik iritsitako telegrama','Azaroaren 7an boltxebikeek behin-behineko gobernua kendu zuten boteretik. Leninen gobernuak bakea eskatu du. Abenduan armistizioa adostu dute ekialdean. Oraindik ez dakigu bake-baldintzak zein izango diren.']],
  memory:2,close:'Ekialdeko isiltasunak kezkatzen nau. Zer ekarriko digu guri?',
  phases:[
  ['Petrogradotik iritsitako albisteak','order','Artxibatu bost albisteak, zaharrenetik berrienera.',[
@@ -48,7 +48,7 @@ export const chapters = [
  ['Itsasoko kronika · 1916','Britainiarrek Alemaniako merkataritza oztopatu zuten itsas blokeoaren bidez. Alemaniako urpeko ontziek merkataritza ontziei eraso zieten. Orduan, AEBak ez ziren oraindik gerran sartu.'],
  ['Portuko albistea · 1917','Apirilaren 6an Ameriketako Estatu Batuek gerra deklaratu zioten Alemaniari. Aliatuen alde sartu ziren. Lehen soldadu estatubatuarrak ekainean iritsi ziren Frantziara. Laguntza pixkanaka handitu zen.'],
  ['Hornigaien zerrenda','Ontzian irin zakuak eta oihal fardoak datoz, jateko eta janzteko. Beste zerrenda batean soldaduak eta osasun langileak ageri dira. Batzuek hornidura hobetu dute eta besteek langile eta soldadu kopurua handitu dute.'],
- ['Atlasaren aurkibidea','Washington AEBetan dago, Atlantikoaren mendebaldean. Britainia Handia uhartean dago Londres, Mantxako kanalaren iparraldean. Parisera iristeko, kanala hegoalderantz zeharkatu behar da, Frantziara.']],
+ ['Atlasaren aurkibidea','Washington AEBetan dago, Atlantikoaren mendebaldean. Londres Britainia Handian dago, Mantxako kanalaren iparraldean. Parisera iristeko, kanala hegoalderantz zeharkatu behar da, Frantziara.']],
  memory:2,close:'Ekialdetik albiste ilunak datoz. Itsasotik, berriz, laguntza. Beharbada, gerrak beste norabide bat hartuko du.',
  phases:[
  ['Atlantikoaren beste aldean','ocean','Kokatu hiru herrialdeak mapan. Ondoren, sailkatu bi albisteak AEBak gerran noiz sartu ziren kontuan hartuta.',['Washington','Londres','Paris','Britainiarren itsas blokeoa hasi da','Soldadu estatubatuarrak Frantziara iritsi dira'],[1,2,0,3,4],['Frantzia','AEBak','Britainia Handia','Sartu aurretik','Sartu ondoren']],
@@ -64,12 +64,12 @@ export const chapters = [
  voice:'Berehala ezagutu dut Éliseren letra. Reimsen, nik motorrak desmuntatzen nituen bitartean, hark josteko makina konpontzen zuen.',
  sources:[
  ['Éliseren gutuna · Reims','Jean maitea, gaur neuk erakutsi diot lankide berriari makina nola hariztatu. Gizon asko frontetik itzuli gabe daudenez, gero eta emakume gehiago ari gara tailerrean. Uniformeak garaiz bidali ditugu. Baina zergatik kobratzen dugu gutxiago? Bihar arduradunarekin hitz egingo dugu denok batera. Gerra amaitzean neure tailerra ireki nahi dut. Besarkada bat, Élise.'],
- ['Soldata · Frantzia, 1915','Uztailaren 10eko legeak gutxieneko ordainsaria finkatzeko bidea ezarri zuen etxean jantziak egiten zituzten emakumeentzat. Neurria ez zen langile guztientzat. Lanean aritzeak ez zuen berez eskubide berdintasuna ekarri.'],
+ ['Soldata · Frantzia, 1915','Uztailaren 10eko legeak gutxieneko ordainsaria finkatzeko bidea ezarri zuen etxean jantziak egiten zituzten emakumeentzat. Neurria ez zen langile guztientzat. Lanean aritzeak ez zuen berez eskubide-berdintasuna ekarri.'],
  ['Lantegitik kalera','Emakume askok gerra aurretik ere egiten zuten lan. Gerran, sektore batzuetan ardura berriak hartu eta ekoizpenari eutsi zioten. Petrogradon, 1917ko martxoan, emakumeek ogia eta bakea eskatu zituzten kalean.']],
  memory:0,close:'Gutuna tolestu dut. Atzealdean ere bizitza hankaz gora jarri zaie. Éliseren tailerra ikusi nahi nuke egunen batean.',
  phases:[
- ['Emakumeak gerra garaian','sort','Sailkatu argazkiak eta agiriak erakusten duten gaiaren arabera.',['Uniformeak josten','1915eko legea','Petrogradoko martxa','Lantegiko makinak','Soldata aldeak'],[0,1,2,0,1],['Industria-lana','Lan-baldintzak','Mobilizazio politikoa']],
- ['Gizartea eraldatzen ari da','link','Lotu Éliseren hitzak erakusten duten aldaketarekin.',['«Gizon asko frontetik itzuli gabe»','«Neuk erakutsi diot»','«Garaiz bidali ditugu»','«Hitz egingo dugu denok batera»'],[2,3,0,1],['Ekoizpenari eustea','Eskubideak taldean eskatzea','Lanpostu hutsak betetzeko beharra','Ardura berriak hartzea','Soldata berdintasuna lortzea']],
+ ['Emakumeak gerra garaian','sort','Sailkatu argazkiak eta agiriak erakusten duten gaiaren arabera.',['Uniformeak josten','1915eko legea','Petrogradoko martxa','Lantegiko makinak','Soldata-aldeak'],[0,1,2,0,1],['Industria-lana','Lan-baldintzak','Mobilizazio politikoa']],
+ ['Gizartea eraldatzen ari da','link','Lotu Éliseren hitzak erakusten duten aldaketarekin.',['«Gizon asko frontetik itzuli gabe»','«Neuk erakutsi diot»','«Garaiz bidali ditugu»','«Hitz egingo dugu denok batera»'],[2,3,0,1],['Ekoizpenari eustea','Eskubideak taldean eskatzea','Lanpostu hutsak betetzeko beharra','Ardura berriak hartzea','Soldata-berdintasuna lortzea']],
  ['Etxerako erantzuna','write','Idatzi erantzuna Éliseren gutunean eta agirietan oinarrituta.',[
  ['Élise maitea,','Zuek eutsi diozue tailerreko lanari.','Gizonak itzuli arte tailerra itxita egongo dela ulertu dut.'],
  ['Zuen soldatak','1915eko legeak denoi soldata bera bermatu zizuen.','Etxeko jostunen legeak ez du zuen arazoa konpondu.'],
@@ -80,14 +80,14 @@ export const chapters = [
  objects:[['Telegrama',78,78],['Bi mapak',48,78],['Egunkaria',91,79]],
  voice:'Abenduko telegrama atera dut egunkaritik. Orduan behin-behinekoa zen isiltasunak badu orain sinadura.',
  sources:[
- ['Brest-Litovskeko itunari buruzko albistea','1918ko martxoaren 3an Errusia sobietarrak eta Erdialdeko Potentziek bakea sinatu dute. Alemania, Austria-Hungaria, Otomandar Inperioa eta Bulgaria daude mahaiaren beste aldean. Leninek gerra utzi nahi zuen, barne erreformei ekiteko.'],
+ ['Brest-Litovskeko itunari buruzko albistea','1918ko martxoaren 3an Errusia sobietarrak eta Erdialdeko Potentziek bakea sinatu dute. Alemania, Austria-Hungaria, Otomandar Inperioa eta Bulgaria daude mahaiaren beste aldean. Leninek gerra utzi nahi zuen, barne-erreformei ekiteko.'],
  ['Atlasaren aurkibidea','Varsovia Polonian dago, Vilnius Lituanian eta Minsk Bielorrusian. 1914an hirurak Errusiar Inperioaren barruan zeuden. Gerrako okupazioek eta itunak egoera aldatu zuten. Errusiak Poloniako lurraldeen, Lituaniaren eta Bielorrusiako zati baten gaineko agintea galdu zuen. Eskualdeak kokatzeko erabili hiriak.'],
  ['Mendebaldeko albistea','Ekialdean borrokak etenda, Alemaniak soldaduak mendebaldera bidal zitzakeen. Lekualdaketak ituna sinatu aurretik hasi ziren. Hori ondorio militarra izan zen.']],
  memory:0,close:'Bi mapa ditut aurrean. Ekialdeko frontea itxi da. Zer gertatuko da orain gurean?',
  phases:[
- ['Errusia gerratik atera da','order','Jarri agirien laburpenak denboraren lerroan. Utzi kanpoan sinatzaileak edo helburua nahasten dituen agiria.',['Errusia sobietarrak eta Erdialdeko Potentziek bakea sinatu dute martxoaren 3an','Leninen gobernuak bakea eskatu du barne erreformei ekiteko','Errusiak eta Frantziak bakea sinatu dute martxoaren 3an','Boltxebikeek boterea hartu dute azaroan','Abenduan armistizioa adostu dute'],[3,1,4,0]],
+ ['Errusia gerratik atera da','order','Jarri agirien laburpenak denboraren lerroan. Utzi kanpoan sinatzaileak edo helburua nahasten dituen agiria.',['Errusia sobietarrak eta Erdialdeko Potentziek bakea sinatu dute martxoaren 3an','Leninen gobernuak bakea eskatu du barne-erreformei ekiteko','Errusiak eta Frantziak bakea sinatu dute martxoaren 3an','Boltxebikeek boterea hartu dute azaroan','Abenduan armistizioa adostu dute'],[3,1,4,0]],
  ['Ekialdeko mapa aldatzen ari da','east','Alderatu bi garaiak. Kokatu eskualdeak hirien laguntzaz, eta hautatu itunaren ondorioa.',['Varsovia','Vilnius','Minsk','Itunaren ondorioa'],[2,0,1,4],['Lituania','Bielorrusia','Polonia','Alemaniak hiru eskualdeak osorik bereganatu zituen','Errusiak hainbat lurralderen gaineko agintea galdu zuen']],
- ['Ondorioak mendebaldeko frontean','link','Bereizi helburua, akordioa eta ondorio militarra. Lotu bakoitza egunkariko ohar batekin.',['Leninen helburu politikoa','1917ko abenduko erabakia','1918ko martxoko ituna','Alemaniarentzat zabaldutako aukera'],[3,1,0,2],['Errusiak bakea sinatu du','Borrokak eten dituzte ekialdean','Tropak mendebaldera eramatea','Barne erreformei ekitea','Mendebaldean bakea sinatzea']]
+ ['Ondorioak mendebaldeko frontean','link','Bereizi helburua, akordioa eta ondorio militarra. Lotu bakoitza egunkariko ohar batekin.',['Leninen helburu politikoa','1917ko abenduko erabakia','1918ko martxoko ituna','Alemaniarentzat zabaldutako aukera'],[3,1,0,2],['Errusiak bakea sinatu du','Borrokak eten dituzte ekialdean','Tropak mendebaldera eramatea','Barne-erreformei ekitea','Mendebaldean bakea sinatzea']]
  ]},
  {
  title:'Azken erasoaldiak',date:'1918ko iraila',pic:5,
@@ -116,7 +116,7 @@ export const chapters = [
  ['Bakearen zain','Armistizioak borrokak geldiarazteko baldintzak finkatzen ditu. Behin betiko bake ituna negoziatzeko dago oraindik. Ez dakigu noiz itzuliko garen etxera, ezta zer aurkituko dugun ere.']],
  memory:1,close:'Egunkaria ixteko ordua da. Éliseren gutuna azken orrien artean gordeko dut.',
  phases:[
- ['Azken telegramak','order','Sailkatu telegramak sinadura egunaren arabera, zaharrenetik berrienera. Kontuz indarrean sartzeko egunarekin.',['Alemania · Compiègne','Otomandar Inperioa · Mudros','Bulgaria · Salonika','Austria-Hungaria · Villa Giusti'],[2,1,3,0]],
+ ['Azken telegramak','order','Sailkatu telegramak sinadura-egunaren arabera, zaharrenetik berrienera. Kontuz indarrean sartzeko egunarekin.',['Alemania · Compiègne','Otomandar Inperioa · Mudros','Bulgaria · Salonika','Austria-Hungaria · Villa Giusti'],[2,1,3,0]],
  ['Compiègneko armistizioa','sort','Aztertu bagoiaren irudia eta telegrama. Artxibatu oharrak dagokien tokian.',['Azaroaren 11ko bilera bagoian','Behin betiko mugak adostea','Mendebaldeko borrokak etetea','Alemaniaren eta aliatuen sinadurak','Bake ituna negoziatzea'],[0,2,1,0,2],['Sinadura','Indarrean sartzea','Egiteko dagoena']],
  ['Egunkariaren azken orrialdea','write','Osatu azken orria Jeanen ahotsez. Gorde leku bat etorkizunari buruzko gogoetarako.',[
  ['Gaur','Gure frontean borrokak amaitu dira.','Gaur erabaki dituzte bake baldintza guztiak.'],

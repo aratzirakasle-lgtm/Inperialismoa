@@ -2,6 +2,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json,re
+Path("test-output/ww1-m3").mkdir(parents=True,exist_ok=True)
 keys=json.loads(re.search("constant jsonb := '([^']+)'",Path("supabase/migrations/20261215140000_ww1_m3.sql").read_text())[1])
 url='http://127.0.0.1:8833/'
 with sync_playwright() as pw:
@@ -13,7 +14,7 @@ with sync_playwright() as pw:
  page.goto(url+'urte-erabakigarria.html')
  def click(a):page.locator('[data-act="'+a+'"]').first.click()
  def shot(name):
-  page.screenshot(path='docs/ww1-m3/'+name+'.jpg',quality=84)
+  page.screenshot(path='test-output/ww1-m3/'+name+'.jpg',quality=84)
  def check(t):
   click('check')
   assert page.locator('#feedback').inner_text()==t
@@ -64,6 +65,46 @@ with sync_playwright() as pw:
    click('go'+str(i//3));layout()
    if i==2:shot('device'+str(w))
    click('phase'+str(i));layout()
-   if i==10:shot('map'+str(w))
+   if i==10:
+    page.locator('.atlas').scroll_into_view_if_needed()
+    shot('map'+str(w))
+ assert not errors,errors
+ page.set_viewport_size(dict(width=1366,height=768))
+ page.goto(url+'tests/ww1-m3-frame.html')
+ def enter():
+  page.locator('.world-m3').focus()
+  page.keyboard.press('Enter')
+  return page.frame_locator('.ww1-m3-frame')
+ frame=enter()
+ frame.locator('.wax').wait_for()
+ frame.locator('.wax').click()
+ frame.locator('[data-act=start]').click()
+ frame.locator('.pin.active').click()
+ frame.locator('[data-act=order1]').click()
+ page.reload()
+ frame=enter()
+ frame.locator('.file button:enabled').wait_for()
+ page.evaluate("start('c:b')")
+ enter().locator('.wax').wait_for()
+ page.evaluate("start('a:d')")
+ enter().locator('.wax').wait_for()
+ page.evaluate("start(null,true)")
+ frame=enter()
+ frame.locator('[data-act=go5]').click()
+ frame.locator('[data-act=phase17]').click()
+ assert not page.evaluate('calls')
+ page.evaluate("""() => {
+  localStorage.setItem('ww1:m3:v1:a:b',localStorage.getItem('ww1:m3:v1:practice'))
+  window.offline=true
+  start('a:b')
+ }""")
+ frame=enter()
+ frame.locator('#status [data-act=retry]').wait_for()
+ assert not frame.locator('.stamp').count()
+ page.evaluate('window.offline=false')
+ frame.locator('#status [data-act=retry]').click()
+ frame.locator('.stamp').wait_for()
+ frame.locator('#leave').click()
+ assert not page.locator('.ww1-m3-frame').count()
  assert not errors,errors
  b.close()

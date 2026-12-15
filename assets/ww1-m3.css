@@ -83,7 +83,7 @@ header{flex-wrap:wrap;gap:10px}.brand{display:none}.ribbon{font-size:17px}.pin s
 @media(max-width:760px){
 body{font-size:16px}nav{width:100%;order:4;justify-content:center}header{padding:10px 2%}#book{font-size:14px;padding:7px}#book svg{display:none}
 .ribbon{padding:6px 8px}small{font-size:11px}.heading,.spread,.links{display:block}.heading blockquote{max-width:none;margin-top:12px}
-.pan:not(.tall)>img,.cover>img,.ending>img{height:39vw;object-fit:fill}
+
 .wax{top:30vw;left:67%;font-size:14px;padding:5px 10px}
 .pin{min-height:40px;padding:2px}.pan .pin:last-child{left:min(90%,var(--x,90%))!important}
 .spread{width:98%}.prints{max-width:250px}aside{border-bottom:1px solid #a38456}aside p{font-size:16px}.entry img{width:24%}
@@ -91,3 +91,16 @@ body{font-size:16px}nav{width:100%;order:4;justify-content:center}header{padding
 .bar{gap:8px}.bar button{font-size:15px}.task,aside,dialog{padding:14px}.prompt{text-align:center}.point{min-height:32px;width:32px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mapname,.zone{position:absolute;font:italic 16px Georgia;left:8%;top:20%;color:#183e4c}
+.zone{left:50%;top:78%;transform:translateX(-50%);white-space:nowrap;color:#472e1c;letter-spacing:.08em}
+.stamp{width:100px;height:101px;background:url(soldaduaren_fitxa_militarra.png) -386px -241px/643px 455px;color:transparent;clip-path:polygon(10% 5%,50% 0,90% 5%,100% 69%,50% 100%,0 69%);border:none;border-radius:0}
+.recover{background:var(--blue);color:white}
+@media(max-width:760px){
+ .mapname,.zone{font-size:12px}
+ .pan:not(.tall)>img,.cover>img,.ending>img{height:auto}
+ .pan:not(.tall){margin:12px 0 25px}
+ .wax{top:24vw}
+ .cover>div{padding-top:46px}
+ .targets:has(button:enabled){position:sticky;bottom:0}
+ .targets:not(:has(button:enabled)){position:static}
+}

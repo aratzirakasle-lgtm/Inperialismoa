@@ -586,7 +586,7 @@ function show(j) {
 }
 $('#next').onclick = () => {
   if (index === pages.length) {
-    if (confirmed || preview || !embedded) return send(confirmed && !preview ? 'third' : 'exit');
+    if (confirmed || preview || !embedded) return send('exit');
     $('#next').disabled = true;
     $('#feedback').textContent = 'Zerbitzariaren zain…';
     send('finish');
@@ -647,6 +647,12 @@ else
       confirmed = e.data.ok === true;
       $('#next').disabled = false;
       $('#feedback').textContent = confirmed ? '2. zigilua baieztatuta' : 'Ezin izan da zigilua baieztatu.';
-      $('#next').textContent = confirmed ? '3. misiora →' : 'Saiatu berriro';
+      $('#next').textContent = confirmed ? 'Operazio gelara' : 'Saiatu berriro';
+      if (confirmed && !preview) {
+        const onward = document.createElement('button');
+        onward.textContent = '3. misiora →';
+        onward.onclick = () => send('third');
+        $('#feedback').append(' ', onward);
+      }
     }
   });

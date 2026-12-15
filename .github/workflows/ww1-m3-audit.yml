@@ -22,11 +22,11 @@ jobs:
           sudo -u postgres psql -X -v ON_ERROR_STOP=1 < tests/ww1-m3.sql
       - run: python -m pip install playwright==1.56.0
       - run: |
-          mkdir -p docs/ww1-m3
+          mkdir -p test-output/ww1-m3
           python -m http.server 8833 --bind 127.0.0.1 >/dev/null 2>&1 &
           python tests/ww1-m3.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: jean-ww1-m3
-          path: docs/ww1-m3/*.jpg
+          path: test-output/ww1-m3/*.jpg
