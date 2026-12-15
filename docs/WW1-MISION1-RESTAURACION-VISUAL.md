@@ -20,3 +20,5 @@ Se retira la iluminación regional (efecto insuficiente). Tres visores de lectur
 
 ## Quinta pasada: cartelas y texto integrado
 Un acabado tipográfico común, textura de papel SVG propia, tinta cálida, interlineado y bordes más naturales en los textos dinámicos de los seis ejercicios. No se repinta texto rasterizado ni se modifican las ilustraciones principales. Los tamaños de cartelas y las coordenadas se conservan. Se añaden capturas de cartelas colocadas y menú de Sarajevo, además de control de recortes.
+
+Revisión de capturas: las tres cartelas de consecuencias del ejercicio 1 comparten el mismo papel y tipografía antes de elegir; la cartela usada se distingue únicamente por su estado, no por el contenido. Se añade una comprobación automática de uniformidad.

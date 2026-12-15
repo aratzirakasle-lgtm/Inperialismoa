@@ -48,6 +48,10 @@ try{
   }
   await page.screenshot({path:shots+'/'+name+'.jpg'});
   if(name==='01-research'){
+   const labels=page.locator('.wa-research-overlay .wr-source.wr-chain .wr-option-label');
+   assert.equal(await labels.count(),3,'all consequence cards use native paper labels');
+   const papers=await labels.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundImage));
+   assert.equal(new Set(papers).size,1,'same paper before any choice');
    await page.locator('[data-source="mendekua"]').click();
    await page.locator('[data-kind="chain"][data-target="0"]').click();
    await page.screenshot({path:shots+'/'+name+'-label.jpg'});

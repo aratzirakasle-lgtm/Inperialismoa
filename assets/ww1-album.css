@@ -1169,3 +1169,17 @@ body.ww1-m1-plate .source.event-source:not([data-used=true]) {
   border-radius:.12cqw;font-size:.95cqw;
   box-shadow:0 .09cqw .18cqw #2f1e1380;
 }
+
+/* All three consequence slips use the same material; their colors never
+   depend on the solution. Used slips keep an equally subdued appearance. */
+.ww1-album .wa-research-overlay .wr-source.wr-chain .wr-option-label {
+ background:linear-gradient(125deg,#f3e5c7,#e3cda4);border:1px solid #a68a62;
+ box-shadow:inset 0 0 0 .065cqw #fff1d2b0,0 .09cqw .19cqw #39271944;
+ border-radius:.23cqw;color:#30251a;
+}
+.ww1-album .wa-research-overlay .wr-source.wr-chain.used .wr-option-label {
+ background:linear-gradient(125deg,#d7c8aa,#b8a787);filter:none;color:#514433;
+}
+.ww1-album .wa-research-overlay .wr-source.wr-chain.selected .wr-option-label {
+ box-shadow:inset 0 0 0 .13cqw #ae773a,0 0 .25cqw #b98c4b;
+}

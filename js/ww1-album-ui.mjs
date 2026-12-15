@@ -12,7 +12,7 @@ import {showReflection} from "./ww1-reflection.mjs?v=m1-flow2";
 import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1visual5";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
-const css=new URL("../assets/ww1-album.css?v=m1visual5",import.meta.url).href;
+const css=new URL("../assets/ww1-album.css?v=m1visual6",import.meta.url).href;
 const art=new URL("../assets/alemaniaren-gorakada.webp",import.meta.url).href;
 const keyPrefix="inperialismoa:ww1:research:v1:";
 const W=1648,H=928; // coordinates measured on the proportional 1648 × 928 reference
@@ -76,7 +76,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
   for(const item of items){
    const b=button("wr-source wr-"+kind,item.label);
    b.dataset.source=item.id;b.dataset.kind=kind;b.draggable=true;
-   if(kind==="chain"&&item.id!=="mendekua"){const label=document.createElement("span");label.className="wr-option-label";label.textContent=item.label;b.append(label)}
+   if(kind==="chain"){const label=document.createElement("span");label.className="wr-option-label";label.textContent=item.label;b.append(label)}
    overlay.append(box(b,item.rect));sources.push({b,kind,item});
   }
   TARGETS[kind].forEach((rect,i)=>{
