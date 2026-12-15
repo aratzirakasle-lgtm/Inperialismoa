@@ -13,9 +13,9 @@ export function openDocumentReader(root,title,render){
  dialog.addEventListener("close",()=>{dialog.remove();if(trigger?.isConnected)trigger.focus({preventScroll:true})},{once:true});
  root.append(dialog);dialog.showModal();close.focus();
 }
-function crop(image,item,W,H){
- const c=node("canvas");const [x,y,w,h]=item.crop,sx=image.naturalWidth/W,sy=image.naturalHeight/H;
- c.width=Math.round(w*sx*2);c.height=Math.round(h*sy*2);
+function crop(image,item,W,H,c=node("canvas")){const [x,y,w,h]=item.crop,sx=image.naturalWidth/W,sy=image.naturalHeight/H;
+ const scale=Math.min(2,2048/Math.max(w*sx,h*sy));
+ c.width=Math.max(1,Math.round(w*sx*scale));c.height=Math.max(1,Math.round(h*sy*scale));
  c.setAttribute("role","img");c.setAttribute("aria-label",item.label);
  const ctx=c.getContext("2d");if(ctx){ctx.imageSmoothingQuality="high";ctx.drawImage(image,x*sx,y*sy,w*sx,h*sy,0,0,c.width,c.height)}
  return c;
@@ -32,7 +32,7 @@ export function documentGallery(root,image,documents,W,H,{title="Ikerketa-agiria
   const stack=node("div","wa-dossier-stack");
   documents.forEach((item,i)=>{
    const tab=action("wa-dossier-tab", "",()=>show(i));tab.append(node("span","wa-tab-number",String(i+1).padStart(2,"0")),node("span","",item.label));index.append(tab);tabs.push(tab);
-   const f=node("figure","wa-dossier-sheet");f.append(crop(image,item,W,H),node("figcaption","",item.label));stack.append(f);figures.push(f);
+   const f=node("figure","wa-dossier-sheet");const canvas=node("canvas");canvas.setAttribute("role","img");canvas.setAttribute("aria-label",item.label);f.append(canvas,node("figcaption","",item.label));stack.append(f);figures.push(f);
   });
   const foot=node("div","wa-dossier-controls");
   const prev=action("wa-dossier-button","← Aurrekoa",()=>show(current-1)),next=action("wa-dossier-button","Hurrengoa →",()=>show(current+1));
@@ -40,7 +40,8 @@ export function documentGallery(root,image,documents,W,H,{title="Ikerketa-agiria
   foot.append(prev,zoom,next);work.append(meta,stack,foot);layout.append(index,work);
   dialog.append(layout,node("p","wa-dossier-note",subtitle+" · Jatorrizko irudiaren ebakina"));
   let current=0;
-  function show(i){current=Math.max(0,Math.min(documents.length-1,i));figures.forEach((f,j)=>f.hidden=j!==current);tabs.forEach((t,j)=>t.setAttribute("aria-pressed",String(j===current)));position.textContent=String(current+1).padStart(2,"0")+" / "+String(documents.length).padStart(2,"0");label.textContent=documents[current].label;prev.disabled=current===0;next.disabled=current===documents.length-1;stack.classList.remove("wa-zoomed");stack.scrollTo(0,0);zoom.textContent="Handitu ＋";zoom.setAttribute("aria-pressed","false")}
+  function show(i){current=Math.max(0,Math.min(documents.length-1,i));const canvas=figures[current].querySelector("canvas");if(!canvas.dataset.painted){crop(image,documents[current],W,H,canvas);canvas.dataset.painted="true"}figures.forEach((f,j)=>f.hidden=j!==current);tabs.forEach((t,j)=>t.setAttribute("aria-pressed",String(j===current)));position.textContent=String(current+1).padStart(2,"0")+" / "+String(documents.length).padStart(2,"0");label.textContent=documents[current].label;prev.disabled=current===0;next.disabled=current===documents.length-1;stack.classList.remove("wa-zoomed");stack.scrollTo(0,0);zoom.textContent="Handitu ＋";zoom.setAttribute("aria-pressed","false")}
+  dialog.addEventListener("keydown",event=>{if(event.target.closest("button")&&["ArrowLeft","ArrowRight"].includes(event.key)){event.preventDefault();show(current+(event.key==="ArrowRight"?1:-1));tabs[current].focus({preventScroll:true})}});
   show(initial);
  });
 }

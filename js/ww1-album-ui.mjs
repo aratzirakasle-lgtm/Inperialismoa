@@ -1,7 +1,7 @@
-import {documentGallery} from "./ww1-m1-reader.mjs?v=3";
+import {documentGallery} from "./ww1-m1-reader.mjs?v=4";
 import {preloadNext,confirmReset,imageRetry,singleFlight} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft,collectMission1} from "./ww1-m1-storage.mjs?v=1";
-import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=m1visual5";
+import {showDiplomacyPreview} from "./ww1-diplomacy-preview.mjs?v=func1";
 import {resumeCheckpoint,CHECKPOINTS} from "./ww1-m1-resume.mjs";
 import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-flow2";
 import {showAllianceChronologyPreview} from "./ww1-alliance-chronology-preview.mjs?v=m1-flow2";
@@ -9,7 +9,7 @@ import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-flow2";
 import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-flow2";
 import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-flow2";
 import {showReflection} from "./ww1-reflection.mjs?v=m1-flow2";
-import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1visual5";
+import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=func1";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
 const css=new URL("../assets/ww1-album.css?v=m1visual6",import.meta.url).href;
@@ -87,6 +87,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
  }
  const verify=button("wr-verify","Erantzuna egiaztatu");verify.dataset.verify="";overlay.append(box(verify,[1330,819,302,88]));
  function render(){
+  reader.disabled=!loaded;
   for(const {b,kind,item} of sources){
    const used=state[kind].includes(item.id);b.classList.toggle("used",used);b.classList.toggle("selected",selected?.kind===kind&&selected.id===item.id);
    b.setAttribute("aria-pressed",String(selected?.kind===kind&&selected.id===item.id));b.setAttribute("aria-label",item.label+(used?" · Kendu edo mugitu":" · Hautatu edo arrastatu"));

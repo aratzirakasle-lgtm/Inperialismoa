@@ -180,6 +180,7 @@ try {
       await next();
       assert.match(await el('#feedback').innerText(), /Berrikusi/);
       await el('#exit').click();
+      await page.evaluate(() => sessionStorage.clear());
       await open();
       await el('.row').first().waitFor();
       assert.equal(await el('h1').textContent(), p.title);
@@ -222,6 +223,7 @@ try {
   await page.locator('.ww1-m2-frame').first().waitFor({ state: 'detached' });
   // A teacher preview should leave even an existing student session untouched.
   const before = await page.evaluate(() => JSON.stringify(sessionStorage));
+  const durable = await page.evaluate(() => JSON.stringify(localStorage));
   await page.evaluate(async () => {
     const { showWorldScreen } = await import('./js/world-selector.mjs');
     showWorldScreen('war', { warPreview: true });
@@ -232,6 +234,8 @@ try {
   await f(0).locator('#exit').click();
   await page.locator('.ww1-m2-frame').first().waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => JSON.stringify(sessionStorage)), before);
+  assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), durable);
+  assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('Nire ohar pribatua'));
   await page.evaluate(() =>
     sessionStorage.setItem('inperialismoa:ww1:m2:book:v1:standalone', '{"done":12,"answers":[[9]]}'),
   );

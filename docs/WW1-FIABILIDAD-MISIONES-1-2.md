@@ -1,0 +1,6 @@
+# WW1 · Fiabilidad de las misiones 1 y 2
+- M1: lector documental con renderizado perezoso de los recortes, tamaño máximo de 2048 px, flechas de teclado y acceso deshabilitado mientras carga el original. Mantiene el guardado existente por alumno/equipo.
+- M2: los tres módulos conservan las claves existentes y usan el almacenamiento duradero por alumno/equipo de M1 con respaldo de sesión. El modo independiente y la reflexión privada conservan almacenamiento de sesión; el modo docente no escribe. El sellado oficial sigue dependiendo del servidor.
+- M2: reintento de carga de la primera lámina, confirmación antes de reiniciar un bloque validado de 2.2, inicialización idempotente del cuaderno y bloqueo de registro simultáneo.
+- Regresión: apertura y navegación de documentos, recuperación tras borrar el almacenamiento de sesión, aislamiento de la vista docente y no persistencia duradera de la nota privada.
+No se cambian ilustraciones, cabecera, Jean, soluciones, reglas de desbloqueo ni SQL. Pendiente de auditoría en navegador.

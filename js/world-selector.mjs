@@ -1,4 +1,4 @@
-import {openWarAlbum} from "./ww1-album-ui.mjs?v=m1visual6";
+import {openWarAlbum} from "./ww1-album-ui.mjs?v=func1";
 // Selector de mundos: solo presentación; la sesión y el progreso pertenecen a app.js.
 import {updateSoldierProgress} from "./ww1-soldier-progress.mjs?v=ohoreak1";
 const ROOT = new URL("../assets/", import.meta.url);
@@ -164,12 +164,12 @@ function openMission2(){
  older.forEach(({node})=>{node.inert=true});
  const makeFrame=(path,title)=>{const frame=document.createElement("iframe");frame.className="ww1-m2-frame";frame.title=title;frame.src=new URL("../"+path,import.meta.url).href;Object.assign(frame.style,{position:"fixed",inset:"0",width:"100%",height:"100dvh",border:"0",zIndex:"10020",background:"#211913"});return frame};
  const routes=[
-  ["fronterako-bidean.html?v=cartelas1","ww1-m2-e1"],
-  ["bi-fronte-gerra-bakarra.html?v=cartelas1","ww1-m2-e2"],
-  ["lubakien-infernua.html?v=cartelas1","ww1-m2-book"]
+  ["fronterako-bidean.html?v=func1","ww1-m2-e1"],
+  ["bi-fronte-gerra-bakarra.html?v=func1","ww1-m2-e2"],
+  ["lubakien-infernua.html?v=func1","ww1-m2-book"]
  ];
  const frames=[],answers=[],scope=handlers.warDraftScope,preview=handlers.warPreview===true;
- let current=0;
+ let current=0, registering=false;
  function open(i){
   current=i;
   if(!frames[i]){
@@ -183,7 +183,7 @@ function openMission2(){
  }
  function cleanup(){window.removeEventListener("message",receive);observer.disconnect()}
  async function receive(e){
-  if(e.origin!==location.origin||e.source!==frames[current].contentWindow||e.data?.type!==routes[current][1])return;
+  if(e.origin!==location.origin||e.source!==frames[current]?.contentWindow||e.data?.type!==routes[current][1])return;
   const {action,answers:part}=e.data;
   if(action==="exit"){
    cleanup();frames.forEach(f=>f.remove());
@@ -191,7 +191,8 @@ function openMission2(){
    if(trigger?.isConnected)trigger.focus({preventScroll:true});
   }else if(action==="back"&&current>0)open(current-1);
   else if(action==="next"&&current<2){answers[current]=part;open(current+1)}
-  else if(action==="finish"&&current===2&&!preview){
+  else if(action==="finish"&&current===2&&!preview&&!registering){
+   registering=true;
    let ok=false,timeout;
    try{
     if(scope&&scope===handlers.warDraftScope)
@@ -201,7 +202,8 @@ function openMission2(){
      ]));
    }catch{/* The student's completed notebook remains available for retry. */}
    clearTimeout(timeout);
-   frames[2].contentWindow?.postMessage({type:"ww1-m2-result",ok},location.origin);
+   registering=false;
+   frames[2]?.contentWindow?.postMessage({type:"ww1-m2-result",ok},location.origin);
   }
  }
  const observer=new MutationObserver(()=>{if(!frames[0].isConnected)cleanup()});
