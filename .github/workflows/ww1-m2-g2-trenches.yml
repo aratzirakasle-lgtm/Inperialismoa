@@ -1,0 +1,135 @@
+name: WW1 M2 · G2 · Trincheras y columna de archivo
+on:
+  push:
+    branches: ['chat/ww1-mision2-mejoras']
+    paths: ['.github/workflows/ww1-m2-g2-trenches.yml']
+permissions:
+  contents: read
+jobs:
+  import-and-check:
+    if: github.ref == 'refs/heads/chat/ww1-mision2-mejoras'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Descargar originales de archivo
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --max-time 120 -A 'Inperialismoa educational history project (archive import)' 'https://upload.wikimedia.org/wikipedia/commons/8/8c/Tranch%C3%A9e_inond%C3%A9e_%28soldats_constatant_les_d%C3%A9g%C3%A2ts%29_-_btv1b53115873s.jpg' -o /tmp/flood.jpg
+          curl -fL --retry 3 --max-time 120 -A 'Inperialismoa educational history project (archive import)' 'https://upload.wikimedia.org/wikipedia/commons/f/fd/%28Soldats%29_de_1%C3%A8re_ligne_%28du_164_%C3%A8me_d%27infanterie_dans_une_tranch%C3%A9e%2C_r%C3%A9gion_de_Verdun%29_-_btv1b6951876f.jpg' -o /tmp/daily.jpg
+          curl -fL --retry 3 --max-time 120 -A 'Inperialismoa educational history project (archive import)' 'https://upload.wikimedia.org/wikipedia/commons/8/84/Germans_in_Belgium_-_on_the_way_to_the_front_LCCN2014703590.tif' -o /tmp/march.tif
+          echo 'eba57767b0f4e414b86a461d39d3172d25f0743e  /tmp/march.tif' | sha1sum -c -
+          sha256sum /tmp/flood.jpg /tmp/daily.jpg /tmp/march.tif
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Validar dimensiones y preparar copias locales
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import hashlib
+          root = Path('assets/ww1-m2')
+          items = [
+              ('/tmp/flood.jpg', 'lubaki-ura-1915.jpg', 'JPEG', (6144,8446), 'Agence Rol 46024, BnF/Gallica btv1b53115873s, 1915-12'),
+              ('/tmp/daily.jpg', 'lubaki-bizitza-1916.jpg', 'JPEG', (4056,2928), 'Agence Rol 47413, BnF/Gallica btv1b6951876f, 1916-07'),
+              ('/tmp/march.tif', 'belgika-1914.jpg', 'TIFF', (5697,4160), 'Bain News Service, Library of Congress ggbain.17980 / LCCN 2014703590, 1914'),
+          ]
+          records = []
+          for source,name,fmt,size,credit in items:
+              dst = root/name
+              assert not dst.exists(), dst
+              with Image.open(source) as im:
+                  assert im.size == size and im.format == fmt, (source, im.size, im.format)
+                  im.verify()
+              with Image.open(source) as im:
+                  im.load()
+                  # Full frame, no crop, no upscale, no colorization. Limit very large masters for classroom use.
+                  out = im.convert('RGB')
+                  out.thumbnail((3200,3200), Image.Resampling.LANCZOS)
+                  out.save(dst, 'JPEG', quality=91, optimize=True)
+                  records.append(f'| {name} | {credit} | {size[0]} × {size[1]} | {out.width} × {out.height} | {dst.stat().st_size} | {hashlib.sha256(Path(source).read_bytes()).hexdigest()} |')
+              with Image.open(dst) as im:
+                  im.verify()
+          Path('/tmp/g2-records.txt').write_text('\n'.join(records))
+          PY
+      - name: Diferenciar los cuatro contextos y corregir créditos de Verdun
+        run: |
+          set -euo pipefail
+          cp js/ww1-m2-pages.mjs /tmp/ww1-m2-before.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('js/ww1-m2-pages.mjs')
+          s=p.read_text()
+          changes=[
+              ("art: 'ilara',\n    alt: 'Soldadu ilara paisaia zabalean'", "art: 'belgika-1914',\n    alt: 'Soldadu alemaniarrak eta gurdiak Belgikan, 1914'"),
+              ("Bi txostenak ikasmaterialetik moldatu ditugu.", "Bi txostenak ikasmaterialetik moldatu ditugu. Argazkia: alemaniarrak Belgikan, 1914 (Bain News Service; Library of Congress, ggbain.17980; domeinu publikoa)."),
+              ("art: 'gaua',\n    alt: 'Lubakiko bizimoduaren irudikapena'", "art: 'lubaki-ura-1915',\n    alt: 'Soldaduak urez betetako lubaki batean, 1915eko abendua'"),
+              ("70. orrialdeko irudia giroa irudikatzeko erabili dugu.", "Argazki historikoa: urez betetako lubakia, 1915eko abendua (Agence Rol, 46024; Gallica / Bibliothèque nationale de France; domeinu publikoa). Ez da Jeanen irudia."),
+              ("art: 'ilara',\n    alt: 'Gizonak bata bestearen atzetik, lubaki luze batean'", "art: 'lubaki-bizitza-1916',\n    alt: '164. infanteria-erregimentuko soldaduak Verdun inguruko lubaki batean, 1916ko uztaila'"),
+              ("Zaratek urduri jartzen naute.»", "Zaratek urduri jartzen naute.» Argazki historikoa: 164. infanteria-erregimentua, Verdun ingurua, 1916ko uztaila (Agence Rol, 47413; Gallica / Bibliothèque nationale de France; domeinu publikoa)."),
+              ("art: 'gaua',\n    alt: 'Lubakia ilunabarrean'", "art: 'lubaki-bizitza-1916',\n    alt: 'Soldaduak Verdun inguruko lubaki batean, 1916ko uztaila; testuinguruko argazkia'"),
+              ("Ez zen Jeanen motxilan egon.", "Ez zen Jeanen motxilan egon. Argazkia testuinguru historikorako da, ez Jeanena: Agence Rol, 47413, 1916ko uztaila; Gallica / Bibliothèque nationale de France; domeinu publikoa.")
+          ]
+          for old,new in changes:
+              assert s.count(old)==1,old
+              s=s.replace(old,new)
+          p.write_text(s)
+          p=Path('js/ww1-m2-book.mjs')
+          s=p.read_text()
+          for old,new,count in [
+              ('Lubakietako irudia; kokaleku zehatza baieztatu gabe','Soldaduak Verdun inguruko lubakietan, 1916ko uztaila',1),
+              ('Gudu-eremuko irudia; kokaleku zehatza baieztatu gabe','Soldaduak Verdun inguruko lubakietan, 1916ko uztaila',2),
+              ('Irudia giroa irudikatzeko da; kokaleku zehatza ez dago baieztatuta.','Verdun ingurua, 1916ko uztaila (Agence Rol, 47402; Gallica / Bibliothèque nationale de France; Wikimedia Commons, domeinu publikoa). Lubakiaren kokaleku zehatza ez dago dokumentatuta.',1)
+          ]:
+              assert s.count(old)==count,old
+              s=s.replace(old,new)
+          p.write_text(s)
+          doc=Path('docs/WW1-MISION2-RENOVACION-FOTOGRAFICA-G2.md')
+          doc.write_text(doc.read_text()+'\n## 5. Integración de vida cotidiana y columna\n\nArchivos originales de archivo descargados y dimensiones comprobadas. La tabla registra la huella de cada original y las copias JPEG locales de hasta 3200 px, sin recorte ni reescalado al alza. Se conservan gaua.jpg e ilara.jpg como originales anteriores, ya no referenciados en estas cuatro páginas. La carta sigue siendo ficción; la fotografía de 1916 se utiliza como contexto, no como una escena nocturna ni retrato de Jean. Créditos y textos alternativos de Verdun también corregidos en el visor y diario.\n\n| Copia | Fuente | Original | Copia px | Bytes | SHA-256 original |\n|---|---|---|---|---:|---|\n'+Path('/tmp/g2-records.txt').read_text()+'\n\nFuentes: [Rol 46024](https://gallica.bnf.fr/ark:/12148/btv1b53115873s), [Rol 47413](https://gallica.bnf.fr/ark:/12148/btv1b6951876f), [LOC original TIFF](https://commons.wikimedia.org/wiki/File:Germans_in_Belgium_-_on_the_way_to_the_front_LCCN2014703590.tif). La copia de la columna procede del TIFF maestro, no del JPEG marcado LOC upscale. Cotejo visual G7 y regresión G8 pendientes.\n')
+          PY
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {pages as before, chapters as oldChapters} from '/tmp/ww1-m2-before.mjs';
+          import {pages as after, chapters} from './js/ww1-m2-pages.mjs';
+          const stable = ps => ps.map(({art,alt,source,...other})=>other);
+          assert.deepEqual(stable(after),stable(before));
+          assert.deepEqual(chapters,oldChapters);
+          console.log('G2_ACTIVITY_KEYS_UNCHANGED');
+          JS
+          node --check js/ww1-m2-book.mjs
+          node --check js/ww1-m2-pages.mjs
+          node --test tests/ww1-m2-formative.test.mjs tests/ww1-m2-rubric.test.mjs tests/ww1-m2-contrast.test.mjs tests/resource-paths.test.mjs
+      - name: Comprobar navegación y capturas sin producción
+        env:
+          SMOKE_USE_CHROME: '1'
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          mkdir -p test-output
+          export SHOTS="$PWD/test-output"
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ww1-g2-server.log 2>&1 &
+          curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:8765/ >/dev/null
+          node tests/ww1-m2-browser.mjs
+          node tests/ww1-m2-preview-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g2-trincheras-capturas
+          path: test-output/
+          if-no-files-found: ignore
+      - name: Guardar exclusivamente en rama de desarrollo
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = 'chat/ww1-mision2-mejoras'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/ww1-m2/lubaki-ura-1915.jpg assets/ww1-m2/lubaki-bizitza-1916.jpg assets/ww1-m2/belgika-1914.jpg js/ww1-m2-pages.mjs js/ww1-m2-book.mjs docs/WW1-MISION2-RENOVACION-FOTOGRAFICA-G2.md
+          git diff --cached --check
+          git commit -m 'feat(ww1-m2): add contextual archival photographs for trench life and 1914 march'
+          git push origin HEAD:refs/heads/chat/ww1-mision2-mejoras
