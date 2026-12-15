@@ -168,3 +168,14 @@ body.ww1-m1-plate .source.event-source:not([data-used=true]) {
   box-shadow:inset 0 0 0 .09cqw #fff0cd99,0 .14cqw .25cqw #412a1955;
 }
 
+
+.ww1-m1-plate :is(.source.paper,.target.filled,.fixed.paper,.us-inset.paper) {
+ background:#eddbb6 url("./ww1-m1-paper-grain.svg") center/100% 100%;
+ color:#30251a;border-color:#a18860;border-radius:.16cqw;
+ box-shadow:inset 0 0 0 .06cqw #fff1d2aa,0 .09cqw .17cqw #39271944;
+}
+.ww1-m1-plate .target .clue {font-family:Georgia,serif;color:#69523a;line-height:1.08}
+.ww1-m1-plate .target .answer,.ww1-m1-plate .source .name {font-family:Georgia,serif;color:#30251a;letter-spacing:0;text-shadow:none;line-height:1.1}
+.ww1-m1-plate .source .name{font-style:normal}
+.ww1-m1-plate .date input {font-family:Georgia,serif;letter-spacing:normal;font-variant-numeric:tabular-nums}
+.ww1-m1-plate .instructions {color:#30251a}

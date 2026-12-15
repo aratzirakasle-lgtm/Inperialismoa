@@ -17,3 +17,6 @@ Se descartó la primera máscara poligonal al detectar bordes artificiales en un
 
 ## Cuarta pasada: archivo documental
 Se retira la iluminación regional (efecto insuficiente). Tres visores de lectura rediseñados: archivo de investigación de Alemania, archivo diplomático con índice, navegación y ampliación, y prensa de Sarajevo a doble página con recorte original y transcripción. El telegrama se integra en el nuevo dossier. El arte base, la cabecera y Jean quedan sin cambios. No se modifican las respuestas. Las pruebas ejercitan índice, navegación y ampliación. El cambio principal aparece al abrir los documentos, no en la lámina inicial.
+
+## Quinta pasada: cartelas y texto integrado
+Un acabado tipográfico común, textura de papel SVG propia, tinta cálida, interlineado y bordes más naturales en los textos dinámicos de los seis ejercicios. No se repinta texto rasterizado ni se modifican las ilustraciones principales. Los tamaños de cartelas y las coordenadas se conservan. Se añaden capturas de cartelas colocadas y menú de Sarajevo, además de control de recortes.

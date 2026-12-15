@@ -47,6 +47,20 @@ try{
    assert.deepEqual(small,[],name+' touch targets');
   }
   await page.screenshot({path:shots+'/'+name+'.jpg'});
+  if(name==='01-research'){
+   await page.locator('[data-source="mendekua"]').click();
+   await page.locator('[data-kind="chain"][data-target="0"]').click();
+   await page.screenshot({path:shots+'/'+name+'-label.jpg'});
+   await page.locator('[data-reset]').click();
+  }
+  if(name==='09-sarajevo'){
+   await page.locator('[data-sarajevo-question="victims"]').click();
+   await page.locator('.sj-menu').waitFor();
+   await page.screenshot({path:shots+'/'+name+'-menu.jpg'});
+   const clipped=await page.locator('.sj-menu button').evaluateAll(nodes=>nodes.some(n=>n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1));
+   assert.equal(clipped,false,'Sarajevo menu text clipped');
+   await page.keyboard.press('Escape');
+  }
   if(name==='09-sarajevo'){
    await page.locator('[data-sj-document="wire"]').click();
    await page.locator('.wa-document-reader[open] canvas').waitFor();

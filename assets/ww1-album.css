@@ -1055,3 +1055,117 @@ body.ww1-m1-plate .source.event-source:not([data-used=true]) {
  .ww1-album .wa-dossier .wa-news-spread .wa-dossier-sheet canvas {max-height:44dvh}
  .ww1-album .wa-dossier-button {font-size:12px;padding:8px}
 }
+
+/* Letterpress finish: printed lettering on paper, not floating UI.
+   These rules only affect existing native labels. No changes to scene
+   geometry, painted headings, portrait, map or answer content. */
+.ww1-album,.ww1-m1-plate {
+  --m1-ink:#30251a;
+  --m1-muted:#68523a;
+  --m1-rule:#9e8058;
+  --m1-letterpress:url("./ww1-m1-paper-grain.svg");
+  --m1-caption-font:Georgia,"Times New Roman",serif;
+}
+.ww1-album :is(.wr-option-label,.wr-chain .wr-token,.wd-date-menu,.wd-event-card,.wd-dates .wd-token,.wa-alliance-token) {
+  color:var(--m1-ink);
+  font-family:var(--m1-caption-font);
+  text-shadow:none;letter-spacing:normal;
+  background-color:#eddbb6;background-image:var(--m1-letterpress);
+  background-size:100% 100%;
+  border-color:#9c8057;
+  box-shadow:inset 0 0 0 .065cqw #fff1d2b0,0 .09cqw .19cqw #39271944;
+}
+.ww1-album .wr-option-label {
+  font-size:1.15cqw;line-height:1.16;padding:.22cqw .4cqw;
+  border-radius:.18cqw;text-wrap:balance;overflow-wrap:normal;
+}
+.ww1-album .wr-chain .wr-token {
+  font-size:1.15cqw;line-height:1.12;padding:.05cqw .3cqw;text-wrap:balance;
+}
+.ww1-album .wr-source.used .wr-option-label {filter:brightness(.91)}
+.ww1-album .wr-source.selected .wr-option-label {
+  box-shadow:inset 0 0 0 .13cqw #ae773a,0 0 .25cqw #b98c4b;
+}
+.ww1-album .wr-chrono .wr-token {
+  background:#e9d5af var(--m1-letterpress) center/100% 100%;
+  border-radius:.12cqw;gap:.03cqw;
+}
+.ww1-album .wr-chrono .wr-token .wr-caption {
+  font:700 .64cqw/1.12 var(--m1-caption-font);letter-spacing:0;
+  color:var(--m1-ink);padding:.06cqw .04cqw;text-wrap:balance;
+}
+.ww1-album .wd-token .wd-caption {
+  color:var(--m1-ink);font:700 .94cqw/1.11 var(--m1-caption-font);
+  background:transparent;padding:.05cqw .12cqw;
+  letter-spacing:0;text-shadow:none;text-wrap:balance;
+}
+.ww1-album :is(.wd-realpolitik,.wd-weltpolitik) .wd-token {
+  border-radius:.16cqw;background:#eddbb6 var(--m1-letterpress) center/100% 100%;
+  padding:.20cqw .25cqw .22cqw;gap:.1cqw;
+}
+.ww1-album .wd-dates .wd-token {font-size:.92cqw;line-height:1.12;border-radius:.1cqw}
+.ww1-album .wd-date-menu .wd-event-card {
+  background:#efdfbf var(--m1-letterpress) center/100% 100%;
+  border-radius:.16cqw;color:var(--m1-ink);
+  font-size:1.12cqw;line-height:1.18;
+}
+.ww1-album .wd-date-heading {color:#62412d}
+.ww1-album .wa-alliance-token {border-radius:.18cqw;gap:.35cqw}
+.ww1-album .wa-alliance-label {font-family:var(--m1-caption-font);color:var(--m1-ink);font-size:1.28cqw;line-height:1.10;letter-spacing:normal}
+.ww1-album .wc-paper,.ww1-album .wc-treaty-name {
+  font-family:var(--m1-caption-font);color:var(--m1-ink);text-shadow:none;
+}
+.ww1-album .wc-objective {font-size:1.13cqw;line-height:1.12;letter-spacing:-.01em;padding:.1cqw .2cqw}
+.ww1-album .wc-signatories {font-size:1.07cqw;line-height:1.12;color:var(--m1-muted);border-color:#b09770;box-shadow:none;border-radius:.14cqw;letter-spacing:normal}
+.ww1-album .wc-signatories.wc-assigned {color:var(--m1-ink)}
+.ww1-album .wc-tray-content {
+  border-radius:0;box-shadow:none;gap:.12cqw;
+}
+.ww1-album .wc-tray-content .wc-treaty-name {font-size:1.10cqw;line-height:1.07;letter-spacing:-.01em;text-shadow:none}
+.ww1-album :is(.wc-token,.wc-drag-slip) .wc-treaty-name {font-size:1.15cqw;line-height:1.07;letter-spacing:-.01em;text-shadow:none}
+.ww1-album :is(.wc-token,.wc-drag-slip) {border-radius:.17cqw;border-color:#a28a62}
+.ww1-album .wa-crisis-stage .wb-choice-trigger {
+  background:#eddbb6 var(--m1-letterpress) center/100% 100%;
+  border-color:#ad9164;border-radius:.14cqw;
+  color:var(--m1-ink);box-shadow:inset 0 0 0 .06cqw #fff2d6;
+}
+.ww1-album .wa-crisis-stage .wb-choice-placeholder {color:var(--m1-muted)}
+.ww1-album .wa-crisis-stage .wb-choice-text {
+  font-family:var(--m1-caption-font);letter-spacing:normal;text-shadow:none;
+}
+.ww1-album .wa-crisis-stage .wb-illustrated-option .wb-illustrated-label {
+  background:linear-gradient(180deg,#f1dfb8d9,#e2c99baa);
+  color:var(--m1-ink);border-color:#9b7a4b70;text-shadow:none;
+  font-family:var(--m1-caption-font);line-height:1.12;
+}
+.ww1-album .wa-bosnia-stage .wx-card-name {
+  background:linear-gradient(180deg,#efdfb9aa,#d6b78755);
+  color:var(--m1-ink);text-shadow:none;line-height:1.10;
+  border-top:1px solid #a68a5f8c;
+}
+.ww1-album .sj-stage .sj-field .sj-value {
+  background:#ead5ad var(--m1-letterpress) center/100% 100%;
+  color:var(--m1-ink);border-color:#b29871;border-radius:.14cqw;
+  box-shadow:inset 0 0 0 .065cqw #fff0d0aa,0 .07cqw .12cqw #533b2530;
+  padding:.14cqw .36cqw;
+}
+.ww1-album .sj-stage .sj-field .sj-value .sj-placeholder {
+  color:var(--m1-muted);font:italic 1.08cqw/1.12 var(--m1-caption-font);
+}
+.ww1-album .sj-stage .sj-field .sj-placeholder::before {content:none}
+.ww1-album .sj-stage .sj-value .sj-option-label {
+  font:700 1.13cqw/1.13 var(--m1-caption-font);color:var(--m1-ink);text-shadow:none;
+  letter-spacing:0;text-wrap:balance;
+}
+.ww1-album .sj-stage .sj-option {
+  background:transparent;font-family:var(--m1-caption-font);color:var(--m1-ink);
+  font-size:1.15cqw;line-height:1.18;letter-spacing:0;
+}
+.ww1-album .sj-stage .sj-option:not([aria-pressed=true]):not(:hover){box-shadow:none}
+.ww1-album .sj-stage .sj-menu {border-radius:.22cqw}
+.ww1-album .sj-stage .sj-document-tab {
+  background:#dbc098 var(--m1-letterpress) center/100% 100%;
+  color:#493422;border-color:#9d7c50;
+  border-radius:.12cqw;font-size:.95cqw;
+  box-shadow:0 .09cqw .18cqw #2f1e1380;
+}
