@@ -504,7 +504,7 @@ async function refreshWarTeacherBoard(){
   if(!board.isConnected||user?.id!==owner||teacherClassId!==classId||!isTeacher())return;
   const open=new Set([...output.querySelectorAll("details[open]")].map(e=>e.dataset.warTeam));
   output.innerHTML=renderWarTeacherBoard(teams,stamps,partial,third,open);
-  board.querySelector("[data-war-updated]").textContent="Última consulta: "+fmt(time());
+  board.querySelector("[data-war-updated]").textContent="Última consulta: "+new Intl.DateTimeFormat("es-ES",{dateStyle:"short",timeStyle:"medium",timeZone:"Europe/Madrid"}).format(new Date());
  }finally{if(board.isConnected){refresh.disabled=false;output.removeAttribute("aria-busy")}}
 }
 function mountWarTeacherBoard(){

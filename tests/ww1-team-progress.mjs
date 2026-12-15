@@ -16,3 +16,5 @@ assert.ok(html.includes('45% · 5/11'));assert.ok(html.includes('100% · 19/19')
 console.log('WW1 snapshot privacy, retry, deduplication, scope and board OK');
 
 const delayed=renderWarTeacherBoard([{id:'b',name:'Equipo'}],{data:[]},{data:[{team_id:'b',mission_id:1,passed:1,started_at:'2026-12-15T10:00:00Z',advanced_at:'2026-12-15T10:01:00Z',updated_at:'2026-12-15T10:07:00Z'}]},{data:[]});assert.ok(delayed.includes('más de 5 min'));
+
+const noM3Delay=renderWarTeacherBoard([{id:'b',name:'Equipo'}],{data:[]},{data:[]},{data:[{team_id:'b',passed:8,started_at:'2026-12-15T10:00:00Z',updated_at:'2026-12-15T10:20:00Z'}]});assert.ok(!noM3Delay.includes('más de 5 min'));
