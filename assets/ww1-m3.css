@@ -532,7 +532,7 @@ dialog.reading{width:min(1150px,96vw);padding:18px 3% 22px;background:linear-gra
 #desk .taskhead h2{color:#ffe7b2;text-shadow:0 2px 3px #000}
 #desk .taskhead button,#desk .study,.reading .primary{
  color:#2b160a;text-shadow:0 1px #ffefbf;box-shadow:inset 0 0 0 2px #935728,inset 0 0 0 3px #ffe4a8,1px 3px 4px #0e0704b0;
- background:var(--grain),linear-gradient(110deg,#96602b,#f4d18c 18%,#cea060 34%,#f3d9a1 68%,#af7738);
+ background:var(--grain,linear-gradient(transparent,transparent)),linear-gradient(110deg,#96602b,#f4d18c 18%,#cea060 34%,#f3d9a1 68%,#af7738);
  border:1px solid #663817;border-radius:6px;font-weight:bold
 }
 #desk .study{padding:4px 8px}
@@ -652,4 +652,30 @@ dialog.reading{width:min(1150px,96vw);padding:18px 3% 22px;background:linear-gra
  #desk.contactSheet .comparison{gap:8px}
  #desk.lastPage .letter,#desk.fieldNotes .letter{padding-inline:32px;border-image-width:22px 28px}
  #desk.albumPage .cards{padding:7px}
+}
+.reading .sleeves .withPen,.correspondence .sleeves .withPen{display:none}
+.reading .primary{background-color:#edc580}
+#desk .trace{z-index:2}
+#desk .bar{z-index:4}
+#desk .table .slip[draggable=true]:active{cursor:grabbing}
+@media(min-width:1181px) and (max-height:820px){
+ #desk .table{padding-block:8px}
+ #desk .taskhead h2{font-size:24px}
+ #desk .dispatch{margin-bottom:7px}
+ #desk .table :is(.cards .slip,.tickets .slip,.target,.filed){padding-block:12px;min-height:48px}
+ #desk .table .cards .slip em{margin-top:2px;padding-top:1px}
+ #desk .table .links{align-content:center}
+ #desk .table .comparison{margin-bottom:7px}
+ #desk .table .comparison .print img{height:85px;width:160px}
+ #desk .table .folder{min-height:78px}
+ #desk .table .file{gap:4px;padding-block:9px}
+ #desk.campaign .archive{row-gap:6px}
+ #desk.campaign .tickets .slip{font-size:14px;line-height:1.04}
+ #desk .table .filed{line-height:1.06}
+ #desk .letter{gap:5px}
+ #desk .table .letter .line{line-height:1.08;margin:1px 0}
+ #desk .table .fragments .obj{width:63px;height:63px}
+ #desk .table .assign:is(.east,.ocean) button:not(.point){font-size:14px}
+ #desk .table .assign:is(.east,.ocean) .links{gap:5px}
+ #desk .table .assign:is(.east,.ocean) .slip{padding-inline:19px 13px}
 }

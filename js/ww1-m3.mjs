@@ -255,7 +255,7 @@ function orderDesk(rows,a,locked){
 }
 function writeDesk(rows,a,locked){
  const lines=rows.map(([t,...opts],j)=>'<div data-line="'+j+'"><small>'+t+'</small>'+btn('pick'+j,a[j]===null?'＋ Erantsi pasartea':opts[a[j]],'line'+choose(j),off(locked))+'</div>').join('')
- return '<div class="writing"><div class="letter"><div class="folio">'+([,, 'Telegrama',,, 'Atlantikoa',,, 'Élise · Reims',,,,,, 'Amiens',,, 'Jeanen egunkaria'][idx]+' · '+chapters[chapter()].date)+'</div>'+lines+'<i>Jean Moreau</i></div><div class="fragments">'+obj(idx===8?2:7)+(selected===null?'<p>Hautatu lerro bat.</p>':rows[selected].slice(1).map((s,k)=>btn('set'+k,s,'slip','draggable="true"')).join(''))+'</div></div>'
+ return '<div class="writing"><div class="letter"><div class="folio">'+({2:'Telegrama',5:'Atlantikoa',8:'Élise · Reims',14:'Amiens',17:'Jeanen egunkaria'}[idx]+' · '+chapters[chapter()].date)+'</div>'+lines+'<i>Jean Moreau</i></div><div class="fragments">'+obj(idx===8?2:7)+(selected===null?'<p>Hautatu lerro bat.</p>':rows[selected].slice(1).map((s,k)=>btn('set'+k,s,'slip','draggable="true"')).join(''))+'</div></div>'
 }
 function relationDesk(rows,a,options,type,locked){
  const isMap=['east','ocean'].includes(type),sort=type==='sort'
