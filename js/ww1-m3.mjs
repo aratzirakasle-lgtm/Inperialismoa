@@ -163,6 +163,12 @@ function inspect(id,back=false){
   }
  }
 }
+// The filing marks identify documents, never the order of the solution.
+function dispatch(n,p){
+ const kind=['Petrogrado','Atlantikoa','Reims','Brest-Litovsk','Amiens','Compiègne'][n]
+ const prop=[4,3,2,6,6,5][n]
+ return '<div class="dispatch">'+obj(prop)+'<div><small>'+kind+' &nbsp; ◆ &nbsp; '+chapters[n].date+'</small><p class="instruction">'+p[2]+'</p></div><div class="tally" aria-hidden="true"></div></div>'
+}
 function work(){
  const n=chapter(),p=phases[idx]
  setMode('workspace',n+1)
@@ -171,7 +177,7 @@ function work(){
  '<section><small>'+(idx===7?'Élise':'Jean Moreau')+'</small><p class="hand">'+prints[idx][2]+'</p>'+
  ([3,9].includes(idx)?btn('read0',obj(0)+' 1917ko telegrama','old'):'')+
  (idx===17?btn('read2',obj(2)+' Éliseren gutuna','old'):'')+'</section></div>'+
- '<div class="activity"><p class="instruction">'+p[2]+'</p><div id="board"></div>'+
+ '<div class="activity">'+dispatch(n,p)+'<div id="board"></div>'+
  ([8,17].includes(idx)?'<details><summary>Gogoeta pertsonala · aukerakoa</summary><label>Gailu honetan bakarrik<textarea maxlength="2000" rows="2"></textarea></label></details>':'')+
  '</div></div><div class="bar"><span class="help"></span><strong id="feedback" role="status"></strong>'+btn('check','Egiaztatu erantzunak','primary')+'</div></section>'
  const note=$('textarea')
@@ -198,7 +204,7 @@ function orderDesk(rows,a,locked){
 }
 function writeDesk(rows,a,locked){
  const lines=rows.map(([t,...opts],j)=>'<div data-line="'+j+'"><small>'+t+'</small>'+btn('pick'+j,a[j]===null?'＋ Erantsi pasartea':opts[a[j]],'line'+choose(j),off(locked))+'</div>').join('')
- return '<div class="writing"><div class="letter">'+lines+'<i>Jean Moreau</i></div><div class="fragments">'+obj(idx===8?2:7)+(selected===null?'<p>Hautatu lerro bat koadernoan.</p>':rows[selected].slice(1).map((s,k)=>btn('set'+k,s,'slip','draggable="true"')).join(''))+'</div></div>'
+ return '<div class="writing"><div class="letter"><div class="folio">'+(idx===8?'Élise · Reims':chapters[chapter()].date)+'</div>'+lines+'<i>Jean Moreau</i></div><div class="fragments">'+obj(idx===8?2:7)+(selected===null?'<p>Hautatu lerro bat koadernoan.</p>':rows[selected].slice(1).map((s,k)=>btn('set'+k,s,'slip','draggable="true"')).join(''))+'</div></div>'
 }
 function relationDesk(rows,a,options,type,locked){
  const isMap=['east','ocean'].includes(type),sort=type==='sort'
@@ -207,12 +213,14 @@ function relationDesk(rows,a,options,type,locked){
  const cards=rows.map((v,j)=>{
   const photoID=[2,null,0,3,null][j]
   const mini=idx===6&&photoID!=null?img('p'+photoID,photos[photoID],'tiny'):''
-  return btn('pick'+j,mini+(isMap&&j<3?'ABC'[j]+' · ':'')+v+(a[j]!==null?'<em> ↳ '+options[a[j]]+'</em>':''),'slip'+choose(j),'draggable="'+!locked+'" aria-pressed="'+(selected===j)+'" '+off(locked))
+  const mark=isMap?'':'<span class="folioNo" aria-hidden="true">'+String.fromCharCode(65+j)+'</span>'
+  return btn('pick'+j,mark+mini+(isMap&&j<3?'ABC'[j]+' · ':'')+v+(a[j]!==null?'<em> ↳ '+options[a[j]]+'</em>':''),'slip'+choose(j),'draggable="'+!locked+'" aria-pressed="'+(selected===j)+'" '+off(locked))
  }).join('')
  const targets=options.map((v,k)=>{
   const blocked=isMap&&selected!==null&&(selected<3)!==(k<3)
-  const icon=idx===4?obj(k===0?1:0):idx===6?obj([4,0,2][k]):''
-  return btn('set'+k,icon+v,sort?'folder':'target','data-target="'+k+'" '+off(locked||blocked))
+  const icon=idx===4?obj(k===0?1:0):idx===6?obj([4,0,2][k]):idx===16?obj([7,5,2][k]):''
+  const stack=sort?'<span class="fileCount" aria-hidden="true">'+a.filter(value=>value===k).length+'</span>':''
+  return btn('set'+k,icon+v+stack,sort?'folder':'target','data-target="'+k+'" '+off(locked||blocked))
  }).join('')
  return viewer+'<div class="assign '+type+'">'+(isMap?atlas(type):'')+'<div class="links"><div class="cards">'+cards+'</div><div class="targets">'+targets+'</div></div></div>'
 }
@@ -235,6 +243,7 @@ function board(focus){
  const hints={order:'Sakatu agiriak hurrenkeran. Sakatu berriro ateratzeko.',write:'Hautatu lerroa eta dagokion pasartea.',link:'Lotu bi oharrak hariz.',sort:'Eraman agiria karpetara edo sakatu biak.'}
  $('.help').textContent=hints[type]||'Hautatu puntua edo oharra eta lotu izenarekin.'
  $('#board').innerHTML=type==='order'?orderDesk(rows,a,locked):type==='write'?writeDesk(rows,a,locked):relationDesk(rows,a,options,type,locked)
+ $('.tally').textContent=a.filter(v=>v!==null).length+' / '+a.length
  if($('#compare'))$('#compare').oninput=e=>{cut=+e.target.value;$('.atlas').style.setProperty('--cut',cut+'%')}
  if(type==='link')requestAnimationFrame(threads)
  if(focus){
@@ -304,8 +313,20 @@ document.addEventListener('dragstart',e=>{
 document.addEventListener('dragover',e=>{
  if(drag&&e.target.closest('[data-target],[data-slot],[data-line]'))e.preventDefault()
 })
-document.addEventListener('dragend',()=>{drag=null})
+function unmark(){document.querySelectorAll('.dropHere').forEach(el=>el.classList.remove('dropHere'))}
+document.addEventListener('dragenter',e=>{
+ if(!drag)return
+ const dest=e.target.closest('[data-target],[data-slot],[data-line]')
+ unmark()
+ if(!dest||dest.disabled)return
+ if(drag.startsWith('order')&&dest.hasAttribute('data-slot')||
+    drag.startsWith('pick')&&dest.hasAttribute('data-target')&&
+    (!['ocean','east'].includes(phases[idx][1])||(+drag.slice(4)<3)===(+dest.dataset.target<3))||
+    drag.startsWith('set')&&+dest.dataset.line===selected)dest.classList.add('dropHere')
+})
+document.addEventListener('dragend',()=>{unmark();drag=null})
 document.addEventListener('drop',e=>{
+ unmark()
  const dest=e.target.closest('[data-target],[data-slot],[data-line]')
  if(!drag||!dest||idx<state.done)return
  e.preventDefault()
