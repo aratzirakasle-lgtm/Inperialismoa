@@ -20,7 +20,7 @@ try{
  assert.equal(await page.locator(".sj-art").evaluate(n=>n.naturalWidth),1672);
  await page.locator("[data-m1-reader]").click();
  assert.ok(await page.locator(".wa-document-reader[open]").isVisible());
- await page.keyboard.press("Escape");assert.equal(await page.locator(".wa-document-reader").count(),0);
+ await page.keyboard.press("Escape");await page.locator(".wa-document-reader").waitFor({state:"detached"});
  await page.setViewportSize({width:390,height:844});
  assert.ok(await page.locator(".wr-toolbar").evaluate(n=>n.getBoundingClientRect().width<=innerWidth+1));
  await page.setViewportSize({width:1672,height:1000});
@@ -60,7 +60,7 @@ try{
  assert.match(await first.locator(".wr-status").innerText(),/0\/7/);
  await first.locator("[data-m1-reader]").click();
  assert.equal(await first.locator(".wa-document-reader canvas").count(),4);
- await page.keyboard.press("Escape");assert.equal(await first.locator(".wa-document-reader").count(),0);
+ await page.keyboard.press("Escape");await first.locator(".wa-document-reader").waitFor({state:"detached"});
  const source=first.locator('[data-source="bateratzea"]');
  const target=first.locator('[data-kind="chrono"][data-target="0"]');
  await source.click();await target.click();assert.match(await first.locator(".wr-status").innerText(),/1\/7/);

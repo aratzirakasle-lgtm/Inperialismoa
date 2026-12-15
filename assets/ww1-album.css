@@ -1,4 +1,3 @@
-@import url("./ww1-m1-visual.css?v=1");
 /* Approved 1672 × 941 artwork; no recreation. All exercise elements use the
    same scaled scene coordinates, including tablets and smaller screens. */
 #world-screen:has(>.ww1-album)>:not(.ww1-album){display:none!important}
@@ -829,3 +828,93 @@
 }
 .ww1-album .wr-toolbar .wa-static-back{min-height:32px}
 @media(max-aspect-ratio:1/1){.ww1-album .wr-toolbar .wa-static-back{min-height:44px}}
+
+/* Gerraren atarian — only native controls and document panels.
+   Never apply effects to the approved painted plates, header, portraits or maps. */
+.ww1-album .wr-toolbar,body.ww1-m1-plate > .toolbar {
+  background:linear-gradient(180deg,#51382a,#281d17);
+  border-top:1px solid #b59765;
+  box-shadow:inset 0 1px #e6ca8e30,0 -2px 6px #160e0a40;
+  border-radius:3px;padding:4px 8px;gap:6px;
+}
+.ww1-album .wr-toolbar .wa-static-back,body.ww1-m1-plate > .toolbar button {
+  background:linear-gradient(160deg,#604432,#35251c);color:#f8e6c6;
+  border:1px solid #a68a60;border-radius:4px;box-shadow:inset 0 1px #efcc8a30,0 1px 3px #160e0a60;
+  min-height:32px;text-shadow:none;
+}
+.ww1-album .wr-toolbar .wr-next,body.ww1-m1-plate > .toolbar button[data-next] {
+  background:linear-gradient(#8a3930,#60241f);border-color:#c1a06b;
+}
+.ww1-album .wr-toolbar .wr-status,body.ww1-m1-plate > .toolbar .status {
+  color:#f0dfc0;line-height:1.35;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+.ww1-album .wr-toolbar .wr-status.success,body.ww1-m1-plate > .toolbar .status.success {color:#c6e7ad}
+.ww1-album .wr-option-label,.ww1-album .wr-chain .wr-token {
+  background:linear-gradient(125deg,#f5e7cc,#e1cba5);
+  color:#38291d;border-color:#967a55;
+  box-shadow:inset 0 0 0 1px #fff3d3a0,0 1px 2px #4e372848;
+}
+.ww1-album .wr-token,.ww1-album .wd-event-card,.ww1-album .wa-alliance-token,
+.ww1-album .wc-token,.ww1-album .wb-illustrated-option {
+  box-shadow:inset 0 1px #fff3d388,0 2px 4px #39271b55;
+}
+.ww1-album .sj-stage .sj-menu {
+  border-color:#907048;
+  box-shadow:0 6px 14px #23160e88,inset 0 0 0 .11cqw #fff1cd;
+}
+.ww1-album .sj-stage .sj-option:hover,.ww1-album .sj-stage .sj-option[aria-pressed=true] {
+  background:#e6c79565;box-shadow:inset 0 0 0 1px #b58b4f;
+}
+body.ww1-m1-plate .date {
+  box-shadow:inset 0 1px #e6bf8c33,inset 0 0 0 1px #4c140e,0 2px 4px #3c231840;
+}
+body.ww1-m1-plate .target.filled {
+  box-shadow:inset 0 0 0 1px #fff0c9,0 2px 4px #3c231840;
+}
+body.ww1-m1-plate .source.paper:not([data-used=true]):not(.event-source) {
+  box-shadow:inset 0 1px #fff0c9,0 2px 4px #3c231840;
+}
+.ww1-album .wr-toolbar button:focus-visible,body.ww1-m1-plate .toolbar button:focus-visible,
+.ww1-album .wa-document-reader button:focus-visible {
+  outline:3px solid #ffe2a0;outline-offset:2px;
+}
+/* Reading room is a separate overlay, never a repaint of the source image. */
+.ww1-album .wa-document-reader {
+  box-sizing:border-box;width:min(760px,94vw);max-height:88dvh;
+  overflow:auto;padding:clamp(14px,3vw,26px);
+  border:3px double #ab895b;border-radius:6px;
+  color:#35271d;background:linear-gradient(125deg,#f6e8cc,#e5ceaa);
+  box-shadow:0 16px 48px #100a07aa;font:16px/1.5 Georgia,serif;
+}
+.ww1-album .wa-document-reader::backdrop {background:#140e0bce}
+.ww1-album .wa-document-reader h2 {margin:0 0 .6em;color:#633b2b;font-size:clamp(20px,3vw,28px)}
+.ww1-album .wa-document-reader .wa-reader-close {
+  float:right;min-height:44px;background:#563b29;color:#fff0d4;border:1px solid #a78858;border-radius:4px;padding:8px 14px;cursor:pointer;
+}
+.ww1-album .wa-document-reader .wa-reader-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+}
+.ww1-album .wa-document-reader figure {
+  margin:0;padding:10px;background:#fbf0d7;border:1px solid #baa077;box-shadow:0 2px 5px #4f362833;
+}
+.ww1-album .wa-document-reader canvas {display:block;width:100%;height:auto;max-width:100%}
+.ww1-album .wa-document-reader figcaption {color:#463325;font-weight:bold;text-align:center;padding:8px 0 0;overflow-wrap:anywhere}
+.ww1-album .wa-document-reader p {color:#38291d;line-height:1.55}
+@media(max-aspect-ratio:1/1) {
+  #world-screen .ww1-album.wa-research > .wr-toolbar,
+  body.ww1-m1-plate > .toolbar {
+    position:sticky;left:0;box-sizing:border-box;width:100%;max-width:100vw;
+    display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;
+    padding:8px;gap:6px;
+  }
+  #world-screen .ww1-album.wa-research > .wr-toolbar .wr-status,
+  body.ww1-m1-plate > .toolbar .status {order:-1;flex:0 0 100%;text-align:center;font-size:14px}
+  #world-screen .ww1-album.wa-research > .wr-toolbar button,
+  body.ww1-m1-plate > .toolbar button {min-height:44px;max-width:100%;white-space:normal;font-size:14px;padding:8px 10px}
+}
+@media(max-width:520px) {
+  .ww1-album .wa-document-reader .wa-reader-grid {grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ww1-album .wa-document-reader,.ww1-album .wr-toolbar,body.ww1-m1-plate .toolbar {animation:none!important;transition:none!important}
+}
