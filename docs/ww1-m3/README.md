@@ -132,3 +132,7 @@ Los SVG ocean, east y west usan [costas](https://github.com/nvkelso/natural-eart
 | ![Diario](diary.jpg) | ![Agiriak](sources.jpg) |
 
 [Vista de teléfono](phone.jpg) · [Vista de tableta](device768.jpg)
+
+## Pulido de aula
+
+La vista docente en la web y la copia autónoma comparten el selector de 26 pantallas. Berriro hasi permite limpiar solo las respuestas del ejercicio actual con confirmación; Errepikatu permite practicar de nuevo un ejercicio superado con respuestas temporales, sin modificar el prefijo guardado, los intentos ni el sello oficial. El cierre reúne los seis recuerdos y permite regresar a la sala de operaciones. No se publica la misión 4 desde esta revisión. La prueba comprueba los 26 accesos docentes y ambos casos de reinicio con una sesión simulada.
