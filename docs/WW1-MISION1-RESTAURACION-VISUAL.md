@@ -9,3 +9,6 @@ Pendiente: comprobar capturas en las cuatro resoluciones y reordenar individualm
 
 ## Segunda pasada
 Marcos de documentos y profundidad de huecos neutros en los ejercicios 1–3; acabado de controles de recuerdos de 1906–1913; fichas y destinos de movilización. Sarajevo: nueva superficie de papel de los cuatro campos y pestañas de acceso al lector sobre la noticia y el telegrama. El visor del telegrama usa un recorte del arte existente. Sin reemplazar ninguna imagen, cabecera, retrato o mapa. La nueva auditoría captura los visores y comprueba su cierre.
+
+## Tercera pasada: luz regional
+Capa SVG reversible con máscaras registradas sobre madera, cuero y márgenes de los documentos. Sin filtros globales, sin reemplazar el arte. Se mantienen los controles y la cartografía. La capa es decorativa e ignora eventos de puntero. Pendiente de comprobación de las nuevas capturas en las cuatro resoluciones.

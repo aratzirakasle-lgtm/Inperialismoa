@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 565" preserveAspectRatio="none">
+<title>Gerraren atarian — argia eta itzala</title>
+<style>g.scene{display:none}g.scene:target{display:inline}</style>
+<defs>
+<linearGradient id="depth" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#151318" stop-opacity=".12"/><stop offset=".62" stop-color="#2b1812" stop-opacity=".16"/><stop offset="1" stop-color="#170b07" stop-opacity=".60"/></linearGradient>
+<radialGradient id="lamp"><stop stop-color="#ffcf83" stop-opacity=".48"/><stop offset=".45" stop-color="#eab260" stop-opacity=".22"/><stop offset="1" stop-color="#c78738" stop-opacity="0"/></radialGradient>
+<radialGradient id="cold"><stop stop-color="#95b5bd" stop-opacity=".29"/><stop offset=".65" stop-color="#3b6373" stop-opacity=".15"/><stop offset="1" stop-color="#203d50" stop-opacity="0"/></radialGradient>
+<linearGradient id="edge"><stop stop-color="#160e0a" stop-opacity=".35"/><stop offset=".42" stop-color="#d9a25b" stop-opacity=".18"/><stop offset="1" stop-color="#1b100d" stop-opacity=".26"/></linearGradient>
+<clipPath id="clip-research"><path d="M182 166 192 155 196 510 181 522 181 565H1000V540H205Z"/><path d="M958 138H1000V565H975L975 220Z"/><path d="M201 515H940V535H201Z"/></clipPath>
+<clipPath id="clip-diplomacy"><path d="M182 130 204 130 197 337 188 343Z"/><path d="M526 125H541V340H526Z"/><path d="M205 331H892V342H205Z"/><path d="M206 392H736V405H206Z"/><path d="M205 519H1000V565H205Z"/><path d="M895 292H1000V392H895Z"/><path d="M962 397H1000V565H962Z"/></clipPath>
+<clipPath id="clip-alliances"><path d="M185 139H201V519H185Z"/><path d="M205 474H1000V489H205Z"/><path d="M199 548H1000V565H199Z"/><path d="M967 144H1000V565H987Z"/></clipPath>
+<clipPath id="clip-treaties"><path d="M183 150H198V515H183Z"/><path d="M198 443H970V454H198Z"/><path d="M203 547H1000V565H203Z"/><path d="M970 143H1000V565H985Z"/></clipPath>
+<clipPath id="clip-morocco"><path d="M177 145H207V507H186Z"/><path d="M200 135H1000V153H200Z"/><path d="M205 505H1000V565H205Z"/><path d="M967 156H1000V565H985Z"/></clipPath>
+<clipPath id="clip-bosnia"><path d="M177 145H207V507H186Z"/><path d="M200 135H1000V153H200Z"/><path d="M205 505H1000V565H205Z"/><path d="M967 156H1000V565H985Z"/></clipPath>
+<clipPath id="clip-balkans"><path d="M158 510H1000V565H158Z"/><path d="M968 139H1000V565H986Z"/></clipPath>
+<clipPath id="clip-reflection"><path d="M184 505H1000V565H184Z"/><path d="M968 145H1000V565H988Z"/></clipPath>
+<clipPath id="clip-sarajevo"><path d="M183 140 196 137 201 437 194 447 183 433Z"/><path d="M516 140 526 137 530 228 516 240Z"/><path d="M522 225H839L847 236H527Z"/><path d="M184 451 222 452 276 565H184Z"/><path d="M278 545 280 565H1000V550L528 552Z"/><path d="M518 451 527 451 539 529 530 537Z"/><path d="M968 272H1000V565H990Z"/></clipPath>
+<clipPath id="clip-telegrams"><path d="M190 534H1000V565H190Z"/><path d="M965 139H1000V565H990Z"/></clipPath>
+<clipPath id="clip-mobilization"><path d="M195 526H1000V565H195Z"/><path d="M976 153H1000V565H988Z"/></clipPath>
+</defs>
+<g class="scene" id="research" clip-path="url(#clip-research)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="350" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="diplomacy" clip-path="url(#clip-diplomacy)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="925" cy="285" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="alliances" clip-path="url(#clip-alliances)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="350" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="treaties" clip-path="url(#clip-treaties)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="350" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="morocco" clip-path="url(#clip-morocco)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="350" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="bosnia" clip-path="url(#clip-bosnia)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="350" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="balkans" clip-path="url(#clip-balkans)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="350" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="reflection" clip-path="url(#clip-reflection)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="350" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="sarajevo" clip-path="url(#clip-sarajevo)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="245" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="telegrams" clip-path="url(#clip-telegrams)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="350" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+<g class="scene" id="mobilization" clip-path="url(#clip-mobilization)"><rect y="125" width="1000" height="440" fill="url(#edge)"/><rect y="125" width="1000" height="440" fill="url(#depth)"/><ellipse cx="350" cy="500" rx="330" ry="240" fill="url(#lamp)"/><ellipse cx="820" cy="210" rx="300" ry="230" fill="url(#cold)"/></g>
+</svg>

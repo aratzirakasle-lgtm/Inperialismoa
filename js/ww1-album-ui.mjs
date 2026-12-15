@@ -9,10 +9,10 @@ import {showCrisisPreview} from "./ww1-crisis-preview.mjs?v=m1-flow2";
 import {showBosniaPreview} from "./ww1-bosnia-preview.mjs?v=m1-flow2";
 import {showBalkanPreview} from "./ww1-balkan-preview.mjs?v=m1-flow2";
 import {showReflection} from "./ww1-reflection.mjs?v=m1-flow2";
-import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1visual2";
+import {showSarajevo} from "./ww1-sarajevo-preview.mjs?v=m1visual3";
 import {enhanceResearchArt} from "./ww1-research-hd.mjs?v=1";
 import {DOCUMENTS,OPTIONS,TARGETS,pool,emptyResearch,cleanResearch,moveResearch,researchReady,verifyResearch} from "./ww1-research-logic.mjs?v=1";
-const css=new URL("../assets/ww1-album.css?v=m1visual2",import.meta.url).href;
+const css=new URL("../assets/ww1-album.css?v=m1visual3",import.meta.url).href;
 const art=new URL("../assets/alemaniaren-gorakada.webp",import.meta.url).href;
 const keyPrefix="inperialismoa:ww1:research:v1:";
 const W=1648,H=928; // coordinates measured on the proportional 1648 × 928 reference

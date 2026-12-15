@@ -167,3 +167,28 @@ body.ww1-m1-plate .target:not(.filled) {
 body.ww1-m1-plate .source.event-source:not([data-used=true]) {
   box-shadow:inset 0 0 0 .09cqw #fff0cd99,0 .14cqw .25cqw #412a1955;
 }
+
+/* Regional lighting matte. The SVG clips only selected wood, leather and
+   document margins. It excludes the masthead, Jean, and the map surfaces.
+   Pointer-transparent; no change in dimensions, coordinates or grading. */
+.ww1-album > .wa-static-stage::after,body.ww1-m1-plate > .stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--m1-light,none) center/100% 100% no-repeat;
+  z-index:0;
+}
+.ww1-album > .wa-static-stage:has(.wa-research-overlay){--m1-light:url(ww1-m1-regional-light.svg#research)}
+.ww1-album > .wd-stage{--m1-light:url(ww1-m1-regional-light.svg#diplomacy)}
+.ww1-album > .wa-alliance-stage{--m1-light:url(ww1-m1-regional-light.svg#alliances)}
+.ww1-album > .wa-chronology-stage{--m1-light:url(ww1-m1-regional-light.svg#treaties)}
+.ww1-album > .wa-crisis-stage{--m1-light:url(ww1-m1-regional-light.svg#morocco)}
+.ww1-album > .wa-bosnia-stage{--m1-light:url(ww1-m1-regional-light.svg#bosnia)}
+.ww1-album > .wa-static-stage:has(.bk-overlay){--m1-light:url(ww1-m1-regional-light.svg#balkans)}
+.ww1-album > .wj-stage{--m1-light:url(ww1-m1-regional-light.svg#reflection)}
+.ww1-album > .sj-stage{--m1-light:url(ww1-m1-regional-light.svg#sarajevo)}
+body.ww1-m1-plate > .stage:has(.fields){--m1-light:url(ww1-m1-regional-light.svg#telegrams)}
+body.ww1-m1-plate > .stage:has(.layer){--m1-light:url(ww1-m1-regional-light.svg#mobilization)}
+/* In the painted-canvas views the matte is composited above the art, and
+   below the interaction layer. No answer or map receives a color filter. */
+.ww1-album > :is(.sj-stage,.wj-stage)::after{z-index:2}
+body.ww1-m1-plate > .stage::after{z-index:1}
+body.ww1-m1-plate > .stage > :is(.fields,.layer){z-index:2}

@@ -47,6 +47,8 @@ try{
    assert.deepEqual(small,[],name+' touch targets');
   }
   await page.screenshot({path:shots+'/'+name+'.jpg'});
+  const matte=await page.locator(fn?'.ww1-album > .wa-static-stage':'body > .stage').evaluate(n=>getComputedStyle(n,'::after').backgroundImage);
+  assert.ok(matte.includes('ww1-m1-regional-light.svg#'),name+' regional light missing');
   if(name==='09-sarajevo'){
    await page.locator('[data-sj-document="wire"]').click();
    await page.locator('.wa-document-reader[open] canvas').waitFor();
