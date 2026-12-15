@@ -1,3 +1,4 @@
+import {openDocumentReader} from "./ww1-m1-reader.mjs";
 import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {W,H,QUESTIONS,empty,clean,ready,verify,choose} from "./ww1-sarajevo-logic.mjs?v=1";
@@ -64,7 +65,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   closeMenu(false);
   const frame=el("iframe","sj-chronology-frame");
   frame.title="5. ariketa · Sarajevoko telegrama · 2. atala";
-  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1-flow2",import.meta.url).href;
+  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1visual1",import.meta.url).href;
   Object.assign(frame.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
   let mobilization=null;
   const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
@@ -72,7 +73,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
    if(mobilization)return;
    mobilization=el("iframe","sj-mobilization-frame");
    mobilization.title="6. ariketa · Mobilizazio-agindua";
-   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1-flow2",import.meta.url).href;
+   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1visual1",import.meta.url).href;
    Object.assign(mobilization.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
    mobilization.addEventListener("load",()=>mobilization?.contentWindow?.postMessage({type:"ww1-mobilization-init",scope,preview},location.origin),{once:true});
    frame.hidden=true;frame.style.display="none";root.append(mobilization);
@@ -102,7 +103,8 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   observer.observe(document.documentElement,{childList:true,subtree:true});
  }
  const next=button("wa-static-back wr-next","Telegramen kronologia",()=>openChronology());next.textContent="Telegramen kronologia →";next.hidden=true;
- bar.append(back,status,reset,exit,next);
+ const reader=button("wa-static-back","Albistea irakurri",()=>openDocumentReader(root,"Sarajevoko albistea · 1914",dialog=>{const p=el("p","",sr.textContent);dialog.append(p)}));reader.textContent="Albistea ＋";reader.dataset.m1Reader="";
+ bar.append(back,status,reader,reset,exit,next);
  let texture="",originals=new Map(),loading=false;
  function crop(src,dst){const sx=art.naturalWidth/W,sy=art.naturalHeight/H;ctx.drawImage(art,src[0]*sx,src[1]*sy,src[2]*sx,src[3]*sy,...dst)}
  // Retain every original outer frame; cover only the printed, permanently open options.

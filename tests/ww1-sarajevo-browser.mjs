@@ -18,6 +18,12 @@ try{
  await fields.first().waitFor();await page.waitForFunction(()=>!document.querySelector("[data-sarajevo-question]").disabled);
  assert.equal(await fields.count(),4);assert.equal(await page.locator(".sj-stage").getAttribute("data-sarajevo-illustrations"),"original");assert.equal(await menu.isVisible(),false);assert.equal(await check.isDisabled(),true);
  assert.equal(await page.locator(".sj-art").evaluate(n=>n.naturalWidth),1672);
+ await page.locator("[data-m1-reader]").click();
+ assert.ok(await page.locator(".wa-document-reader[open]").isVisible());
+ await page.keyboard.press("Escape");assert.equal(await page.locator(".wa-document-reader").count(),0);
+ await page.setViewportSize({width:390,height:844});
+ assert.ok(await page.locator(".wr-toolbar").evaluate(n=>n.getBoundingClientRect().width<=innerWidth+1));
+ await page.setViewportSize({width:1672,height:1000});
  await mkdir("test-output",{recursive:true});await page.screenshot({path:"test-output/ww1-sarajevo-start.png"});
  async function select(q,id){
   await page.locator('[data-sarajevo-question="'+q+'"]').click();
@@ -52,6 +58,9 @@ try{
  const first=page.locator(".ww1-album");
  await page.waitForFunction(()=>!document.querySelector("[data-source]").disabled);
  assert.match(await first.locator(".wr-status").innerText(),/0\/7/);
+ await first.locator("[data-m1-reader]").click();
+ assert.equal(await first.locator(".wa-document-reader canvas").count(),4);
+ await page.keyboard.press("Escape");assert.equal(await first.locator(".wa-document-reader").count(),0);
  const source=first.locator('[data-source="bateratzea"]');
  const target=first.locator('[data-kind="chrono"][data-target="0"]');
  await source.click();await target.click();assert.match(await first.locator(".wr-status").innerText(),/1\/7/);

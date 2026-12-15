@@ -1,3 +1,4 @@
+@import url("./ww1-m1-visual.css?v=1");
 /* Approved 1672 × 941 artwork; no recreation. All exercise elements use the
    same scaled scene coordinates, including tablets and smaller screens. */
 #world-screen:has(>.ww1-album)>:not(.ww1-album){display:none!important}
@@ -820,3 +821,11 @@
 .ww1-album .wa-bosnia-stage .wx-illustrated-answer.selected .wx-card-mark{opacity:1}
 .ww1-album .wa-bosnia-stage .wx-illustrated-answer.wx-correct{border-color:#637242;box-shadow:inset 0 0 0 1px #8f9b5b,0 0 .24cqw #788d5270}
 .ww1-album .wa-bosnia-stage .wx-illustrated-answer.wx-correct .wx-card-mark{background:#506937}
+
+/* Responsive navigation: keep original plate coordinates; only the footer wraps. */
+@media(max-aspect-ratio:1/1){
+ #world-screen .ww1-album.wa-research > .wr-toolbar {width:100%;max-width:100vw;display:flex!important;flex-wrap:wrap;left:0;position:sticky}
+ #world-screen .ww1-album.wa-research > .wr-toolbar .wr-status {flex:0 0 100%;order:-1}
+}
+.ww1-album .wr-toolbar .wa-static-back{min-height:32px}
+@media(max-aspect-ratio:1/1){.ww1-album .wr-toolbar .wa-static-back{min-height:44px}}
