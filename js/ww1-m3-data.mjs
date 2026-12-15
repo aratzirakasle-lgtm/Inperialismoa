@@ -37,13 +37,13 @@ export const chapters = [
  'Ogi faltak eta gerra luzeak','Martxoko matxinadak','Boltxebikeen garaipenak','Abenduko su-etenak'],[3,0,2,1],['tsarraren agintea amaitu zuen','ekialdeko borrokak eten zituen','bakea eskatu zuen gobernua ekarri zuen','protestak piztu zituzten','behin betiko bakea bermatu zuen']],
  ['Jeanen egoera-txostena','write','Osatu txostena. Bereizi martxoan nekiena eta abenduan oraindik ez dakidana.',[
  ['Martxoko kronika','Tsarrik gabe ere, gerran jarraitu du Errusiak.','Gobernu berriak berehala eten ditu borrokak.'],
- ['Abenduko telegrama','Bake ituna sinatu dute dagoeneko.','Su-etena adostu dute, bakea negoziatzeko.'],
+ ['Abenduko telegrama','Bake-ituna sinatu dute dagoeneko.','Su-etena adostu dute, bakea negoziatzeko.'],
  ['Fronteen arteko oreka','Alemaniak presio txikiagoa izan dezake ekialdean.','Alemaniak gero eta indar gehiago beharko ditu ekialdean.']],[0,1,0]]
  ]},
  {
  title:'Ozeanoaz bestaldeko laguntza',date:'1917ko abendua',pic:1,
  objects:[['Atlasa',48,73],['Kutxak',89,39],['Txostenak',86,90]],
- voice:'Ozeanoaren beste aldetik dator ontzia. Zer dakar sotoan? Eta zenbat lagun datoz bizkarrean?',
+ voice:'Ozeanoaren beste aldetik dator ontzia. Zer dakar sotoan? Eta zenbat lagun datoz ontzigainean?',
  sources:[
  ['Itsasoko kronika · 1916','Britainiarrek Alemaniako merkataritza oztopatu zuten itsas blokeoaren bidez. Alemaniako urpeko ontziek merkataritza ontziei eraso zieten. Orduan, AEBak ez ziren oraindik gerran sartu.'],
  ['Portuko albistea · 1917','Apirilaren 6an Ameriketako Estatu Batuek gerra deklaratu zioten Alemaniari. Aliatuen alde sartu ziren. Lehen soldadu estatubatuarrak ekainean iritsi ziren Frantziara. Laguntza pixkanaka handitu zen.'],
@@ -54,7 +54,7 @@ export const chapters = [
  ['Atlantikoaren beste aldean','ocean','Kokatu hiru herrialdeak mapan. Ondoren, sailkatu bi albisteak AEBak gerran noiz sartu ziren kontuan hartuta.',['Washington','Londres','Paris','Britainiarren itsas blokeoa hasi da','Soldadu estatubatuarrak Frantziara iritsi dira'],[1,2,0,3,4],['Frantzia','AEBak','Britainia Handia','Sartu aurretik','Sartu ondoren']],
  ['Hornigaiak eta soldaduak','sort','Banatu zamak eta bidaiariak. Artxibatu ondorio bakoitza dagokion zerrendan.',['Irin zakuak','Soldadu estatubatuarrak','Osasun langileak','Oihal fardoak','Uniformeak egiteko lehengai gehiago','Zaurituak artatzeko jende gehiago'],[0,1,1,0,0,1],['Baliabide materialak','Giza baliabideak']],
  ['Gerraren norabidea aldatzen ari da','write','Alderatu bi urteetako txostenak eta gehitu ekialdeko albistea.',[
- ['1916 · Itsasoan','AEBek soldaduak bidali dituzte dagoeneko.','Itsas gerrak hornidura oztopatu du.'],
+ ['1916 · Itsasoan','AEBek soldaduak bidali dituzte dagoeneko.','Itsasoko gerrak hornidura oztopatu du.'],
  ['1917 · Portuan','Baliabideak eta soldaduak iristen hasi dira.','Salgaiak soilik iristen dira oraindik.'],
  ['1917 · Bi fronteak','Errusiak eta AEBek aldi berean indartu dituzte aliatuak.','Ekialdeko presioa ahuldu egin da, baina AEBen laguntza handitzen ari da.']],[1,0,1]]
  ]},
@@ -103,7 +103,7 @@ export const chapters = [
  ['1916tik 1918ra','sort','Alderatu argazkiak. Lotu behaketa bakoitza hura jasotzen duen txostenarekin.',['Aurrerapen urria Sommen','AEBetatik iritsitako errefortzuak','Tankeak eta hegazkinak Amiensen','Verdungo higadura','Alemaniarren udaberriko erasoaldia'],[0,1,1,0,1],['1916 · Lubakiak','1918 · Fronte mugikorra']],
  ['Inperio zentralen ahultzea','write','Azaldu zergatik egin zitzaien gero eta zailagoa eustea. Bereizi argazkiak erakusten duena eta ondoriozta daitekeena.',[
  ['Udaberriko txostena','Erasoaldiak gerra erabaki zuen.','Aurrera egin arren, indarrak ahitu zitzaizkien.'],
- ['Amiensko argazkia','Presoak ageri dira, baina ez du frogatzen gerra amaitu denik.','Presoak ageri dira, beraz, bake ituna sinatu dute.'],
+ ['Amiensko argazkia','Presoak ageri dira, baina ez du frogatzen gerra amaitu denik.','Presoak ageri dira, beraz, bake-ituna sinatu dute.'],
  ['Baliabideen oreka','Bi aldeek erraztasun bera zuten galerak ordezkatzeko.','Aliatuek errefortzuak zituzten bitartean, alemaniarren erresistentzia ahultzen ari zen.']],[1,0,1]]
  ]},
  {
@@ -113,11 +113,11 @@ export const chapters = [
  sources:[
  ['Sinaduren erregistroa · 1918','Irailaren 29an Bulgariak armistizioa sinatu zuen Salonikan. Urriaren 30ean Otomandar Inperioak Mudrosen sinatu zuen. Azaroaren 3an Austria-Hungariak Villa Giustin sinatu zuen, eta biharamunean sartu zen indarrean akordioa.'],
  ['Armistizioaren telegrama','Gaur, azaroaren 11n, Alemaniako eta aliatuen ordezkariek goizaldean sinatu dute armistizioa, Compiègneko basoko tren bagoi batean. Mendebaldeko frontean 11:00etan sartu da indarrean. Borrokak eten dira.'],
- ['Bakearen zain','Armistizioak borrokak geldiarazteko baldintzak finkatzen ditu. Behin betiko bake ituna negoziatzeko dago oraindik. Ez dakigu noiz itzuliko garen etxera, ezta zer aurkituko dugun ere.']],
+ ['Bakearen zain','Armistizioak borrokak geldiarazteko baldintzak finkatzen ditu. Behin betiko bake-ituna negoziatzeko dago oraindik. Ez dakigu noiz itzuliko garen etxera, ezta zer aurkituko dugun ere.']],
  memory:1,close:'Egunkaria ixteko ordua da. Éliseren gutuna azken orrien artean gordeko dut.',
  phases:[
  ['Azken telegramak','order','Sailkatu telegramak sinadura-egunaren arabera, zaharrenetik berrienera. Kontuz indarrean sartzeko egunarekin.',['Alemania · Compiègne','Otomandar Inperioa · Mudros','Bulgaria · Salonika','Austria-Hungaria · Villa Giusti'],[2,1,3,0]],
- ['Compiègneko armistizioa','sort','Aztertu bagoiaren irudia eta telegrama. Artxibatu oharrak dagokien tokian.',['Azaroaren 11ko bilera bagoian','Behin betiko mugak adostea','Mendebaldeko borrokak etetea','Alemaniaren eta aliatuen sinadurak','Bake ituna negoziatzea'],[0,2,1,0,2],['Sinadura','Indarrean sartzea','Egiteko dagoena']],
+ ['Compiègneko armistizioa','sort','Aztertu bagoiaren irudia eta telegrama. Artxibatu oharrak dagokien tokian.',['Azaroaren 11ko bilera bagoian','Behin betiko mugak adostea','Mendebaldeko borrokak etetea','Alemaniaren eta aliatuen sinadurak','Bake-ituna negoziatzea'],[0,2,1,0,2],['Sinadura','Indarrean sartzea','Egiteko dagoena']],
  ['Egunkariaren azken orrialdea','write','Osatu azken orria Jeanen ahotsez. Gorde leku bat etorkizunari buruzko gogoetarako.',[
  ['Gaur','Gure frontean borrokak amaitu dira.','Gaur erabaki dituzte bake baldintza guztiak.'],
  ['Bihar','Orain ez dago ezer negoziatzeko.','Bakea nola antolatu erabaki beharko dute.'],
@@ -129,3 +129,35 @@ export function valid(i,a){
  return Array.isArray(a) && a.length===phases[i][4].length &&
   phases[i][4].every((v,k)=>a[k]===v)
 }
+
+// Short observations for the back of each print. These accompany the source
+// dossier and are never used as answer keys.
+export const prints = [
+ ['Ogiaren zain','Emakumeak ilaran, Petrogradoko kale elurtu batean.','Zenbat ordu eman dituzte zain? Irudiak ezin digu esan. Kronikan bilatu dut zergatik atera ziren kalera.'],
+ ['Batzarra','Langileak areto batean bilduta.','Tsarra joan eta gero ere, soldaduak ez ziren etxera itzuli. Martxoko berriak berriz irakurri behar ditut.'],
+ ['Hariaren beste muturrean','Telegrafoa eta paperezko zinta.','Hitz gutxi sartzen dira paper-zerrenda honetan. Bereizi egin behar ditut dakidana eta susmatzen dudana.'],
+ ['Atlantikoa','Lurrunontzi bat olatu artean.','Itsasoa zeharkatu aurretik ere, ontzi hauen menpe geunden. Zer aldatu zen apirilean?'],
+ ['Kaia','Portuko langileak kutxak deskargatzen.','Kai berean bi zerrenda osatzen dituzte. Batean, zer iritsi den idazten dute. Bestean, nor.'],
+ ['Lehorreratzea','Soldadu estatubatuarrak portuan.','Ez dira denak egun berean iritsi. Zer gertatu da bitartean ekialdean?'],
+ ['Josteko makina','Élise josteko makinaren ondoan.','«Jean, gogoan duzu nola trabatzen zen gurpila? Orain begiak itxita ere konpon dezaket».'],
+ ['Lankideak','Élise eta lankideak tailerrean hizketan.','«Bakarka joaten bagara, banan-banan emango digute ezezkoa. Elkarrekin joatea erabaki dugu».'],
+ ['Éliseren mahaia','Élise etxean gutuna idazten.','«Zer iruditzen zaizu nire asmoa? Neure tailerreko atean nire izena ikusi nahi dut».'],
+ ['Negoziazioak','Ordezkariak mahai luze baten inguruan.','Nork sinatu du? Albistearen goiburuan Alemania ageri da, baina ez zegoen bakarrik.'],
+ ['Vilnius','Vilniusko teilatuak elurretan.','Hiri bat aurkitu dut bi mapetan. Leku berean dago, haren gaineko agintea aldatu bada ere.'],
+ ['Geltokia','Soldaduak tren batean, neguan.','Ekialdean borrokak eten zirenean hasi ziren trenak mendebaldera iristen. Noren asmoa zen hori?'],
+ ['Amiens','Amiensko katedrala urrunean.','Katedralaren silueta ezagutu dut. Paisaia, ordea, ia ezezaguna zait.'],
+ ['Lubakiak','Oholak eta lokatza 1916ko lubaki batean.','Bi urte lehenagoko orria bilatu dut. Orduan, hilabeteak igarota ere, ia toki berean geunden.'],
+ ['Atsedenaldia','Alemaniar presoak bide bazterrean eserita.','Presoak ikusten ditut. Irudi bakar honek zenbat esan diezadake gerra osoaz?'],
+ ['Telegrafo bulegoa','Emakumeak mezuak jasotzen telegrafo bulego batean.','Mezua gaur jaso izanak ez du esan nahi akordioa gaur sinatu denik.'],
+ ['Compiègne','Egurrezko bagoia basoko trenbidean.','Bagoian zer erabaki duten jakiteko, telegrama irakurri dut. Eta bihar zer?'],
+ ['Isiltasuna','Egunsentia, zuhaitz hautsien eta mitxoletaren artean.','Hainbeste aldiz irudikatu dut une hau… Eta orain ez dakit nola hasi azken orria.']
+]
+export const places=['Komunikazio gela','Atlantikoko portua','Aterpea','Mapa gela','Behatokia','Telegrafo bulegoa']
+export const relics=[
+ ['Telegrafoa','Puntu eta marra laburren bidez igortzen dira mezuak. Paperezko zinta estuan, hitz gutxitan, mundu oso bat kabitzen da.'],
+ ['Itsasontzia','Kaitik begiratuta ontziak berdinak dirudite. Argazki soil batek ez digu esaten zer daramaten barruan.'],
+ ['Hari gorria','Élisek bidali dit. Nire berokiko botoia josteko gorde dut. Hark ere hari horixe erabiltzen du tailerrean.'],
+ ['Iparrorratza','Orratzak iparra adierazten du. Mapa hauetan, eskuinaldean dago ekialdea, eta ezkerraldean mendebaldea.'],
+ ['Prismatikoak','Urrutikoa gerturatzen dute. Baina ezin dut hemendik ikusi zer gertatzen den beste fronteetan.'],
+ ['Telegrafoa','Goiz osoan jo du. Orain isildu denean ohartu naiz zenbateko zarata egiten zuen.']
+]

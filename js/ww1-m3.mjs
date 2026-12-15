@@ -1,4 +1,4 @@
-import {chapters,phases,valid,photos,scenes} from './ww1-m3-data.mjs'
+import {chapters,phases,valid,photos,scenes,prints,places,relics} from './ww1-m3-data.mjs?v=2'
 const $=q=>document.querySelector(q), main=$('main'), dialog=$('dialog')
 const asset=n=>'assets/ww1-m3/'+n+'.webp'
 const img=(n,alt,cls='')=>'<img class="'+cls+'" src="'+asset(n)+'" alt="'+alt+'">'
@@ -30,94 +30,225 @@ function init(scope,preview){
  else if(state.done===18)end()
  else scene(state.done,state.a[state.done].some(v=>v!==null))
 }
-function nav(c=-1){
- $('nav').innerHTML=chapters.map((v,i)=>btn('go'+i,i+1,i===c?'current':'','aria-label="3.'+(i+1)+' · '+v.title+'" '+(i*3>state.done&&!teacher?'disabled':''))).join('')
+// The same normalized picture coordinates drive mouse, touch and keyboard.
+const objects=[
+ [[43,70,25,24],[68,65,21,17],[87,49,20,23],[16,81,22,18]],
+ [[50,68,34,25],[89,34,19,29],[79,83,20,15],[51,26,19,14]],
+ [[73,65,19,25],[38,52,15,21],[88,83,17,14],[54,76,7,13]],
+ [[79,66,11,13],[47,73,45,24],[92,73,13,22],[65,53,9,10]],
+ [[53,76,28,26],[80,80,20,21],[31,73,15,20],[81,53,13,14]],
+ [[59,45,15,12],[88,65,15,19],[85,85,19,12],[54,77,20,16]]
+]
+const props=[0,7,4,3,1,0,4,2,7,0,3,7,3,4,0,5,4,7]
+const obj=i=>img('o'+i,'','obj')
+const numeral=['I','II','III','IV','V','VI']
+const loc=(x,y,w,h)=>'style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%"'
+const chapter=()=>Math.floor(idx/3)
+const off=flag=>flag?'disabled':''
+const choose=i=>selected===i?' chosen':''
+const photoset=[[0],[1],[2,3,0],[4],[7,5],[6,8]]
+let pageNo=0,sourcePage=0,cut=50,drag=null,mode='cover'
+let audio,noise,ambience
+// Locally synthesized wind, paper, telegraph and stamp. Silent by default.
+function fx(kind){
+ if(!audio||audio.state!=='running')return
+ const t=audio.currentTime
+ const clicks=kind==='telegram'?[0,.09,.18,.39,.62]:[0]
+ for(const delay of clicks){
+  const at=t+delay,g=audio.createGain(),f=audio.createBiquadFilter()
+  const b=audio.createBufferSource();b.buffer=noise
+  f.type='bandpass';f.frequency.value=kind==='telegram'?1450:kind==='seal'?190:2900
+  const length=kind==='telegram'?.046:kind==='seal'?.15:.25
+  g.gain.setValueAtTime(kind==='paper'?.045:.28,at)
+  g.gain.exponentialRampToValueAtTime(.0001,at+length)
+  b.connect(f).connect(g).connect(audio.destination);b.start(at);b.stop(at+length)
+ }
 }
-function pop(title,body){
+$('#sound').onclick=async()=>{
+ if(!window.AudioContext)return pop('Giroko soinua','Ezin da soinua aktibatu.')
+ if(!audio){
+  audio=new AudioContext()
+  noise=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate)
+  const data=noise.getChannelData(0)
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+  const wind=audio.createBufferSource(),filter=audio.createBiquadFilter()
+  wind.buffer=noise;wind.loop=true;filter.frequency.value=430
+  ambience=audio.createGain();ambience.gain.value=.055
+  wind.connect(filter).connect(ambience).connect(audio.destination);wind.start()
+ }
+ const on=$('#sound').getAttribute('aria-pressed')!=='true'
+ if(on)await audio.resume();else await audio.suspend()
+ $('#sound').setAttribute('aria-pressed',String(on))
+ if(on)fx('paper')
+}
+function nav(c=-1){
+ $('nav').innerHTML=chapters.map((v,i)=>{
+  const earned=state.done>=i*3+3,locked=i*3>state.done&&!teacher
+  const label='3.'+(i+1)+' · '+v.title+(earned?' · Osatuta':locked?' · Itxita':'')
+  return btn('go'+i,'<span>'+numeral[i]+'</span>',(c===i?'current ':'')+(earned?'earned':''),'title="'+label+'" aria-label="'+label+'" '+(c===i?'aria-current="step" ':'')+off(locked))
+ }).join('')
+}
+function pop(title,body,cls=''){
+ dialog.className=cls
  $('#inside').innerHTML='<h2 id="modalTitle">'+title+'</h2>'+body
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0;$('#dismiss').focus()
+ fx('paper')
 }
 $('#dismiss').onclick=()=>dialog.close()
 $('#leave').onclick=()=>embedded?send('exit'):cover()
-$('#book').onclick=diary
+$('#book').onclick=()=>diary(chapter())
+function setMode(m,n){
+ mode=m;main.className=m;main.style.setProperty('--art','url("'+asset('s'+n)+'")')
+ main.scrollTop=0;window.scrollTo(0,0)
+ if(ambience)ambience.gain.setTargetAtTime(m==='final'?0:.055,audio.currentTime,.45)
+}
 function cover(){
- nav();main.innerHTML='<section class="cover">'+img('s0',scenes[0])+'<div><small>1917KO URTARRILA · REIMS</small><h1>Urte erabakigarria</h1><p>Gerra laburra izango zela uste genuen. Bi negu igaro dira, eta hirugarrena ere hemen dugu. Etxetik beste gutun bat iritsi zait.</p><i>Jean Moreau</i></div>'+btn('open','Ireki gutun-azala','wax')+'</section>'
+ setMode('intro',0);nav()
+ main.innerHTML='<section class="cinema">'+img('s0',scenes[0],'backdrop')+
+ '<article><small>Reims · 1917ko urtarrila</small><h1>Urte <br>erabakigarria</h1><p>Gerra laburra izango zela uste genuen. Bi negu igaro dira, eta hirugarrena ere hemen dugu. Etxetik beste gutun bat iritsi zait.</p><i>Jean Moreau</i>'+
+ btn('open',obj(2)+' Ireki gutun-azala','primary')+'</article>'+
+ btn('open','','wax','aria-label="Ireki Éliseren gutun-azala"')+'</section>'
 }
-function diary(){
- pop('Jeanen egunkaria', '<p>1917–1918 · '+Math.floor(state.done/3)+' / 6 oroigarri</p>'+chapters.map((v,i)=>'<article class="entry">'+img('t'+(i+1),scenes[i+1])+'<div><small>3.'+(i+1)+' · '+v.date+'</small><h3>'+v.title+'</h3>'+(state.done>=i*3+3?btn('read'+i,v.sources[v.memory][0],'ink'):'')+(teacher||state.done>=i*3?btn('go'+i,'Ireki →'):'Oraindik itxita')+'</div></article>').join('')+(state.done===18?btn('end','Azken orrialdea','primary'):''))
+function diary(n){
+ pageNo=n
+ const c=chapters[n],earned=state.done>=3*n+3,available=state.done>=3*n||teacher
+ const contents=chapters.map((v,i)=>btn('leaf'+i,obj(i)+'<span>'+numeral[i]+' · '+(state.done>=3*i+3?v.sources[v.memory][0]:v.title)+'</span>',(i===n?'chosen ':'')+(state.done<3*i+3?'muted':''))).join('')
+ pop('Jeanen egunkaria','<div class="pages"><section><small>Oroigarriak · '+Math.floor(state.done/3)+' / 6</small>'+contents+'</section><section class="turn"><small>'+c.date+'</small><h3>'+c.title+'</h3>'+img('t'+(n+1),scenes[n+1],'thumb')+
+ (earned?'<p class="hand">'+c.close+'</p>'+btn('read'+n,'Aztertu oroigarria','primary'):available?'<p>'+c.voice+'</p>':'<p>Oraindik itxita</p>')+
+ (available?btn('go'+n,'Ireki ariketa →'):'')+'</section></div><div class="pager">'+btn('leaf'+(n-1),'← Aurrekoa','',off(!n))+(state.done===18?btn('end','Azken orrialdea'):'')+btn('leaf'+(n+1),'Hurrengoa →','',off(n===5))+'</div>','album')
 }
-function read(i){
- const c=chapters[i],p=i*3+2
- pop(c.sources[c.memory][0],photo(c.pic)+'<p>'+c.sources[c.memory][1]+'</p>'+(i===1?'<p>'+c.sources[1][1]+'</p>':'')+'<blockquote>'+c.close+'</blockquote>'+(phases[p][1]==='write'?'<p>'+state.a[p].map((n,j)=>phases[p][3][j][n+1]).join(' ')+'</p>':'')+'<p id="myNote"></p>'+btn('diary','← Itzuli egunkarira'))
+function read(n){
+ if(!teacher&&state.done<n*3+3)return
+ const c=chapters[n],p=3*n+2
+ pop(c.sources[c.memory][0],'<div class="turn">'+obj(n)+'<p>'+c.sources[c.memory][1]+'</p>'+(n===1?'<p>'+c.sources[1][1]+'</p>':'')+'<blockquote>'+c.close+'</blockquote>'+(phases[p][1]==='write'&&state.done>p?'<p>'+state.a[p].map((v,j)=>phases[p][3][j][v+1]).join(' ')+'</p>':'')+'<p id="myNote"></p></div>'+btn('leaf'+n,'← Itzuli egunkarira'),'memory')
  $('#myNote').textContent=state.notes[p]||''
 }
 function scene(i,open=false){
  if(i<0||i>17||(!teacher&&i>state.done))return
- idx=i;selected=null;layer=0
- const n=Math.floor(i/3),c=chapters[n]
- nav(n)
- main.innerHTML='<div class="heading"><div><small>3.'+(n+1)+' · '+c.date+'</small><h1 tabindex="-1">'+c.title+'</h1></div><blockquote>«'+c.voice+'»</blockquote></div>'+
- '<section class="pan '+(n>3?'tall':'')+'">'+img('s'+(n+1),scenes[n+1])+c.objects.map(([title,x,y],j)=>{
- const k=n*3+j
- return btn('phase'+k,'<b>'+(j+1)+'</b><span>'+title+'</span>', 'pin '+(i===k?'active':''),'style="--x:'+x+'%;left:'+x+'%;top:'+y+'%" aria-label="'+(j+1)+'. atala · '+title+'" '+(k>state.done&&!teacher?'disabled':''))
- }).join('')+'</section><div id="desk"></div>'
- window.scrollTo(0,0);$('h1').focus({preventScroll:true})
- if(open)work()
- else $('#desk').innerHTML='<div class="prompt"><small>'+(i%3+1)+'. ATALA</small><h2>'+phases[i][0]+'</h2>'+btn('phase'+i,'Ireki · '+c.objects[i%3][0]+' →','primary')+'</div>'
+ idx=i;selected=null;layer=0;cut=50;drag=null
+ const n=chapter(),c=chapters[n]
+ nav(n);setMode('room',n+1)
+ if(open)return work()
+ const hotspot=objects[n].map((coords,j)=>{
+  const k=3*n+j,extra=j===3,title=extra?relics[n][0]:c.objects[j][0]
+  return btn(extra?'explore':'phase'+k,'<span>'+title+'</span>',extra?'pin extra':'pin '+(i===k?'active':k<state.done?'used':''),loc(...coords)+' aria-label="'+title+'" '+off(!extra&&k>state.done&&!teacher))
+ }).join('')
+ const dock=c.objects.map(([title],j)=>{
+  const k=3*n+j
+  return btn('phase'+k,obj(props[k])+'<span><small>'+ (k<state.done?'Gordeta':(j+1)+'. atala')+'</small>'+title+'</span>',k===i?'here':'',off(k>state.done&&!teacher))
+ }).join('')
+ main.innerHTML='<section class="roomImage"><div class="picture">'+img('s'+(n+1),scenes[n+1],'panorama')+'<div class="air"></div>'+hotspot+'</div>'+
+ '<div class="caption"><small>3.'+(n+1)+' &nbsp; ◆ &nbsp; '+c.date+'</small><h1 tabindex="-1">'+c.title+'</h1></div></section>'+
+ '<div class="dock"><div class="voice"><small>'+places[n]+' · Jean Moreau</small><p>«'+(i%3?prints[i][2]:c.voice)+'»</p></div><div class="tools">'+dock+btn('explore',obj(8),'bonus','title="'+relics[n][0]+'" aria-label="'+relics[n][0]+'"')+'</div></div>'
+ $('h1').focus({preventScroll:true})
 }
-function documents(n){
- const c=chapters[n],pics=idx===13||idx===16?[]:n===2?[2,3,0]:n===4?[7,5]:n===5?[6,8]:[c.pic]
- return '<aside><small>AGIRIAK · BERRERAIKUNTZAK</small><div class="prints">'+pics.map(photo).join('')+'</div>'+
- (n===3?btn('old','1917 · Lehengo telegrama','ink'):'')+
- c.sources.map(([title,t],j)=>'<details '+(j===0?'open':'')+'><summary>'+title+'</summary><p>'+t+'</p></details>').join('')+
- (n===1?btn('old','Ekialdeko telegrama','ink'):'')+'</aside>'
+function sources(j=0){
+ const n=chapter(),c=chapters[n];sourcePage=j
+ const [title,t]=c.sources[j]
+ pop('Agiriak · '+c.date,'<div class="tabs">'+c.sources.map(([label],k)=>btn('source'+k,label,j===k?'chosen':'')).join('')+'</div><article class="news turn"><small>3.'+(n+1)+' &nbsp; ◆ &nbsp; Berreraikuntza didaktikoa</small><h3>'+title+'</h3>'+photo(photoset[n][j%photoset[n].length])+'<p>'+t+'</p></article>'+
+ ([1,3].includes(n)?btn('read0',obj(0)+' 1917ko telegrama','old'):'')+btn('resume','Itzuli mahaira','primary'),'papers')
+}
+function inspect(id,back=false){
+ const n=Number(id.slice(1)),isDoc=id[0]==='d',label=isDoc?prints[n][0]:'Artxiboko irudia'
+ const description=isDoc?prints[n][1]:photos[n]
+ pop(label,'<div class="flip '+(back?'verso':'')+'">'+(back?'<blockquote>'+description+'</blockquote><p class="hand">'+(isDoc?prints[n][2]:'Irudi birsortua · '+chapters[chapter()].date)+'</p>':img(id,description,'zoom'))+'</div><div class="pager">'+btn('flip',back?'Aurreko aldea':'Irauli argazkia')+(back?'':'<label>Lupa <input type="range" min="1" max="3" step=".1" value="1" id="magnify"></label>')+btn('resume','Itxi')+'</div>','viewer')
+ $('[data-act=flip]').onclick=e=>{e.stopPropagation();inspect(id,!back)}
+ if(!back){
+  const el=$('.zoom')
+  $('#magnify').oninput=e=>el.style.transform='scale('+e.target.value+')'
+  $('.flip').onpointermove=e=>{
+   const r=e.currentTarget.getBoundingClientRect()
+   el.style.transformOrigin=100*(e.clientX-r.left)/r.width+'% '+100*(e.clientY-r.top)/r.height+'%'
+  }
+ }
 }
 function work(){
- const n=Math.floor(idx/3),p=phases[idx]
- $('#desk').innerHTML='<section class="spread">'+documents(n)+'<article class="task"><small>3.'+(n+1)+' &nbsp; / &nbsp; '+(idx%3+1)+'. ATALA</small><h2 tabindex="-1">'+p[0]+'</h2><p>'+p[2]+'</p><div id="board"></div>'+
- ([8,17].includes(idx)?'<label>Gogoeta pertsonala (aukerakoa, gailu honetan bakarrik)<textarea maxlength="2000" rows="2"></textarea></label>':'')+
- '<div class="bar">'+btn('close','↑ Mahaira')+'<strong id="feedback" role="status"></strong>'+btn('check','Egiaztatu erantzunak','primary')+'</div></article></section>'
+ const n=chapter(),p=phases[idx]
+ setMode('workspace',n+1)
+ main.innerHTML='<section id="desk" class="task phase'+idx+'"><div class="taskhead">'+btn('close','← Mahaira')+'<div><small>3.'+(n+1)+' · '+(idx%3+1)+'. atala</small><h2 tabindex="-1">'+p[0]+'</h2></div>'+btn('source0',obj(4)+' Agiriak','sources')+'</div>'+
+ '<div class="table"><div class="brief">'+btn('doc',img('d'+idx,prints[idx][1])+'<span>'+prints[idx][0]+' ⤢</span>','polaroid')+
+ '<section><small>'+(idx===7?'Élise':'Jean Moreau')+'</small><p class="hand">'+prints[idx][2]+'</p>'+
+ ([3,9].includes(idx)?btn('read0',obj(0)+' 1917ko telegrama','old'):'')+
+ (idx===17?btn('read2',obj(2)+' Éliseren gutuna','old'):'')+'</section></div>'+
+ '<div class="activity"><p class="instruction">'+p[2]+'</p><div id="board"></div>'+
+ ([8,17].includes(idx)?'<details><summary>Gogoeta pertsonala · aukerakoa</summary><label>Gailu honetan bakarrik<textarea maxlength="2000" rows="2"></textarea></label></details>':'')+
+ '</div></div><div class="bar"><span class="help"></span><strong id="feedback" role="status"></strong>'+btn('check','Egiaztatu erantzunak','primary')+'</div></section>'
  const note=$('textarea')
  if(note){note.value=state.notes[idx]||'';note.oninput=()=>{state.notes[idx]=note.value;save()}}
  board()
  if(idx<state.done)passed()
  $('.task h2').focus({preventScroll:true})
- $('#desk').scrollIntoView({block:'start'})
+ if([0,15].includes(idx))fx('telegram');else fx('paper')
 }
 function atlas(type){
- const east=type==='east',west=idx===12
+ const east=type==='east',west=type==='west'
  const labels=east?['1914 · Inperioa','1918 · Ituna']:west?['Negua','Udaberria','Uda']:[]
- const caption=east?['Hiru hiriak Errusiar Inperioaren barruan.','Errusiaren agintea murriztu da mendebaldean. Koloreak ukitutako eskualdeak adierazten ditu, ez muga zehatzak.']:['Ekialdetik mendebaldera','Alemaniaren erasoaldia Frantziako iparraldean','Aliatuen erantzuna Amiens inguruan']
+ const caption=['Ekialdetik mendebaldera','Alemaniaren erasoaldia Frantziako iparraldean','Aliatuen erantzuna Amiens inguruan']
  const points=east?[[35,62],[56,39],[68,46]]:[[19.5,67],[84.6,34.6],[86.7,41.4]]
- return '<div class="layers">'+labels.map((v,j)=>btn('layer'+j,v,layer===j?'chosen':'')).join('')+'</div><div class="atlas '+type+' l'+layer+'">'+(east?'<span class="mapname">Baltikoa</span><span class="zone">'+(layer?'Aginte aldaketa':'Errusiar Inperioa')+'</span>':'')+(west?'<b class="place" style="left:'+ [70,45,38][layer]+'%;top:'+ [39,51,46][layer]+'%">'+['←','Frantzia','Amiens'][layer]+'</b>':points.map(([x,y],j)=>btn('pick'+j,'ABC'[j], 'point '+(selected===j?'chosen':''),'aria-label="'+phases[idx][3][j]+'" style="--x:'+x+'%;left:'+x+'%;top:'+y+'%"')).join(''))+'</div><p class="legend">'+(west?caption[layer]:phases[idx][3].slice(0,3).map((v,j)=>'ABC'[j]+' · '+v).join(' &nbsp; ')+(east?'<br>'+caption[layer]:''))+'</p>'
+ const tags=points.map(([x,y],j)=>btn('pick'+j,'ABC'[j],'point'+choose(j),'aria-label="'+phases[idx][3][j]+'" style="left:'+x+'%;top:'+y+'%"')).join('')
+ return '<div class="mapcase"><div class="layers">'+labels.map((v,j)=>btn('layer'+j,v,layer===j?'chosen':'')).join('')+'</div><div class="atlas '+type+'" style="--cut:'+cut+'%">'+(east?'<div class="overlay"></div><span class="sea">Baltikoa</span><span class="zone">1914 · 1918</span>':west?'':'<span class="sea">Ozeano Atlantikoa</span>')+(west?'<b class="place" style="left:'+ [70,45,38][layer]+'%;top:'+ [39,51,46][layer]+'%">'+['←','Frantzia','Amiens'][layer]+'</b>':tags)+'</div>'+
+ (east?'<input id="compare" aria-label="Bi mapak gainjarri" type="range" min="0" max="100" value="'+cut+'">':'')+
+ '<p class="legend">'+(west?caption[layer]:phases[idx][3].slice(0,3).map((v,j)=>'ABC'[j]+' · '+v).join(' &nbsp; ')+(east?'<br>1914an hiru hiriak Errusiar Inperioaren barruan zeuden. Itzalak 1918ko aldaketaren eremua iradokitzen du, muga zehatzik gabe.':''))+'</p></div>'
 }
+function orderDesk(rows,a,locked){
+ const bank=rows.map((s,i)=>btn('order'+i,'<small>'+(['Albistea','Agiria','Partea','Telegrama'][[0,9,12,15].indexOf(idx)])+' · '+String.fromCharCode(65+i)+'</small>'+s,'slip',off(a.includes(i)||!a.includes(null)||locked)+' draggable="'+(!locked&&!a.includes(i))+'"')).join('')
+ const file=a.map((v,i)=>'<li data-slot="'+i+'">'+btn('remove'+i,'<b>'+numeral[i]+'</b><span>'+(v===null?'···':rows[v]+' ↶')+'</span>',v===null?'empty':'filed',off(v===null||locked))+'</li>').join('')
+ return '<div class="archive">'+(idx===12?atlas('west'):'')+'<div class="tickets">'+bank+'</div><ol class="file">'+file+'</ol></div>'
+}
+function writeDesk(rows,a,locked){
+ const lines=rows.map(([t,...opts],j)=>'<div data-line="'+j+'"><small>'+t+'</small>'+btn('pick'+j,a[j]===null?'＋ Erantsi pasartea':opts[a[j]],'line'+choose(j),off(locked))+'</div>').join('')
+ return '<div class="writing"><div class="letter">'+lines+'<i>Jean Moreau</i></div><div class="fragments">'+obj(idx===8?2:7)+(selected===null?'<p>Hautatu lerro bat koadernoan.</p>':rows[selected].slice(1).map((s,k)=>btn('set'+k,s,'slip','draggable="true"')).join(''))+'</div></div>'
+}
+function relationDesk(rows,a,options,type,locked){
+ const isMap=['east','ocean'].includes(type),sort=type==='sort'
+ const pics=idx===13?[7,5]:idx===16?[6,8]:[]
+ const viewer=pics.length?'<div class="comparison">'+pics.map((v,j)=>'<div>'+photo(v)+'<small>'+(idx===13?['1916 · Lubakiak','1918 · Amiens'][j]:['Compiègne','Reims'][j])+'</small></div>').join('')+'</div>':''
+ const cards=rows.map((v,j)=>{
+  const photoID=[2,null,0,3,null][j]
+  const mini=idx===6&&photoID!=null?img('p'+photoID,photos[photoID],'tiny'):''
+  return btn('pick'+j,mini+(isMap&&j<3?'ABC'[j]+' · ':'')+v+(a[j]!==null?'<em> ↳ '+options[a[j]]+'</em>':''),'slip'+choose(j),'draggable="'+!locked+'" aria-pressed="'+(selected===j)+'" '+off(locked))
+ }).join('')
+ const targets=options.map((v,k)=>{
+  const blocked=isMap&&selected!==null&&(selected<3)!==(k<3)
+  const icon=idx===4?obj(k===0?1:0):idx===6?obj([4,0,2][k]):''
+  return btn('set'+k,icon+v,sort?'folder':'target','data-target="'+k+'" '+off(locked||blocked))
+ }).join('')
+ return viewer+'<div class="assign '+type+'">'+(isMap?atlas(type):'')+'<div class="links"><div class="cards">'+cards+'</div><div class="targets">'+targets+'</div></div></div>'
+}
+function threads(){
+ const root=$('.link .links')
+ if(!root||innerWidth<761)return
+ root.querySelector('svg')?.remove()
+ const box=root.getBoundingClientRect(),lines=[]
+ state.a[idx].forEach((v,j)=>{
+  if(v===null)return
+  const from=root.querySelectorAll('.slip')[j].getBoundingClientRect(),to=root.querySelectorAll('.target')[v].getBoundingClientRect()
+  const x=from.right-box.left,y=from.top+from.height/2-box.top,X=to.left-box.left,Y=to.top+to.height/2-box.top
+  lines.push('<path d="M'+x+' '+y+' Q'+(x+X)/2+' '+((y+Y)/2+14)+' '+X+' '+Y+'"/>')
+ })
+ root.insertAdjacentHTML('beforeend','<svg aria-hidden="true" width="100%" height="100%">'+lines.join('')+'</svg>')
+}
+window.addEventListener('resize',threads)
 function board(focus){
- const [,type,,rows,solution,options]=phases[idx],a=state.a[idx],locked=idx<state.done
- let h=''
- if(['ocean','east'].includes(type)||idx===12)h+=atlas(idx===12?'west':type)
- if(idx===13||idx===16){
-  const pair=idx===13?[7,5]:[6,8]
-  h+='<div class="viewer">'+pair.map((v,j)=>'<figure>'+photo(v)+'<figcaption>'+(idx===13?['1916 · Lubakiak','1918 · Amiens'][j]:['Compiègne · Sinadura','Reims · Itzulera'][j])+'</figcaption></figure>').join('')+'</div>'
- }
- if(type==='order'){
-  h+='<p class="guide">Sakatu agiriak hurrenkeran. Agiri bat ateratzeko, sakatu berriro zerrendan.</p><div class="tickets">'+rows.map((s,i)=>btn('order'+i,s,'slip',a.includes(i)||!a.includes(null)||locked?'disabled':'')).join('')+'</div><ol class="file">'+a.map((v,i)=>'<li>'+btn('remove'+i,v===null?'···':rows[v]+' ↶','',v===null||locked?'disabled':'')+'</li>').join('')+'</ol>'
- }else if(type==='write'){
-  h+='<div class="letter">'+rows.map(([t,...opts],j)=>'<div><small>'+t+'</small>'+btn('pick'+j,a[j]===null?'＋ Erantsi pasartea':opts[a[j]],'line '+(selected===j?'chosen':''),locked?'disabled':'')+(selected===j&&!locked?'<div class="tickets">'+opts.map((v,k)=>btn('set'+k,v,'slip')).join('')+'</div>':'')+'</div>').join('')+'<i>Jean Moreau</i></div>'
- }else{
-  h+='<p class="guide">Hautatu agiria eta, ondoren, dagokion '+(type==='sort'?'karpeta.':'lotura.')+'</p><div class="links"><div>'+rows.map((v,j)=>btn('pick'+j, (idx===6&&[0,2,3].includes(j)?img('p'+[2,0,0,3][j],photos[[2,0,0,3][j]],'tiny'):'')+(['east','ocean'].includes(type)&&j<3?'ABC'[j]+' · ':'')+v+(a[j]!==null?'<em> ↳ '+options[a[j]]+'</em>':''),'slip '+(selected===j?'chosen':''),'aria-pressed="'+(selected===j)+'" '+(locked?'disabled':''))).join('')+'</div><div class="targets">'+options.map((v,k)=>btn('set'+k,v,type==='sort'?'folder':'target',locked||selected===null||(type==='ocean'||type==='east')&&(selected<3)!==(k<3)?'disabled':'')).join('')+'</div></div>'
- }
- $('#board').innerHTML=h
+ const [,type,,rows,,options]=phases[idx],a=state.a[idx],locked=idx<state.done
+ const hints={order:'Sakatu agiriak hurrenkeran. Sakatu berriro ateratzeko.',write:'Hautatu lerroa eta dagokion pasartea.',link:'Lotu bi oharrak hariz.',sort:'Eraman agiria karpetara edo sakatu biak.'}
+ $('.help').textContent=hints[type]||'Hautatu puntua edo oharra eta lotu izenarekin.'
+ $('#board').innerHTML=type==='order'?orderDesk(rows,a,locked):type==='write'?writeDesk(rows,a,locked):relationDesk(rows,a,options,type,locked)
+ if($('#compare'))$('#compare').oninput=e=>{cut=+e.target.value;$('.atlas').style.setProperty('--cut',cut+'%')}
+ if(type==='link')requestAnimationFrame(threads)
  if(focus){
-  const next=$('#board .links [data-act="'+focus+'"]:enabled')||$('#board [data-act="'+focus+'"]:enabled')
+  const next=$('#board .links [data-act="'+focus+'"]:enabled')||$('[data-act="'+focus+'"]:enabled')
   next?.focus({preventScroll:true})
+  if(innerWidth<761)next?.scrollIntoView({block:'nearest'})
  }
 }
 function passed(){
- const c=chapters[Math.floor(idx/3)]
+ const c=chapters[chapter()]
  $('#feedback').textContent='Atala gaindituta.'
- const check=$('[data-act="check"]');check.dataset.act='next';check.textContent=idx%3===2?'Gorde egunkarian →':'Jarraitu →'
- if(idx%3===2)$('.bar').insertAdjacentHTML('beforebegin','<blockquote>'+c.close+'</blockquote>')
+ $('.help').textContent=idx%3===2?c.close:''
+ const check=$('[data-act=check]');check.dataset.act='next';check.textContent=idx%3===2?'Gorde egunkarian →':'Jarraitu →'
+ check.focus({preventScroll:true})
 }
 function sync(){
  if(teacher||!embedded||!key||busy||official)return
@@ -143,51 +274,88 @@ function check(){
  state.done=Math.max(state.done,idx+1);selected=null;save();board();passed();nav(Math.floor(idx/3));sync()
 }
 function end(){
- nav()
- main.innerHTML='<section class="ending">'+img('s7',scenes[7])+'<article><small>1918ko azaroaren 11</small><h1>Isiltasuna</h1><p>Urte luzeak igaro dira. Gaur, azkenean, borrokak amaitu dira.</p><p>Ez dakit zer aurkituko dudan etxera itzultzean. Ez dakit nolakoa izango den bakea.</p><p>Gerra amaitu da. Orain, bakea eraiki behar dugu.</p><i>Jean Moreau</i></article></section><div class="prompt">'+(official?'<b class="stamp" aria-label="3. zigilua">III</b><h2>3. misioa gaindituta</h2>':'<h2>Egunkaria osatuta</h2>'+(embedded&&!teacher?btn('retry','Eskatu zerbitzariaren baieztapena'):'<p>Praktika · zigilu ofizialik gabe</p>'))+'<p>Hurrengo misioa: Bakearen antolaketa</p>'+btn('diary','Itzuli egunkarira','primary')+'</div>'
- window.scrollTo(0,0)
+ setMode('final',7);nav()
+ main.innerHTML='<section class="cinema ending">'+img('s7',scenes[7],'backdrop')+'<article><small>1918ko azaroaren 11</small><h1>Isiltasuna</h1><p>Urte luzeak igaro dira. Gaur, azkenean, borrokak amaitu dira.</p><p>Ez dakit zer aurkituko dudan etxera itzultzean. Ez dakit nolakoa izango den bakea.</p><p>Gerra amaitu da. Orain, bakea eraiki behar dugu.</p><i>Jean Moreau</i>'+btn('read2',obj(2)+' Éliseren gutuna','keepsake')+'</article></section><div class="epilogue">'+(official?'<b class="stamp" aria-label="3. zigilua">III</b><h2>3. misioa gaindituta</h2>':'<h2>Egunkaria osatuta</h2>'+(embedded&&!teacher?btn('retry','Eskatu zerbitzariaren baieztapena'):'<p>Praktika · zigilu ofizialik gabe</p>'))+'<p>Hurrengo misioa: Bakearen antolaketa</p>'+btn('diary','Itzuli egunkarira','primary')+'</div>'
+ if(official)fx('seal')
 }
+function put(j,k){
+ const p=phases[idx],a=state.a[idx]
+ if(idx<state.done||j===null||j<0||j>=a.length)return
+ if(['east','ocean'].includes(p[1])&&(j<3)!==(k<3))return
+ a[j]=k;selected=null;changed()
+}
+function changed(){
+ $('#feedback').textContent=''
+ fx('paper');save()
+ const a=state.a[idx],next=a.indexOf(null)
+ board(next===-1?'check':phases[idx][1]==='order'?'order'+phases[idx][3].findIndex((_,j)=>!a.includes(j)):'pick'+next)
+}
+function order(k,slot){
+ const a=state.a[idx],free=a.indexOf(null)
+ if(free<0||a.includes(k))return
+ const pos=slot===undefined?free:Math.min(free,slot)
+ a.splice(pos,0,k);a.pop();changed()
+}
+document.addEventListener('dragstart',e=>{
+ const b=e.target.closest('#board button[draggable=true]')
+ if(!b||idx<state.done)return
+ drag=b.dataset.act;e.dataTransfer.setData('text/plain',drag)
+})
+document.addEventListener('dragover',e=>{
+ if(drag&&e.target.closest('[data-target],[data-slot],[data-line]'))e.preventDefault()
+})
+document.addEventListener('dragend',()=>{drag=null})
+document.addEventListener('drop',e=>{
+ const dest=e.target.closest('[data-target],[data-slot],[data-line]')
+ if(!drag||!dest||idx<state.done)return
+ e.preventDefault()
+ const k=Number(drag.match(/\d+$/)[0]),d=dest.dataset
+ if(drag.startsWith('order')&&d.slot!=null)order(k,+d.slot)
+ if(drag.startsWith('pick')&&d.target!=null)put(k,+d.target)
+ if(drag.startsWith('set')&&+d.line===selected)put(selected,k)
+ drag=null
+})
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
- if(b.dataset.photo!==undefined){
-  const n=+b.dataset.photo
-  pop('Irudi birsortua',img('p'+n,photos[n],'zoom')+'<p>'+photos[n]+'</p>');return
- }
+ if(b.dataset.photo!==undefined)return inspect('p'+b.dataset.photo)
  const act=b.dataset.act;if(!act)return
  const k=Number(act.match(/\d+$/)?.[0]),a=state.a[idx]
+ if(act==='doc')return inspect('d'+idx)
+ if(act.startsWith('source'))return sources(k)
+ if(act.startsWith('leaf'))return diary(k)
+ if(act.startsWith('read'))return read(k)
  if(dialog.open)dialog.close()
- if(act==='open')return pop('Reims · 1917ko urtarrila','<p>Jean maitea,</p><p>Gaur tailerreko giltza eman didate. Gogoan al duzu nola egiten zuen kirrinka ateak? Barruan, makina guztiak martxan daude orain. Hurrengo gutunean kontatuko dizut zertan ari garen.</p><i>Élise</i><p>'+btn('start','Ireki Jeanen egunkaria →','primary')+'</p>')
+ if(act==='resume')return
+ if(act==='open')return pop('Reims · 1917ko urtarrila',img('d8',prints[8][1],'elise')+'<div class="hand"><p>Jean maitea,</p><p>Gaur tailerreko giltza eman didate. Gogoan al duzu nola egiten zuen kirrinka ateak? Barruan, makina guztiak martxan daude orain. Hurrengo gutunean kontatuko dizut zertan ari garen.</p><i>Élise</i></div>'+btn('start','Ireki Jeanen egunkaria →','primary'),'envelope')
  if(act==='start'){state.opened=true;save();return state.done===18?end():scene(state.done)}
- if(act==='diary')return diary()
+ if(act==='diary')return diary(chapter())
  if(act==='end')return end()
  if(act==='retry')return sync()
- if(act==='old')return pop(chapters[0].sources[2][0],'<p>'+chapters[0].sources[2][1]+'</p>')
- if(act.startsWith('read'))return read(k)
- if(act.startsWith('go')){state.opened=true;save();return scene(Math.max(3*k,Math.min(state.done,3*k+2)))}
- if(act.startsWith('phase')){
-  if(k===idx && $('#board')){$('#desk').scrollIntoView();$('.task h2').focus({preventScroll:true});return}
-  return scene(k,true)
+ if(act==='explore'){
+  const n=chapter(),[title,body]=relics[n]
+  pop(title,photo(chapters[n].pic)+'<p class="hand">'+body+'</p>'+([0,5].includes(n)?btn('listen','Entzun telegrafoa'):'')+btn('resume','Itzuli mahaira'),'memory')
+  return
  }
- if(act==='close'){window.scrollTo(0,0);$('.pin.active').focus({preventScroll:true});return}
- if(act==='next')return idx===17?(state.done===18?end():diary()):scene(idx+1)
- if(act.startsWith('layer')){layer=k;return board(act)}
- if(idx<state.done)return
+ if(act==='listen'){if($('#sound').getAttribute('aria-pressed')==='false')$('#sound').click();fx('telegram');return}
+ if(act.startsWith('go')){state.opened=true;save();return scene(Math.max(3*k,Math.min(state.done,3*k+2)))}
+ if(act.startsWith('phase'))return scene(k,true)
+ if(act==='close'){scene(idx);$('.pin.active').focus({preventScroll:true});return}
+ if(act==='next')return idx===17?(state.done===18?end():diary(5)):scene(idx+1)
+ if(act.startsWith('layer')){layer=k;cut=k?100:0;return board(act)}
+ if(idx<state.done||!$('#board'))return
  if(act==='check')return check()
  $('#feedback').textContent=''
- if(act.startsWith('pick')){selected=k;board('set'+(k>=3&&['east','ocean'].includes(phases[idx][1])?3:0))
-  if(innerWidth<=760&&$('.targets'))$('.targets').scrollIntoView({block:'nearest'})
+ if(act.startsWith('pick')){
+  selected=k
+  board('set'+(k>=3&&['east','ocean'].includes(phases[idx][1])?3:0))
   return
-}
- if(act.startsWith('set')&&selected!==null){a[selected]=k;selected=null}
- if(act.startsWith('order')){
-  if(!a.includes(null))return
-  a[a.indexOf(null)]=k
  }
- if(act.startsWith('remove')){a.splice(k,1);a.push(null)}
- save()
- const next=a.indexOf(null)
- board(next===-1?'check':phases[idx][1]==='order'?'order'+phases[idx][3].findIndex((_,j)=>!a.includes(j)):'pick'+next)
- if(next===-1)$('[data-act=check]').focus({preventScroll:true})
+ if(act.startsWith('set')){
+  if(selected===null){$('#feedback').textContent='Hautatu lehenik agiria.';return}
+  return put(selected,k)
+ }
+ if(act.startsWith('order'))return order(k)
+ if(act.startsWith('remove')){a.splice(k,1);a.push(null);changed()}
 })
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==parent||!embedded)return

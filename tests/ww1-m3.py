@@ -23,6 +23,9 @@ with sync_playwright() as pw:
  def layout():
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.wait_for_function('[...document.images].every(i=>i.complete&&i.naturalWidth)')
+ page.click('#sound')
+ assert page.get_attribute('#sound','aria-pressed')=='true'
+ page.click('#sound')
  shot('start')
  click('open');click('start')
  assert page.locator('nav button:disabled').count()==5
@@ -32,6 +35,15 @@ with sync_playwright() as pw:
   if i%3==0:shot('scene'+str(i//3+1))
   click('phase'+str(i))
   layout()
+  click('doc')
+  page.locator('#magnify').press('ArrowRight')
+  click('flip')
+  assert page.locator('.verso').count()==1
+  click('resume')
+  click('source0')
+  click('source1')
+  if i==6:shot('sources')
+  click('resume')
   check('Osatu eremu guztiak.')
   if i in (0,9,12,15):
    for j,k in enumerate(key[::-1]):
@@ -43,14 +55,13 @@ with sync_playwright() as pw:
    for _ in key:click('remove0')
    for k in key:click('order'+str(k))
   else:
-   if i==10:click('layer1')
+   if i==10:click('layer1');page.locator('#compare').press('Home');page.locator('#compare').press('End')
    for j,k in enumerate(key):assign(j,k if j else (k+1)%2)
    check('Berrikusi erantzun guztiak eta saiatu berriro.')
    assign(0,key[0])
-  if i in (8,17):page.fill('textarea','Nire gogoeta <b>…</b>')
-  if i in (3,6,10,13,16,17):
-   page.locator('.task h2').evaluate('el=>el.scrollIntoView()')
-   shot('desk'+str(i))
+  if i in (8,17):page.click("summary");page.fill('textarea','Nire gogoeta <b>…</b>')
+  page.evaluate("window.scrollTo(0,0)")
+  shot('desk'+str(i))
   check('Atala gaindituta.')
   if i==4:
    page.reload()
@@ -59,7 +70,7 @@ with sync_playwright() as pw:
   assert not errors,errors
  assert page.locator('.ending').count()==1 and not page.locator('.stamp').count()
  shot("end")
- page.reload();page.click('#book');click('read2')
+ page.reload();page.click('#book');click('leaf2');shot('diary');click('read2')
  assert '<b>' in page.inner_text('#myNote')
  page.click('#dismiss')
  for w in (390,768):
