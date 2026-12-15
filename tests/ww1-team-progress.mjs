@@ -14,3 +14,5 @@ active='c:d';await sync(scope);assert.equal(calls.length,4);
 const html=renderWarTeacherBoard([{id:'b',name:'<team>'}],{data:[{team_id:'b',mission_id:2,completed_at:'2026-01-01'}]},{data:[{team_id:'b',mission_id:1,passed:5,submissions:4}]},{error:true},new Set(['b']));
 assert.ok(html.includes('45% · 5/11'));assert.ok(html.includes('100% · 19/19'));assert.ok(html.includes('No disponible'));assert.ok(html.includes('&lt;team&gt;'));assert.ok(!html.includes('<team>'));assert.ok(html.includes('data-war-team="b" open'));
 console.log('WW1 snapshot privacy, retry, deduplication, scope and board OK');
+
+const delayed=renderWarTeacherBoard([{id:'b',name:'Equipo'}],{data:[]},{data:[{team_id:'b',mission_id:1,passed:1,started_at:'2026-12-15T10:00:00Z',advanced_at:'2026-12-15T10:01:00Z',updated_at:'2026-12-15T10:07:00Z'}]},{data:[]});assert.ok(delayed.includes('más de 5 min'));
