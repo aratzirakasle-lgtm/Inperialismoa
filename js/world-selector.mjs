@@ -158,7 +158,7 @@ function openMission3(){
  const previous=Array.from(host.children,node=>({node,inert:node.inert}));
  previous.forEach(({node})=>node.inert=true);
  const frame=document.createElement("iframe");
- frame.src=new URL("../urte-erabakigarria.html?v=3",import.meta.url).href;
+ frame.src=new URL("../urte-erabakigarria.html?v=4",import.meta.url).href;
  frame.title="3. misioa · Urte erabakigarria";frame.className="ww1-m3-frame";
  frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10020;background:#211913";
  const post=data=>frame.contentWindow?.postMessage(data,location.origin);

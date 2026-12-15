@@ -69,6 +69,19 @@ main{--height:calc(100dvh - var(--head) - var(--foot));min-height:var(--height)}
 .ending p{animation:arrive 1s both}.ending p:nth-of-type(2){animation-delay:.6s}.ending p:nth-of-type(3){animation-delay:1.2s}
 .keepsake{margin-top:10px;border:none;padding:0}
 .epilogue{justify-content:center;flex-wrap:wrap;gap:22px}
+.teacherBar[hidden]{display:none}
+.teacherBar{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;background:#1a2934;border-bottom:1px solid #c09b60;padding:4px 2%}
+.teacherBar select{min-width:0;width:min(51vw,570px);height:44px;background:#f8eaca;color:#392518;border-radius:4px;font:16px Georgia;padding:0 8px}
+.teacherBar button{padding:4px 12px;color:#ffdfa3}.teacherBar button:disabled{opacity:.35}
+.teacherMode main{--height:calc(100dvh - var(--head) - var(--foot) - 54px)}
+.finalArchive{padding:16px 3%;background:var(--leather);text-align:center;border-top:3px double #c49c64;color:#ffe7b2}
+.finalArchive h2{font-size:clamp(20px,2vw,27px);margin:0 0 12px}
+.finalMemories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.finalMemory{min-width:0;padding:5px;border:1px solid #b68b50;background:#302016;color:#ffe7b2;display:grid;gap:5px;align-content:start}
+.finalMemory img{width:100%;aspect-ratio:3/2;object-fit:cover}.finalMemory span{overflow-wrap:anywhere;font-size:14px}
+#desk .resetTask{font:600 13px system-ui,sans-serif;white-space:nowrap;border:1px solid #b68b50;padding:6px 9px;border-radius:3px;color:#ffdfaa;background:#322014}
+@media(max-width:760px){.teacherBar small,.teacherBar span{display:none}.teacherBar select{flex:1}.teacherBar button{width:44px}.finalMemories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .stamp{display:block;width:100px;height:101px;background:url(soldaduaren_fitxa_militarra.png) -386px -241px/643px 455px;color:transparent;clip-path:polygon(10% 5%,50% 0,90% 5%,100% 69%,50% 100%,0 69%);animation:stamp .6s both}
 .workspace{padding:clamp(10px,1.7vh,24px) 2%;background:linear-gradient(#17100788,#1d1209c2),var(--art) center/cover fixed}
 .task{max-width:1500px;margin:auto;border:3px double #b48b50;box-shadow:0 4px 23px #0903009c;background:linear-gradient(95deg,#1d100ad9,#422619ce),var(--art) bottom/cover;animation:unfold .33s ease-out;transform-origin:bottom}
@@ -907,3 +920,15 @@ dialog.reading{width:min(1150px,96vw);padding:18px 3% 22px;background:linear-gra
 .cartography .atlas.east{background-image:url(ww1-m3/east.svg)}
 .cartography .mapWindow{max-width:max(540px,105dvh);margin:6px auto}
 .atlas.east .tissue{background:radial-gradient(ellipse 13% 23% at 35% 62%,#92271373,transparent),radial-gradient(ellipse 13% 23% at 56% 39%,#92271373,transparent),radial-gradient(ellipse 13% 23% at 68% 46%,#92271373,transparent)}
+
+/* Keep the closing scene full-height; the memory album is below it, not in its space. */
+.final{height:auto;grid-template-rows:auto auto auto}
+@media(min-width:761px){
+ .final .ending{min-height:max(510px,calc(var(--height) - 94px))}
+}
+/* Long Basque labels on the armistice folders must never collapse to single letters. */
+@media(max-width:760px){
+ #desk.signatures .table .sort .links{grid-template-columns:minmax(0,1fr);gap:12px}
+ #desk.signatures .table .sort .targets{grid-template-columns:minmax(0,1fr);gap:8px}
+ #desk.signatures .table .sort .folder{flex-direction:row;gap:10px;padding:17px 14px;min-height:64px;font-size:16px;overflow-wrap:normal}
+}
