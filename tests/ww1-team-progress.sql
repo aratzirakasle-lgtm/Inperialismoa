@@ -4,12 +4,12 @@ create role anon;
 create role authenticated;
 create role service_role;
 create schema auth;
-create function auth.uid() returns uuid language sql as $$select md5(current_setting('test.user'))::uuid$$;
+create function auth.uid() returns uuid language sql as $$select md5(current_setting('test.actor'))::uuid$$;
 create table public.teams(id uuid primary key);
 insert into public.teams values(md5('a')::uuid),(md5('b')::uuid);
-create function public.my_team() returns uuid language sql as $$select case when current_setting('test.user')='student' then md5(current_setting('test.team'))::uuid end$$;
+create function public.my_team() returns uuid language sql as $$select case when current_setting('test.actor')='student' then md5(current_setting('test.team'))::uuid end$$;
 create function public.class_access_status() returns boolean language sql as $$select current_setting('test.open')='yes'$$;
-create function public.teacher_owns_team(uuid) returns boolean language sql as $$select current_setting('test.user')='teacher' and $1=md5('a')::uuid$$;
+create function public.teacher_owns_team(uuid) returns boolean language sql as $$select current_setting('test.actor')='teacher' and $1=md5('a')::uuid$$;
 \i supabase/ww1_mission_completions.sql
 \i supabase/ww1_mission1_validated_completion.sql
 \i supabase/ww1_team_progress.sql
@@ -25,7 +25,7 @@ begin
   assert not ww1_private.m1_valid(a-names[i]);
  end loop;
 end;$;
-set local test.user='student';
+set local test.actor='student';
 set local test.team='a';
 set local test.open='yes';
 set local role authenticated;
@@ -50,7 +50,7 @@ begin
  perform set_config('test.open','no',true);
  begin perform public.ww1_record_team_progress(1,'{}');raise exception 'denial expected';exception when insufficient_privilege then null;end;
  perform set_config('test.open','yes',true);
- perform set_config('test.user','teacher',true);
+ perform set_config('test.actor','teacher',true);
  assert (select count(*)=2 from public.ww1_m12_progress);
  assert (select passed=1 from public.ww1_m12_progress where mission_id=1);
  assert (select passed=19 from public.ww1_m12_progress where mission_id=2);
