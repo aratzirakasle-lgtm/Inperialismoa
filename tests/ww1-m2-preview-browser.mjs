@@ -69,7 +69,7 @@ try {
           const style = target.matches('.symbol') ? getComputedStyle(target) : getComputedStyle(target, '::before');
           return style.backgroundImage;
         });
-        assert.match(rendered || '', /ww1-m2-engravings\\.svg#/, 'Engraving loaded on view ' + n);
+        assert.ok(rendered?.includes('ww1-m2-engravings.svg#'), 'Engraving loaded on view ' + n + ': ' + rendered);
       }
     } catch (error) {
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/failed-' + String(n).padStart(2, '0') + '.jpg' });
