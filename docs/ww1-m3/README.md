@@ -4,6 +4,14 @@
 
 La sala de operaciones abre el diario en un marco del mismo origen. La misión 2 conserva la vuelta a la sala y añade el enlace tras la confirmación. La página directa sirve para practicar sin escribir en Supabase. La misión 4 queda anunciada, sin desarrollar.
 
+## Segunda edición
+
+La cabecera común indica el ejercicio, abre el diario y permite activar el sonido ambiental y los efectos generados con Web Audio. El sonido empieza apagado. En cada escena se puede elegir un objeto sobre la ilustración o utilizar su botón equivalente. La lupa propone una exploración opcional. El diario conserva seis recuerdos y permite releer documentos de ejercicios anteriores.
+
+Las tiras de telegramas se ordenan con arrastre o pulsación. Los hilos enlazan noticias y consecuencias. También se clasifican documentos, se comparan imágenes y capas cartográficas y se compone una respuesta sobre el papel. Cada fase incorpora una ilustración ampliable con texto al dorso. Las elecciones se evalúan de forma conjunta. Las reflexiones libres son opcionales y quedan fuera de la evaluación.
+
+Para practicar sin servidor, ejecutar `python scripts/ww1-m3-practice.py` desde la raíz y abrir `test-output/ww1-m3/Jeanen-egunkaria-2.html` en un navegador. El archivo lleva incrustadas las imágenes, la tipografía, la lógica y los estilos. El almacenamiento de archivos locales depende del navegador. La copia de práctica no comunica resultados al aula.
+
 ## Guion y currículo de DBH 4
 
 | Episodio | Páginas físicas del PDF | Evidencias y tres operaciones |
@@ -22,7 +30,9 @@ La sala de operaciones abre el diario en un marco del mismo origen. La misión 2
 - La [ley francesa de julio de 1915](https://www.travail.gouv.fr/fichiers/numerisations3/bull.insp.trav_1915.pdf#page=25) se contextualiza en la confección a domicilio. Incorporación laboral y plena igualdad son procesos distintos.
 - El [tratado del 3 de marzo](https://avalon.law.yale.edu/20th_century/brest.asp), especialmente sus artículos I y III, distingue paz y pérdida de soberanía. Se evita afirmar que tres estados completos fueran anexionados a Alemania. Se diferencian el armisticio de diciembre y el tratado de marzo. Los traslados ya podían empezar tras la suspensión de los combates.
 - Amiens se atribuye al conjunto aliado. La imagen de prisioneros por sí sola no acredita la paz. Se ordenan [fechas de firma](https://encyclopedia.1914-1918-online.net/article/the-paris-peace-conference-and-its-consequences-1-1-1-2/) y se separa su vigencia. Se corrige el dato de la página 77 según el [Imperial War Museums](https://www.iwm.org.uk/sites/default/files/files/2018-05/Press%20Release_I%20Was%20There%20Room%20of%20Voices.pdf#page=1). La hora de entrada en vigor fue las 11, sin evaluación de la hora.
-- Revisión en euskera batua de consignas, mensajes, fechas, alternativas y cartas. Se utiliza Jeanen, forma ya presente en la segunda misión, y se distinguen su-etena, armistizioa y bake ituna. Registro narrativo en primera persona, documentación en tercera e instrucciones en imperativo. Falta revisión externa de un docente euskaldun.
+- Revisión en euskera batua de consignas, mensajes, fechas, alternativas y cartas. Se utiliza Jeanen, forma ya presente en la segunda misión, y se distinguen su-etena, armistizioa y [bake-ituna](https://www.euskaltzaindia.eus/dok/euskera/6965.pdf#page=70). Registro narrativo en primera persona, documentación en tercera e instrucciones en imperativo. Falta revisión externa de un docente euskaldun.
+
+- Se precisan la [dualidad de poderes](https://encyclopedia.1914-1918-online.net/article/dual-power/) en Rusia y el papel de Amiens en la [ofensiva de los Cien Días](https://www.theworldwar.org/learn/about-wwi/hundred-days-offensive).
 
 ## Archivos y despliegue
 
@@ -55,17 +65,38 @@ Todos los WebP de esta tabla son recreaciones generadas para esta misión. Las r
 | p6.webp | 3.6 · documento ampliable | Compiègneko treneko mahai luzea eta aulki hutsak |
 | p7.webp | 3.5 · documento ampliable | Lubaki huts bat, lokatzez betea |
 | p8.webp | 3.6 · documento ampliable | Reimsko bizilagunak hondatutako etxeen artean |
+| d0.webp | 3.1 · Ogiaren zain | Emakumeak ilaran, Petrogradoko kale elurtu batean. |
+| d1.webp | 3.1 · Batzarra | Langileak areto batean bilduta. |
+| d2.webp | 3.1 · Hariaren beste muturrean | Telegrafoa eta paperezko zinta. |
+| d3.webp | 3.2 · Atlantikoa | Lurrunontzi bat olatu artean. |
+| d4.webp | 3.2 · Kaia | Portuko langileak kutxak deskargatzen. |
+| d5.webp | 3.2 · Lehorreratzea | Soldadu estatubatuarrak portuan. |
+| d6.webp | 3.3 · Josteko makina | Élise josteko makinaren ondoan. |
+| d7.webp | 3.3 · Lankideak | Élise eta lankideak tailerrean hizketan. |
+| d8.webp | 3.3 · Éliseren mahaia | Élise etxean gutuna idazten. |
+| d9.webp | 3.4 · Negoziazioak | Ordezkariak mahai luze baten inguruan. |
+| d10.webp | 3.4 · Vilnius | Vilniusko teilatuak elurretan. |
+| d11.webp | 3.4 · Geltokia | Soldaduak tren batean, neguan. |
+| d12.webp | 3.5 · Amiens | Amiensko katedrala urrunean. |
+| d13.webp | 3.5 · Lubakiak | Oholak eta lokatza 1916ko lubaki batean. |
+| d14.webp | 3.5 · Atsedenaldia | Alemaniar presoak bide bazterrean eserita. |
+| d15.webp | 3.6 · Telegrafo bulegoa | Emakumeak mezuak jasotzen telegrafo bulego batean. |
+| d16.webp | 3.6 · Compiègne | Egurrezko bagoia basoko trenbidean. |
+| d17.webp | 3.6 · Isiltasuna | Egunsentia, zuhaitz hautsien eta mitxoletaren artean. |
+
+El retrato jean.webp identifica la cabecera. Los objetos o0–o8 representan un paquete, una caja, una carta, un mapa, fotografías, un telégrafo, una brújula, el diario y una lupa. Los botones tienen etiquetas independientes de las imágenes.
 
 Los SVG ocean, east y west son proyecciones lineales de costas de [Natural Earth 1:110m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson), dominio público. Recortes en grados de oeste a este y de sur a norte, respectivamente (−100, 18, 26, 65), (14, 34, 48, 59) y (−5, 14, 45, 54). Las referencias de Washington, Londres, París, Varsovia, Vilnius, Minsk y Amiens son aproximadas. El cambio de capa ilustra una situación regional esquemática. Las leyendas y botones dan alternativas textuales. No se puntúan trazados ni se usan los mapas generados de las mesas para localizar lugares.
 
 ## Comprobaciones y límites
 
 - Chrome con Playwright a 1366 × 768. Se recorren las 18 fases con respuestas vacías, incorrectas y válidas. Hay comprobaciones de desbloqueo, borrador parcial, recarga, diario, conservación literal del texto libre y cierre sin sello en práctica. La prueba vuelve a abrir las fases a 390 y 768 píxeles y verifica el ancho y la carga de las imágenes.
+- La prueba amplía y gira las 18 ilustraciones y consulta las fuentes. También abre la edición autónoma con la red desactivada, ensaya el arrastre y el teclado y resuelve la primera fase a 390 píxeles.
 - El segundo recorrido usa el selector real con una función de servidor simulada. Cambia de usuario y de equipo, abre la vista docente, interrumpe la confirmación y reintenta el sello. Es una prueba de integración de la interfaz, no una conexión real a Supabase.
 - Prueba SQL en PostgreSQL desechable con 30 equipos secuenciales. Comprueba respuestas incompletas e incorrectas, sello repetido, aislamiento y denegación con la clase cerrada. No mide carga simultánea. No se han probado dispositivos físicos, lector de pantalla, pérdida de red durante la descarga inicial ni políticas del proyecto de producción.
 - Se corrigió una regresión al terminar la segunda misión. Se conserva el botón de vuelta anterior y se ofrece el salto a la tercera por separado. [Auditoría de la segunda misión](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49550319209). Los trabajos generales cinema-visual y browser-smoke también fallaban en la [base de la rama](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49527859056). No se modificaron sus aserciones.
 
-[Auditoría superada de la misión 3 y capturas adicionales](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49550774140). Las capturas son de Chrome con movimiento reducido y datos ficticios. El final de práctica no concede el sello.
+[Auditoría superada de la misión 3 y capturas adicionales](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49559725732). Las capturas son de Chrome con movimiento reducido y datos ficticios. El final de práctica no concede el sello.
 
 | [Apertura](start.jpg) | [Cierre](end.jpg) |
 |---|---|
@@ -73,3 +104,7 @@ Los SVG ocean, east y west son proyecciones lineales de costas de [Natural Earth
 | ![Petrogrado](scene1.jpg) | ![Atlántico](scene2.jpg) |
 | ![Cartas de Reims](scene3.jpg) | ![Brest-Litovsk](scene4.jpg) |
 | ![Amiens](scene5.jpg) | ![Armisticio](scene6.jpg) |
+| ![Hilos y noticias](desk1.jpg) | ![Mapa de Europa oriental](desk10.jpg) |
+| ![Diario](diary.jpg) | ![Agiriak](sources.jpg) |
+
+[Vista de teléfono](phone.jpg) · [Vista de tableta](device768.jpg)
