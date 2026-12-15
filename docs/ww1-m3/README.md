@@ -4,7 +4,19 @@
 
 La sala de operaciones abre el diario en un marco del mismo origen. La misión 2 conserva la vuelta a la sala y añade el enlace tras la confirmación. La página directa sirve para practicar sin escribir en Supabase. La misión 4 queda anunciada, sin desarrollar.
 
-## Segunda edición
+## Mesas ilustradas y lectura de documentos
+
+En cada fase, «Aztertu» abre una fuente junto a la ilustración y una pregunta de observación. «Itzuli mahaira» devuelve a la tarea con las respuestas intactas. Las preguntas de lectura son opcionales. La cabecera, los criterios de validación y el seguimiento por equipo se mantienen.
+
+Los seis fondos wood0.webp a wood5.webp corresponden a comunicaciones, puerto, correspondencia, cartografía, observación y armisticio. Cada mesa se comparte entre las tres fases del episodio y cambia el documento en primer plano. Los elementos pintados del fondo ambientan la escena. La lupa sobre un objeto en pantallas anchas, el botón de inspección, los documentos y las fichas son controles HTML. Las seis láminas paper0.webp a paper5.webp muestran carta con lacre, papel de telégrafo, recortes, carpeta, cuaderno y soporte de cuero. Los bordes se escalan por separado para conservar las esquinas. Las imágenes son recreaciones didácticas.
+
+El generador de práctica produce además `test-output/ww1-m3/Moreau-Irakaslea.html`. La edición docente permite elegir cualquiera de las 26 pantallas y consultar los recuerdos sin enviar resultados. La prueba sin red recorre el selector completo, abre las 18 lecturas y verifica la navegación a 390 píxeles.
+
+| [Carta de Élise](teacherLetter.jpg) | [Lectura de la fuente](teacherEvidence.jpg) |
+|---|---|
+| ![Cuaderno y carta](teacherLetter.jpg) | ![Correspondencia de Reims](teacherEvidence.jpg) |
+
+## Diario y práctica
 
 La cabecera común indica el ejercicio, abre el diario y permite activar el sonido ambiental y los efectos generados con Web Audio. El sonido empieza apagado. En cada escena se puede elegir un objeto sobre la ilustración o utilizar su botón equivalente. La lupa propone una exploración opcional. El diario conserva seis recuerdos y permite releer documentos de ejercicios anteriores.
 
@@ -96,7 +108,7 @@ Los SVG ocean, east y west son proyecciones lineales de costas de [Natural Earth
 - Prueba SQL en PostgreSQL desechable con 30 equipos secuenciales. Comprueba respuestas incompletas e incorrectas, sello repetido, aislamiento y denegación con la clase cerrada. No mide carga simultánea. No se han probado dispositivos físicos, lector de pantalla, pérdida de red durante la descarga inicial ni políticas del proyecto de producción.
 - Se corrigió una regresión al terminar la segunda misión. Se conserva el botón de vuelta anterior y se ofrece el salto a la tercera por separado. [Auditoría de la segunda misión](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49550319209). Los trabajos generales cinema-visual y browser-smoke también fallaban en la [base de la rama](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49527859056). No se modificaron sus aserciones.
 
-[Auditoría superada de la misión 3 y capturas adicionales](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49559725732). Las capturas son de Chrome con movimiento reducido y datos ficticios. El final de práctica no concede el sello.
+[Auditoría superada de la misión 3 y capturas adicionales](https://github.com/aratzirakasle-lgtm/Inperialismoa/actions/runs/49611816498). Las capturas son de Chrome con movimiento reducido y datos ficticios. El final de práctica no concede el sello.
 
 | [Apertura](start.jpg) | [Cierre](end.jpg) |
 |---|---|
