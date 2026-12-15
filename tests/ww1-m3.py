@@ -134,6 +134,12 @@ with sync_playwright() as pw:
  frame=enter()
  frame.locator('[data-act=go5]').click()
  frame.locator('[data-act=phase17]').first.click()
+ assert frame.locator('#views option').count()==26
+ for screen in range(26):
+  frame.locator('#views').select_option(str(screen))
+  assert frame.locator('#views').input_value()==str(screen)
+ assert frame.locator('.ending').count()==1
+ assert frame.locator('.finalMemory').count()==6
  assert not page.evaluate('calls')
  page.evaluate("""() => {
   localStorage.setItem('ww1:m3:v1:a:b',localStorage.getItem('ww1:m3:v1:practice'))
@@ -169,6 +175,14 @@ with sync_playwright() as pw:
  frame.locator('[data-act=start]').click()
  for i,correct in enumerate(keys):
   frame.locator('[data-act=phase'+str(i)+']').first.click()
+  if i==0:
+   frame.locator('[data-act=order1]').click()
+   page.once('dialog',lambda dialog:dialog.dismiss())
+   frame.locator('[data-act=reset]').click()
+   assert frame.locator('.file button:enabled').count()==1
+   page.once('dialog',lambda dialog:dialog.accept())
+   frame.locator('[data-act=reset]').click()
+   assert frame.locator('.file button:enabled').count()==0
   if i in (0,9,12,15):
    for k in correct:frame.locator('[data-act=order'+str(k)+']').click()
   else:
@@ -180,6 +194,20 @@ with sync_playwright() as pw:
    expect(frame.locator('#status')).to_contain_text(str(i+1)+'/18 atal baieztatuta',timeout=7000)
   frame.locator('[data-act=next]').click()
  frame.locator('.stamp').wait_for()
+ assert frame.locator('.finalMemory').count()==6
+ # Replay a completed task without changing the saved prefix or sending results.
+ before=page.evaluate("localStorage.getItem('ww1:m3:v1:student:full')")
+ calls=page.evaluate('calls')
+ frame.locator('[data-act=go0]').click()
+ frame.locator('[data-act=phase0]').first.click()
+ page.once('dialog',lambda dialog:dialog.accept())
+ frame.locator('[data-act=reset]').click()
+ assert frame.locator('.file button:enabled').count()==0
+ for k in keys[0]:frame.locator('[data-act=order'+str(k)+']').click()
+ frame.locator('[data-act=check]').click()
+ expect(frame.locator('#feedback')).to_contain_text('Praktika osatuta')
+ assert page.evaluate("localStorage.getItem('ww1:m3:v1:student:full')")==before
+ assert page.evaluate('calls')==calls
  frame.locator('#leave').click()
  page.locator('.ww1-m3-frame').wait_for(state='detached')
  # Fallback to session storage when durable storage refuses writes.
@@ -251,5 +279,20 @@ with sync_playwright() as pw:
  page.click('#dismiss')
  page.click('#prevView')
  assert page.locator('#views').input_value()=='11'
+ # The closing panorama must not be squeezed by the six memories.
+ for w,h in [(1440,900),(1366,768),(768,1024),(390,844)]:
+  page.set_viewport_size(dict(width=w,height=h))
+  for screen in range(26):
+   page.select_option('#views',str(screen))
+   layout()
+   if screen==23 and w==390:
+    assert page.locator('.folder').evaluate_all("els=>els.every(el=>el.getBoundingClientRect().width>200&&el.getBoundingClientRect().height<150)")
+   if screen==25:
+    assert page.locator('.ending').evaluate("""el=>{
+     const a=el.querySelector('article').getBoundingClientRect(),b=el.getBoundingClientRect()
+     return a.top>=b.top-1&&a.bottom<=b.bottom+1
+    }""")
+    assert page.locator('.finalArchive').evaluate("el=>el.getBoundingClientRect().top>=document.querySelector('.epilogue').getBoundingClientRect().bottom-1")
+    page.screenshot(path='test-output/ww1-m3/final'+str(w)+'.jpg',quality=84,full_page=True)
  assert not errors,errors
  b.close()
