@@ -1,0 +1,22 @@
+name: WW1 · Seguimiento docente de tres misiones
+on:
+  pull_request:
+    paths:
+      - 'js/ww1-team-progress.mjs'
+      - 'js/ww1-teacher-board.mjs'
+      - 'js/app.js'
+      - 'supabase/ww1_team_progress.sql'
+      - 'tests/ww1-team-progress*'
+      - '.github/workflows/ww1-team-progress.yml'
+permissions:
+  contents: read
+jobs:
+  tracking:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 < tests/ww1-team-progress.sql
+      - run: node tests/ww1-team-progress.mjs
+      - run: node --input-type=module --check < js/app.js

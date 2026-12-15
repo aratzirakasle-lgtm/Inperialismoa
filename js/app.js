@@ -1,3 +1,5 @@
+import {createWarProgressSync} from "./ww1-team-progress.mjs?v=1";
+import {renderWarTeacherBoard} from "./ww1-teacher-board.mjs?v=1";
 import {collectMission1} from "./ww1-m1-storage.mjs?v=1";
 import {showWorldScreen,hideWorldScreen,mountWorldReturn} from "./world-selector.mjs?v=ww1m3-v4-m2storage1";
 import {readWarMissionCompletions} from "./ww1-soldier-progress.mjs?v=2";
@@ -53,6 +55,12 @@ const accountIsTeacher=()=>user?.role==="teacher";
 const isTeacher=()=>accountIsTeacher()&&!teacherPreview;
 const viewTeamId=()=>teacherPreview?teacherPreviewTeamId:user?.team_id;
 const mine=()=>teams.find(t=>t.id===viewTeamId());
+const warScope=()=>!demo&&user?.role==="student"&&user.id&&viewTeamId()&&worldChoice==="war"?user.id+":"+viewTeamId():null;
+const syncWarDrafts=createWarProgressSync({activeScope:warScope,send:async(mission,answers,scope)=>{
+ if(warScope()!==scope||!db)return false;
+ const {data,error}=await db.rpc("ww1_record_team_progress",{p_mission:mission,p_answers:answers});
+ return !error&&Number.isInteger(data);
+}});
 // La insignia antigua se conserva en progress y en el panel docente.
 // En el recorrido actual del alumno, el quinto juego confirmado por Supabase
 // es el único que concede OSATUTA a la misión 1 y abre la misión 2.
@@ -79,7 +87,7 @@ function rememberWorld(value){worldChoice=value;try{if(user?.id)sessionStorage.s
 function restoreWorld(freshLogin,hash){if(freshLogin)return "selector";if(hash==="#mission1gallery"||hash==="#mission2"||hash==="#mission4")return "museum";try{const saved=sessionStorage.getItem("inperialismoa:world:"+user.id);return ["selector","museum","war"].includes(saved)?saved:"selector"}catch{return "selector"}}
 function selectWorld(value){if(!user||accountIsTeacher()&&!teacherPreview)return;if(accountIsTeacher())teacherWorldChoice=value;else rememberWorld(value);currentMission=0;galleryQuestionsOpen=false;responses={};checkFeedback=null;render();window.scrollTo(0,0)}
 function switchScreen(logged){if(!logged){worldChoice="selector";teacherWorldChoice="museum";hideWorldScreen();if($('#expedition-live'))closeModal();walletContext(null);stopClassAccess();if($('#m1-class-modal-board')){closeModal();$('#modal-body').textContent='';}issuedClassCredentials=[];classStudentRoster=[];unmountClassroomProgressPanel();$("#view")?.__galleryCleanup?.();teacherPreview=false;teacherPreviewTeamId=null}$("#loading").hidden=true;$("#login-screen").hidden=logged;$("#app-shell").hidden=!logged;$("#demo-banner").hidden=!demo;$("#demo-access").hidden=!demo;$("#mode-badge").hidden=!demo;if(logged)render()}
-function render(){if(!user)return;const visibleWorld=accountIsTeacher()?(teacherPreview?teacherWorldChoice:"museum"):worldChoice;if(visibleWorld!=="museum"){unmountClassroomProgressPanel();$("#view")?.__galleryCleanup?.();$("#app-shell").hidden=true;showWorldScreen(visibleWorld,{warPreview:accountIsTeacher(),warDraftScope:!accountIsTeacher()&&user?.id&&viewTeamId()?user.id+":"+viewTeamId():null,readWarProgress:()=>demo?[]:readWarMissionCompletions(db,viewTeamId()),validateWarMission3:async (scope,p_answers)=>{
+function render(){if(!user)return;const visibleWorld=accountIsTeacher()?(teacherPreview?teacherWorldChoice:"museum"):worldChoice;if(visibleWorld!=="museum"){if(visibleWorld==='war'&&warScope())void syncWarDrafts(warScope());unmountClassroomProgressPanel();$("#view")?.__galleryCleanup?.();$("#app-shell").hidden=true;showWorldScreen(visibleWorld,{warPreview:accountIsTeacher(),warDraftScope:!accountIsTeacher()&&user?.id&&viewTeamId()?user.id+":"+viewTeamId():null,readWarProgress:()=>demo?[]:readWarMissionCompletions(db,viewTeamId()),validateWarMission3:async (scope,p_answers)=>{
  if(demo||accountIsTeacher()||!user?.id||!viewTeamId()||scope!==user.id+":"+viewTeamId())return null;
  const {data,error}=await db.rpc("ww1_validate_mission3",{p_answers});
  if(error)throw error;
@@ -199,11 +207,11 @@ function startClassProgressPolling(){
  if(demo)return;
  if(accountIsTeacher())m3TimerTicker=setInterval(()=>{if(user&&isTeacher()&&!document.hidden){tickMission3Timers($('#m3-observations'));tickMission3Timers($('#m4-observations'));}},1000);
  classProgressTicker=setInterval(()=>{
-   if(user&&!document.hidden)void syncClassProgress();
+   if(user&&!document.hidden){void syncClassProgress();if(warScope())void syncWarDrafts(warScope())}
  },15000);
 }
 function refreshClassProgressWhenVisible(){
- if(user&&!document.hidden&&!demo)void syncClassProgress();
+ if(user&&!document.hidden&&!demo){void syncClassProgress();if(warScope())void syncWarDrafts(warScope())}
 }
 window.addEventListener('focus',refreshClassProgressWhenVisible);
 window.addEventListener('online',refreshClassProgressWhenVisible);
@@ -484,42 +492,26 @@ function mission2TeacherControls(){
 function mission2TeacherBoard(){
  return '<div class="card"><h3>Segunda misión · Seguimiento por equipo</h3><p class="card-sub">Cinco ejercicios confirmados. Actualización cada 15 segundos; no confunde borradores con logros.</p>'+renderMission1ClassProgress(m2Rows,{classId:teacherClassId||null,missionId:2,error:m2Error})+'</div>';
 }
-// Official WWI completions are separate from museum missions. RLS limits rows to the teacher's own teams.
-async function warThirdBoard(board,rows,owner,classId){
- const target=board.querySelector("[data-war-third]");
- target.textContent="Consultando…";
- try{
-  const {data,error}=rows.length?await db.from("ww1_m3_progress").select("team_id,passed,attempts,updated_at,started_at").in("team_id",rows.map(t=>t.id)):{data:[]};
-  if(error)throw error;
-  if(!board.isConnected||user?.id!==owner||teacherClassId!==classId||!isTeacher())return;
-  const results=new Map(data.map(r=>[r.team_id,r]));
-  target.innerHTML='<div class="table-scroll"><table><thead><tr><th>Equipo</th><th>Siguiente fase</th><th>Envíos</th><th>Primera actividad</th><th>Última actividad</th></tr></thead><tbody>'+rows.map(t=>{
-   const r=results.get(t.id),n=r?.passed||0;
-   return '<tr><td>'+esc(t.name)+'</td><td>'+(n===18?'Sello confirmado':'3.'+(Math.floor(n/3)+1)+' · '+(n%3+1))+'</td><td>'+(r?.attempts||0)+'</td><td>'+(r?esc(fmt(r.started_at)):'—')+'</td><td>'+(r?esc(fmt(r.updated_at)):'—')+'</td></tr>';
-  }).join('')+'</tbody></table></div>';
- }catch{target.textContent="Registro de la misión 3 no disponible."}
-}
+// Separate WWI team board; every query is constrained by RLS and the selected class.
 async function refreshWarTeacherBoard(){
  const board=document.getElementById("ww1-teacher-board");if(!board||!isTeacher()||demo||!db)return;
- const owner=user?.id,classId=teacherClassId,rows=visibleTeacherTeams();
- const output=board.querySelector("[data-war-results]");
- const refresh=board.querySelector("[data-war-refresh]");
+ const owner=user?.id,classId=teacherClassId,teams=visibleTeacherTeams(),ids=teams.map(t=>t.id);
+ const output=board.querySelector("[data-war-results]"),refresh=board.querySelector("[data-war-refresh]");
  if(refresh.disabled)return;refresh.disabled=true;output.setAttribute("aria-busy","true");
- void warThirdBoard(board,rows,owner,classId);
+ const read=async(table,fields)=>{try{return ids.length?await db.from(table).select(fields).in("team_id",ids):{data:[]}}catch(error){return {error}}};
  try{
-  let data=[];if(rows.length){const res=await db.from("ww1_mission_completions").select("team_id,completed_at").eq("mission_id",1).in("team_id",rows.map(t=>t.id));if(res.error)throw res.error;data=res.data||[]}
+  const [stamps,partial,third]=await Promise.all([read("ww1_mission_completions","team_id,mission_id,completed_at"),read("ww1_m12_progress","team_id,mission_id,passed,submissions,started_at,updated_at,advanced_at"),read("ww1_m3_progress","team_id,passed,attempts,started_at,updated_at")]);
   if(!board.isConnected||user?.id!==owner||teacherClassId!==classId||!isTeacher())return;
-  const byId=new Map(data.map(r=>[r.team_id,r.completed_at]));
-  const format=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("es-ES",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Madrid"}).format(d)};
-  output.innerHTML='<p><strong>'+rows.filter(t=>byId.has(t.id)).length+' / '+rows.length+' equipos con sello oficial</strong></p><div class="table-scroll"><table><thead><tr><th>Equipo</th><th>Estado</th><th>Fecha y hora</th></tr></thead><tbody>'+rows.map(t=>'<tr><td>'+esc(t.name)+'</td><td>'+(byId.has(t.id)?'GAINDITUTA':'EGIN GABE')+'</td><td>'+(byId.has(t.id)?esc(format(byId.get(t.id))):'—')+'</td></tr>').join("")+'</tbody></table></div>';
- }catch(error){if(board.isConnected&&user?.id===owner)output.textContent="No se ha podido consultar el registro oficial. Pulsa Actualizar."}
- finally{if(board.isConnected){refresh.disabled=false;output.removeAttribute("aria-busy")}}
+  const open=new Set([...output.querySelectorAll("details[open]")].map(e=>e.dataset.warTeam));
+  output.innerHTML=renderWarTeacherBoard(teams,stamps,partial,third,open);
+  board.querySelector("[data-war-updated]").textContent="Última consulta: "+fmt(time());
+ }finally{if(board.isConnected){refresh.disabled=false;output.removeAttribute("aria-busy")}}
 }
 function mountWarTeacherBoard(){
  if(demo||!isTeacher())return;
  const view=document.getElementById("view"),anchor=document.getElementById("teacher-class-select")?.closest(".card");if(!view||!anchor)return;
  const board=document.createElement("section");board.className="card";board.id="ww1-teacher-board";board.style.cssText="margin-bottom:12px;border:2px solid #b89956";
- board.innerHTML='<h3>Lehen Mundu Gerra · Gerraren atarian</h3><p class="card-sub">Registro oficial por equipo, independiente del museo. Solo se muestra el resultado completo de la misión.</p><button type="button" class="btn outline" data-war-refresh>Actualizar resultados</button><div data-war-results role="status" aria-live="polite">Consultando…</div><h3>3. misioa · Urte erabakigarria</h3><div data-war-third role="status"></div>';
+ board.innerHTML='<style>.war-progress-cell{display:grid;gap:4px;min-width:110px}.war-progress-cell progress{width:100%;height:12px;accent-color:#927037}.war-progress-cell small{font-size:12px}.war-progress-table details{min-width:100px}.war-progress-table details[open]{min-width:240px}.war-progress-table details p{font-size:12px;margin:5px 0}.war-progress-table details>div{border-top:1px solid #b89956;padding-top:6px;margin-top:8px}</style><h3>Lehen Mundu Gerra · Taldeen jarraipena</h3><p class="card-sub">Progreso oficial de las tres misiones por equipo, independiente del museo. Actualización cada 15 segundos.</p><button type="button" class="btn outline" data-war-refresh>Actualizar resultados</button> <small data-war-updated></small><div data-war-results role="status" aria-live="polite">Consultando…</div>';
  anchor.after(board);board.querySelector("[data-war-refresh]").addEventListener("click",refreshWarTeacherBoard);void refreshWarTeacherBoard();
 }
 function renderTeacher(){const visibleIds=visibleTeacherIds();const missionIds=[1,2,3,4];const done=teams.filter(t=>visibleIds.has(t.id)).reduce((n,t)=>n+missionIds.filter(m=>completed(t.id,m)).length,0);const total=visibleIds.size*missionIds.length;$("#view").innerHTML='<div class="content-width">'+pageHeading("ÁREA DE ADMINISTRACIÓN","Panel del profesor","Consulta el progreso y los registros de la clase. Las respuestas y datos privados solo están disponibles para el docente.","CONTROL DOCENTE")+'<div class="card" style="margin-bottom:12px;border:2px solid #b89956"><h3>Aukeratu zure mundua · Ikaslearen aurrebista</h3><p class="card-sub">Recorre el selector de mundos y entra en Inperialismoa o Lehen Mundu Gerra sin cerrar tu sesión ni guardar progreso.</p><button type="button" class="btn primary" id="teacher-preview-worlds">👁 Abrir selector de mundos →</button></div><div class="card" style="margin-bottom:12px"><label for="teacher-class-select"><strong>Clase que quieres consultar</strong></label><select id="teacher-class-select" style="max-width:360px;margin-left:12px"><option value="">Todas mis clases</option>'+classes.map(c=>'<option value="'+esc(c.id)+'" '+(teacherClassId===c.id?'selected':'')+'>'+esc(c.name)+' · '+esc(c.school_year)+'</option>').join("")+'</select></div>'+(demo?'<div class="notice amber"><strong>Demostración:</strong> los datos son ficticios. Este panel no representa accesos reales ni guarda PDF.</div>':'<section id="m3-teacher-controls" class="card m3-teacher-priority">'+mission3TeacherControls()+'</section>'+'<section id="m4-teacher-controls" class="card m3-teacher-priority">'+mission4TeacherControls()+'</section>'+renderClassAccessControls(classes)+mission2TeacherControls())+'<div class="card" style="margin-bottom:16px;border:2px solid #b89956"><h3>4. misioa · Sei ariketa</h3><p class="card-sub">Vista previa docente: no guarda intentos oficiales ni modifica el progreso del alumnado.</p><p><button class="btn outline" data-mission="4">4. misioa ireki →</button></p><a class="btn primary" href="./boterearen-makina.html?preview=1&v=ahotsak1">1. ariketa · Boterearen makina →</a> <a class="btn primary" href="./inperioaren-balantza.html?preview=1&amp;v=ahotsak1">2. ariketa · Inperioaren balantza →</a> <a class="btn primary" href="./itxuraren-atzean.html?preview=1&v=ahotsak1">3. ariketa · Itxuraren atzean →</a> <a class="btn outline" href="./mugen-ebakuntza.html?preview=1&amp;v=ahotsak1">4. ariketa · Mugen ebakuntza · Aurrebista →</a> <a class="btn primary" href="./naturaren-orbainak.html?preview=1&amp;v=ahotsak1">5. ariketa · Naturaren orbainak →</a> <a class="btn primary" href="./isilarazi-gabeko-ahotsak.html?preview=1&amp;v=ahotsak3">6. ariketa · Isilarazi gabeko ahotsak →</a> <a class="btn outline" href="./isilarazi-gabeko-ahotsak.html?preview=1&amp;phase=3&amp;v=ahotsak3">VI · Murala · Aurrebista →</a><p class="card-sub">2. ariketa: Aberastasunaren ibilbidea → Balantza desorekatua → Museoko gezurrak. Hiru fase, ariketa bakarra: balantza egiaztatu eta hurrengo fasera igaro.</p></div><div class="card" style="margin-bottom:16px;border:2px solid #b89956"><h3>3. misioa · Berlingo areto sekretua</h3><p class="card-sub">Vista previa docente de los seis ejercicios disponibles · acceso libre sin guardar progreso.</p><a class="btn primary" href="./berlingo-areto-sekretua.html?preview=1">Abrir la sala de Berlín →</a> <a class="btn primary" href="./berlingo-areto-sekretua.html?preview=1&amp;station=fachoda&amp;phase=1">2. ariketa · Fachodako bidegurutzea →</a> <a class="btn primary" href="./berlingo-areto-sekretua.html?preview=1&amp;station=atlas">3. ariketa · Inperioen atlas ezkutua →</a> <a class="btn primary" href="./historiaren-epaimahaia.html?preview=1">6. ariketa · Historiaren epaimahaia →</a><p class="card-sub" style="margin-top:12px">Acceso directo a los desafíos de Fachoda:</p><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn outline" href="./berlingo-areto-sekretua.html?preview=1&amp;station=fachoda&amp;phase=1">1. Hedapen-ardatzak</a><a class="btn outline" href="./berlingo-areto-sekretua.html?preview=1&amp;station=fachoda&amp;phase=2">2. Talka-puntua</a><a class="btn outline" href="./berlingo-areto-sekretua.html?preview=1&amp;station=fachoda&amp;phase=3">3. Telegrama sekretua</a></div></div>'+'<div class="card" style="margin-bottom:16px;border:2px solid #b89956"><h3>🏛 Misión 1 · Primer juego: Potentzia handien galeria</h3><p class="card-sub">Acceso directo a todas las vitrinas y a las pantallas de prueba. No requiere progreso del equipo ni guarda respuestas.</p><button type="button" class="btn primary" id="teacher-preview-gallery">👁 Abrir el primer juego ahora →</button></div><div class="card" style="margin-bottom:16px;border:2px solid #b89956"><h3>📰 Misión 1 · Quinto juego: Esaldiak osatu</h3><p class="card-sub">Imprenta histórica interactiva: cinco afirmaciones y ocho palabras para completar los huecos. Vista docente: puedes revisar el juego sin guardar resultados. Con una cuenta de alumno, los aciertos se registran en Supabase.</p><a class="btn primary" href="./esaldiak-osatu.html?preview=1">🏛 Abrir el quinto juego →</a></div><div class="card" style="margin-bottom:16px;border:2px solid #b89956"><h3>📜 Misión 1 · Tercer juego: Inperialismoaren definizioa</h3><p class="card-sub">Nueva mesa interactiva del museo: arrastrar cinco cartonas al esquema histórico de la página 5. Vista docente sin guardar resultados; los alumnos completan el ejercicio y su progreso se registra en Supabase.</p><a class="btn primary" href="./inperialismoaren-definizioa.html?preview=1">🏛 Abrir el tercer juego →</a></div><div class="card" style="margin-bottom:16px;border:2px solid #bb9554"><h3>🌍 Misión 1 · Cuarto juego: Inperioen aztarnak</h3><p class="card-sub">Abre el observatorio de los imperios con cuatro expedientes históricos. Modo docente de prueba: no registra intentos ni modifica el progreso del alumnado.</p><a class="btn primary" href="./inperioen-aztarnak.html?preview=1">🏛 Abrir el cuarto juego →</a></div><div class="card" style="margin-bottom:16px;border:2px solid #c7a464"><h3>🏛 Misión 1 · Segundo juego: Bi sistema, bi Europa</h3><p class="card-sub">Abre directamente la nueva sala del trono y el parlamento. Esta vista previa es exclusiva para el profesor: no requiere acabar el primer juego ni guarda intentos.</p><a class="btn primary" href="./bi-sistema.html?preview=1" style="display:inline-flex;align-items:center;gap:8px">👁 Abrir el segundo juego ahora →</a></div><div class="card" style="margin-bottom:12px"><h3>Ver la web como un alumno</h3><p class="card-sub">Entra en una vista previa sin cerrar tu sesión. Los datos docentes permanecen ocultos y no se guarda ninguna acción.</p><button type="button" class="btn primary" id="student-preview">👁 Ver la página del alumno</button><button type="button" class="btn outline" id="teacher-preview-bi" style="margin-left:10px">🏛 Ver segundo juego sin registrar intentos</button></div><div class="stats-grid"><div class="card"><div class="stat-number">'+visibleIds.size+'</div><div class="stat-label">Equipos de clase</div></div><div class="card"><div class="stat-number">'+done+' / '+total+'</div><div class="stat-label">Misiones 1–4 completadas</div></div><div class="card"><div class="stat-number">'+submissions.filter(s=>visibleIds.has(s.team_id)).length+'</div><div class="stat-label">Archivos entregados</div></div></div><div class="teacher-tabs">'+[["overview","Progreso"],["mission2","Misión 2"],["teams","Equipos"],["students","Alumnos"],["questions","Errores"],["attempts","Intentos"],["gallery","Galería"],["bisistema","Sistemas políticos"],["empires","Imperios · Juego 3"],["territories","Territorios"],["submissions","Entregas"],["rubrics","Rúbricas"],["classes","Clases"],["settings","Gestión"]].map(([k,v])=>'<button class="tab-btn '+(teacherTab===k?'selected':'')+'" data-teacher-tab="'+k+'">'+v+'</button>').join("")+'</div><div id="teacher-panel">'+teacherPanel()+'</div></div>';mountWarTeacherBoard()}
