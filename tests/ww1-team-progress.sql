@@ -14,7 +14,7 @@ create function public.teacher_owns_team(uuid) returns boolean language sql as $
 \i supabase/ww1_mission1_validated_completion.sql
 \i supabase/ww1_team_progress.sql
 -- Private validator parity tested as the database owner, before switching to student role.
-do $
+do $$
 declare a jsonb:='{"research":{"state":{"chrono":["bateratzea","lurraldeak","errebantxismoa","industria"],"chain":["potentzia","mendekua","lehia"]}},"diplomacy":{"state":{"realpolitik":["oreka","isolatu","balkanak"],"weltpolitik":["koloniak","nagusitasuna","oldarkorra"],"dates":["tronua","dimisioa"]}},"alliances":{"state":{"aliantza":["alemania","austria","italia"],"entente":["britainia","frantzia","errusia"]}},"treaties":{"state":["enperadoreak","bikoitza","hirukoitza","franko","cordiale","anglo"]},"morocco":{"state":{"actor":"gilen","action":"independentzia","event":"algeciras","placed":true},"extra":{"iparra":"espainiarra","hedadura":"frantsesa"}},"bosnia":{"mapVersion":2,"state":{"empire":"austria","event":"anexioa","point":{"x":240,"y":380}}},"balkans":{"selected":{"7":"liga","9":"otomandar"},"visited":true,"mapPoint":{"x":920,"y":420}},"reflection":{"state":["tradizionalak","berriak","hedapena","lehia","gerra"]},"sarajevo":{"state":{"victims":"bikotea","city":"sarajevo","author":"princip","effect":"tentsioa"}},"chronology":{"answers":[{"id":"atentatua","date":"1914-06-28","rank":"1"},{"id":"ultimatuma","date":"1914-07-23","rank":"2"},{"id":"serbia","date":"1914-07-28","rank":"3"},{"id":"errusia","date":"1914-07-30","rank":"4"},{"id":"alemania","date":"1914-08-01","rank":"5"},{"id":"frantzia","date":"1914-08-03","rank":"6"}]},"mobilization":{"one":{"uk":"uk-war","be":"be-inv","fr":"fr-mob","de":"de-mob","ru":"ult"},"two":{"ai1":"ru","ai2":"uk","ai3":"rs","al1":"it","al2":"us","ci1":"de","ci2":"ah","cl1":"ot","cl2":"bg"}}}'::jsonb;
  names text[]:=array['research','diplomacy','alliances','treaties','morocco','bosnia','balkans','reflection','sarajevo','chronology','mobilization'];
 begin
@@ -24,7 +24,7 @@ begin
   assert ww1_private.m1_prefix(a-names[i])=i-1;
   assert not ww1_private.m1_valid(a-names[i]);
  end loop;
-end;$;
+end;$$;
 set local test.actor='student';
 set local test.team='a';
 set local test.open='yes';
