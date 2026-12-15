@@ -152,6 +152,35 @@ function artwork(name){
  if(name==="selector-mundos")return '<iframe class="world-hd-frame" src="'+asset("selector-mundos-hd.html")+'" title="Aukeratu zure mundua" aria-hidden="true" tabindex="-1" sandbox="allow-same-origin"></iframe>';
  return '<picture><img src="'+asset(WAR_ART)+'" alt="Lehen Mundu Gerrako operazio gela, lau misio eta ohoreak" draggable="false"></picture>'+WAR_HOTSPOTS;
 }
+function openMission3(){
+ if(host.querySelector(".ww1-m3-frame"))return;
+ const trigger=document.activeElement,scope=handlers.warDraftScope,preview=handlers.warPreview===true;
+ const previous=Array.from(host.children,node=>({node,inert:node.inert}));
+ previous.forEach(({node})=>node.inert=true);
+ const frame=document.createElement("iframe");
+ frame.src=new URL("../urte-erabakigarria.html",import.meta.url).href;
+ frame.title="3. misioa · Urte erabakigarria";frame.className="ww1-m3-frame";
+ frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10020;background:#211913";
+ const post=data=>frame.contentWindow?.postMessage(data,location.origin);
+ frame.onload=()=>post({type:"ww1-m3-init",scope,preview});
+ const observer=new MutationObserver(()=>{if(!frame.isConnected)cleanup()});
+ function cleanup(){observer.disconnect();window.removeEventListener("message",receive)}
+ async function receive(e){
+  if(e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=="ww1-m3")return;
+  const {action,id,answers}=e.data;
+  if(action==="exit"){
+   cleanup();frame.remove();
+   previous.forEach(({node,inert})=>node.inert=inert);
+   trigger?.focus({preventScroll:true});return;
+  }
+  if(preview||!scope||scope!==handlers.warDraftScope||!["sync","attempt"].includes(action))return;
+  let result;
+  try{result=await handlers.validateWarMission3?.(scope,answers)}catch{}
+  if(action==="sync"&&scope===handlers.warDraftScope)
+   post({type:"ww1-m3-result",id,ok:result?.ok===true,count:answers.length,stamp:result?.stamp});
+ }
+ window.addEventListener("message",receive);host.append(frame);observer.observe(host,{childList:true});frame.focus();
+}
 function openMission2(){
  if(handlers.warPreview){
   import("./ww1-m2-preview.mjs?v=cartelas1").then(({openPreview})=>{
@@ -166,7 +195,7 @@ function openMission2(){
  const routes=[
   ["fronterako-bidean.html?v=cartelas1","ww1-m2-e1"],
   ["bi-fronte-gerra-bakarra.html?v=cartelas1","ww1-m2-e2"],
-  ["lubakien-infernua.html?v=cartelas1","ww1-m2-book"]
+  ["lubakien-infernua.html?v=ww1m3-v1","ww1-m2-book"]
  ];
  const frames=[],answers=[],scope=handlers.warDraftScope,preview=handlers.warPreview===true;
  let current=0;
@@ -185,10 +214,11 @@ function openMission2(){
  async function receive(e){
   if(e.origin!==location.origin||e.source!==frames[current].contentWindow||e.data?.type!==routes[current][1])return;
   const {action,answers:part}=e.data;
-  if(action==="exit"){
+  if(action==="exit"||action==="third"&&current===2){
    cleanup();frames.forEach(f=>f.remove());
    older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});
    if(trigger?.isConnected)trigger.focus({preventScroll:true});
+   if(action==="third")openMission3();
   }else if(action==="back"&&current>0)open(current-1);
   else if(action==="next"&&current<2){answers[current]=part;open(current+1)}
   else if(action==="finish"&&current===2&&!preview){
@@ -210,6 +240,7 @@ function openMission2(){
 function showInfo(action){
  if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview,onComplete:handlers.completeWarMission1});return;}
  if(action==="mission2"){openMission2();return;}
+ if(action==="mission3"){openMission3();return;}
  const dialog=host.querySelector("dialog");
  const title=dialog.querySelector("h2"),body=dialog.querySelector(".world-dialog-body");
  dialog.classList.toggle("soldier-dialog",action==="helmet"||action==="honors");
@@ -240,7 +271,7 @@ export function showWorldScreen(mode,callbacks={}){
  const war=mode==="war",name=war?"lehen-mundu-gerra":"selector-mundos";
  const title=war?"Lehen Mundu Gerra · Operazio gela":"Aukeratu zure mundua";
  const targets=war?[
-  ...[1,2,3,4].map(n=>hit("world-m"+n,n===1?"1. misioa · Gerraren atarian":n===2?"2. misioa · Lubakien infernua":n+". misioa · Prestatzen","mission"+n)),
+  ...[1,2,3,4].map(n=>hit("world-m"+n,n===1?"1. misioa · Gerraren atarian":n===2?"2. misioa · Lubakien infernua":n===3?"3. misioa · Urte erabakigarria":n+". misioa · Bakearen antolaketa · Prestatzen","mission"+n)),
   hit("world-war-fallback","Ohoreak · Ikusi lortutakoak","honors"),hit("world-war-fallback","Kaskoa","helmet"),hit("world-return","Aukeratu beste mundu bat","back")
  ].join(""):entryHit("world-museum","Inperialismoaren garaia · Museo digitala · Sartu","museum")+entryHit("world-war","Lehen Mundu Gerra · Operazio gela · Sartu","war");
  host.innerHTML='<main class="world-stage" style="--ratio:'+(war?"1.333333":"1.7768331562167907")+'"><h1 class="world-screen-title" tabindex="-1">'+title+'</h1>'+artwork(name)+'<div class="world-fallback"><h1>'+title+'</h1><p>Irudiak ezin izan dira kargatu.</p></div><div class="world-targets">'+targets+'</div></main><div class="world-controls"><button type="button" class="world-small" data-world-action="pause" aria-pressed="false" aria-label="Animazioa gelditu">Ⅱ</button><button type="button" class="world-small" data-world-action="logout">'+(callbacks.logoutLabel==="← Irakaslearen panelera"?"← Irakaslearen panelera":"Irten ↗")+'</button></div><dialog class="world-dialog" aria-labelledby="world-dialog-title"><h2 id="world-dialog-title"></h2><div class="world-dialog-body"></div><form method="dialog"><button type="submit">Itxi</button></form></dialog>';
