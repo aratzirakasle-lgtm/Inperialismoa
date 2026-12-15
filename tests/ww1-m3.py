@@ -279,5 +279,20 @@ with sync_playwright() as pw:
  page.click('#dismiss')
  page.click('#prevView')
  assert page.locator('#views').input_value()=='11'
+ # The closing panorama must not be squeezed by the six memories.
+ for w,h in [(1440,900),(1366,768),(768,1024),(390,844)]:
+  page.set_viewport_size(dict(width=w,height=h))
+  for screen in range(26):
+   page.select_option('#views',str(screen))
+   layout()
+   if screen==23 and w==390:
+    assert page.locator('.folder').evaluate_all("els=>els.every(el=>el.getBoundingClientRect().width>200&&el.getBoundingClientRect().height<150)")
+   if screen==25:
+    assert page.locator('.ending').evaluate("""el=>{
+     const a=el.querySelector('article').getBoundingClientRect(),b=el.getBoundingClientRect()
+     return a.top>=b.top-1&&a.bottom<=b.bottom+1
+    }""")
+    assert page.locator('.finalArchive').evaluate("el=>el.getBoundingClientRect().top>=document.querySelector('.epilogue').getBoundingClientRect().bottom-1")
+    page.screenshot(path='test-output/ww1-m3/final'+str(w)+'.jpg',quality=84,full_page=True)
  assert not errors,errors
  b.close()
