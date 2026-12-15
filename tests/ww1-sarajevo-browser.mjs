@@ -60,6 +60,10 @@ try{
  assert.match(await first.locator(".wr-status").innerText(),/0\/7/);
  await first.locator("[data-m1-reader]").click();
  assert.equal(await first.locator(".wa-document-reader canvas").count(),4);
+ assert.equal(await first.locator(".wa-document-reader canvas[data-painted=true]").count(),1);
+ await first.locator(".wa-dossier-tab").first().focus();await page.keyboard.press("ArrowRight");
+ assert.equal(await first.locator(".wa-dossier-tab").nth(1).getAttribute("aria-pressed"),"true");
+ assert.equal(await first.locator(".wa-document-reader canvas[data-painted=true]").count(),2);
  await page.keyboard.press("Escape");await first.locator(".wa-document-reader").waitFor({state:"detached"});
  const source=first.locator('[data-source="bateratzea"]');
  const target=first.locator('[data-kind="chrono"][data-target="0"]');

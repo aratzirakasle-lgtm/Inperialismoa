@@ -1,3 +1,4 @@
+import {readProgress,writeProgress} from "./ww1-m2-storage.mjs";
 import { DIARY } from './ww1-m2-e2-logic.mjs';
 import { pages, chapters, valid } from './ww1-m2-pages.mjs';
 const $ = (s) => document.querySelector(s);
@@ -11,7 +12,8 @@ let key,
   index = 0,
   token = null,
   zone = null,
-  confirmed = false;
+  confirmed = false,
+  initialized = false;
 const send = (action) => {
   if (embedded) parent.postMessage({ type: 'ww1-m2-book', action, answers }, location.origin);
   else location.assign(action === 'back' ? 'bi-fronte-gerra-bakarra.html' : 'index.html');
@@ -19,19 +21,21 @@ const send = (action) => {
 function save() {
   if (!key) return;
   try {
-    sessionStorage.setItem(key, JSON.stringify({ answers, done }));
-    $('#storage').textContent = 'Saio honetan gordeta';
+    if (!writeProgress(key, JSON.stringify({ answers, done }))) throw Error('storage');
+    $('#storage').textContent = 'Gailuan gordeta';
   } catch {
     $('#storage').textContent = 'Ezin izan da gailuan gorde';
   }
 }
 function init(scope, teacher) {
-  preview = teacher;
+  if (initialized) return;
+  initialized = true;
+  preview = teacher === true;
   key = !preview && scope ? 'inperialismoa:ww1:m2:book:v1:' + scope : null;
   $('#storage').textContent = preview ? 'Irakaslearen aurrebista' : 'Gorde gabe';
   if (key) {
     try {
-      const draft = JSON.parse(sessionStorage.getItem(key));
+      const draft = JSON.parse(readProgress(key));
       for (const [j, p] of pages.entries()) {
         answers[j] = p.rows.map((r, i) => {
           const v = draft?.answers?.[j]?.[i];
@@ -587,6 +591,7 @@ function show(j) {
 $('#next').onclick = () => {
   if (index === pages.length) {
     if (confirmed || preview || !embedded) return send('exit');
+    if ($('#next').disabled) return;
     $('#next').disabled = true;
     $('#feedback').textContent = 'Zerbitzariaren zain…';
     send('finish');

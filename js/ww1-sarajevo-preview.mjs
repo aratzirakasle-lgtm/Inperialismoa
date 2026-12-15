@@ -1,4 +1,4 @@
-import {newspaperReader,documentGallery} from "./ww1-m1-reader.mjs?v=3";
+import {newspaperReader,documentGallery} from "./ww1-m1-reader.mjs?v=4";
 import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {W,H,QUESTIONS,empty,clean,ready,verify,choose} from "./ww1-sarajevo-logic.mjs?v=1";

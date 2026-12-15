@@ -1,4 +1,4 @@
-import {documentGallery} from "./ww1-m1-reader.mjs?v=3";
+import {documentGallery} from "./ww1-m1-reader.mjs?v=4";
 import {preloadNext,confirmReset,imageRetry} from "./ww1-m1-flow.mjs";
 import {readDraft,writeDraft} from "./ww1-m1-storage.mjs?v=1";
 import {showAlliancePreview} from "./ww1-alliance-preview.mjs?v=m1-flow2";
@@ -90,6 +90,7 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
   overlay.append(menu);dateMenu={menu,trigger,i};trigger.setAttribute("aria-expanded","true");menu.querySelector(".wd-event-card").focus();
  }
  function render(){
+  reader.disabled=!loaded;
   for(const {b,card} of sources){
    const used=!!location(state,card.id);b.classList.toggle("used",used);b.classList.toggle("selected",selected===card.id);
    b.setAttribute("aria-pressed",String(selected===card.id));b.setAttribute("aria-label",card.label+(used?" · Kendu edo mugitu":" · Hautatu edo arrastatu"));
