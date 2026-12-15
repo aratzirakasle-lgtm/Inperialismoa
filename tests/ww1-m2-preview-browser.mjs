@@ -75,6 +75,20 @@ try {
     () => document.querySelector('iframe').contentDocument.querySelector('.album').scrollLeft > 0,
   );
   assert.ok(await album.evaluate((el) => el.scrollLeft > 0));
+  assert.equal(await frame.locator('.album .diary-leaf').count(), 6);
+  await frame.locator('.leaves input').nth(3).click();
+  const letter = frame.locator('.diary-letter');
+  await letter.locator('summary').click();
+  assert.ok(await letter.evaluate((el) => el.open));
+  assert.match(await letter.locator('p').textContent(), /Ama maitea/);
+  await letter.locator('summary').click();
+  assert.equal(await letter.evaluate((el) => el.open), false);
+  await frame.locator('.leaves input').last().click();
+  const inspection = frame.locator('.diary-leaf--atlas .diary-inspection');
+  await inspection.locator('summary').click();
+  assert.ok(await inspection.evaluate((el) => el.open));
+  await inspection.locator('summary').click();
+  if (process.env.SHOTS) await page.screenshot({path: process.env.SHOTS + '/diary-atlas.jpg'});
   await page.reload();
   await wait(26);
   await page.click('[aria-label="Aurreko pantaila"]');

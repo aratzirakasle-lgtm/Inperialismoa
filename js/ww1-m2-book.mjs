@@ -94,84 +94,134 @@ function sources() {
       p.extra === 'krokisa' ? '69. orrialdeko eskema' : p.extra === 'somme' ? 'Somme' : 'Jutlandiako gudua',
     );
 }
+/* Only already unlocked documents are mounted. The teacher preview keeps
+   the existing simulated answers; no new state, persistence or validation. */
+function diaryPhoto(parent, id, alt, type = 'photo') {
+  const mount = add(parent, 'div', '');
+  mount.className = 'diary-object diary-object--' + type;
+  photo(mount, id, alt);
+  add(mount, 'span', alt).className = 'diary-object-caption';
+  const details = add(mount, 'details', '');
+  details.className = 'diary-inspection';
+  add(details, 'summary', 'Handitu · ' + alt);
+  photo(details, id, alt);
+  return mount;
+}
 function diary() {
   const body = dialog('Jean Moreau · Egunkaria');
-  add(body, 'p', 'Fikzio didaktikoa · Reimsetik frontera');
-  add(body, 'h3', '1914 · Mapa eta telegrama');
-  add(
-    body,
-    'p',
-    'Marnen gelditu da aurrerapena. Ekialdean Errusiak galdu arren, Alemaniak hara bidali ditu tropak. Hemen ere sumatu dugu aldaketa.',
-  );
-  const first = add(body, 'article', '');
-  add(first, 'b', '1914 · Fronterako bidean');
-  add(first, 'div', 'REIMS    •    MARNE    /    1914').className = 'rail-ticket';
-  add(first, 'div', '').className = 'marne-map';
-  add(
-    first,
-    'p',
-    'Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.',
-  );
-  const second = add(body, 'article', '');
-  add(second, 'b', '1914 · Bi fronte, gerra bakarra');
-  add(second, 'div', '').className = 'telegram-image';
-  add(second, 'p', DIARY);
-  const journal = preview ? pages.map((p) => p.rows.map((r) => r.at(-1))) : answers;
-  for (let j = 0; j < (preview ? chapters.length : Math.floor(done / 3)); j++) {
-    const entry = add(body, 'article', ''),
-      [, year, item, line] = chapters[j];
-    add(entry, 'b', year + ' · ' + item);
-    photo(entry, pages[j * 3].art, pages[j * 3].alt);
-    add(entry, 'p', line);
-    if (j === 0) photo(entry, 'krokisa', 'Lubakiaren krokisa');
-    if (j === 1)
-      add(
-        entry,
-        'p',
-        'Ama maitea, ' +
-          journal[5]
-            .slice(0, 3)
-            .map((v, i) => choices(pages[5], i)[v])
-            .join(' '),
-      );
-    if (j === 2) {
-      photo(entry, 'verdun', 'Verdun');
-      photo(entry, 'somme', 'Somme');
-    }
-    if (j === 3) add(entry, 'p', journal[11].map((v, i) => choices(pages[11], i)[v]).join(' '));
+  const cover = add(body, 'div', '');
+  cover.className = 'diary-cover';
+  add(cover, 'small', 'FIKZIO DIDAKTIKOA · REIMSETIK FRONTERA');
+  add(cover, 'strong', 'Jean Moreau');
+  add(cover, 'span', '1914 — 1916 · Lubakien infernua');
+  const intro = add(body, 'p', 'Marnen gelditu da aurrerapena. Ekialdean Errusiak galdu arren, Alemaniak hara bidali ditu tropak. Hemen ere sumatu dugu aldaketa.');
+  intro.className = 'diary-preface';
+  const names = ['Treneko txartela', 'Telegrama', ...chapters.map((c) => c[2])];
+  const entries = [];
+  function leaf(title, kind) {
+    const entry = add(body, 'article', '');
+    entry.className = 'diary-leaf diary-leaf--' + kind;
+    entry.dataset.leaf = String(entries.length);
+    add(entry, 'b', title).className = 'diary-entry-title';
+    entries.push(entry);
+    return entry;
   }
-  const entries = Array.from(body.querySelectorAll('article'));
-  if (entries.length) {
-    const tabs = add(body, 'div', '');
-    tabs.className = 'leaves';
-    const album = add(body, 'div', '');
-    album.className = 'album';
-    entries.forEach((entry, i) => {
-      album.append(entry);
-      const tab = add(tabs, 'input', '');
-      tab.type = 'button';
-      tab.value = ['Treneko txartela', 'Telegrama', ...chapters.map((c) => c[2])][i];
-      tab.onclick = () =>
-        album.scrollTo({
-          left: entry.offsetLeft - album.offsetLeft,
-          behavior: 'instant',
-        });
-    });
-    const mark = () => {
-      const leaf = Math.round(album.scrollLeft / entries[0].offsetWidth);
-      Array.from(tabs.children).forEach((tab, i) =>
-        tab.setAttribute(
-          'aria-pressed',
-          String(i >= leaf && i < leaf + Math.round(album.clientWidth / entries[0].offsetWidth)),
-        ),
-      );
-    };
-    album.onscroll = mark;
-    album.tabIndex = 0;
-    album.setAttribute('aria-label', 'Jeanen egunkaria');
-    if (!preview) album.scrollLeft = album.scrollWidth;
+  const first = leaf('1914 · Fronterako bidean', 'rail');
+  const ticket = add(first, 'div', '');
+  ticket.className = 'diary-object diary-object--ticket';
+  add(ticket, 'div', 'REIMS    •    MARNE    /    1914').className = 'rail-ticket';
+  add(ticket, 'span', 'Treneko txartela').className = 'diary-object-caption';
+  add(first, 'div', '').className = 'marne-map diary-map-slip';
+  add(first, 'p', 'Gerra laburra izango zela uste genuen. Alemaniarrak Marnen geldiarazi ditugu, baina gerra ez da amaitu. Ez dakit zer izango dugun zain hemendik aurrera.').className = 'diary-handwriting';
+  const second = leaf('1914 · Bi fronte, gerra bakarra', 'wire');
+  const dispatch = add(second, 'div', '');
+  dispatch.className = 'diary-object diary-object--telegram';
+  add(dispatch, 'div', '').className = 'telegram-image';
+  add(dispatch, 'span', 'Telegrama · 1914').className = 'diary-object-caption';
+  add(second, 'p', DIARY).className = 'diary-handwriting';
+  const journal = preview ? pages.map((p) => p.rows.map((r) => r.at(-1))) : answers;
+  const kinds = ['sketch', 'letter', 'press', 'atlas'];
+  for (let j = 0; j < (preview ? chapters.length : Math.floor(done / 3)); j++) {
+    const [, year, item, line] = chapters[j];
+    const entry = leaf(year + ' · ' + item, kinds[j]);
+    const p = pages[j * 3];
+    diaryPhoto(entry, p.art, p.alt, j === 0 ? 'sketch' : j === 3 ? 'atlas' : 'photo');
+    add(entry, 'p', line).className = 'diary-handwriting';
+    if (j === 0) diaryPhoto(entry, 'krokisa', 'Lubakiaren krokisa', 'sketch');
+    if (j === 1) {
+      const letter = add(entry, 'details', '');
+      letter.className = 'diary-letter';
+      add(letter, 'summary', 'Reimsera · Etxerako gutuna');
+      add(letter, 'p', 'Ama maitea, ' + journal[5].slice(0, 3).map((v, i) => choices(pages[5], i)[v]).join(' ')).className = 'diary-handwriting';
+    }
+    if (j === 2) {
+      const press = add(entry, 'div', '');
+      press.className = 'diary-press-pair';
+      diaryPhoto(press, 'verdun', 'Verdun · 1916', 'press');
+      diaryPhoto(press, 'somme', 'Somme · 1916', 'press');
+    }
+    if (j === 3) add(entry, 'p', journal[11].map((v, i) => choices(pages[11], i)[v]).join(' ')).className = 'diary-handwriting';
+  }
+
+  const tabs = add(body, 'div', '');
+  tabs.className = 'leaves';
+  tabs.setAttribute('role', 'group');
+  tabs.setAttribute('aria-label', 'Egunkariko oroitzapenak');
+  const album = add(body, 'div', '');
+  album.className = 'album';
+  album.tabIndex = 0;
+  album.setAttribute('aria-label', 'Jeanen egunkaria');
+  entries.forEach((entry, i) => {
+    album.append(entry);
+    const number = add(entry, 'span', String(i + 1).padStart(2, '0'));
+    number.className = 'diary-page-number';
+    number.setAttribute('aria-hidden', 'true');
+    const tab = add(tabs, 'input', '');
+    tab.type = 'button';
+    tab.value = names[i];
+    tab.setAttribute('aria-label', names[i]);
+    tab.onclick = () => go(i);
+  });
+  const controls = add(body, 'div', '');
+  controls.className = 'diary-navigation';
+  const previous = add(controls, 'input', '');
+  previous.type = 'button';
+  previous.value = '← Aurrekoa';
+  const count = add(controls, 'span', '');
+  count.className = 'diary-count';
+  count.setAttribute('aria-live', 'polite');
+  const next = add(controls, 'input', '');
+  next.type = 'button';
+  next.value = 'Hurrengoa →';
+  let firstVisible = 0, lastVisible = 0;
+  function go(i) {
+    const entry = entries[Math.max(0, Math.min(i, entries.length - 1))];
+    if (!entry) return;
+    const left = entry.getBoundingClientRect().left - album.getBoundingClientRect().left + album.scrollLeft - album.clientLeft;
+    album.scrollTo({ left, behavior: 'instant' });
     mark();
   }
+  function mark() {
+    const bounds = album.getBoundingClientRect();
+    const visible = entries.map((entry, i) => {
+      const rect = entry.getBoundingClientRect();
+      return Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left) > rect.width * .45 ? i : -1;
+    }).filter(i => i >= 0);
+    if (!visible.length) return;
+    firstVisible = visible[0];
+    lastVisible = visible.at(-1);
+    Array.from(tabs.children).forEach((tab, i) => tab.setAttribute('aria-pressed', String(visible.includes(i))));
+    count.textContent = (firstVisible + 1) + (firstVisible === lastVisible ? '' : '–' + (lastVisible + 1)) + ' / ' + entries.length + ' · ' + entries.length + '/6 oroitzapen';
+    previous.disabled = firstVisible === 0;
+    next.disabled = lastVisible === entries.length - 1;
+  }
+  previous.onclick = () => go(firstVisible - Math.max(1, lastVisible - firstVisible + 1));
+  next.onclick = () => go(lastVisible + 1);
+  album.onscroll = mark;
+  const resize = new ResizeObserver(mark);
+  resize.observe(album);
+  $('dialog').addEventListener('close', () => resize.disconnect(), { once: true });
+  go(preview ? 0 : entries.length - 1);
 }
 // The same label can be placed with a pointer, a keyboard or a drop.
 const labelType = 'application/x-jean-label';
