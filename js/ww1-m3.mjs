@@ -387,7 +387,7 @@ function board(focus){
  if(note){
   note.value=state.notes[idx]||''
   $('.diaryNote').open=!!keepOpen
-  note.oninput=()=>{state.notes[idx]=note.value;save()}
+  note.readOnly=!!replay;note.oninput=()=>{if(!replay){state.notes[idx]=note.value;save()}}
  }
  const count=a.filter(v=>v!==null).length
  $('.tally').innerHTML='<span>'+count+' / '+a.length+'</span><span class="ledger">'+a.map(v=>'<i class="'+(v===null?'pending':'inked')+'"></i>').join('')+'</span>'
