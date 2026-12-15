@@ -6,7 +6,7 @@ Fecha: 2026-12-15. Continuación de G1. Rama de desarrollo exclusivamente. Estad
 
 | Actual (962 × 700) | A: Rol 47402 (4176 × 3024) | B: Rol 47413 (4056 × 2928) |
 | --- | --- | --- |
-| ![Actual](../assets/ww1-m2/verdun.jpg) | ![A](https://upload.wikimedia.org/wikipedia/commons/7/77/R%C3%A9gion_de_Verdun_%28soldats_dans_les_tranch%C3%A9es%29_-_btv1b6951870z.jpg) | ![B](https://upload.wikimedia.org/wikipedia/commons/f/fd/%28Soldats%29_de_1%C3%A8re_ligne_%28du_164_%C3%A8me_d%27infanterie_dans_une_tranch%C3%A9e%2C_r%C3%A9gion_de_Verdun%29_-_btv1b6951876f.jpg) |
+| ![Original anterior](https://raw.githubusercontent.com/aratzirakasle-lgtm/Inperialismoa/2c54dcc948dce11b1071b95ff25f246d56ae2d2b/assets/ww1-m2/verdun.jpg) | ![A](https://upload.wikimedia.org/wikipedia/commons/7/77/R%C3%A9gion_de_Verdun_%28soldats_dans_les_tranch%C3%A9es%29_-_btv1b6951870z.jpg) | ![B](https://upload.wikimedia.org/wikipedia/commons/f/fd/%28Soldats%29_de_1%C3%A8re_ligne_%28du_164_%C3%A8me_d%27infanterie_dans_une_tranch%C3%A9e%2C_r%C3%A9gion_de_Verdun%29_-_btv1b6951876f.jpg) |
 
 - Actual: blob b0b4fc931993e6e692bc225f697184c36e0ff9ec; dos marcas (logotipo y crédito Duriez/Exclusivepix Media); ubicación no confirmada en el texto de la actividad. No eliminar las marcas ni retocar el original.
 - A: [catálogo BnF](https://catalogue.bnf.fr/ark:/12148/cb410743732), [ficha Commons](https://commons.wikimedia.org/wiki/File:R%C3%A9gion_de_Verdun_(soldats_dans_les_tranch%C3%A9es)_-_btv1b6951870z.jpg), [Gallica](https://gallica.bnf.fr/ark:/12148/btv1b6951870z). Agence Rol, julio 1916. Negativo de vidrio; soldados agachados en el terreno del frente, imagen apaisada, deterioros propios del escaneo y número de archivo visible. 1.41 MiB declarados, SHA-1 del fichero según Commons: 37c49b2b337837174b2caf90b10b7550e0e8499f.
@@ -34,3 +34,7 @@ Descartar como mejora HD el JPEG de [soldados hacia Albert](https://commons.wiki
 - Descargar originales, validar tipo, dimensiones reales y checksum cuando exista, registrar atribución, peso y resolución; incorporar copias separadas y conservar originales en Git. Sin enlaces externos como dependencia de ejecución.
 - Cotejar cada pantalla en escritorio, tableta y móvil: encuadre, zoom, fuentes, navegación, foco y legibilidad; comprobar las claves y los seis ejercicios. La auditoría G1 de planchas 2.1 y 26 pantallas sigue pendiente.
 - No se ha sustituido ningún archivo de imagen, ni modificado JS, main, Supabase, el PDF o actividades. No se han ejecutado pruebas de regresión gráfica en G2. Este documento es evidencia de selección y propuesta, no cierre de G2 ni aprobación de producción.
+
+## 4. Importación de Verdun
+
+Original Rol 47402 incorporado tras comprobar SHA-1, 1474705 bytes y JPEG nativo de 4176 × 3024. Se conserva la imagen anterior en el commit 2c54dcc. La atribución y el alt se actualizan sin modificar preguntas ni claves. Cotejo visual G7 y regresión integral G8 pendientes.

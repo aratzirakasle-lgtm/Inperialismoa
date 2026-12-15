@@ -162,11 +162,11 @@ export const pages = [
     pdf: '71',
     art: 'verdun',
     extra: 'somme',
-    alt: 'Verduneko albistearen irudia; kokalekua baieztatu gabe',
+    alt: 'Soldaduak Verdun inguruko lubakietan, 1916ko uztaila',
     voice:
       'Alde batean guduaren iraupena azpimarratu dut. Bestean, giza galerak. Mapan, berriz, marra ia ez da aldatu.',
     source:
-      'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. PDFak gudurik odoltsuena dela dio; milioi bat inguruko kopurua baja guztiei dagokie, ez hildakoei soilik.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.\nVerduneko irudiaren kokaleku zehatza ez dago baieztatuta. Somme: Cheshire erregimentuko soldaduak, Ovillers-la-Boisselle, 1916ko uztaila (IWM Q 3990; Wikimedia Commons, domeinu publikoa). Titularrak eta PDFko mapa dira ariketaren oinarria.',
+      'A · Verdun. Mendebaldeko fronteko gudurik luzeena.\nB · Somme. Giza galera izugarriak. PDFak gudurik odoltsuena dela dio; milioi bat inguruko kopurua baja guztiei dagokie, ez hildakoei soilik.\nC · Bi guduetan emaitza eskasak lortu zituzten eta milaka pertsona hil ziren.\nVerdun: soldaduak eskualdeko lubakietan, 1916ko uztaila (Agence Rol, 47402; Gallica / Bibliothèque nationale de France; Wikimedia Commons, domeinu publikoa). Lubakiaren kokaleku zehatza ez dago dokumentatuta. Somme: Cheshire erregimentuko soldaduak, Ovillers-la-Boisselle, 1916ko uztaila (IWM Q 3990; Wikimedia Commons, domeinu publikoa). Titularrak eta PDFko mapa dira ariketaren oinarria.',
     task: 'Ireki bi albisteak. Lotu titularrak PDFko guduekin eta bereizi emaitza eta giza kostua.',
     rows: [
       ['Mendebaldeko fronteko gudurik luzeena', ['Somme', 'Verdun'], 1],
