@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Probak</title>
+<body><script type="module">
+import {showWorldScreen,hideWorldScreen} from '../js/world-selector.mjs'
+import {valid} from '../js/ww1-m3-data.mjs'
+window.calls=0
+window.start=(scope,warPreview=false)=>{
+ hideWorldScreen()
+ showWorldScreen('war',{warPreview,warDraftScope:scope,validateWarMission3:async (scope,a)=>{
+  window.calls++
+  if(window.offline)throw Error()
+  return {ok:a.every((x,i)=>valid(i,x)),stamp:a.length===18?'test':null}
+ }})
+}
+start('a:b')
+</script>
