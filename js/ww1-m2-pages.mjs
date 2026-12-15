@@ -138,11 +138,11 @@ export const pages = [
   {
     title: 'Bi berri Frantziatik',
     pdf: '71',
-    art: 'frantzia',
-    alt: 'Somme ipar-mendebaldean eta Verdun hego-ekialdean, Reimsetik gertu',
+    art: 'frantzia-g3',
+    alt: 'Somme Amiens inguruan eta Verdun Reimsetik ekialdera; kokapen-mapa didaktikoa',
     pins: [
-      [31, 42],
-      [84, 81],
+      [45.07, 47.38],
+      [80.19, 70.12],
     ],
     voice:
       'Bi egunkari-zati iritsi zaizkit. Ez nintzen bi guduetan egon. Mapan bilatu ditut albisteetako lekuak.',
@@ -223,9 +223,9 @@ export const pages = [
   {
     title: 'Ipar itsasoko hariak',
     pdf: '73',
-    art: 'itsasoa',
+    art: 'itsasoa-g3',
     extra: 'jutlandia',
-    alt: 'Jutlandiako guduaren mapa, Britainia Handiaren eta Danimarkaren artean',
+    alt: 'Ipar itsasoko kokapen-mapa didaktikoa; Jutlandiako gudua Danimarkaren mendebaldean',
     voice:
       'Itsasoa ez da ikusten hemendik. Hala ere, itsasoko merkataritza eteten bada, nola iritsiko dira behar ditugun gauzak?',
     source:

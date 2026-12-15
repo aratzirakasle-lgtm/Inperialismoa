@@ -4,7 +4,7 @@ import { pages, chapters, valid } from './ww1-m2-pages.mjs';
 import { restoreBookDraft } from './ww1-m2-grade-store.mjs';
 const $ = (s) => document.querySelector(s);
 const embedded = parent !== window;
-const src = (id) => (id === 'atlas' ? 'assets/m2-e3-mapamundi-mudo-hd.webp' : 'assets/ww1-m2/' + id + '.jpg');
+const src = (id) => (id === 'atlas' ? 'assets/m2-e3-mapamundi-mudo-hd.webp' : 'assets/ww1-m2/' + id + (['frantzia-g3','itsasoa-g3'].includes(id) ? '.svg' : '.jpg'));
 const fresh = () => pages.map((p) => p.rows.map(() => null));
 let key,
   preview = false,
@@ -97,7 +97,12 @@ function sources() {
     body = dialog('PDF · ' + p.pdf);
   add(body, 'p', p.source);
   photo(body, p.art, p.alt);
-  if (p.extra)
+if (p.art === 'frantzia-g3' || p.art === 'itsasoa-g3') {
+  add(body, 'p', 'Kokapen-mapa didaktikoa · Natural Earth. Jatorrizko erreferentzia behean dago.');
+  add(body, 'h3', 'Aurreko mapa · Erreferentzia osagarria');
+  photo(body, p.art === 'frantzia-g3' ? 'frantzia' : 'itsasoa', p.art === 'frantzia-g3' ? 'Mendebaldeko frontearen aurreko mapa, gaztelaniaz' : 'Jutlandiako guduaren aurreko mapa, ingelesez');
+}
+if (p.extra)
     photo(
       body,
       p.extra,
