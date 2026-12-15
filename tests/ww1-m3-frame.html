@@ -8,7 +8,7 @@ window.start=(scope,warPreview=false)=>{
  showWorldScreen('war',{warPreview,warDraftScope:scope,validateWarMission3:async (scope,a)=>{
   window.calls++
   if(window.offline)throw Error()
-  return {ok:a.every((x,i)=>valid(i,x)),stamp:a.length===18?'test':null}
+  return {ok:a.every((x,i)=>valid(i,x)),stamp:a.length===18&&!window.rejectStamp?'test':null}
  }})
 }
 start('a:b')

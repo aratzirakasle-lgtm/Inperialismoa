@@ -158,7 +158,7 @@ function openMission3(){
  const previous=Array.from(host.children,node=>({node,inert:node.inert}));
  previous.forEach(({node})=>node.inert=true);
  const frame=document.createElement("iframe");
- frame.src=new URL("../urte-erabakigarria.html?v=2",import.meta.url).href;
+ frame.src=new URL("../urte-erabakigarria.html?v=3",import.meta.url).href;
  frame.title="3. misioa · Urte erabakigarria";frame.className="ww1-m3-frame";
  frame.style.cssText="position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:10020;background:#211913";
  const post=data=>frame.contentWindow?.postMessage(data,location.origin);
@@ -174,9 +174,10 @@ function openMission3(){
    trigger?.focus({preventScroll:true});return;
   }
   if(preview||!scope||scope!==handlers.warDraftScope||!["sync","attempt"].includes(action))return;
+  if(!Array.isArray(answers)||answers.length<1||answers.length>18||!answers.every(Array.isArray))return;
   let result;
   try{result=await handlers.validateWarMission3?.(scope,answers)}catch{}
-  if(action==="sync"&&scope===handlers.warDraftScope)
+  if(action==="sync"&&frame.isConnected&&scope===handlers.warDraftScope)
    post({type:"ww1-m3-result",id,ok:result?.ok===true,count:answers.length,stamp:result?.stamp});
  }
  window.addEventListener("message",receive);host.append(frame);observer.observe(host,{childList:true});frame.focus();
