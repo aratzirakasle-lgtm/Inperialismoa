@@ -150,7 +150,12 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   const content=el("span","sj-value");b.append(content);b.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();openMenu(q,true)}});
   fields.set(q.id,{b,content});layer.append(b);
  }
- menu.addEventListener("keydown",e=>{const opts=[...menu.querySelectorAll("button")],i=opts.indexOf(document.activeElement);if(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="Home"||e.key==="End"){e.preventDefault();const n=e.key==="Home"?0:e.key==="End"?opts.length-1:(i+(e.key==="ArrowDown"?1:-1)+opts.length)%opts.length;opts[n]?.focus({preventScroll:true})}else if(e.key==="Tab"){closeMenu(false)}});
+ menu.addEventListener("keydown",e=>{const opts=[...menu.querySelectorAll("button")],i=opts.indexOf(document.activeElement);if(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="Home"||e.key==="End"){e.preventDefault();const n=e.key==="Home"?0:e.key==="End"?opts.length-1:(i+(e.key==="ArrowDown"?1:-1)+opts.length)%opts.length;opts[n]?.focus({preventScroll:true})}else if(e.key==="Tab"){
+   // Tab traverses every option. Leave the menu at either end.
+   const next=i+(e.shiftKey?-1:1);
+   if(opts[next]){e.preventDefault();opts[next].focus()}
+   else{e.preventDefault();closeMenu()}
+  }});
  const check=box(button("sj-verify","Egiaztatu",()=>{if(!loaded||!ready(state)||passed)return;closeMenu(false);passed=verify(state);message=passed?"✓ Bikain! Sarajevoko albistea ulertu duzu.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render()}),[1307,853,308,70]);check.dataset.sarajevoVerify="";layer.append(check);
  stage.addEventListener("pointerdown",e=>{if(openId&&!e.target.closest(".sj-menu,.sj-field"))closeMenu(false)});
  const escape=e=>{if(e.key!=="Escape"||e.defaultPrevented)return;e.preventDefault();e.stopPropagation();if(openId)closeMenu();else onBack?.()};

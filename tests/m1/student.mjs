@@ -18,7 +18,7 @@ mkdirSync("evidence",{recursive:true});
 import {spawn} from "node:child_process";
 const origin="http://127.0.0.1:8081";
 const server=spawn("python3",["-m","http.server","8081","--bind","127.0.0.1"],{stdio:"ignore"});
-const browser=await chromium.launch({executablePath:"/usr/bin/google-chrome",args:["--disable-dev-shm-usage"]});
+const browser=await chromium.launch({executablePath:"/usr/bin/google-chrome",args:["--disable-dev-shm-usage","--renderer-process-limit=4"]});
 writeFileSync("qa-login.html",`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <form><input name=email><input type=password name=password><button>Sartu</button></form>
 <script type=module>
@@ -41,9 +41,9 @@ document.querySelector("form").onsubmit=async e=>{
 };
 </script>`);
 const attr=(k,v)=>v===undefined?'[data-'+k+']':'[data-'+k+'="'+v+'"]';
-async function run(profile,barrier){
+async function run(profile,barrier,shared){
  const user=await account();
- let ctx,page,root,step=0,sealRequested=false;
+ let ctx=shared,page,root,step=0,sealRequested=false;
  const classroom=profile.startsWith("class-");
  const count=()=>sql("select count(*) from ww1_mission_completions where mission_id=1 and team_id='"+user.team+"'");
  const tab=profile==="tablet",keyboard=profile==="keyboard";
@@ -113,7 +113,7 @@ async function run(profile,barrier){
   }
   await hit(v);
   await locator(n).waitFor();
-  if(profile==="reload"||(step===6&&["device","return"].includes(profile))){
+  if((classroom&&[3,6,9,12].includes(step))||profile==="reload"||(step===6&&["device","return"].includes(profile))){
    if(profile==="device"){
     for(let i=0;i<60;i++){
      if(sql("select answers#>>'{morocco,extraPassed}' from ww1_private.m1_drafts where team='"+user.team+"'")==="true")break;
@@ -127,6 +127,7 @@ async function run(profile,barrier){
    if(step>=12)root=page.frameLocator(".sj-mobilization-frame");
    return;
   }
+  if(classroom&&step===13)await barrier(1);
   if(step===13&&profile==="offline"){
    assert.equal(count(),"0");assert(!sealRequested);
    await ctx.setOffline(true);
@@ -149,7 +150,7 @@ async function run(profile,barrier){
  }
  try{
  await login();
- if(barrier)await barrier();
+ if(barrier)await barrier(0);
  for(const [g,list] of Object.entries({chrono:["bateratzea","lurraldeak","errebantxismoa","industria"],chain:["potentzia","mendekua","lehia"]}))
   await place(id=>attr("source",id),(g,i)=>attr("kind",g)+attr("target",i),g,list);
  await next(attr("verify"),attr("next-exercise",2));
@@ -195,19 +196,26 @@ async function run(profile,barrier){
  await locator('#stage[data-phase="3"][data-ready="true"]').waitFor();
  assert.equal(sql("select count(*) from ww1_mission_completions where mission_id=1 and team_id='"+user.team+"'"),"1");
  if(!classroom)await shot("seal");await hit("#next");
- await page.frameLocator(".ww1-m2-frame").locator("body").waitFor();
+ await page.frameLocator(".ww1-m2-frame").locator('.stage[data-ready="true"]').waitFor();
+ if(profile==="first")await shot("m2");
  assert(page.frames().some(f=>f.url().includes("fronterako-bidean")));
  console.log("PASS",profile,step);
  }catch(e){console.error("FAIL",profile,step,e.message.slice(0,900));await shot("failure");throw e}
- finally{await ctx?.close()}
+ finally{if(shared)await page?.close();else await ctx?.close()}
 }
 try{
  await run("first");
  const results=await Promise.allSettled(["keyboard","tablet","reload","device","return","offline","errors","edit","no-drag","chromebook"].map(p=>run(p)));
  const failures=results.filter(r=>r.status==="rejected").length;
- let release,waiting=0;
- const start=new Promise(resolve=>{release=resolve});
- const barrier=()=>{if(++waiting===30)release();return start};
- await Promise.all(Array.from({length:30},(_,i)=>run("class-"+i,barrier)));
+ // Each page authenticates independently. Share only Chrome's asset cache
+ // and scoped browser storage. Reload through the selector to free canvases.
+ const shared=await browser.newContext({viewport:{width:1366,height:768},deviceScaleFactor:0.5,reducedMotion:"reduce"});
+ const gates=[0,1].map(()=>{
+  let release,waiting=0;
+  const start=new Promise(resolve=>{release=resolve});
+  return ()=>{if(++waiting===30)release();return start};
+ });
+ await Promise.all(Array.from({length:30},(_,i)=>run("class-"+i,n=>gates[n](),shared)));
+ await shared.close();
  assert.equal(failures,0,"profiles failed");
 }finally{await browser.close();server.kill()}
