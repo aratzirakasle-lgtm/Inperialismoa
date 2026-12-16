@@ -160,7 +160,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   newsTab.hidden=wireTab.hidden=!active;reader.disabled=!active;
   for(const q of QUESTIONS){const {b,content}=fields.get(q.id),o=q.options.find(o=>o.id===state[q.id]);b.disabled=!active||passed;b.setAttribute("aria-label",q.question+" · "+(o?o.label:"Aukeratu erantzuna"));content.replaceChildren();if(o){content.append(el("span","sj-letter",letter(q,o)),iconset(o),el("span","sj-option-label",o.label))}else content.append(el("span","sj-placeholder","Hautatu"))}
   check.disabled=!active||!ready(state)||passed;reset.disabled=!active;next.hidden=!active||(!preview&&!passed);
-  status.textContent=failed?"Irudia ezin izan da kargatu.":!loaded?"Irudia kargatzen…":message||(passed?"✓ Sarajevoko albistea gaindituta.":Object.values(state).filter(Boolean).length+"/4 galdera beteta");
+  status.textContent=failed?"Irudia ezin izan da kargatu.":!loaded?"Irudia kargatzen…":message||(passed?"✓ Sarajevoko albistea gaindituta.":Object.values(state).filter(Boolean).length+"/4 · Sakatu laukia aukerak ikusteko. Sakatu berriro erantzuna aldatzeko.");
   status.classList.toggle("success",passed);paint();
  }
  root.setAttribute("aria-label",LABEL);root.replaceChildren(stage,bar);

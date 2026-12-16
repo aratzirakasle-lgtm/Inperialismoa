@@ -1,8 +1,8 @@
 import {normalizeDate} from "./ww1-m1-date.mjs";
 const E=[
- {id:"de-mob",label:"Alemaniar mobilizazioa",short:"Alemaniar mobilizazioa",crop:[1339,215,132,65],card:[1327,180,304,111]},
- {id:"ult",label:"Alemaniar ultimatuma Errusiari eta Frantziari",short:"Alemaniar ultimatuma",crop:[1337,326,130,88],card:[1325,298,305,124]},
- {id:"fr-mob",label:"Frantziar mobilizazioa",short:"Frantziar mobilizazioa",crop:[1335,455,132,75],card:[1322,427,306,112]},
+ {id:"de-mob",label:"Alemaniaren mobilizazioa",short:"Alemaniaren mobilizazioa",crop:[1339,215,132,65],card:[1327,180,304,111]},
+ {id:"ult",label:"Alemaniaren ultimatuma Errusiari eta Frantziari",short:"Alemaniaren ultimatuma",crop:[1337,326,130,88],card:[1325,298,305,124]},
+ {id:"fr-mob",label:"Frantziaren mobilizazioa",short:"Frantziaren mobilizazioa",crop:[1335,455,132,75],card:[1322,427,306,112]},
  {id:"be-inv",label:"Belgikako inbasioa",short:"Belgikako inbasioa",crop:[1330,575,140,62],card:[1319,545,308,100]},
  {id:"uk-war",label:"Erresuma Batuak Alemaniari gerra deklaratu zion",short:"Gerra deklarazioa",crop:[1328,681,141,83],card:[1317,650,309,124]}
 ];
@@ -47,7 +47,7 @@ const cards=[
  {id:"atentatua",label:"Sarajevoko atentatua",date:"1914-06-28",rank:"1",d:[588,223,116,29,-2.8],r:[428,207,52,52]},
  {id:"ultimatuma",label:"Austria-Hungariak Serbiari ultimatuma bidali zion",date:"1914-07-23",rank:"2",d:[1058,222,130,31,5],r:[899,194,50,51]},
  {id:"serbia",label:"Austria-Hungariak Serbiari gerra deklaratu zion",date:"1914-07-28",rank:"3",d:[1230,439,129,30,4],r:[1077,406,50,49]},
- {id:"errusia",label:"Errusiak Serbiaren alde egin eta mobilizazioa agindu zuen",date:"1914-07-30",rank:"4",d:[1040,654,137,32,1.8],r:[875,634,47,49]},
+ {id:"errusia",label:"Errusiak Serbiaren alde egin eta mobilizazio orokorra agindu zuen",date:"1914-07-30",rank:"4",d:[1040,654,137,32,1.8],r:[875,634,47,49]},
  {id:"alemania",label:"Alemaniak Errusiari gerra deklaratu zion",date:"1914-08-01",rank:"5",d:[585,658,133,31,2.5],r:[428,635,50,49]},
  {id:"frantzia",label:"Alemaniak Frantziari gerra deklaratu zion",date:"1914-08-03",rank:"6",d:[448,432,128,31,1.7],r:[298,410,50,50]}
 ];

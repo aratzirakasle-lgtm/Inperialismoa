@@ -119,7 +119,7 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
    if(t&&loaded)b.append(treatyContent(t,art,"wr-token wc-token"));
   });
   verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);
-  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ 3. ariketa gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"2. atala · Hautatu edo arrastatu sei hitzarmenak dagozkien datetara.");
+  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ 3. ariketa gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"Hautatu hitzarmena eta dagokion laukia, edo arrastatu fitxa.");
   status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(i,id){if(!loaded||passed||!treaty(id))return;state=move(state,i,id);selected=null;message="";save();render()}

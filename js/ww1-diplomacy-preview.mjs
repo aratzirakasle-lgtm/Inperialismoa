@@ -108,7 +108,7 @@ export function showDiplomacyPreview(root,{scope=null,preview=false,onBack,onExi
    }
   }
   verify.disabled=!loaded||passed||!isReady(state);verify.classList.toggle("verified",passed);
-  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Proba gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"Sailkatu dokumentuak eta sakatu daten laukietan gertakaria aukeratzeko.");
+  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Proba gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"Sailkatu agiriak. Sakatu data bakoitzaren laukia eta aukeratu gertaera.");
   status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(zone,i,id){

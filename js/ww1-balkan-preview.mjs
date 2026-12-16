@@ -74,7 +74,7 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  const instruction=box(el("div","bk-map-instruction"),[1010,305,548,31]);overlay.append(instruction);
  const mapframe=box(el("div","bk-mapframe"),[737,350,822,192]);overlay.append(mapframe);
  const before=el("button","bk-territory");before.type="button";before.dataset.balkanTerritory="";
- before.setAttribute("aria-label","8. 1911ko mapa: hautatu 1913an galdutako lurralde bat. Geziekin mugitu eta Sartu sakatu.");
+ before.setAttribute("aria-label","8. 1911ko mapa: hautatu 1913an galdutako lurralde bat. Mugitu geziekin eta sakatu Sartu.");
  Object.assign(before.style,{position:"absolute",left:"0",top:"0",width:100*414/822+"%",height:"100%"});mapframe.append(before);
  const mark=el("span","bk-pin");mark.hidden=true;mark.setAttribute("aria-hidden","true");before.append(mark);
  const cross=el("span","bk-cross","＋");cross.setAttribute("aria-hidden","true");before.append(cross);
@@ -139,7 +139,7 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
   instruction.textContent=!visited?"1. Erakutsi 1913ko mapa.":!mapPoint?"2. Markatu galdutako eremu bat 1911ko mapan.":"Eremua markatuta. Sakatu Egiaztatu.";
 
   const count=Number(!!selected[7])+Number(!!mapPoint)+Number(!!selected[9]);
-  status.textContent=failed?"Irudia ezin izan da kargatu.":!active?"Irudia kargatzen…":passed?"✓ Bikain! Balkanetako Gerrak gaindituta."+" Azken hausnarketa prest.":checked?"Berrikusi erantzun guztiak eta saiatu berriro.":"1912–1913 · Interaktiboa · "+count+"/3 galdera beteta"+(mapPoint?" · 8. eremua markatuta.":visited?" · 8. Hautatu galdutako eremu bat.":" · 8. Mugitu graduatzailea 1913ra.");
+  status.textContent=failed?"Irudia ezin izan da kargatu.":!active?"Irudia kargatzen…":passed?"✓ Bikain! Balkanetako Gerrak gaindituta."+" Azken hausnarketa prest.":checked?"Berrikusi erantzun guztiak eta saiatu berriro.":"1912–1913 · Interaktiboa · "+count+"/3 galdera beteta"+(mapPoint?" · 8. eremua markatuta.":visited?" · 8. Sakatu mapa, edo erabili geziak eta Sartu tekla.":" · 8. Sakatu 1913 edo mugitu graduatzailea.");
   status.classList.toggle("success",passed);if(active)save();
  }
  stage.append(header,art,overlay,css);root.setAttribute("aria-label","4. ariketa · 3. oroitzapena · Balkanetako Gerrak");root.replaceChildren(stage,bar);

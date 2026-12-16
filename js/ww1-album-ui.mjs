@@ -76,7 +76,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete,o
  const sources=[],targets=[];
  // The art stays untouched. The only copy adjustments are paper/ink overlays to
  // avoid assessing information that is not supported by the PDF.
- patch(overlay,"wr-instruction",[976,305,530,34],"Ordenatu 3 gertakari; 4. laukian, beste lehia.");
+ patch(overlay,"wr-instruction",[976,305,530,34],"Ordenatu hiru gertaerak. Jarri lehia 4. laukian.");
  patch(overlay,"wr-separator",[1371,362,31,29],"·");
  for(const [kind,items] of [["chrono",DOCUMENTS],["chain",OPTIONS]]){
   for(const item of items){
@@ -111,7 +111,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete,o
   }
   verify.disabled=!loaded||passed||!researchReady(state);verify.classList.toggle("verified",passed);
   const filled=state.chrono.filter(Boolean).length+state.chain.filter(Boolean).length;
-  status.textContent=message||(passed?"✓ Proba gaindituta.":!loaded?"Irudia kargatzen…":(preview?"Irakaslearen aurrebista · ":"")+filled+"/7 fitxa kokatuta · "+(selected?byId(selected.kind,selected.id).label+" · Hautatu dagokion laukia.":"Hautatu edo arrastatu fitxak."));
+  status.textContent=message||(passed?"✓ Proba gaindituta.":!loaded?"Irudia kargatzen…":(preview?"Irakaslearen aurrebista · ":"")+filled+"/7 fitxa kokatuta · "+(selected?byId(selected.kind,selected.id).label+" · Hautatu dagokion laukia.":"Hautatu fitxa eta gero laukia, edo arrastatu fitxa."));
   status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(kind,id,i){

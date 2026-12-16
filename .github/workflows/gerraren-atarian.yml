@@ -31,6 +31,9 @@ jobs:
           source "$RUNNER_TEMP/m1.env"
           set +a
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/m1/setup.sql
+          node --test tests/ww1-{research,alliance,alliance-chronology,bosnia,crisis-1906,crisis-protectorates,diplomazia,m1-flow,m1-resume,reflection,sarajevo}.test.mjs
+          node tests/ww1-team-progress.mjs
+          node tests/m1/parity.mjs
           node tests/m1/student.mjs
       - uses: actions/upload-artifact@v4
         if: always()

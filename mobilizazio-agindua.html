@@ -112,7 +112,7 @@ const GROUPS={ai:"Aliatuak · hasierako parte-hartzaileak",al:"Aliatuak · geroa
 const CTRAY=[[1373,159,230,54],[1371,219,232,54],[1368,279,235,54],[1365,340,238,54],[1361,401,242,54],[1358,462,245,54],[1355,524,248,53],[1351,585,252,54],[1348,646,255,54]];
 const ORDER1=["be-inv","de-mob","uk-war","ult","fr-mob"];
 const ORDER2=["bg","uk","de","it","ah","ru","us","ot","rs"];
-const contextText="1914ko uztailaren amaiera eta abuztuaren lehen egunak: hasierakoak. Geroago sartu zirenak: ondorengoak.";
+const contextText="Hasierakoak 1914ko uztailaren amaieran edo abuztuaren hasieran sartu ziren.";
 const blank=p=>Object.fromEntries(slotsFor(p).map(s=>[s.id,null]));
 const fresh=()=>({phase:1,one:blank(1),two:blank(2),passed1:false,passed2:false});
 let state=fresh(),phase=1,selected=null,feedback=null,loaded=false,key=null,preview=true,loadingVersion=0,stampDone=false;let registration="idle";
@@ -157,7 +157,7 @@ function pick(id){
 function targetClick(slot){
  if(passed(phase))return;
  if(selected){edit(selected,slot.id);return}
- const id=record(phase)[slot.id];if(id)edit(id,null);else {feedback={text:"Hautatu kartela bat lehenik, edo arrastatu hutsunera."};render("t-"+slot.id)}
+ const id=record(phase)[slot.id];if(id)edit(id,null);else {feedback={text:"Hautatu txartel bat lehenik, edo arrastatu hutsunera."};render("t-"+slot.id)}
 }
 function draggable(n,id){
  n.draggable=!passed(phase);
@@ -233,19 +233,19 @@ function verify(){
 function updateBar(){
  $("back").textContent=phase===1?"← 5. ariketa":"← Aurreko atala";
  reset.hidden=phase===3;reset.disabled=!loaded;
- next.hidden=!loaded||(phase!==3&&!passed(phase))||(phase===2&&registration!=="idle");
+ next.hidden=!loaded||(phase!==3&&!passed(phase))||(phase===2&&registration!=="idle"&&registration!=="registered");
  next.textContent=phase===3?"2. misioa →":phase===1?"2. atala →":"Mobilizazio-agindua →";
  status.classList.toggle("success",phase===3||passed(phase));
  $("register").hidden=phase!==2||!state.passed2||!["error","unverified"].includes(registration)||preview||parent===window||!loaded;
  if(!loaded){status.textContent="Irudia kargatzen…";return}
  if(phase===3){status.textContent="1. MISIOA GAINDITUTA · Zigilu ofiziala gordeta.";return}
- if(phase===2&&state.passed2&&registration!=="idle"){
+ if(phase===2&&state.passed2&&registration!=="idle"&&registration!=="registered"){
   status.textContent=registration==="pending"?"Erregistroa egiaztatzen…":registration==="preview"?"Irakaslearen aurrebista.":"Ezin izan da erregistroa baieztatu. Saiatu berriro.";
   return;
  }
  const count=Object.values(record(phase)).filter(Boolean).length,total=slotsFor(phase).length;
  const base=phase===1?"Hautatu telegrama eta gero hutsunea, edo arrastatu telegrama.":("Hautatu edo arrastatu fitxa. "+contextText);
- status.textContent=feedback?.text||(passed(phase)?"✓ Atala gaindituta.":selected?currentItem(selected).label+" · Hautatu hutsunea.":count+"/"+total+" kartela kokatuta · "+base);
+ status.textContent=feedback?.text||(passed(phase)?"✓ Atala gaindituta.":selected?currentItem(selected).label+" · Hautatu hutsunea.":count+"/"+total+" txartel kokatuta · "+base);
 }
 function render(k){
  layer.replaceChildren();if(!loaded){updateBar();return}
@@ -279,7 +279,7 @@ $("register").addEventListener("click",requestRegistration);
 window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-mobilization-registration")return;if(["registered","preview","unverified","error"].includes(e.data.state)){if(registration!=="pending")return;
  registration=e.data.state;
  if(registration==="registered"){
-  if(!preview&&typeof e.data.stamp==="string"&&Number.isFinite(Date.parse(e.data.stamp))&&state.passed2){if(phase===2)show(3);return}
+  if(!preview&&typeof e.data.stamp==="string"&&Number.isFinite(Date.parse(e.data.stamp))&&state.passed2){if(phase===2)show(3);else updateBar();return}
   registration="error";
  }
  updateBar()}});

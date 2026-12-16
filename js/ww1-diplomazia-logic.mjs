@@ -3,10 +3,10 @@ export const CARDS=Object.freeze([
  {id:"oreka",label:"Europako botere-oreka mantentzea",group:"realpolitik",rect:[335,661,137,198],crop:[347,673,115,111]},
  {id:"koloniak",label:"Hedapen koloniala bultzatzea",group:"weltpolitik",rect:[483,661,136,198],crop:[494,673,114,111]},
  {id:"isolatu",label:"Frantzia isolatzea",group:"realpolitik",rect:[629,661,136,198],crop:[639,673,115,111]},
- {id:"nagusitasuna",label:"Nagusitasun mundiala bilatzea",group:"weltpolitik",rect:[777,661,135,198],crop:[787,673,115,111]},
+ {id:"nagusitasuna",label:"Munduko nagusitasuna lortu nahi izatea",group:"weltpolitik",rect:[777,661,135,198],crop:[787,673,115,111]},
  {id:"balkanak",label:"Balkanetan oreka mantentzea",group:"realpolitik",rect:[923,661,135,198],crop:[933,673,115,111]},
  {id:"oldarkorra",label:"Kanpo-politika oldarkorragoa garatzea",group:"weltpolitik",rect:[1066,661,137,198],crop:[1077,673,115,111]},
- {id:"dimisioa",label:"Bismarckek dimititu eta kargua utzi zuen",group:"dates"},
+ {id:"dimisioa",label:"Bismarckek dimisioa eman zuen",group:"dates"},
  {id:"tronua",label:"Gilen II.a tronura iritsi zen",group:"dates"}
 ].map(Object.freeze));
 export const TARGETS=Object.freeze({

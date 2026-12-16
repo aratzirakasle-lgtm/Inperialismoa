@@ -147,14 +147,14 @@ export function showReflection(root,{scope=null,preview=false,onBack,onExit}={})
   b.dataset.reflectionSlot=String(i);drag(b,()=>state[i]);drop(b,id=>change(id,i));
   b.addEventListener("keydown",e=>{if((e.key==="Delete"||e.key==="Backspace")&&state[i]){e.preventDefault();giveBack(state[i])}});slots.push(b);
  });
- const check=hit([1103,812,284,80],"Egiaztatu",()=>{if(!ready(state)||passed)return;checked=true;passed=verify(state);selected=null;message=passed?"✓ Bikain! Jean-en gogoeta osatu duzu.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render()});check.dataset.reflectionVerify="";
+ const check=hit([1103,812,284,80],"Egiaztatu",()=>{if(!ready(state)||passed)return;checked=true;passed=verify(state);selected=null;message=passed?"✓ Bikain! Jeanen gogoeta osatu duzu.":"Berrikusi erantzun guztiak eta saiatu berriro.";save();render()});check.dataset.reflectionVerify="";
  const reset=hit([1412,821,222,62],"Berriro hasi",()=>{if(!confirmReset(passed,preview))return;state=empty();passed=false;checked=false;selected=null;message="";save();render()});reset.dataset.reflectionReset="";
  function render(){
   const active=loaded&&!failed;
   cards.forEach(([id,b])=>{b.disabled=!active||passed;b.draggable=active&&!passed&&!state.includes(id);b.setAttribute("aria-pressed",String(selected===id));b.setAttribute("aria-label",CARDS[id].label+(state.includes(id)?" · erabilita":""))});
   slots.forEach((b,i)=>{b.disabled=!active||passed;b.draggable=active&&!passed&&!!state[i];b.setAttribute("aria-label",(i+1)+". hutsunea · "+SENTENCES[i]+" · "+(state[i]?CARDS[state[i]].label:"hutsik"))});
   check.disabled=!active||passed||!ready(state);reset.disabled=!active;next.hidden=!active||(!preview&&!passed);
-  status.textContent=failed?"Irudia ezin izan da kargatu.":!loaded?"Irudia kargatzen…":message||(passed?"✓ Azken hausnarketa gaindituta.":state.filter(Boolean).length+"/5 hutsune beteta");
+  status.textContent=failed?"Irudia ezin izan da kargatu.":!loaded?"Irudia kargatzen…":message||(passed?"✓ Azken hausnarketa gaindituta.":state.filter(Boolean).length+"/5 · Hautatu fitxa eta gero hutsunea. Sakatu berriro fitxa kentzeko.");
   status.classList.toggle("success",passed);paint();
  }
  root.setAttribute("aria-label",label);root.replaceChildren(stage,bar);

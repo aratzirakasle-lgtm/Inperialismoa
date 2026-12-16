@@ -1,7 +1,11 @@
 import {normalizeDate} from "./ww1-m1-date.mjs";
 const prefixes={research:"research:v1:",diplomacy:"diplomazia:v1:",alliances:"aliantzak:v1:",treaties:"aliantzen-sorrera:v1:",morocco:"bolbora:1906:v1:",bosnia:"bolbora:1908:v1:",balkans:"bolbora:1913:v1:",reflection:"bolbora:reflection:v2:",sarajevo:"sarajevo:reading:v1:",chronology:"sarajevo:chronology:v1:",mobilization:"mobilization:v1:"};
 const keyFor=(name,scope)=>"inperialismoa:ww1:"+prefixes[name]+scope;
-const owner=()=>typeof window==="undefined"?globalThis:window.parent.location.origin===location.origin?window.parent:window;
+function owner(){
+ if(typeof window==="undefined")return globalThis;
+ try{if(window.parent.location.origin===location.origin)return window.parent}catch{}
+ return window;
+}
 const fallback=()=>owner().__ww1Temporary??=new Map();
 export function readDraft(key){
  if(!key)return null;

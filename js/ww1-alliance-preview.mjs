@@ -121,7 +121,7 @@ export function showAlliancePreview(root,{scope=null,preview=false,onBack,onExit
    if(card){const token=document.createElement("span");token.className="wr-token wa-alliance-token";const label=document.createElement("span");label.className="wa-alliance-label";label.textContent=card.label;if(loaded)token.append(flag(card,flagArt));token.append(label);b.append(token)}
   }
   drawMap();verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);reset.disabled=!loaded;
-  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Proba gaindituta. · 1. atala":(preview?"Irakaslearen aurrebista · ":"")+"Gerra aurreko aliantzak · Hautatu mapan edo arrastatu banderak.");
+  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Proba gaindituta. · 1. atala":(preview?"Irakaslearen aurrebista · ":"")+"Hautatu herrialdea eta gero laukia, edo arrastatu bandera.");
   status.classList.toggle("success",passed);next.hidden=!(loaded&&(passed||preview));
  }
  function change(group,i,id){if(!loaded||passed||!country(id))return;state=move(state,group,i,id);selected=null;message="";save();render()}

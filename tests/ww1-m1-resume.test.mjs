@@ -47,3 +47,14 @@ test("Legacy drafts stay isolated by student and team; corrupt values do not unl
   if(oldSession)Object.defineProperty(globalThis,"sessionStorage",oldSession);else delete globalThis.sessionStorage;
  }
 });
+test("normalize legacy 100% Balkan visits before skipping and submitting",()=>{
+ const key="inperialismoa:ww1:bolbora:1913:v1:s:t";
+ const storage=new Map([[key,JSON.stringify({position:100,passed:false})]]);
+ const prev=Object.getOwnPropertyDescriptor(globalThis,"localStorage");
+ Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}});
+ try{
+  assert.equal(collectMission1("s:t").balkans.visited,true);
+  assert.equal(JSON.parse(storage.get(key)).visited,true);
+  assert.equal(collectMission1("s:other").balkans,null);
+ }finally{if(prev)Object.defineProperty(globalThis,"localStorage",prev);else delete globalThis.localStorage}
+});
