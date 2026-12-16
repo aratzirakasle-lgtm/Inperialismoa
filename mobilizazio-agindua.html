@@ -107,58 +107,17 @@ import {readDraft,writeDraft} from "./js/ww1-m1-storage.mjs?v=1";
 const W=1648,H=928,ASSETS=["","./assets/ww1-m1-e6-01.png","./assets/ww1-m1-e6-02.png","./assets/ww1-m1-e6-03.png"];
 const $=id=>document.getElementById(id);
 const stage=$("stage"),art=$("art"),layer=$("layer"),status=$("status"),loading=$("loading"),next=$("next"),reset=$("reset");
-const E=[
- {id:"de-mob",label:"Alemaniar mobilizazioa",short:"Alemaniar mobilizazioa",crop:[1339,215,132,65],card:[1327,180,304,111]},
- {id:"ult",label:"Alemaniar ultimatuma Errusiari eta Frantziari",short:"Alemaniar ultimatuma",crop:[1337,326,130,88],card:[1325,298,305,124]},
- {id:"fr-mob",label:"Frantziar mobilizazioa",short:"Frantziar mobilizazioa",crop:[1335,455,132,75],card:[1322,427,306,112]},
- {id:"be-inv",label:"Belgikako inbasioa",short:"Belgikako inbasioa",crop:[1330,575,140,62],card:[1319,545,308,100]},
- {id:"uk-war",label:"Erresuma Batuak Alemaniari gerra deklaratu zion",short:"Gerra deklarazioa",crop:[1328,681,141,83],card:[1317,650,309,124]}
-];
-const ES=[
- {id:"uk",label:"Erresuma Batua → Alemania",clue:"Belgikaren neutraltasuna",rect:[366,522,146,49],answer:"uk-war"},
- {id:"be",label:"Alemania → Belgika",clue:"Belgika",rect:[490,614,110,46],answer:"be-inv"},
- {id:"fr",label:"Frantziaren erabaki militarra",clue:"Frantzia",rect:[374,725,165,66],answer:"fr-mob"},
- {id:"de",label:"Alemaniaren erabaki militarra",clue:"Alemania",rect:[682,570,167,68],answer:"de-mob"},
- {id:"ru",label:"Alemania → Errusia eta Frantzia",clue:"Errusia / Frantzia",rect:[1019,502,176,66],answer:"ult"}
-];
-const ETRAY=E.map(c=>c.card);
-const C=[
- {id:"fr",label:"Frantzia",group:"ai",flag:[548,621,66,40]},
- {id:"ru",label:"Errusia",group:"ai",flag:[1386,167,65,41],pin:[1153,268]},
- {id:"uk",label:"Erresuma Batua",group:"ai",flag:[1387,224,64,43],pin:[744,280]},
- {id:"rs",label:"Serbia",group:"ai",flag:[1385,284,64,41],pin:[1018,420]},
- {id:"it",label:"Italia",group:"al",flag:[1382,345,65,42],pin:[909,410]},
- {id:"us",label:"Estatu Batuak",group:"al",pin:[656,423]},
- {id:"de",label:"Alemania",group:"ci",pin:[920,311]},
- {id:"ah",label:"Austria-Hungaria",group:"ci",flag:[1380,526,65,42],pin:[1009,367]},
- {id:"ot",label:"Otomandar Inperioa",group:"cl",flag:[1380,590,65,42],pin:[1204,453]},
- {id:"bg",label:"Bulgaria",group:"cl",flag:[1379,656,65,40],pin:[1105,429]}
-];
-const CS=[
- {id:"ai1",group:"ai",rect:[608,620,87,73]}, {id:"ai2",group:"ai",rect:[698,620,87,73]}, {id:"ai3",group:"ai",rect:[788,620,87,73]},
- {id:"al1",group:"al",rect:[577,759,120,75]}, {id:"al2",group:"al",rect:[729,759,120,75]},
- {id:"ci1",group:"ci",rect:[975,625,120,72]}, {id:"ci2",group:"ci",rect:[1125,625,119,72]},
- {id:"cl1",group:"cl",rect:[975,762,120,72]}, {id:"cl2",group:"cl",rect:[1125,762,119,72]}
-];
+import {E,ES,ETRAY,C,CS,slotsFor,itemsFor,normalize,correct} from "./js/ww1-m1-final.mjs";
 const GROUPS={ai:"Aliatuak · hasierako parte-hartzaileak",al:"Aliatuak · geroago batu zirenak",ci:"Erdialdeko potentziak · hasierako parte-hartzaileak",cl:"Erdialdeko potentziak · geroago batu zirenak"};
 const CTRAY=[[1373,159,230,54],[1371,219,232,54],[1368,279,235,54],[1365,340,238,54],[1361,401,242,54],[1358,462,245,54],[1355,524,248,53],[1351,585,252,54],[1348,646,255,54]];
 const ORDER1=["be-inv","de-mob","uk-war","ult","fr-mob"];
 const ORDER2=["bg","uk","de","it","ah","ru","us","ot","rs"];
 const contextText="1914ko uztailaren amaiera eta abuztuaren lehen egunak: hasierakoak. Geroago sartu zirenak: ondorengoak.";
-const slotsFor=p=>p===1?ES:CS;
-const itemsFor=p=>p===1?E:C.filter(c=>c.id!=="fr");
 const blank=p=>Object.fromEntries(slotsFor(p).map(s=>[s.id,null]));
 const fresh=()=>({phase:1,one:blank(1),two:blank(2),passed1:false,passed2:false});
 let state=fresh(),phase=1,selected=null,feedback=null,loaded=false,key=null,preview=true,loadingVersion=0,stampDone=false;let registration="idle";
 const record=p=>p===1?state.one:state.two;
 const passed=p=>p===1?state.passed1:state.passed2;
-function normalize(p,v){
- const found=new Set(),allowed=new Set(itemsFor(p).map(i=>i.id));
- return Object.fromEntries(slotsFor(p).map(s=>{const x=v?.[s.id];if(allowed.has(x)&&!found.has(x)){found.add(x);return[s.id,x]}return[s.id,null]}));
-}
-function correct(p,v){
- return slotsFor(p).every(s=>p===1?v[s.id]===s.answer:itemsFor(p).find(c=>c.id===v[s.id])?.group===s.group);
-}
 function restore(){
  try{if(!key)return;const v=JSON.parse(readDraft(key));if(!v)return;state.one=normalize(1,v.one);state.two=normalize(2,v.two);state.passed1=v.passed1===true&&correct(1,state.one);state.passed2=state.passed1&&v.passed2===true&&correct(2,state.two);state.phase=state.passed2?3:state.passed1?2:1}catch{}
 }

@@ -14,8 +14,7 @@ async function account(){
  return {team,email,password};
 }
 mkdirSync("evidence",{recursive:true});
-await account();
-console.log("Auth OK");
+
 import {spawn} from "node:child_process";
 const origin="http://127.0.0.1:8081";
 const server=spawn("python3",["-m","http.server","8081","--bind","127.0.0.1"],{stdio:"ignore"});
@@ -42,9 +41,11 @@ document.querySelector("form").onsubmit=async e=>{
 };
 </script>`);
 const attr=(k,v)=>v===undefined?'[data-'+k+']':'[data-'+k+'="'+v+'"]';
-async function run(profile){
+async function run(profile,barrier){
  const user=await account();
- let ctx,page,root,step=0;
+ let ctx,page,root,step=0,sealRequested=false;
+ const classroom=profile.startsWith("class-");
+ const count=()=>sql("select count(*) from ww1_mission_completions where mission_id=1 and team_id='"+user.team+"'");
  const tab=profile==="tablet",keyboard=profile==="keyboard";
  const locator=s=>root.locator(s);
  async function focus(s){
@@ -61,13 +62,14 @@ async function run(profile){
  }
  const act=(k,v)=>hit(attr(k,v));
  async function login(){
-  if(!ctx)ctx=await browser.newContext({viewport:tab?{width:1024,height:768}:{width:1366,height:768},hasTouch:tab,isMobile:tab,reducedMotion:"reduce"});
+  if(!ctx)ctx=await browser.newContext({viewport:tab?{width:1024,height:768}:{width:1366,height:768},deviceScaleFactor:classroom?0.5:1,hasTouch:tab,isMobile:tab,reducedMotion:"reduce"});
   if(!page){
-   page=await ctx.newPage();page.setDefaultTimeout(12000);
+   page=await ctx.newPage();page.setDefaultTimeout(classroom?90000:30000);
+   page.on("request",r=>{if(r.url().includes("ww1-m1-e6-03.png"))sealRequested=true});
    page.on("pageerror",e=>console.log(profile,"pageerror",e.message.slice(0,200)));
   }
   root=page;
-  await page.goto(origin+"/qa-login.html");
+  if(page.url()===origin+"/qa-login.html")await page.reload();else await page.goto(origin+"/qa-login.html");
   for(const name of ["email","password"]){
    if(keyboard){await focus("[name="+name+"]");await page.keyboard.type(user[name])}
    else await locator("[name="+name+"]").fill(user[name]);
@@ -75,8 +77,64 @@ async function run(profile){
   await hit("form button");await hit(".world-war");await hit('[data-world-action="mission1"]:visible');
  }
  const shot=async label=>page.screenshot({path:"evidence/"+profile+"-"+label+".jpg",quality:86});
+ async function change(wrong){
+  const pair=async(a,b)=>{await hit(a);await hit(b)};
+  const turn=async(a,b,x,y)=>{
+   await act("key","t-"+a);await act("key","t-"+b);
+   await pair(attr("key","s-"+x),attr("key","t-"+(wrong?b:a)));
+   await pair(attr("key","s-"+y),attr("key","t-"+(wrong?a:b)));
+  };
+  switch(step){
+   case 1:return pair(attr("kind","chrono")+attr("target",0),attr("kind","chrono")+attr("target",1));
+   case 2:return pair(attr("wd-zone","realpolitik")+attr("wd-index",0),attr("wd-zone","weltpolitik")+attr("wd-index",0));
+   case 3:return pair(attr("wa-group","aliantza")+attr("wa-index",0),attr("wa-group","entente")+attr("wa-index",0));
+   case 4:return pair(attr("wc-target",0),attr("wc-target",1));
+   case 5:return act("wb-event",wrong?"balkanak":"algeciras");
+   case 6:return hit(attr("wb-extra","iparra")+attr("wb-extra-answer",wrong?"frantsesa":"espainiarra"));
+   case 7:return point("wx-map",wrong?.69:257/896,386/790,[]);
+   case 8:return point("balkan-territory",wrong?.1:183/414,62/192,[]);
+   case 9:return pair(attr("reflection-card",wrong?"bakea":"tradizionalak"),attr("reflection-slot",0));
+   case 10:return pair(attr("sarajevo-question","city"),attr("sarajevo-option",wrong?"paris":"sarajevo"));
+   case 11:return locator('[name="atentatua-date"]').fill(wrong?"1/2/1914":"28/06/1914");
+   case 12:return turn("uk","be","uk-war","be-inv");
+   case 13:return turn("ai1","ci1","ru","de");
+  }
+ }
  const next=async (v,n)=>{
-  step++;await hit(v);
+  step++;
+  if(["errors","edit"].includes(profile)){
+   await change(true);
+   if(profile==="errors"){
+    await hit(v);
+    assert(await locator(v).isEnabled(),"wrong response accepted "+step);
+    assert(!(await locator(n).isVisible()&&await locator(n).isEnabled()));
+   }
+   await change(false);
+  }
+  await hit(v);
+  await locator(n).waitFor();
+  if(profile==="reload"||(step===6&&["device","return"].includes(profile))){
+   if(profile==="device"){
+    for(let i=0;i<60;i++){
+     if(sql("select answers#>>'{morocco,extraPassed}' from ww1_private.m1_drafts where team='"+user.team+"'")==="true")break;
+     await page.waitForTimeout(100);
+    }
+    await ctx.close();ctx=null;page=null;
+   }
+   if(profile==="return"){await page.close();page=null}
+   await login();
+   if(step===11)root=page.frameLocator(".sj-chronology-frame");
+   if(step>=12)root=page.frameLocator(".sj-mobilization-frame");
+   return;
+  }
+  if(step===13&&profile==="offline"){
+   assert.equal(count(),"0");assert(!sealRequested);
+   await ctx.setOffline(true);
+   await hit(n);await locator("#register").waitFor();
+   assert.equal(count(),"0");assert(!sealRequested);
+   await shot("offline");await ctx.setOffline(false);
+   return;
+  }
   if(profile==="first")await shot(String(step).padStart(2,"0"));
   await hit(n);
  };
@@ -91,6 +149,7 @@ async function run(profile){
  }
  try{
  await login();
+ if(barrier)await barrier();
  for(const [g,list] of Object.entries({chrono:["bateratzea","lurraldeak","errebantxismoa","industria"],chain:["potentzia","mendekua","lehia"]}))
   await place(id=>attr("source",id),(g,i)=>attr("kind",g)+attr("target",i),g,list);
  await next(attr("verify"),attr("next-exercise",2));
@@ -135,11 +194,20 @@ async function run(profile){
  }
  await locator('#stage[data-phase="3"][data-ready="true"]').waitFor();
  assert.equal(sql("select count(*) from ww1_mission_completions where mission_id=1 and team_id='"+user.team+"'"),"1");
- await shot("seal");await hit("#next");
+ if(!classroom)await shot("seal");await hit("#next");
  await page.frameLocator(".ww1-m2-frame").locator("body").waitFor();
  assert(page.frames().some(f=>f.url().includes("fronterako-bidean")));
  console.log("PASS",profile,step);
  }catch(e){console.error("FAIL",profile,step,e.message.slice(0,900));await shot("failure");throw e}
  finally{await ctx?.close()}
 }
-try{await run("first")}finally{await browser.close();server.kill()}
+try{
+ await run("first");
+ const results=await Promise.allSettled(["keyboard","tablet","reload","device","return","offline","errors","edit","no-drag","chromebook"].map(p=>run(p)));
+ const failures=results.filter(r=>r.status==="rejected").length;
+ let release,waiting=0;
+ const start=new Promise(resolve=>{release=resolve});
+ const barrier=()=>{if(++waiting===30)release();return start};
+ await Promise.all(Array.from({length:30},(_,i)=>run("class-"+i,barrier)));
+ assert.equal(failures,0,"profiles failed");
+}finally{await browser.close();server.kill()}

@@ -2,7 +2,8 @@ import {collectMission1,readDraft,writeDraft,restoreDrafts} from "./ww1-m1-stora
 import {CHECKPOINTS} from "./ww1-m1-resume.mjs";
 import {verify} from "./ww1-crisis-1906-logic.mjs?v=1";
 
-function depth(a){
+import {correct,isCorrect} from "./ww1-m1-final.mjs";
+export function depth(a){
  let n=0;
  for(const [name,check] of CHECKPOINTS){
   const d=a?.[name];
@@ -13,8 +14,9 @@ function depth(a){
   if(!check(d))return n;
   n++;
  }
- if(!a.chronology?.passed)return n;
- return n+1+Number(!!a.mobilization?.passed1)+Number(!!a.mobilization?.passed2);
+ if(!a.chronology?.passed||!isCorrect(a.chronology.answers))return n;
+ if(!a.mobilization?.passed1||!correct(1,a.mobilization.one))return n+1;
+ return n+2+Number(!!a.mobilization.passed2&&correct(2,a.mobilization.two));
 }
 export function mission1Session(activeScope,rpc){
  let timer,working=false,again=false;

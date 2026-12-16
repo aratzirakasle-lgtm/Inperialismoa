@@ -73,14 +73,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 import {readDraft,writeDraft} from "./js/ww1-m1-storage.mjs?v=1";
 "use strict";
 const W=1648,H=928;
-const cards=[
- {id:"atentatua",label:"Sarajevoko atentatua",date:"1914-06-28",rank:"1",d:[588,223,116,29,-2.8],r:[428,207,52,52]},
- {id:"ultimatuma",label:"Austria-Hungariak Serbiari ultimatuma bidali zion",date:"1914-07-23",rank:"2",d:[1058,222,130,31,5],r:[899,194,50,51]},
- {id:"serbia",label:"Austria-Hungariak Serbiari gerra deklaratu zion",date:"1914-07-28",rank:"3",d:[1230,439,129,30,4],r:[1077,406,50,49]},
- {id:"errusia",label:"Errusiak Serbiaren alde egin eta mobilizazioa agindu zuen",date:"1914-07-30",rank:"4",d:[1040,654,137,32,1.8],r:[875,634,47,49]},
- {id:"alemania",label:"Alemaniak Errusiari gerra deklaratu zion",date:"1914-08-01",rank:"5",d:[585,658,133,31,2.5],r:[428,635,50,49]},
- {id:"frantzia",label:"Alemaniak Frantziari gerra deklaratu zion",date:"1914-08-03",rank:"6",d:[448,432,128,31,1.7],r:[298,410,50,50]}
-];
+import {cards,isCorrect} from "./js/ww1-m1-final.mjs";
 const stage=document.getElementById("stage"),form=document.getElementById("fields"),art=document.getElementById("art"),status=document.getElementById("status"),loading=document.getElementById("loading"),verifyButton=form.querySelector(".verify");
 const fields=new Map();
 let passed=false,storageKey=null,loaded=false,teacherPreview=false,resumeNext=false,initialized=false;
@@ -106,7 +99,7 @@ function inputFor(card,kind,coords){
 for(const card of cards){fields.set(card.id,{rank:inputFor(card,"rank",card.r),date:inputFor(card,"date",card.d)})}
 function read(){return cards.map(c=>({id:c.id,date:normalizeDate(fields.get(c.id).date.value),rank:fields.get(c.id).rank.value}))}
 function save(){try{if(storageKey)writeDraft(storageKey,JSON.stringify({answers:read(),passed}))}catch{}}
-function isCorrect(answers){return cards.every((c,i)=>answers[i]?.date===c.date&&answers[i]?.rank===c.rank)}
+
 function setPassed(value){passed=value;verifyButton.dataset.passed=String(value);for(const pair of fields.values())for(const input of Object.values(pair))input.disabled=value;status.classList.toggle("success",value);updateNext()}
 function updateCount(){if(passed)return;const n=read().reduce((s,c)=>s+Number(validDate(c.date))+Number(/^[1-6]$/.test(c.rank)),0);status.textContent=n+"/12 eremu beteta · Datak: UUUU-HH-EE edo EE/HH/UUUU."}
 function restore(){try{if(!storageKey)return;const v=JSON.parse(readDraft(storageKey));if(!v||!Array.isArray(v.answers))return;for(const c of cards){const a=v.answers.find(x=>x.id===c.id);if(!a)continue;const p=fields.get(c.id);p.date.value=normalizeDate(a.date);p.rank.value=/^[1-6]$/.test(a.rank)?a.rank:""}if(v.passed===true&&isCorrect(read())){setPassed(true);status.textContent="✓ Bikain! Telegramen kronologia osatu duzu."}else updateCount()}catch{}}
