@@ -87,9 +87,14 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  before.addEventListener("click",e=>{if(e.detail===0){selectPoint(cursor);return}const b=before.getBoundingClientRect();if(!b.width||!b.height)return;selectPoint({x:737+414*(e.clientX-b.left)/b.width,y:350+192*(e.clientY-b.top)/b.height})});
  before.addEventListener("keydown",e=>{const step=e.shiftKey?24:7;const d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(!d)return;e.preventDefault();cursor={x:Math.max(740,Math.min(1148,cursor.x+d[0])),y:Math.max(353,Math.min(539,cursor.y+d[1]))};locate(cross,cursor)});
  const curtain=el("div","bk-curtain");Object.assign(curtain.style,{position:"absolute",left:100*430/822+"%",top:"0",width:100*392/822+"%",height:"100%"});mapframe.append(curtain);
- const curtainLabel=el("span","bk-curtain-label","1913 · Mugitu graduatzailea");curtain.append(curtainLabel);
+ const curtainLabel=el("span","bk-curtain-label","Sakatu 1913 edo mugitu graduatzailea");curtain.append(curtainLabel);
  const control=el("div","bk-slide-control");Object.assign(control.style,{position:"absolute",left:100*430/822+"%",bottom:"1%",width:100*392/822+"%"});mapframe.append(control);
- const startYear=el("span","","1911"),endYear=el("span","","1913");control.append(startYear);
+ const startYear=el("span","","1911"),endYear=el("button","","1913");
+ endYear.type="button";endYear.dataset.balkanEnd="";
+ endYear.style.cssText="font:inherit;color:#fff4d8;background:#653b20;border:1px solid #d5ac67;border-radius:4px;cursor:pointer;padding:2px 6px";
+ endYear.setAttribute("aria-label","Erakutsi 1913ko mapa");
+ endYear.onclick=()=>setPosition(100);
+ control.append(startYear);
  const range=el("input","bk-range");range.type="range";range.min="0";range.max="100";range.step="1";range.value="0";range.dataset.balkanSlider="";range.setAttribute("aria-label","8. Erakutsi 1913ko mapa");control.append(range,endYear);
  function compare(){curtain.style.clipPath="inset(0 0 0 "+position+"%)";curtainLabel.style.opacity=position>45?"0":"1";range.setAttribute("aria-valuetext",position+"% · 1913");if(position===100)visited=true}
  range.addEventListener("input",()=>{position=Number(range.value);compare();render()});
@@ -127,7 +132,7 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  function render(){
   const active=loaded===2&&!failed;
   for(const {q,id,b,mark} of choices){const sel=selected[q]===id;b.disabled=!active||passed;b.setAttribute("aria-pressed",String(sel));delete b.dataset.result;mark.hidden=false;mark.textContent=sel?"●":"○"}
-  range.disabled=!active;grip.disabled=!active;before.disabled=!active||!visited||passed;verify.disabled=passed||!ready();reset.disabled=!active;next.disabled=!active||(!passed&&!preview);
+  endYear.disabled=!active;range.disabled=!active;grip.disabled=!active;before.disabled=!active||!visited||passed;verify.disabled=passed||!ready();reset.disabled=!active;next.disabled=!active||(!passed&&!preview);
   mark.hidden=!mapPoint;locate(cross,cursor);
   if(mapPoint){locate(mark,mapPoint);mark.textContent="●";delete mark.dataset.result}
   delete instruction.dataset.result;

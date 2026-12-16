@@ -238,8 +238,18 @@ function openMission2(){
  const observer=new MutationObserver(()=>{if(!frames[0].isConnected)cleanup()});
  window.addEventListener("message",receive);open(0);observer.observe(host,{childList:true});
 }
-function showInfo(action){
- if(action==="mission1"){openWarAlbum(host,{scope:handlers.warDraftScope,preview:handlers.warPreview,onComplete:handlers.completeWarMission1});return;}
+let preparing=false;
+async function showInfo(action){
+ if(action==="mission1"){
+  if(preparing||host.querySelector(".ww1-album"))return;
+  const scope=handlers.warDraftScope;
+  preparing=true;
+  try{if(scope&&!handlers.warPreview)await handlers.prepareWarMission1?.()}
+  finally{preparing=false}
+  if(active==="war"&&!host.hidden&&scope===handlers.warDraftScope)
+   openWarAlbum(host,{scope,preview:handlers.warPreview,onComplete:handlers.completeWarMission1,onSecond:openMission2});
+  return;
+ }
  if(action==="mission2"){openMission2();return;}
  if(action==="mission3"){openMission3();return;}
  const dialog=host.querySelector("dialog");

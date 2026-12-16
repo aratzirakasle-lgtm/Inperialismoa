@@ -69,10 +69,9 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 <button id="retry-art" type="button" hidden>↻ Berriro kargatu</button>
 <button id="next-exercise" type="button" hidden>6. ariketa →</button>
 </footer>
-<script>
+<script type="module">
+import {readDraft,writeDraft} from "./js/ww1-m1-storage.mjs?v=1";
 "use strict";
-function readDraft(key){try{const v=localStorage.getItem(key);if(v!==null)return v}catch{}try{return sessionStorage.getItem(key)}catch{return null}}
-function writeDraft(key,value){try{localStorage.setItem(key,value)}catch{}try{sessionStorage.setItem(key,value)}catch{}}
 const W=1648,H=928;
 const cards=[
  {id:"atentatua",label:"Sarajevoko atentatua",date:"1914-06-28",rank:"1",d:[588,223,116,29,-2.8],r:[428,207,52,52]},
@@ -88,6 +87,8 @@ let passed=false,storageKey=null,loaded=false,teacherPreview=false,resumeNext=fa
 const nextExercise=document.getElementById("next-exercise");
 function updateNext(){nextExercise.hidden=!loaded||(!passed&&!teacherPreview)}
 function maybeResume(){if(resumeNext&&loaded&&passed){resumeNext=false;send("next")}}
+import {normalizeDate} from "./js/ww1-m1-date.mjs";
+form.noValidate=true;
 const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value);
 function place(node,[x,y,w,h,angle=0]){
  Object.assign(node.style,{left:100*x/W+"%",top:100*y/H+"%",width:100*w/W+"%",height:100*h/H+"%",transform:"rotate("+angle+"deg)"});
@@ -95,19 +96,20 @@ function place(node,[x,y,w,h,angle=0]){
 function inputFor(card,kind,coords){
  const wrap=document.createElement("label");wrap.className="slot "+kind;place(wrap,coords);
  const input=document.createElement("input");input.type="text";input.name=card.id+"-"+kind;input.autocomplete="off";input.spellcheck=false;input.required=true;
- input.maxLength=kind==="date"?10:1;input.inputMode=kind==="date"?"text":"numeric";input.pattern=kind==="date"?"[0-9]{4}-[0-9]{2}-[0-9]{2}":"[1-6]";
- input.setAttribute("aria-label",card.label+" · "+(kind==="date"?"Data (UUUU-HH-EE)":"Ordena (1etik 6ra)"));
+ input.maxLength=kind==="date"?20:1;input.inputMode=kind==="date"?"text":"numeric";input.pattern=kind==="date"?".*":"[1-6]";
+ input.setAttribute("aria-label",card.label+" · "+(kind==="date"?"Data (UUUU-HH-EE edo EE/HH/UUUU)":"Ordena (1etik 6ra)"));
  if(kind==="date")input.placeholder="UUUU-HH-EE";
- input.addEventListener("input",()=>{input.value=kind==="date"?input.value.replace(/[^0-9-]/g,"").slice(0,10):input.value.replace(/[^1-6]/g,"").slice(0,1);updateCount();save()});
+ input.addEventListener("input",()=>{input.value=kind==="date"?input.value.replace(/[^0-9. /-]/g,""):input.value.replace(/[^1-6]/g,"").slice(0,1);updateCount();save()});
+ if(kind==="date")input.addEventListener("blur",()=>{input.value=normalizeDate(input.value);save()});
  wrap.append(input);form.insertBefore(wrap,verifyButton);return input;
 }
 for(const card of cards){fields.set(card.id,{rank:inputFor(card,"rank",card.r),date:inputFor(card,"date",card.d)})}
-function read(){return cards.map(c=>({id:c.id,date:fields.get(c.id).date.value.trim(),rank:fields.get(c.id).rank.value}))}
+function read(){return cards.map(c=>({id:c.id,date:normalizeDate(fields.get(c.id).date.value),rank:fields.get(c.id).rank.value}))}
 function save(){try{if(storageKey)writeDraft(storageKey,JSON.stringify({answers:read(),passed}))}catch{}}
 function isCorrect(answers){return cards.every((c,i)=>answers[i]?.date===c.date&&answers[i]?.rank===c.rank)}
 function setPassed(value){passed=value;verifyButton.dataset.passed=String(value);for(const pair of fields.values())for(const input of Object.values(pair))input.disabled=value;status.classList.toggle("success",value);updateNext()}
-function updateCount(){if(passed)return;const n=read().reduce((s,c)=>s+Number(validDate(c.date))+Number(/^[1-6]$/.test(c.rank)),0);status.textContent=n+"/12 eremu beteta · Datak: UUUU-HH-EE."}
-function restore(){try{if(!storageKey)return;const v=JSON.parse(readDraft(storageKey));if(!v||!Array.isArray(v.answers))return;for(const c of cards){const a=v.answers.find(x=>x.id===c.id);if(!a)continue;const p=fields.get(c.id);p.date.value=String(a.date??"").replace(/[^0-9-]/g,"").slice(0,10);p.rank.value=/^[1-6]$/.test(a.rank)?a.rank:""}if(v.passed===true&&isCorrect(read())){setPassed(true);status.textContent="✓ Bikain! Telegramen kronologia osatu duzu."}else updateCount()}catch{}}
+function updateCount(){if(passed)return;const n=read().reduce((s,c)=>s+Number(validDate(c.date))+Number(/^[1-6]$/.test(c.rank)),0);status.textContent=n+"/12 eremu beteta · Datak: UUUU-HH-EE edo EE/HH/UUUU."}
+function restore(){try{if(!storageKey)return;const v=JSON.parse(readDraft(storageKey));if(!v||!Array.isArray(v.answers))return;for(const c of cards){const a=v.answers.find(x=>x.id===c.id);if(!a)continue;const p=fields.get(c.id);p.date.value=normalizeDate(a.date);p.rank.value=/^[1-6]$/.test(a.rank)?a.rank:""}if(v.passed===true&&isCorrect(read())){setPassed(true);status.textContent="✓ Bikain! Telegramen kronologia osatu duzu."}else updateCount()}catch{}}
 function send(action){if(window.parent!==window)window.parent.postMessage({type:"ww1-sarajevo-chronology",action},location.origin);else if(action==="back")location.assign("./sarajevoko-telegrama.html");else if(action==="exit")location.assign("./index.html#teacherpreviewworlds");else if(action==="next")location.assign("./mobilizazio-agindua.html")}
 window.addEventListener("message",e=>{if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=="ww1-sarajevo-chronology-init"||initialized)return;initialized=true;teacherPreview=e.data.preview===true;updateNext();if(typeof e.data.scope==="string"&&e.data.scope&&!e.data.preview){storageKey="inperialismoa:ww1:sarajevo:chronology:v1:"+e.data.scope;resumeNext=e.data.resumeNext===true;restore();maybeResume()}});
 form.addEventListener("submit",e=>{

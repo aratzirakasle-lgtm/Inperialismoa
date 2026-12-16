@@ -84,6 +84,11 @@ export function showAllianceChronologyPreview(root,{scope=null,preview=false,onB
  // Replace the printed map objective, and cover every printed solution.
  const objective=document.createElement("div");objective.className="wc-paper wc-objective";
  objective.textContent="Ordenatu hitzarmenak kronologikoki, bi aliantza-blokeak nola sortu ziren ulertzeko.";
+ const year=document.createElement("span");
+ year.textContent="1882";
+ year.title="1882an sortu zen, eta 1887an berritu zuten.";
+ year.style.cssText="position:absolute;display:grid;place-items:center;background:linear-gradient(#f9e4b7,#e9c78e);color:#251509;border-radius:12%;font:bold min(1.75vw,2.95vh)/1 Georgia";
+ overlay.append(box(year,[1214,262,91,31]));
  overlay.append(box(objective,[1172,132,387,50]));
  const labels=[],targets=[],sources=[];
  SLOTS.forEach(({rect,label},i)=>{

@@ -11,3 +11,4 @@ create function public.class_access_status() returns boolean language sql as $$s
 \i supabase/ww1_mission1_validated_completion.sql
 \i supabase/ww1_team_progress.sql
 notify pgrst,'reload schema';
+\i supabase/migrations/202612160001_ww1_m1_qa.sql

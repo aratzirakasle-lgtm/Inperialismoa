@@ -13,7 +13,7 @@ export function cleanState(input){const s=emptyState();s.point=cleanPoint(input?
 // tolerance for the white printed border and touch/mouse rounding, not neighbours.
 export function insideBosnia(point,polygon=BOSNIA){
  const p=cleanPoint(point);if(!p)return false;let inside=false;
- const tolerance=polygon===ILLUSTRATED_BOSNIA?4:0.01;
+ const tolerance=polygon===ILLUSTRATED_BOSNIA?7:4;
  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
   const [a,b]=polygon[i],[c,d]=polygon[j],dx=c-a,dy=d-b;
   const t=Math.max(0,Math.min(1,((p.x-a)*dx+(p.y-b)*dy)/(dx*dx+dy*dy||1)));

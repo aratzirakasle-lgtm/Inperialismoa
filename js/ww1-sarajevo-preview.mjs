@@ -65,7 +65,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
   closeMenu(false);
   const frame=el("iframe","sj-chronology-frame");
   frame.title="5. ariketa · Sarajevoko telegrama · 2. atala";
-  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1visual2",import.meta.url).href;
+  frame.src=new URL("../sarajevoko-telegrama-kronologia.html?v=m1qa1",import.meta.url).href;
   Object.assign(frame.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
   let mobilization=null;
   const cleanup=()=>{window.removeEventListener("message",receive);observer.disconnect()};
@@ -73,7 +73,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
    if(mobilization)return;
    mobilization=el("iframe","sj-mobilization-frame");
    mobilization.title="6. ariketa · Mobilizazio-agindua";
-   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1visual2",import.meta.url).href;
+   mobilization.src=new URL("../mobilizazio-agindua.html?v=m1qa1",import.meta.url).href;
    Object.assign(mobilization.style,{width:"100%",height:"100dvh",flex:"0 0 auto",border:"0",display:"block",background:"#201813"});
    mobilization.addEventListener("load",()=>mobilization?.contentWindow?.postMessage({type:"ww1-mobilization-init",scope,preview},location.origin),{once:true});
    frame.hidden=true;frame.style.display="none";root.append(mobilization);
@@ -89,6 +89,7 @@ export function showSarajevo(root,{scope=null,preview=false,onBack,onExit,onNext
    }else if(mobilization&&e.source===mobilization.contentWindow&&e.data?.type==="ww1-mobilization"){
     if(e.data.action==="back"){mobilization.remove();mobilization=null;frame.hidden=false;frame.style.display="block";root.setAttribute("aria-label","5. ariketa · Sarajevoko telegrama · 2. atala");frame.focus()}
     else if(e.data.action==="exit"){cleanup();onExit?.()}
+    else if(e.data.action==="second"){cleanup();root.dispatchEvent(new Event("ww1-m1-second"))}
     else if(e.data.action==="complete"){
      const target=e.source;
      root.dispatchEvent(new CustomEvent("ww1-m1-complete",{bubbles:true,detail:{reply:(state,stamp)=>target.postMessage({type:"ww1-mobilization-registration",state,stamp},location.origin)}}));
