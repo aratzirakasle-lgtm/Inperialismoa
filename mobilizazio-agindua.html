@@ -115,7 +115,7 @@ const ORDER2=["bg","uk","de","it","ah","ru","us","ot","rs"];
 const contextText="Hasierakoak 1914ko uztailaren amaieran edo abuztuaren hasieran sartu ziren.";
 const blank=p=>Object.fromEntries(slotsFor(p).map(s=>[s.id,null]));
 const fresh=()=>({phase:1,one:blank(1),two:blank(2),passed1:false,passed2:false});
-let state=fresh(),phase=1,selected=null,feedback=null,loaded=false,key=null,preview=true,loadingVersion=0,stampDone=false;let registration="idle";
+let state=fresh(),phase=1,selected=null,feedback=null,loaded=false,key=null,preview=true,loadingVersion=0,stampDone=false;let registration="idle",registrationTimer;
 const record=p=>p===1?state.one:state.two;
 const passed=p=>p===1?state.passed1:state.passed2;
 function restore(){
@@ -267,16 +267,18 @@ $("back").addEventListener("click",()=>phase===1?send("back"):show(phase-1));
 $("exit").addEventListener("click",()=>send("exit"));
 next.addEventListener("click",()=>{if(phase===3&&registration==="registered")send("second");else if(phase<3&&passed(phase))show(phase+1)});
 $("retry-art").addEventListener("click",()=>{art.removeAttribute("src");show(phase)});
-reset.addEventListener("click",()=>{if(passed(phase)&&!preview&&!confirm("Atala gaindituta dago. Berriro hasiz gero, erantzunak ezabatuko dira. Jarraitu?"))return;registration="idle";if(phase===1)state=fresh();else{state.two=blank(2);state.passed2=false;state.phase=2}stampDone=false;selected=null;feedback=null;save();render()});
+reset.addEventListener("click",()=>{if(passed(phase)&&!preview&&!confirm("Atala gaindituta dago. Berriro hasiz gero, erantzunak ezabatuko dira. Jarraitu?"))return;clearTimeout(registrationTimer);registration="idle";if(phase===1)state=fresh();else{state.two=blank(2);state.passed2=false;state.phase=2}stampDone=false;selected=null;feedback=null;save();render()});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented)return;e.preventDefault();if(selected){selected=null;feedback=null;render()}else if(phase===1)send("back");else show(phase-1)});
 function requestRegistration(){
  if(phase!==2||!state.passed1||!state.passed2||registration==="pending"||registration==="registered")return;
  if(parent===window){registration="error";updateBar();return}
  registration="pending";updateBar();send("complete");
- setTimeout(()=>{if(registration==="pending"){registration="error";updateBar()}},12000);
+ clearTimeout(registrationTimer);
+ registrationTimer=setTimeout(()=>{if(registration==="pending"){registration="error";updateBar()}},12000);
 }
 $("register").addEventListener("click",requestRegistration);
 window.addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="ww1-mobilization-registration")return;if(["registered","preview","unverified","error"].includes(e.data.state)){if(registration!=="pending")return;
+ clearTimeout(registrationTimer);
  registration=e.data.state;
  if(registration==="registered"){
   if(!preview&&typeof e.data.stamp==="string"&&Number.isFinite(Date.parse(e.data.stamp))&&state.passed2){if(phase===2)show(3);else updateBar();return}

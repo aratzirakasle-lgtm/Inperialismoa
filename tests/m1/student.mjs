@@ -133,7 +133,15 @@ async function run(profile,barrier,shared){
    await ctx.setOffline(true);
    await hit(n);await locator("#register").waitFor();
    assert.equal(count(),"0");assert(!sealRequested);
-   await shot("offline");await ctx.setOffline(false);
+   await shot("offline");
+   // Cross the original 12s deadline during a real, slower retry.
+   // The retry itself stays below the parent's 10s RPC timeout.
+   await page.waitForTimeout(7000);
+   await page.route("**/rest/v1/rpc/ww1_complete_mission1",async route=>{
+    await page.waitForTimeout(6500);
+    await route.continue();
+   },{times:1});
+   await ctx.setOffline(false);
    return;
   }
   if(profile==="first")await shot(String(step).padStart(2,"0"));

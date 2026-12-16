@@ -10,7 +10,16 @@ const fallback=()=>owner().__ww1Temporary??=new Map();
 export function readDraft(key){
  if(!key)return null;
  if(fallback().has(key))return fallback().get(key);
- try{const v=localStorage.getItem(key);if(v!==null)return v}catch{}
+ try{
+  const v=localStorage.getItem(key);
+  if(v!==null){
+   try{
+    const pending=JSON.parse(sessionStorage.getItem(key+":pending"));
+    if(pending?.base===v&&typeof pending.value==="string")return pending.value;
+   }catch{}
+   return v;
+  }
+ }catch{}
  try{return sessionStorage.getItem(key)}catch{return null}
 }
 export function writeDraft(key,value,silent=false){
@@ -18,10 +27,21 @@ export function writeDraft(key,value,silent=false){
  const changed=readDraft(key)!==value;
  let stored=false;
  try{localStorage.setItem(key,value);stored=true;fallback().delete(key)}catch{
-  try{localStorage.removeItem(key)}catch{}
   fallback().set(key,value);
  }
- try{sessionStorage.setItem(key,value);stored=true}catch{}
+ try{
+  // Retain the last durable copy even if only session storage accepts the edit.
+  // Ignore a pending copy if another tab has since updated the durable draft.
+  let base=null;
+  if(!stored)try{base=localStorage.getItem(key)}catch{}
+  if(base!=null)sessionStorage.setItem(key+":pending",JSON.stringify({base,value}));
+  else{
+   sessionStorage.setItem(key,value);
+   try{sessionStorage.removeItem(key+":pending")}catch{}
+  }
+  stored=true;
+  fallback().delete(key);
+ }catch{}
  if(changed&&!silent&&typeof window!=="undefined")owner().dispatchEvent(new CustomEvent("ww1-m1-save",{detail:{key,stored}}));
  return stored;
 }
