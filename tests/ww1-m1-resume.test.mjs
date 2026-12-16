@@ -5,7 +5,7 @@ import {ANSWERS} from "../js/ww1-research-logic.mjs";
 import {TREATIES} from "../js/ww1-alliance-chronology-logic.mjs";
 import {ANSWER} from "../js/ww1-reflection-logic.mjs";
 import {QUESTIONS} from "../js/ww1-sarajevo-logic.mjs";
-import {collectMission1} from "../js/ww1-m1-storage.mjs";
+import {collectMission1,readDraft,writeDraft} from "../js/ww1-m1-storage.mjs";
 const verified=state=>({state,passed:true});
 const all=()=>({
  research:verified(ANSWERS),
@@ -45,5 +45,42 @@ test("Legacy drafts stay isolated by student and team; corrupt values do not unl
  }finally{
   if(oldLocal)Object.defineProperty(globalThis,"localStorage",oldLocal);else delete globalThis.localStorage;
   if(oldSession)Object.defineProperty(globalThis,"sessionStorage",oldSession);else delete globalThis.sessionStorage;
+ }
+});
+test("normalize legacy 100% Balkan visits before skipping and submitting",()=>{
+ const key="inperialismoa:ww1:bolbora:1913:v1:s:t";
+ const storage=new Map([[key,JSON.stringify({position:100,passed:false})]]);
+ const prev=Object.getOwnPropertyDescriptor(globalThis,"localStorage");
+ Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}});
+ try{
+  assert.equal(collectMission1("s:t").balkans.visited,true);
+  assert.equal(JSON.parse(storage.get(key)).visited,true);
+  assert.equal(collectMission1("s:other").balkans,null);
+ }finally{if(prev)Object.defineProperty(globalThis,"localStorage",prev);else delete globalThis.localStorage}
+});
+
+test("a full browser keeps the last durable copy and the current in-memory edit",()=>{
+ const key="inperialismoa:ww1:research:v1:quota-test";
+ const local=new Map([[key,"prior"]]);
+ const stores=["localStorage","sessionStorage"];
+ const previous=stores.map(k=>Object.getOwnPropertyDescriptor(globalThis,k));
+ const full={setItem(){throw new Error("quota")},getItem:k=>local.get(k),removeItem:k=>local.delete(k)};
+ try{
+  for(const name of stores)Object.defineProperty(globalThis,name,{value:full,configurable:true});
+  assert.equal(writeDraft(key,"latest"),false);
+  assert.equal(local.get(key),"prior");
+  assert.equal(readDraft(key),"latest");
+  const tab=new Map();
+  Object.defineProperty(globalThis,"sessionStorage",{configurable:true,value:{
+   getItem:k=>tab.get(k)??null,setItem:(k,v)=>tab.set(k,v),removeItem:k=>tab.delete(k)
+  }});
+  assert.equal(writeDraft(key,"session edit"),true);
+  assert.equal(local.get(key),"prior");
+  assert.equal(readDraft(key),"session edit");
+  local.set(key,"other tab");
+  assert.equal(readDraft(key),"other tab");
+ }finally{
+  globalThis.__ww1Temporary?.delete(key);
+  stores.forEach((name,i)=>{if(previous[i])Object.defineProperty(globalThis,name,previous[i]);else delete globalThis[name]});
  }
 });

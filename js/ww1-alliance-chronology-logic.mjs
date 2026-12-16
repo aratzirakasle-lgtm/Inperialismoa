@@ -1,9 +1,9 @@
 // Source exclusively: classroom PDF slides 45 and 51.
-// 1887 is the date printed in slide 45; deliberately do not silently change the teaching source.
+// Slide 45 erratum: signed in 1882, renewed in 1887.
 export const TREATIES=Object.freeze([
  {id:"enperadoreak",label:"Hiru Enperadoreen Ententea",year:1873,countries:["alemania","austria","errusia"]},
  {id:"bikoitza",label:"Aliantza Bikoitza",year:1879,countries:["alemania","austria"]},
- {id:"hirukoitza",label:"Aliantza Hirukoitza",year:1887,countries:["alemania","austria","italia"]},
+ {id:"hirukoitza",label:"Aliantza Hirukoitza",year:1882,countries:["alemania","austria","italia"]},
  {id:"franko",label:"Franko-errusiar ituna",year:1892,countries:["frantzia","errusia"]},
  {id:"cordiale",label:"Entente Cordiale",year:1904,countries:["frantzia","britainia"]},
  {id:"anglo",label:"Anglo-errusiar ituna",year:1907,countries:["britainia","errusia"]}

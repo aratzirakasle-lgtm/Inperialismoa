@@ -117,7 +117,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
  });
  const grip=button("wb-grip","Arrastatu edo kokatu gertakaria");grip.dataset.wbDrag="";grip.textContent="Kokatu gertakaria  →";
  card.append(actor.label,action.label,grip);
- const target=button("wr-target wb-target","Hemen kokatu gertakari nagusia");target.dataset.wbTarget="";
+ const target=button("wr-target wb-target","Kokatu gertaera nagusia hemen");target.dataset.wbTarget="";
  overlay.append(box(target,[945,642,285,121]));
  // Keep the original parchment outline, three printed option borders and radio rings.
  const heading=element("div","wb-paper wb-question wb-event-heading");
@@ -212,7 +212,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   }else{
    if(passed||!ready(state))return;
    passed=check(state);
-   message=passed?"✓ 1–3. galderak gaindituta. Jarraitu 4–5. galderekin.":"Berrikusi erantzun guztiak eta saiatu berriro.";
+   message=passed?"✓ 1–3. galderak gaindituta. Jarraitu 4. eta 5. galderekin.":"Berrikusi erantzun guztiak eta saiatu berriro.";
   }
   save();render();
  });
@@ -231,7 +231,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   grip.textContent=state.placed?"Kokatuta ✓":"Kokatu gertakaria  →";
   target.replaceChildren();target.classList.toggle("filled",state.placed);
   target.disabled=!loaded||passed||(!state.actor||!state.action);
-  target.setAttribute("aria-label",state.placed?statement(state)+" · Kendu":"Hemen kokatu gertakari nagusia");
+  target.setAttribute("aria-label",state.placed?statement(state)+" · Kendu":"Kokatu gertaera nagusia hemen");
   if(state.placed)target.append(element("span","wb-paper wb-placed",statement(state)));
   for(const {b,item} of eventButtons){
    const selected=state.event===item.id;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));b.disabled=!loaded||passed;
@@ -252,7 +252,7 @@ export function showCrisisPreview(root,{scope=null,preview=false,onBack,onExit}=
   nextMemory.hidden=!(loaded&&(extraPassed||preview));
   reset.disabled=!loaded;
   const count=Number(!!state.actor)+Number(!!state.action)+Number(!!state.event)+Number(!!extra.iparra)+Number(!!extra.hedadura);
-  status.textContent=message||(!loaded?"Irudia kargatzen…":extraPassed?"✓ Marokoko oroitzapena gaindituta.":phase===0&&passed?"✓ 1–3. galderak gaindituta. Jarraitu 4–5. galderekin.":(preview?"Irakaslearen aurrebista · ":"")+"Marokoko gatazka · "+count+"/5 galdera beteta");
+  status.textContent=message||(!loaded?"Irudia kargatzen…":extraPassed?"✓ Marokoko oroitzapena gaindituta.":phase===0&&passed?"✓ 1–3. galderak gaindituta. Jarraitu 4. eta 5. galderekin.":(preview?"Irakaslearen aurrebista · ":"")+(phase===0&&!state.placed?"Bete bi laukiak. Sakatu «Kokatu gertakaria» edo arrastatu txartela.":count+"/5 galdera erantzunda"));
   status.classList.toggle("success",extraPassed||(phase===0&&passed));
  }
  const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!mapDialog.hidden)closeMap();else if(openKey)closeMenu(true);else if(phase===1){phase=0;message="";render();next.focus({preventScroll:true})}else onBack?.()}};

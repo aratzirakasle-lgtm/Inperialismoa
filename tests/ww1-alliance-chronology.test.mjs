@@ -1,8 +1,8 @@
 import test from "node:test";import assert from "node:assert/strict";
 import {TREATIES,YEARS,SOURCE_ORDER,emptyState,cleanState,move,remove,ready,verify} from "../js/ww1-alliance-chronology-logic.mjs";
 const correct=TREATIES.map(t=>t.id);
-test("exact PDF sequence, with the printed date 1887",()=>{
- assert.deepEqual(YEARS,[1873,1879,1887,1892,1904,1907]);assert.equal(verify(correct),true);
+test("foundation in 1882, not the renewal in 1887",()=>{
+ assert.deepEqual(YEARS,[1873,1879,1882,1892,1904,1907]);assert.equal(verify(correct),true);
  assert.equal(verify(SOURCE_ORDER),false);assert.equal(new Set(SOURCE_ORDER).size,6);
  assert.equal(ready(emptyState()),false);assert.equal(verify(move(correct,1,"enperadoreak")),false);
 });

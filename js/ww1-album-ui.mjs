@@ -27,7 +27,7 @@ function crop(node,[x,y,w,h]){
  return node;
 }
 function patch(overlay,cls,rect,text){const n=document.createElement("div");n.className=cls;n.textContent=text;overlay.append(box(n,rect));return n}
-export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}={}){
+export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete,onSecond}={}){
  if(host.querySelector(".ww1-album"))return;
  ensureStyle();
  const trigger=document.activeElement,older=[...host.children].map(node=>({node,inert:node.inert}));
@@ -48,13 +48,19 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
  const isFirstScreen=()=>stage.parentNode===root;
  try{if(scopeKey){const saved=JSON.parse(readDraft(scopeKey));state=cleanResearch(saved?.state??saved);passed=saved?.passed===true&&verifyResearch(state)}}catch{}
  const save=()=>{try{if(scopeKey)writeDraft(scopeKey,JSON.stringify({state,passed}))}catch{}};
- const register=singleFlight(()=>onComplete());
+ let official=false;
+ const register=singleFlight(async()=>{
+  let timer;
+  try{return await Promise.race([onComplete(),new Promise((_,reject)=>{timer=setTimeout(reject,10000)})])}
+  finally{clearTimeout(timer)}
+ });
+ root.addEventListener("ww1-m1-second",()=>{if(official&&root.isConnected){close();onSecond?.()}});
  root.addEventListener("ww1-m1-complete",async event=>{
   const reply=event.detail?.reply;
   if(typeof reply!=="function")return;
   if(preview){reply("preview");return}
   if(!scope||typeof onComplete!=="function"){reply("error");return}
-  try{const stamp=await register();reply(stamp?"registered":"unverified",stamp||null)}catch{reply("error")}
+  try{const stamp=await register();official=typeof stamp==="string"&&Number.isFinite(Date.parse(stamp));reply(official?"registered":"unverified",official?stamp:null)}catch{reply("error")}
  });
  const close=()=>{root.remove();older.forEach(({node,inert})=>{if(node.isConnected)node.inert=inert});if(trigger?.isConnected)trigger.focus({preventScroll:true});onClose?.()};
  function returnToFirst(){root.setAttribute("aria-label","1. ariketa · Alemaniaren gorakada");root.replaceChildren(stage,bar);render();(next.hidden?back:next).focus({preventScroll:true});}
@@ -70,7 +76,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
  const sources=[],targets=[];
  // The art stays untouched. The only copy adjustments are paper/ink overlays to
  // avoid assessing information that is not supported by the PDF.
- patch(overlay,"wr-instruction",[976,305,530,34],"Ordenatu 3 gertakari; 4. laukian, beste lehia.");
+ patch(overlay,"wr-instruction",[976,305,530,34],"Ordenatu hiru gertaerak. Jarri lehia 4. laukian.");
  patch(overlay,"wr-separator",[1371,362,31,29],"·");
  for(const [kind,items] of [["chrono",DOCUMENTS],["chain",OPTIONS]]){
   for(const item of items){
@@ -105,7 +111,7 @@ export function openWarAlbum(host,{scope=null,preview=false,onClose,onComplete}=
   }
   verify.disabled=!loaded||passed||!researchReady(state);verify.classList.toggle("verified",passed);
   const filled=state.chrono.filter(Boolean).length+state.chain.filter(Boolean).length;
-  status.textContent=message||(passed?"✓ Proba gaindituta.":!loaded?"Irudia kargatzen…":(preview?"Irakaslearen aurrebista · ":"")+filled+"/7 fitxa kokatuta · "+(selected?byId(selected.kind,selected.id).label+" · Hautatu dagokion laukia.":"Hautatu edo arrastatu fitxak."));
+  status.textContent=message||(passed?"✓ Proba gaindituta.":!loaded?"Irudia kargatzen…":(preview?"Irakaslearen aurrebista · ":"")+filled+"/7 fitxa kokatuta · "+(selected?byId(selected.kind,selected.id).label+" · Hautatu dagokion laukia.":"Hautatu fitxa eta gero laukia, edo arrastatu fitxa."));
   status.classList.toggle("success",passed);reset.disabled=!loaded;next.hidden=!(loaded&&(passed||preview));
  }
  function change(kind,id,i){

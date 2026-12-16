@@ -74,7 +74,7 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  const instruction=box(el("div","bk-map-instruction"),[1010,305,548,31]);overlay.append(instruction);
  const mapframe=box(el("div","bk-mapframe"),[737,350,822,192]);overlay.append(mapframe);
  const before=el("button","bk-territory");before.type="button";before.dataset.balkanTerritory="";
- before.setAttribute("aria-label","8. 1911ko mapa: hautatu 1913an galdutako lurralde bat. Geziekin mugitu eta Sartu sakatu.");
+ before.setAttribute("aria-label","8. 1911ko mapa: hautatu 1913an galdutako lurralde bat. Mugitu geziekin eta sakatu Sartu.");
  Object.assign(before.style,{position:"absolute",left:"0",top:"0",width:100*414/822+"%",height:"100%"});mapframe.append(before);
  const mark=el("span","bk-pin");mark.hidden=true;mark.setAttribute("aria-hidden","true");before.append(mark);
  const cross=el("span","bk-cross","＋");cross.setAttribute("aria-hidden","true");before.append(cross);
@@ -87,9 +87,14 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  before.addEventListener("click",e=>{if(e.detail===0){selectPoint(cursor);return}const b=before.getBoundingClientRect();if(!b.width||!b.height)return;selectPoint({x:737+414*(e.clientX-b.left)/b.width,y:350+192*(e.clientY-b.top)/b.height})});
  before.addEventListener("keydown",e=>{const step=e.shiftKey?24:7;const d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(!d)return;e.preventDefault();cursor={x:Math.max(740,Math.min(1148,cursor.x+d[0])),y:Math.max(353,Math.min(539,cursor.y+d[1]))};locate(cross,cursor)});
  const curtain=el("div","bk-curtain");Object.assign(curtain.style,{position:"absolute",left:100*430/822+"%",top:"0",width:100*392/822+"%",height:"100%"});mapframe.append(curtain);
- const curtainLabel=el("span","bk-curtain-label","1913 · Mugitu graduatzailea");curtain.append(curtainLabel);
+ const curtainLabel=el("span","bk-curtain-label","Sakatu 1913 edo mugitu graduatzailea");curtain.append(curtainLabel);
  const control=el("div","bk-slide-control");Object.assign(control.style,{position:"absolute",left:100*430/822+"%",bottom:"1%",width:100*392/822+"%"});mapframe.append(control);
- const startYear=el("span","","1911"),endYear=el("span","","1913");control.append(startYear);
+ const startYear=el("span","","1911"),endYear=el("button","","1913");
+ endYear.type="button";endYear.dataset.balkanEnd="";
+ endYear.style.cssText="font:inherit;color:#fff4d8;background:#653b20;border:1px solid #d5ac67;border-radius:4px;cursor:pointer;padding:2px 6px";
+ endYear.setAttribute("aria-label","Erakutsi 1913ko mapa");
+ endYear.onclick=()=>setPosition(100);
+ control.append(startYear);
  const range=el("input","bk-range");range.type="range";range.min="0";range.max="100";range.step="1";range.value="0";range.dataset.balkanSlider="";range.setAttribute("aria-label","8. Erakutsi 1913ko mapa");control.append(range,endYear);
  function compare(){curtain.style.clipPath="inset(0 0 0 "+position+"%)";curtainLabel.style.opacity=position>45?"0":"1";range.setAttribute("aria-valuetext",position+"% · 1913");if(position===100)visited=true}
  range.addEventListener("input",()=>{position=Number(range.value);compare();render()});
@@ -127,14 +132,14 @@ export function showBalkanPreview(root,{scope=null,preview=false,onBack,onExit,o
  function render(){
   const active=loaded===2&&!failed;
   for(const {q,id,b,mark} of choices){const sel=selected[q]===id;b.disabled=!active||passed;b.setAttribute("aria-pressed",String(sel));delete b.dataset.result;mark.hidden=false;mark.textContent=sel?"●":"○"}
-  range.disabled=!active;grip.disabled=!active;before.disabled=!active||!visited||passed;verify.disabled=passed||!ready();reset.disabled=!active;next.disabled=!active||(!passed&&!preview);
+  endYear.disabled=!active;range.disabled=!active;grip.disabled=!active;before.disabled=!active||!visited||passed;verify.disabled=passed||!ready();reset.disabled=!active;next.disabled=!active||(!passed&&!preview);
   mark.hidden=!mapPoint;locate(cross,cursor);
   if(mapPoint){locate(mark,mapPoint);mark.textContent="●";delete mark.dataset.result}
   delete instruction.dataset.result;
   instruction.textContent=!visited?"1. Erakutsi 1913ko mapa.":!mapPoint?"2. Markatu galdutako eremu bat 1911ko mapan.":"Eremua markatuta. Sakatu Egiaztatu.";
 
   const count=Number(!!selected[7])+Number(!!mapPoint)+Number(!!selected[9]);
-  status.textContent=failed?"Irudia ezin izan da kargatu.":!active?"Irudia kargatzen…":passed?"✓ Bikain! Balkanetako Gerrak gaindituta."+" Azken hausnarketa prest.":checked?"Berrikusi erantzun guztiak eta saiatu berriro.":"1912–1913 · Interaktiboa · "+count+"/3 galdera beteta"+(mapPoint?" · 8. eremua markatuta.":visited?" · 8. Hautatu galdutako eremu bat.":" · 8. Mugitu graduatzailea 1913ra.");
+  status.textContent=failed?"Irudia ezin izan da kargatu.":!active?"Irudia kargatzen…":passed?"✓ Bikain! Balkanetako Gerrak gaindituta."+" Azken hausnarketa prest.":checked?"Berrikusi erantzun guztiak eta saiatu berriro.":"1912–1913 · Interaktiboa · "+count+"/3 galdera beteta"+(mapPoint?" · 8. eremua markatuta.":visited?" · 8. Sakatu mapa, edo erabili geziak eta Sartu tekla.":" · 8. Sakatu 1913 edo mugitu graduatzailea.");
   status.classList.toggle("success",passed);if(active)save();
  }
  stage.append(header,art,overlay,css);root.setAttribute("aria-label","4. ariketa · 3. oroitzapena · Balkanetako Gerrak");root.replaceChildren(stage,bar);

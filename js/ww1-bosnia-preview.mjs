@@ -56,7 +56,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
  const frame=el("div","wx-map-frame"),enlarged=el("img","wx-map-image");enlarged.alt="Ekialdeko Auziaren mapa historiko eskematikoa, 1875–1908; Balkanetako estatuak, inperioak eta eskualdeak euskaraz";enlarged.draggable=false;
  const zoomSurface=mapSurface("wx-large-map");zoomSurface.dataset.wxZoomMap="";frame.append(enlarged,zoomSurface);
  const done=button("wx-zoom-done","Itzuli ariketara");done.textContent="Itzuli ariketara →";
- const foot=el("div","wx-zoom-foot");foot.append(el("span","","56. diapositiba · Mapan hautatu."),done);zoomPaper.append(head,frame,foot);dialog.append(zoomPaper);
+ const foot=el("div","wx-zoom-foot");foot.append(el("span","","Hautatu puntu bat mapan, edo erabili geziak eta Sartu tekla."),done);zoomPaper.append(head,frame,foot);dialog.append(zoomPaper);
  function closeZoom(){dialog.hidden=true;zoom.focus({preventScroll:true})}
  zoom.addEventListener("click",()=>{if(!loaded)return;dialog.hidden=false;(passed?close:zoomSurface).focus({preventScroll:true})});
  close.addEventListener("click",closeZoom);done.addEventListener("click",closeZoom);
@@ -79,7 +79,7 @@ export function showBosniaPreview(root,{scope=null,preview=false,onBack,onExit}=
   verify.disabled=!loaded||passed||!ready(state);verify.classList.toggle("verified",passed);zoom.disabled=!loaded;reset.disabled=!loaded;
   next.hidden=!(loaded&&(passed||preview));bar.style.gridTemplateColumns=next.hidden?"":"auto minmax(0,1fr) auto auto auto";
   const count=Number(!!state.point)+Number(!!state.empire)+Number(!!state.event);
-  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+"1908 · "+count+"/3 galdera beteta");status.classList.toggle("success",passed);
+  status.textContent=message||(!loaded?"Irudia kargatzen…":passed?"✓ Ekialdeko Auziaren oroitzapena gaindituta.":(preview?"Irakaslearen aurrebista · ":"")+count+"/3 · Sakatu mapa, edo mugitu geziz eta sakatu Sartu.");status.classList.toggle("success",passed);
  }
  const escape=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!dialog.hidden)closeZoom();else onBack?.()}};
  stage.addEventListener("keydown",escape);bar.addEventListener("keydown",escape);render();
